@@ -1,8 +1,13 @@
 // The page: wires the course, scheduler, player and storage to the UI.
-import { VERSION } from './index.js';
-import { COURSES, DEV_COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
-import { landingSections } from './courses/curriculum.js';
+// Topic-free: the training pack (packs/index.json -> pack.json) names the
+// site title, brand, colors, catalog, course registry, art and voices.
+import { setCatalog, catalog, landingSections, text } from './catalog-data.js';
 import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
+import { progressRoute, renderProgress, progressBar, makeProgressFor, PROGRESS_HASH } from './progress-view.js';
+import { loadPack, paletteEntries, siteName, pageTitle } from './pack.js';
+import { ROUND_SIZES, roundSize, roundLabel, newRound, noteIntro, noteAnswer, noteMilestones, roundDone, roundSummary,
+  caughtUp, comeBackText, milestones } from './session.js';
+import { courseProgress } from './progress.js';
 import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
@@ -10,16 +15,55 @@ import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction } from './keys.js';
 import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
-import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText } from './drill.js';
+import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText, unlockedLevels } from './drill.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const rng = makeRng(params.has('seed') ? Number(params.get('seed')) : Date.now());
 
+// The test hook exists before the pack loads, so tests can await ready.
+let readyDone, readyFail;
+window.groundSchool = { ready: new Promise((res, rej) => { readyDone = res; readyFail = rej; }) };
+window.groundSchool.ready.catch(() => {});
+
+// ---------------------------------------------------------------- the pack
+const ROOT = new URL('../', import.meta.url);
+async function fetchJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  return r.json();
+}
+// A URL inside the site as a path relative to the page (index.html sits at the root).
+const relPath = (url) => (String(url).startsWith(ROOT.href) ? String(url).slice(ROOT.href.length) : String(url));
+let pack, VERSION, registry;
+try {
+  [pack, VERSION] = await Promise.all([
+    loadPack({ search: location.search, base: ROOT.href, fetchJson }),
+    fetchJson(new URL('package.json', ROOT)).then((p) => p.version).catch(() => '')
+  ]);
+  registry = await import(pack.urls.courses);
+  setCatalog(await fetchJson(pack.urls.catalog), { art: relPath(pack.urls.art || new URL('art/', pack.manifestUrl)) });
+} catch (err) {
+  document.body.classList.remove('landing');
+  document.body.prepend(Object.assign(document.createElement('p'), { className: 'pack-error', textContent: 'This training pack could not load: ' + err.message }));
+  readyFail(err);
+  throw err;
+}
+const COURSES = registry.COURSES;
+const DEV_COURSES = registry.DEV_COURSES || [];
+const SITE = siteName(pack);
+function courseById(id) {
+  return COURSES.find((c) => c.id === id) || DEV_COURSES.find((c) => c.id === id) || COURSES[0];
+}
+// Rounds and "All caught up" are on for learners. Browser tests load ?seed=N
+// and answer long runs of prompts, so there they are off unless ?breaks is added.
+const BREAKS = !params.has('seed') || params.has('breaks');
+
 const DEFAULT_SETTINGS = {
   course: COURSES[0].id, mode: 'listen-type', level: 'auto', voice: 'mixed', speed: 'auto',
-  staticMode: 'auto', staticLevel: 0, readDir: 'word', timed: false, best: 0
+  staticMode: 'auto', staticLevel: 0, readDir: 'word', timed: false, best: 0,
+  round: 20, completed: {}
 };
 
 const state = {
@@ -46,7 +90,11 @@ const state = {
   revealed: false,   // the answer was shown before the learner pressed a key
   view: 'drill',
   pendingSaves: 0,
-  pausedByView: false
+  pausedByView: false,
+  round: newRound(),  // this round's answers (src/session.js)
+  extra: false,       // "Extra practice anyway" after All caught up, for this visit to the course
+  roundCard: null,    // 'break' | 'caught-up' while the round card shows
+  breaks: BREAKS
 };
 
 // How long feedback stays before the next prompt (milliseconds).
@@ -73,7 +121,7 @@ export const VISUAL_TIMES = {
 };
 const CHORD_MS = 300; // arrow keys pressed within this time count as one answer (up + left)
 
-const player = new ClipPlayer({ base: './audio/' });
+const player = new ClipPlayer({ base: pack.urls.voices ? relPath(pack.urls.voices) : './audio/' });
 const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 // Touch screens have no keys to press: quick answers go through a one-letter box.
 const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
@@ -82,21 +130,29 @@ const isVisual = () => state.course.kind === 'visual';
 // ---------------------------------------------------------------- setup
 
 async function init() {
-  $('version').textContent = 'v' + VERSION;
+  applyPack();
+  $('version').textContent = VERSION ? 'v' + VERSION : '';
   for (const c of COURSES) $('course').add(new Option(c.title, c.id));
   if (params.has('dev')) for (const c of DEV_COURSES) $('course').add(new Option(c.title, c.id));
-  $('future').textContent = `${FUTURE_COURSES.length} more courses, from ${FUTURE_COURSES[0].toLowerCase()} to a ${FUTURE_COURSES.at(-1).toLowerCase()}`;
+  const soon = catalog(COURSES).filter((c) => !c.released);
+  if (soon.length > 1) $('future').textContent = `${soon.length} more courses, from ${soon[0].title.toLowerCase()} to ${soon.at(-1).title.toLowerCase()}`;
+  else if (soon.length === 1) $('future').textContent = soon[0].title.toLowerCase();
+  else $('future-note').hidden = true;
+  for (const n of ROUND_SIZES) $('round').add(new Option(n ? String(n) : 'No limit', String(n)));
 
-  state.store = await openProgressStore({ open: openAnywhere, storage: safeLocalStorage() });
+  state.store = await openProgressStore({ open: openAnywhere, storage: safeLocalStorage(), appId: pack.storage.id });
   const saved = await state.store.loadAll();
   state.allCards = saved.cards || {};
   state.settings = { ...DEFAULT_SETTINGS, ...(saved.settings || {}) };
+  state.settings.completed = { ...(state.settings.completed || {}) };
   $('store-note').textContent = storeNote(state.store.kind);
 
-  try {
-    await player.load();
-  } catch {
-    $('prompt-hint').textContent = 'The recorded voices could not load. Choose a browser voice instead.';
+  if (pack.urls.voices) {
+    try {
+      await player.load();
+    } catch {
+      $('prompt-hint').textContent = 'The recorded voices could not load. Choose a browser voice instead.';
+    }
   }
   if (!SpeechRec) {
     $('speak-mode').hidden = true;
@@ -118,7 +174,60 @@ async function init() {
   // tests load ?seed=N and start in the course view.
   const page = catalogRoute(location.hash);
   if (page) showPage(page);
+  else if (progressRoute(location.hash)) showProgress();
   else showView(routed || params.has('seed') ? 'drill' : 'landing');
+}
+
+// Everything topic-specific on the page comes from the pack manifest.
+function applyPack() {
+  for (const [k, v] of paletteEntries(pack.palette)) document.documentElement.style.setProperty(k, v);
+  document.documentElement.dataset.pack = pack.id;
+  const brand = (node) => {
+    node.textContent = '';
+    const name = pack.brand.name, accent = pack.brand.accent;
+    const i = accent ? name.indexOf(accent) : -1;
+    if (i >= 0) {
+      const span = document.createElement('span');
+      span.className = 'brand-accent';
+      span.textContent = accent;
+      node.append(name.slice(0, i), span, name.slice(i + accent.length));
+    } else node.append(name);
+    return node;
+  };
+  brand($('landing-title'));
+  if (pack.brand.product) $('landing-title').append(' ' + pack.brand.product);
+  const home = $('home-link');
+  home.textContent = pack.brand.name + ' ';
+  const prod = document.createElement('span');
+  prod.textContent = pack.brand.product || '';
+  home.append(prod);
+  $('landing-intro').textContent = pack.tagline;
+  $('site-name').textContent = SITE;
+  document.title = SITE;
+  const about = $('pack-about');
+  about.innerHTML = '';
+  for (const para of pack.about || []) {
+    const p = document.createElement('p');
+    p.textContent = para;
+    about.append(p);
+  }
+  const credits = $('credits');
+  credits.innerHTML = '';
+  for (const c of pack.credits || []) {
+    const li = document.createElement('li');
+    const what = document.createElement('b');
+    what.textContent = c.what;
+    li.append(what, ': ');
+    if (c.url) {
+      const a = document.createElement('a');
+      a.href = c.url; a.rel = 'noreferrer'; a.target = '_blank'; a.textContent = c.who;
+      li.append(a);
+    } else li.append(c.who);
+    if (c.license) li.append(` (${c.license})`);
+    credits.append(li);
+  }
+  if (!credits.childElementCount) credits.previousElementSibling.hidden = true;
+  if (pack.docs) $('build-own-link').href = pack.docs;
 }
 
 // ---------------------------------------------------------------- course catalog
@@ -126,10 +235,12 @@ async function init() {
 let catalogFilter = 'all';
 let catalogGroup = null;
 let catalogScroll = 0;
-const PAGE_VIEWS = ['landing', 'catalog', 'notes'];
+const PAGE_VIEWS = ['landing', 'catalog', 'notes', 'progress'];
+
+const progressFor = () => makeProgressFor(COURSES, state.allCards, state.settings.completed);
 
 function drawCatalog() {
-  renderCatalog($('catalog-view'), COURSES, { filter: catalogFilter, group: catalogGroup, onFilter: (f) => {
+  renderCatalog($('catalog-view'), COURSES, { filter: catalogFilter, group: catalogGroup, progressFor: progressFor(), onFilter: (f) => {
     catalogFilter = f;
     drawCatalog();
     $('catalog-view').querySelector(`[data-filter="${f}"]`)?.focus({ preventScroll: true });
@@ -146,13 +257,22 @@ function showPage(page) {
     drawCatalog();
     showView('catalog');
     scrollTo(0, catalogGroup ? (wasGroup === catalogGroup ? scrollY : 0) : catalogScroll);
-    document.title = ($('catalog-title').textContent) + ' · AvioWeave Ground School';
+    document.title = pageTitle(pack, $('catalog-title').textContent);
   } else {
     const idea = renderNotes($('notes-view'), page.id, COURSES);
     showView('notes');
     scrollTo(0, 0);
-    document.title = (idea ? idea.title : 'Not found') + ' · AvioWeave Ground School';
+    document.title = pageTitle(pack, idea ? idea.title : 'Not found');
   }
+}
+
+// #/progress: overall, Next up, paths and every course.
+function showProgress() {
+  const result = renderProgress($('progress-view'), { courses: COURSES, allCards: state.allCards, completed: state.settings.completed });
+  showView('progress');
+  scrollTo(0, 0);
+  document.title = pageTitle(pack, 'Your progress');
+  return result;
 }
 
 // ---------------------------------------------------------------- landing page
@@ -163,18 +283,12 @@ function courseFromHash() {
   return COURSES.find((c) => c.id === id) || (params.has('dev') ? DEV_COURSES.find((c) => c.id === id) : null) || null;
 }
 
-function mastered(course) {
-  const prefix = course.id + ':';
-  let n = 0;
-  for (const item of course.items) if ((state.allCards[prefix + item.id]?.box || 0) >= BOXES - 1) n += 1;
-  return n;
-}
-
-// One card per curriculum row (src/courses/curriculum.js): released courses
-// open, planned ones are gray "Coming soon" cards.
+// One card per curriculum row (the pack's catalog), by group: released courses
+// open and show a slim progress bar with their stage; planned ones are gray "Coming soon" cards.
 function renderLanding() {
   const wrap = $('course-cards');
   wrap.innerHTML = '';
+  landingProgress = progressFor();
   const { groups, considering } = landingSections(COURSES);
   for (const g of groups) {
     const sec = document.createElement('section');
@@ -213,7 +327,7 @@ function renderConsidering(groups) {
     if (g.fiction) {
       const note = document.createElement('p');
       note.className = 'idea-fiction';
-      note.textContent = 'Made-up fun: jokes, not flying advice.';
+      note.textContent = text('consideringFiction');
       sec.append(note);
     }
     const ul = document.createElement('ul');
@@ -256,6 +370,8 @@ function renderConsidering(groups) {
   }
 }
 
+let landingProgress = () => null;
+
 function landingCard(c) {
   const li = document.createElement('li');
   const card = document.createElement(c.released ? 'a' : 'div');
@@ -293,10 +409,8 @@ function landingCard(c) {
   grp.textContent = c.group;
   const status = document.createElement('p');
   status.className = 'cc-status';
-  if (c.released) {
-    const n = mastered(c.course);
-    status.textContent = n ? `${n} of ${c.course.items.length} mastered` : `${c.course.items.length} to learn`;
-  } else status.textContent = 'Coming soon';
+  if (c.released) status.append(progressBar(landingProgress(c.id), { slim: true, label: c.title }));
+  else status.textContent = 'Coming soon';
   body.append(grp, h, p, status);
   card.append(body);
   li.append(card);
@@ -307,13 +421,20 @@ function onHashChange() {
   const page = catalogRoute(location.hash);
   if (page) { showPage(page); return; }
   if (state.view === 'catalog' && !catalogGroup) catalogScroll = scrollY;
-  document.title = 'AvioWeave Ground School';
+  if (progressRoute(location.hash)) { showProgress(); return; }
+  document.title = SITE;
   const course = courseFromHash();
   if (!course) { showView('landing'); return; }
+  const fromPage = PAGE_VIEWS.includes(state.view);
   if (course !== state.course) {
     state.pausedByView = false;
     selectCourse(course.id);
     saveSettings();
+    newPrompt();
+  } else if (fromPage && state.roundCard) {
+    // Back to a course after "Done for now": a fresh round.
+    state.extra = false;
+    state.round = newRound();
     newPrompt();
   }
   showView('drill');
@@ -356,6 +477,11 @@ function selectCourse(id) {
     ? 'Answer with the keys shown · Enter: check typed answers and tools · ?: show the answer · Esc: pause'
     : 'Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers');
   document.querySelector('.grid-hint').hidden = isVisual();
+  $('speak-note').textContent = state.course.speakNote || 'Say it out loud, then check what was heard.';
+  // A new course (or the same one picked again): a fresh round.
+  state.round = newRound();
+  state.extra = false;
+  hideRoundCard();
   renderGrid();
   renderHelp();
 }
@@ -390,6 +516,7 @@ function applySettingsToControls() {
   $('static').value = Math.round(s.staticLevel * 100);
   $('read-dir').value = s.readDir;
   $('timed').checked = !!s.timed;
+  $('round').value = String(roundSize(s.round));
   $('best').textContent = s.best || 0;
   setMode(s.mode, false);
   updateStaticControls();
@@ -415,6 +542,10 @@ function wire() {
   $('static').addEventListener('change', saveSettings);
   $('read-dir').addEventListener('change', (e) => { state.settings.readDir = e.target.value; saveSettings(); newPrompt(); });
   $('timed').addEventListener('change', (e) => { state.settings.timed = e.target.checked; saveSettings(); if (state.started && !state.paused && !state.answered) beginPrompt(); });
+  $('round').addEventListener('change', (e) => { state.settings.round = roundSize(e.target.value); saveSettings(); });
+  $('round-continue').addEventListener('click', () => continueRound());
+  $('round-extra').addEventListener('click', () => continueRound(true));
+  $('round-done').addEventListener('click', doneForNow);
   $('next').addEventListener('click', () => {
     if (state.flow === 'intro' && isVisual()) completeIntro();
     else if (state.answered) newPrompt();
@@ -463,6 +594,8 @@ function onKey(e) {
   if (!action) return;
   e.preventDefault();
   if (action === 'help') showView(state.view === 'help' ? 'drill' : 'help');
+  else if (action === 'round-continue') continueRound();
+  else if (action === 'round-done') doneForNow();
   else if (action === 'start') start();
   else if (action === 'pause') pause();
   else if (action === 'resume') resume();
@@ -491,6 +624,7 @@ function showView(view) {
   $('landing-view').hidden = view !== 'landing';
   $('catalog-view').hidden = view !== 'catalog';
   $('notes-view').hidden = view !== 'notes';
+  $('progress-view').hidden = view !== 'progress';
   $('drill-view').hidden = view !== 'drill';
   $('about-view').hidden = view !== 'about';
   $('help-view').hidden = view !== 'help';
@@ -601,10 +735,106 @@ function introKey(ch) {
 }
 
 function markIntroduced(id) {
+  state.round = noteIntro(state.round, id, state.cards[id]?.box || 0);
   const card = introduce(state.cards[id] || newCard(id), Date.now());
   state.cards[id] = card;
   state.allCards[`${state.course.id}:${id}`] = card;
   persist(state.store.saveCards(state.course.id, [card]));
+}
+
+// ---------------------------------------------------------------- rounds and breaks
+
+const itemIds = () => state.course.items.map((i) => i.id);
+
+function snapshot() {
+  const p = courseProgress(itemIds(), state.cards);
+  return { stage: p.stage, mastered: p.mastered, levels: unlockedLevels(state.course, state.cards).length };
+}
+
+// Before each new prompt: the end of a round shows the break card; a course
+// with everything learned and nothing due shows "All caught up".
+function roundGate() {
+  if (!state.breaks) return false;
+  if (state.started && roundDone(state.round, roundSize(state.settings.round))) { showRoundCard('break'); return true; }
+  if (!state.extra) {
+    const cu = caughtUp(itemIds(), state.cards, Date.now());
+    if (cu.caughtUp) { showRoundCard('caught-up', cu.nextDue); return true; }
+  }
+  return false;
+}
+
+function hideRoundCard() {
+  state.roundCard = null;
+  $('round-card').hidden = true;
+  document.querySelector('#drill-view .drill').hidden = false;
+}
+
+// The card waits as long as it takes and scores nothing.
+function showRoundCard(kind, nextDue = 0) {
+  state.serial += 1;
+  state.roundCard = kind;
+  state.flow = kind;
+  state.answered = false;
+  state.tool?.destroy();
+  state.tool = null;
+  const sum = roundSummary(state.round, state.cards);
+  const title = state.course.title;
+  $('round-title').textContent = kind === 'break' ? 'Time for a break' : 'All caught up';
+  $('round-line').textContent = kind === 'break'
+    ? `Round done: ${sum.answered} question${sum.answered === 1 ? '' : 's'} in ${title}.`
+    : `You have met everything in ${title} and nothing is due. Come back ${comeBackText(nextDue)}.`;
+  const stats = $('round-stats');
+  stats.innerHTML = '';
+  if (sum.answered) {
+    for (const [n, label, key] of [[sum.answered, 'questions answered', 'answered'], [sum.learned, 'new items learned', 'learned'],
+      [sum.firstTry, 'right on the first try', 'first-try'], [sum.up, 'items moved up', 'up'], [sum.down, 'items moved down', 'down']]) {
+      const li = document.createElement('li');
+      li.dataset.stat = key;
+      const b = document.createElement('b');
+      b.textContent = n;
+      const span = document.createElement('span');
+      span.textContent = label;
+      li.append(b, span);
+      stats.append(li);
+    }
+  }
+  stats.hidden = !sum.answered;
+  const prog = makeProgressFor([state.course], state.allCards, state.settings.completed)(state.course.id) || courseProgress(itemIds(), state.cards);
+  $('round-progress').innerHTML = '';
+  $('round-progress').append(progressBar(prog, { label: title }));
+  const notes = $('round-notes');
+  notes.innerHTML = '';
+  for (const n of [...new Set(sum.notes)]) {
+    const li = document.createElement('li');
+    li.textContent = n;
+    notes.append(li);
+  }
+  notes.hidden = !notes.childElementCount;
+  $('round-continue').hidden = kind !== 'break';
+  $('round-extra').hidden = kind !== 'caught-up';
+  document.querySelector('#drill-view .drill').hidden = true;
+  $('round-card').hidden = false;
+  $('round-card').dataset.kind = kind;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  renderGrid();
+}
+
+// Enter on the break card, or "Extra practice anyway" after All caught up.
+function continueRound(extra = false) {
+  if (!state.roundCard) return;
+  if (extra) state.extra = true;
+  state.round = newRound();
+  state.paused = false;
+  hideRoundCard();
+  newPrompt();
+  if (!state.started) start();
+}
+
+// Esc on the round card: back to the course list.
+function doneForNow() {
+  if (!state.roundCard) return;
+  if (location.hash && location.hash !== '#') location.hash = '';
+  else showView('landing');
 }
 
 // Picture-course intro: done when the learner says so.
@@ -785,6 +1015,8 @@ function isListenMode() {
 function newPrompt() {
   stopPlayback();
   clearTimers();
+  if (roundGate()) return;
+  hideRoundCard();
   state.serial += 1;
   state.revealed = false;
   state.introDone = false;
@@ -836,17 +1068,17 @@ function newPrompt() {
   } else if (isListenMode()) {
     text.textContent = 'Listen…';
     $('answer-label').textContent = 'What did you hear?';
-    $('answer').placeholder = 'N123AB or November one two tree alfa bravo';
+    $('answer').placeholder = state.course.placeholders?.listen || 'Type what you heard';
   } else if (mode === 'read') {
     if (state.settings.readDir === 'word') {
       text.textContent = capitalize(state.course.spokenText(p.tokens));
       if (p.tokens.length > 3) text.classList.add('small');
       $('answer-label').textContent = 'Type it in letters and numbers';
-      $('answer').placeholder = 'For example N123AB';
+      $('answer').placeholder = state.course.placeholders?.word || '';
     } else {
       text.textContent = p.text;
       $('answer-label').textContent = 'Type it the way you would say it';
-      $('answer').placeholder = 'For example November one two tree alfa bravo';
+      $('answer').placeholder = state.course.placeholders?.letter || '';
     }
   } else if (mode === 'speak') {
     text.textContent = p.text;
@@ -980,7 +1212,7 @@ function onChoose(opt, btn) {
   finish(result, opt);
 }
 
-// Heard: "flower" -> counted as fower (4)
+// Heard: "<what the recognizer heard>" -> counted as <the course's words> (<characters>)
 function heardText(transcript, result) {
   const shown = `Heard: "${transcript}"`;
   if (!result.tokens.length) return shown;
@@ -1044,6 +1276,8 @@ function finish(result, given, { timedOut = false } = {}) {
   for (const t of result.wrongTokens) misses.set(t, (misses.get(t) || 0) + 1);
   const now = Date.now();
   const updated = [];
+  const before = snapshot();
+  const boxesBefore = Object.fromEntries(p.items.map((id) => [id, state.cards[id]?.box || 0]));
   p.items.forEach((id) => {
     const tok = state.course.itemById(id).token;
     let correct = result.correct;
@@ -1060,6 +1294,11 @@ function finish(result, given, { timedOut = false } = {}) {
   });
   state.streak = result.correct && !learning ? state.streak + 1 : learning ? state.streak : 0;
   if (state.streak > (state.settings.best || 0)) state.settings.best = state.streak;
+  state.round = noteAnswer(state.round, { items: p.items, correct: result.correct, learning, before: boxesBefore });
+  const after = snapshot();
+  if (after.stage === 'mastered' && !state.settings.completed[state.course.id]) state.settings.completed[state.course.id] = now;
+  const notes = milestones(before, after);
+  state.round = noteMilestones(state.round, notes);
   renderStats();
   persist(state.store.saveCards(state.course.id, updated));
   saveSettings();
@@ -1071,6 +1310,8 @@ function finish(result, given, { timedOut = false } = {}) {
   if (isVisual()) visualFeedback(result, ms);
   else if (state.flow === 'quick') quickFeedback(result, ms);
   else fullFeedback(result, given, ms);
+  // A short "nice work" at a milestone (no streaks, no timers).
+  if (notes.length && state.breaks) $('prompt-hint').textContent = notes.join(' ');
 }
 
 function flashCells(ids, cls, ms) {
@@ -1393,7 +1634,7 @@ function renderFeedback(result, given, ms) {
   v.className = 'verdict ' + (result.correct ? 'ok' : 'bad');
   const secs = (ms / 1000).toFixed(1);
   if (result.correct) v.textContent = `Correct, ${secs} s`;
-  else if (result.wordsMissing) v.textContent = 'Spell it out in words this time (for example "bravo", "niner").';
+  else if (result.wordsMissing) v.textContent = state.course.wordsMissingNote || 'Spell it out in words this time.';
   else v.textContent = 'Not quite';
   fb.append(v);
   const said = document.createElement('div');
@@ -1469,7 +1710,7 @@ function renderStats() {
   updateStaticControls();
 }
 
-// Track writes still in flight (the store applies them one at a time).
+// Track writes still pending (the store applies them one at a time).
 function persist(promise) {
   state.pendingSaves += 1;
   return Promise.resolve(promise).catch(() => {}).finally(() => { state.pendingSaves -= 1; });
@@ -1482,11 +1723,11 @@ function saveSettings() {
 }
 
 async function onExport() {
-  const text = exportProgress({ cards: state.allCards, settings: state.settings });
+  const text = exportProgress({ cards: state.allCards, settings: state.settings }, new Date(), pack.storage.format);
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `ground-school-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `${pack.storage.id}-progress-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.append(a);
   a.click();
   a.remove();
@@ -1498,12 +1739,12 @@ async function onImport(e) {
   e.target.value = '';
   if (!file) return;
   try {
-    const data = parseImport(await file.text());
+    const data = parseImport(await file.text(), pack.storage.format);
     state.allCards = { ...state.allCards, ...data.cards };
     const byCourse = {};
     for (const [k, c] of Object.entries(data.cards)) (byCourse[k.split(':')[0]] ||= []).push(c);
     for (const [cid, list] of Object.entries(byCourse)) await state.store.saveCards(cid, list);
-    state.settings = { ...state.settings, ...data.settings };
+    state.settings = { ...state.settings, ...data.settings, completed: { ...(state.settings.completed || {}), ...(data.settings.completed || {}) } };
     applySettingsToControls();
     selectCourse(state.settings.course);
     saveSettings();
@@ -1521,6 +1762,9 @@ async function onReset() {
   state.cards = {};
   state.streak = 0;
   state.settings.best = 0;
+  state.settings.completed = {};
+  state.round = newRound();
+  state.extra = false;
   saveSettings();
   renderGrid();
   newPrompt();
@@ -1528,10 +1772,6 @@ async function onReset() {
 
 // ---------------------------------------------------------------- test hook
 
-window.groundSchool = {
-  version: VERSION,
-  state,
-  player,
-  get prompt() { return state.prompt; },
-  ready: init().then(() => true).catch((err) => { console.error(err); throw err; })
-};
+Object.assign(window.groundSchool, { version: VERSION, state, player, pack, showProgress });
+Object.defineProperty(window.groundSchool, 'prompt', { get() { return state.prompt; } });
+init().then(() => readyDone(true), (err) => { console.error(err); readyFail(err); });

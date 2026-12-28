@@ -53,7 +53,7 @@ export function paletteEntries(palette = {}) {
   return Object.entries(palette).filter(([k, v]) => CSS_VAR.test(k) && CSS_VALUE.test(String(v))).map(([k, v]) => [k, String(v)]);
 }
 
-/** "AvioWeave Ground School": brand name + product, or the title. */
+/** The site name: the title, or brand name + product. */
 export function siteName(pack) {
   return pack.title || [pack.brand?.name, pack.brand?.product].filter(Boolean).join(' ');
 }

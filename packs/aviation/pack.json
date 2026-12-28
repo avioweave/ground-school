@@ -4,6 +4,7 @@
   "title": "AvioWeave Ground School",
   "brand": {
     "name": "AvioWeave",
+    "accent": "Weave",
     "product": "Ground School"
   },
   "tagline": "Free study for student pilots, right in your browser: pick a course and drill it until it sticks.",
@@ -41,5 +42,13 @@
       "what": "Course art",
       "who": "Lewis Moten"
     }
-  ]
+  ],
+  "docs": "https://github.com/lewismoten/avioweave-ground-school/blob/main/docs/BUILD-YOUR-OWN.md",
+  "meta": {
+    "url": "https://lewismoten.github.io/avioweave-ground-school/",
+    "image": "https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg",
+    "imageWidth": 1280,
+    "imageHeight": 640,
+    "imageAlt": "AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards"
+  }
 }

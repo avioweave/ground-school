@@ -100,6 +100,16 @@ Needs ffmpeg with libopus and libmp3lame. Newer PyTorch releases (2.16) removed 
 
 `scripts/listen_check.py` checks each clip's decoded length against the manifest and, with `--whisper small.en`, runs every clip through a speech recognizer to confirm the word can be understood.
 
+## Breaks and progress
+
+Courses end. Practice runs in **rounds** of 20 questions (the **Round** setting: 10, 20, 40 or no limit). At the end of a round a **break card** shows how many questions you answered, how many new items you learned, how many were right on the first try, and how many items moved up or down, with the course's progress bar. **Enter** keeps going; **Esc** is done for now and goes back to the course list. The card waits as long as you like and scores nothing. Once you have met every item and nothing is due, the course says **All caught up** and when to come back (in about 2 hours, tomorrow); **Extra practice anyway** is there if you want it. A short "nice work" note marks firsts: your first mastered item, a new level, a course learned, practiced or mastered. There are no streak reminders and no timers.
+
+Each course shows a stage, worked out from the spaced-repetition boxes: **Not started**, **Learning** (some items met), **Learned** (every item met), **Practiced** (every item in box 3 or higher) and **Mastered** (every item in box 5), with a percentage (the boxes reached out of the boxes possible). Course cards on the landing page and released cards in the catalog show a slim progress bar and the stage; a mastered course gets a checkmark and the date it was completed. **Progress** (`#/progress`, in the header) shows your overall progress, **Next up** (the first course in teaching order you haven't mastered whose earlier courses are practiced), every course, and **paths**: *Student pilot knowledge (private pilot written)* and *Radio & signals*. Courses not released yet show as coming soon and don't count against a path ("1 of 11 released courses mastered").
+
+## Build your own training pack
+
+The engine doesn't know it's teaching aviation: the site title, colors, catalog, courses, art and credits come from a **pack** (`packs/aviation/pack.json`, listed in `packs/index.json`). A tiny complete example pack, one course about primary and secondary paint colors, lives in `templates/starter-pack/`; see it working at `?pack=starter`. [docs/BUILD-YOUR-OWN.md](docs/BUILD-YOUR-OWN.md) explains how to copy it and build your own topic, how courses work, the art rules, the tests, writing courses with a local AI agent, and licensing.
+
 ## Your progress
 
 Progress is saved in this browser using IndexedDB through the anywhere-store library (v0.1.0, MIT, vendored in `vendor/anywhere-store/`). If IndexedDB isn't available, the page falls back to local storage, and if that is blocked too, progress lasts until you close the tab. **Export progress** saves a small JSON file; **Import** loads it in any browser. Nothing is sent anywhere.
@@ -253,7 +263,7 @@ When the engine quits (fly the airplane at best glide, never stretch a glide, ch
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. Its card on the landing page and in the Course catalog comes from its entry in `data/catalog.json` (the `curriculum` section mirrors the table in `docs/CURRICULUM.md`); artwork is `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp` (2:1) with `"art": true` on that entry. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
-The full contract, with the rules every course follows, is in [docs/COURSE-API.md](docs/COURSE-API.md). A small working example that uses every answer mode is in `src/courses/_example/`; open the page with `?dev` in the address to try it.
+The full contract, with the rules every course follows, is in [docs/COURSE-API.md](docs/COURSE-API.md); to start a whole new topic, see [docs/BUILD-YOUR-OWN.md](docs/BUILD-YOUR-OWN.md). A small working example that uses every answer mode is in `src/courses/_example/`; open the page with `?dev` in the address to try it.
 
 The phonetic course is the audio course: any new spoken words need clips. Add them to `scripts/voice-tokens.json` and run the render script.
 

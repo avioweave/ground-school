@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<!-- pack-meta:start (written from the default pack by node scripts/pack-meta.mjs; do not edit by hand) -->
 <title>AvioWeave Ground School</title>
 <meta name="description" content="Free, interactive study for student pilots in your browser: the radio alphabet by ear, the six flight instruments, and more courses on the way.">
 <meta property="og:type" content="website">
@@ -19,15 +20,16 @@
 <meta name="twitter:title" content="AvioWeave Ground School">
 <meta name="twitter:description" content="Free, interactive study for student pilots in your browser: the radio alphabet by ear, the six flight instruments, and more courses on the way.">
 <meta name="twitter:image" content="https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg">
+<!-- pack-meta:end -->
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="landing">
 <main id="landing-view" class="landing-view" aria-labelledby="landing-title">
   <div class="landing-head">
-    <h1 id="landing-title">Avio<span>Weave</span> Ground School</h1>
-    <p class="landing-intro">Free study for student pilots, right in your browser: pick a course and drill it until it sticks.</p>
-    <p class="landing-catalog"><a href="#/catalog">Course catalog</a></p>
+    <h1 id="landing-title" class="brand-title"></h1>
+    <p class="landing-intro" id="landing-intro"></p>
+    <p class="landing-catalog"><a href="#/catalog">Course catalog</a> · <a href="#/progress" id="landing-progress-link">Your progress</a></p>
   </div>
   <div class="home-groups" id="course-cards"></div>
   <section class="considering" id="considering" aria-labelledby="considering-title">
@@ -39,10 +41,12 @@
 </main>
 <main id="catalog-view" class="landing-view catalog-view" aria-labelledby="catalog-title" hidden></main>
 <main id="notes-view" class="landing-view notes-view" aria-labelledby="notes-title" hidden></main>
+<main id="progress-view" class="landing-view progress-view" aria-labelledby="progress-title" hidden></main>
 
 <header class="top">
-  <h1><a href="#" id="home-link" class="home-link" title="All courses">AvioWeave <span>Ground School</span></a></h1>
+  <h1><a href="#" id="home-link" class="home-link brand-link" title="All courses"></a></h1>
   <a href="#" id="courses-link" class="courses-link">← Courses</a>
+  <a href="#/progress" id="progress-link" class="courses-link">Progress</a>
   <select id="course" aria-label="Course"></select>
   <nav class="modes audio-only" role="radiogroup" aria-label="Answer mode" id="modes">
     <button type="button" role="radio" data-mode="listen-type" aria-checked="true">Listen &amp; type</button>
@@ -66,7 +70,7 @@
       <option value="fast">Fast</option>
     </select>
   </label>
-  <label class="field static-field audio-only" title="Radio static">Static
+  <label class="field static-field audio-only" title="Static noise on the audio">Static
     <select id="static-mode">
       <option value="auto">Auto</option>
       <option value="manual">Set</option>
@@ -79,6 +83,9 @@
       <option value="word">Word → letter</option>
       <option value="letter">Letter → word</option>
     </select>
+  </label>
+  <label class="field" title="Questions per round before a break">Round
+    <select id="round"></select>
   </label>
   <label class="field check-field" title="Show the answer after 6 seconds and move on 4 seconds later"><input type="checkbox" id="timed"> Timed</label>
   <button type="button" id="help-toggle" class="quiet about-btn" aria-expanded="false" title="Cheat sheet (?)">Help ?</button>
@@ -106,7 +113,7 @@
       <div id="type-area">
         <label for="answer" id="answer-label">What did you hear?</label>
         <div class="answer-row">
-          <input id="answer" type="text" spellcheck="false" autocapitalize="characters" placeholder="N123AB or November one two tree alfa bravo">
+          <input id="answer" type="text" spellcheck="false" autocapitalize="characters" placeholder="">
           <button type="submit" id="submit" class="primary">Check</button>
         </div>
       </div>
@@ -122,7 +129,7 @@
           <button type="button" id="listen-btn" class="primary">Say it</button>
           <span id="heard" class="heard" aria-live="polite"></span>
         </div>
-        <p class="note">Say the radio word (fower) or the plain word (four); either counts.</p>
+        <p class="note" id="speak-note"></p>
         <p class="note">Some browsers send your voice to an online service to turn it into text. Nothing is saved by this page.</p>
       </div>
       <p id="speak-unsupported" class="note warn" hidden>The Speak mode is hidden because this browser has no speech recognition. Most recent browsers built on Chromium or WebKit have it.</p>
@@ -133,6 +140,20 @@
       <button type="button" id="next" class="next" hidden>Next now →</button>
     </div>
     <div class="keys" id="keys-line">Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers</div>
+  </section>
+
+  <section id="round-card" class="card round-card" aria-labelledby="round-title" hidden>
+    <h2 id="round-title">Time for a break</h2>
+    <p class="round-line" id="round-line"></p>
+    <ul class="round-stats" id="round-stats"></ul>
+    <div class="round-progress" id="round-progress"></div>
+    <ul class="round-notes" id="round-notes"></ul>
+    <div class="round-actions">
+      <button type="button" id="round-continue" class="primary">Keep going <kbd>Enter</kbd></button>
+      <button type="button" id="round-extra" class="primary" hidden>Extra practice anyway</button>
+      <button type="button" id="round-done" class="quiet">Done for now <kbd>Esc</kbd></button>
+    </div>
+    <p class="round-foot note" id="round-foot">This card waits as long as you like. Nothing here is scored.</p>
   </section>
 
   <aside class="side card" aria-label="Progress">
@@ -171,30 +192,31 @@
     <div class="about-cols">
       <div>
         <h3>The drill</h3>
-        <p>Press Start once. You hear a letter or number: press its key and the next one plays right away. A wrong key shows the answer (<b>Fower = 4</b>). There is no clock: a question waits, and ? shows the answer. Each new item is practiced first on an intro card. Longer calls (<b>N123AB</b>) are typed and checked with Enter. Esc pauses; Help opens the cheat sheet.</p>
-        <p>Pilots and controllers say <b>tree</b>, <b>fower</b>, <b>fife</b> and <b>niner</b> so numbers survive a noisy radio. Letters are written ALFA and JULIETT so every speaker says them the same way.</p>
+        <p>Press Start once. Each question waits for your answer: press its key, pick an option or type it. There is no clock, and nothing counts until you press a key; ? shows the answer. Each new item is taught on an intro card before it is ever asked. Esc pauses; Help opens the cheat sheet.</p>
+        <div id="pack-about"></div>
       </div>
       <div>
         <h3>Spaced repetition</h3>
-        <p>You start with A to E and 0 to 3; new ones join as those are learned. Every item has a box, 1 to 5: a quick right answer moves it up, a slow one keeps it, a miss sends it to box 1. Higher boxes come back less often, so time goes to what you still miss. Answering from memory is what makes it stick.</p>
-        <h3>Voices</h3>
-        <p>The voices are recorded ahead of time with Kokoro-82M, an open speech model (Apache-2.0), using its stock voices. No real person's voice is copied. You can also use your browser's own voices.</p>
+        <p>You start with a few items; new ones join as those are learned. Every item has a box, 1 to 5: a quick right answer moves it up, a slow one keeps it, a miss sends it to box 1. Higher boxes come back less often, so time goes to what you still miss.</p>
+        <h3>Rounds and breaks</h3>
+        <p>Practice runs in rounds (20 questions unless you change Round). A break card shows what you did; Enter keeps going, Esc is done for now. When everything is learned and nothing is due, the course says so and tells you when to come back.</p>
         <h3>Your progress</h3>
-        <p>Progress stays in this browser. Use Export to keep a copy or move it to another browser.</p>
+        <p>Each course goes Not started, Learning, Learned (every item met), Practiced (all in box 3 or higher), Mastered (all in box 5). See them all under Progress. Progress stays in this browser; use Export to keep a copy or move it.</p>
       </div>
       <div>
-        <h3>Getting harder</h3>
-        <p>As your mastery grows, the voices speed up, calls get longer and the radio gets noisier.</p>
         <h3>Sources</h3>
         <ul id="sources"></ul>
-        <p class="note">Coming later (not built yet): <span id="future"></span>.</p>
+        <h3>Credits</h3>
+        <ul id="credits"></ul>
+        <p class="note" id="future-note">Coming later (not built yet): <span id="future"></span>.</p>
+        <p class="note"><a id="build-own-link" href="docs/BUILD-YOUR-OWN.md">Build your own training pack</a> with this engine (MIT).</p>
       </div>
     </div>
   </article>
 </main>
 
 <footer class="foot">
-  <span>AvioWeave Ground School <span id="version"></span> · MIT</span>
+  <span><span id="site-name"></span> <span id="version"></span> · MIT</span>
   <span>A study aid, not an official training source.</span>
 </footer>
 

@@ -11,7 +11,8 @@
   {
    "id": "curriculum",
    "title": "Student pilot courses",
-   "line": "The core courses in teaching order. Released ones open; the rest are on the way."
+   "line": "The core courses in teaching order. Released ones open; the rest are on the way.",
+   "plannedLine": "Next on the student pilot course list."
   },
   {
    "id": "private-pilot",
@@ -185,6 +186,60 @@
    "art": "group-saucer",
    "line": "Made-up fun. Nothing here is real flying.",
    "fiction": true
+  }
+ ],
+ "text": {
+  "catalogIntro": "Every course idea for Ground School, {count} in {groups} groups: the ones you can open today, the ones being built, and the ones we are thinking about. Each course has a notes page.",
+  "bonusBanner": "Made-up fun. Everything here is a joke, not flying advice: no saucers were harmed, and none exist.",
+  "bonusNotes": "Bonus: made-up fun. None of this is real, and none of it is flying advice.",
+  "factKey": "“To be verified when built” marks a real-world fact nobody has checked yet. “Checked” names the current FAA source it was checked against.",
+  "noSources": "Hands-on guides; no FAA document applies.",
+  "consideringFiction": "Made-up fun: jokes, not flying advice."
+ },
+ "paths": [
+  {
+   "id": "student-pilot",
+   "title": "Student pilot knowledge (private pilot written)",
+   "line": "Everything a student pilot studies for the private pilot knowledge test, in teaching order.",
+   "courses": [
+    "phonetic",
+    "instruments",
+    "parts",
+    "airport",
+    "plotter",
+    "e6b",
+    "vor",
+    "airspace",
+    "aero",
+    "weight",
+    "performance",
+    "navlog",
+    "weather",
+    "radio",
+    "lightgun",
+    "vfr",
+    "aeromed",
+    "adm",
+    "night",
+    "emergencies",
+    "practice"
+   ]
+  },
+  {
+   "id": "radio-signals",
+   "title": "Radio & signals",
+   "line": "Talking on the radio and every other way pilots and the ground signal each other.",
+   "courses": [
+    "phonetic",
+    "radio",
+    "lightgun",
+    "squawk",
+    "wind-indicators",
+    "mic-clicks",
+    "morse",
+    "marshaling",
+    "distress"
+   ]
   }
  ],
  "courses": [
@@ -401,7 +456,10 @@
     "Aeronautical Information Manual (AIM)"
    ],
    "group": "navigation",
-   "art": true
+   "art": true,
+   "requires": [
+    "instruments"
+   ]
   },
   {
    "id": "airspace",
@@ -428,7 +486,10 @@
     "14 CFR Part 91"
    ],
    "group": "navigation",
-   "art": true
+   "art": true,
+   "requires": [
+    "plotter"
+   ]
   },
   {
    "id": "aero",
@@ -510,7 +571,10 @@
     "Aviation Weather Handbook (FAA-H-8083-28)"
    ],
    "group": "how-planes-fly",
-   "art": true
+   "art": true,
+   "requires": [
+    "aero"
+   ]
   },
   {
    "id": "navlog",
@@ -537,7 +601,11 @@
     "Aeronautical Chart Users' Guide"
    ],
    "group": "navigation",
-   "art": true
+   "art": true,
+   "requires": [
+    "plotter",
+    "e6b"
+   ]
   },
   {
    "id": "weather",
@@ -588,7 +656,10 @@
     "Aeronautical Information Manual (AIM)"
    ],
    "group": "radio",
-   "art": true
+   "art": true,
+   "requires": [
+    "phonetic"
+   ]
   },
   {
    "id": "lightgun",

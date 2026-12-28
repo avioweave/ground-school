@@ -136,3 +136,53 @@ test('starter pack facts: the three secondary colors and their primary pairs', (
   assert.deepEqual(by('green').mix.slice().sort(), ['blue', 'yellow']);
   assert.deepEqual(by('purple').mix.slice().sort(), ['blue', 'red']);
 });
+
+// ---- the engine knows no topic -------------------------------------------
+// Engine files: the page, the landing page, the catalog, the Progress view,
+// sessions, packs, storage, keys and the scheduler. Topic words live in packs.
+// (src/scorer.js and src/drill.js still carry the spoken radio-call formats
+// the phonetic and radio courses import; moving them into those courses waits
+// until the in-flight course branches have landed.)
+const ENGINE = ['src/app.js', 'src/catalog-view.js', 'src/catalog-data.js', 'src/progress-view.js', 'src/progress.js',
+  'src/session.js', 'src/pack.js', 'src/storage.js', 'src/keys.js', 'src/scheduler.js', 'style.css', 'index.html'];
+const PACK_WORDS = /\b(pilots?|flight|flying|FAA|aviation|avio ?weave|ground school|airplanes?|aircraft|cockpit|niner|fower|airport|runway)\b/i;
+
+test('no engine file contains pack-specific words (index.html outside its generated meta block)', () => {
+  for (const f of ENGINE) {
+    let src = readFileSync(new URL(f, ROOT), 'utf8');
+    if (f === 'index.html') src = src.replace(/<!-- pack-meta:start[\s\S]*?<!-- pack-meta:end -->/, '');
+    const lines = src.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => PACK_WORDS.test(l));
+    assert.deepEqual(lines.map(([n, l]) => `${f}:${n}: ${l.trim().slice(0, 100)}`), [], f);
+  }
+});
+
+test('engine files never import a pack\'s courses, catalog or art directly', () => {
+  for (const f of ENGINE.filter((x) => x.endsWith('.js'))) {
+    const src = readFileSync(new URL(f, ROOT), 'utf8');
+    assert.doesNotMatch(src, /from ['"]\.\/courses\/|from ['"]\.\/index\.js['"]|data\/catalog\.json|assets\/courses/, f);
+  }
+});
+
+test('engine modules import and work with only the starter pack loaded', async () => {
+  const data = await import('../src/catalog-data.js');
+  data.setCatalog(starterCatalog, { art: 'templates/starter-pack/art/' });
+  const cards = data.catalog(STARTER);
+  assert.deepEqual(cards.map((c) => [c.id, c.released]), [['colors', true], ['tints', false]]);
+  assert.equal(cards[0].art.src, 'templates/starter-pack/art/640/colors.webp');
+  assert.equal(data.PATHS.length, 1);
+  assert.deepEqual(data.requiresOf('tints'), ['colors']);
+  assert.match(data.text('catalogIntro', { count: 2, groups: 1 }), /2 in 1 groups/);
+  for (const m of ['../src/catalog-view.js', '../src/progress-view.js', '../src/session.js', '../src/progress.js', '../src/keys.js', '../src/scheduler.js', '../src/storage.js', '../src/pack.js']) {
+    const mod = await import(m);
+    assert.ok(Object.keys(mod).length, m);
+  }
+  const { progressRoute } = await import('../src/progress-view.js');
+  assert.ok(progressRoute('#/progress'));
+  assert.ok(!progressRoute('#progress'));
+});
+
+test('index.html meta block is written from the default pack (node scripts/pack-meta.mjs)', async () => {
+  const { render, defaultPack } = await import('../scripts/pack-meta.mjs');
+  const html = readFileSync(new URL('index.html', ROOT), 'utf8');
+  assert.equal(render(html, defaultPack()), html);
+});

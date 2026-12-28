@@ -83,7 +83,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   const planned = cards.filter((c) => c.tag !== 'a');
   check(`released cards are the registered courses (${released.length})`,
     released.map((c) => c.id).sort().join() === COURSES.map((c) => c.id).sort().join());
-  check('released cards are links with an href, title, progress line', released.every((c) => c.href === '#' + c.id && c.title && c.disabled === null && /to learn|mastered/.test(c.status)));
+  check('released cards are links with an href, title, progress line', released.every((c) => c.href === '#' + c.id && c.title && c.disabled === null && /(Not started|Learning|Learned|Practiced|Mastered) \d+%/.test(c.status)), released.map((c) => c.status).join(' | '));
   check(`planned cards: aria-disabled, no href, not focusable, "Coming soon" (${planned.length})`,
     planned.length > 0 && planned.every((c) => c.disabled === 'true' && c.href === null && c.tab < 0 && /coming soon/i.test(c.status)));
   check('art or a placeholder on every card, as the curriculum says',
@@ -204,7 +204,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   await page.click('#courses-link');
   await page.waitForFunction(() => window.groundSchool.state.view === 'landing');
   const status = await page.textContent(`.course-card[data-course="${released[0].id}"] .cc-status`);
-  check('mastered count shows on the card', /^1 of \d+ mastered$/.test(status.trim()), status);
+  check('the card shows its progress: stage and percent', /^Learning \d+%$/.test(status.trim()) && !/^Learning 0%$/.test(status.trim()), status);
 
   // ---- a direct course link skips the landing page
   const p2 = await ctx.newPage();
