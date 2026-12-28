@@ -8,7 +8,7 @@
 // and 1440x760 with the Courses link in the header; drill keys do nothing on the
 // landing page; the mastered count shows. The landing page itself may scroll.
 import { readdirSync } from 'node:fs';
-import { CURRICULUM, FUTURE_IDEAS, catalog } from '../src/courses/curriculum.js';
+import { CURRICULUM, FUTURE_IDEAS, GROUPS, catalog } from '../src/courses/curriculum.js';
 import { COURSES } from '../src/courses/index.js';
 import { suite, standalone, appReady } from './lib/harness.mjs';
 
@@ -78,10 +78,10 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     JSON.stringify(imgs.find((i) => !(Math.abs(i.ratio - 2) < 0.02)) || ''));
   check('planned art is gray (grayscale filter)', imgs.filter((i) => i.planned).every((i) => /grayscale/.test(i.filter)));
   check(`one loaded image per card with art (${imgs.length} of ${cards.length} cards)`, imgs.length === expected.filter((c) => c.art).length);
-  const known = new Set([...CURRICULUM, ...FUTURE_IDEAS].map((r) => r.id));
+  const known = new Set([...CURRICULUM, ...FUTURE_IDEAS].map((r) => r.id).concat(GROUPS.map((g) => 'group-' + g.slug)));
   const files = ['640', '1280'].flatMap((d) => readdirSync(new URL(`../assets/courses/${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
   const stray = files.filter((f) => !known.has(f.split('/')[1].replace(/\.webp$/, '')));
-  check(`every image file belongs to a known course id (${files.length} files)`, files.length > 0 && !stray.length, stray.join());
+  check(`every image file belongs to a known course id or group cover (${files.length} files)`, files.length > 0 && !stray.length, stray.join());
   check('future ideas have no card', !cards.some((c) => FUTURE_IDEAS.some((f) => f.id === c.id)));
   const ph = await page.$$eval('.cc-placeholder', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }));
   check('placeholders are 2:1', ph.every((r) => Math.abs(r - 2) < 0.02), ph.join());
