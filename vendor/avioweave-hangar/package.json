@@ -1,0 +1,52 @@
+{
+  "name": "@lewismoten/avioweave-hangar",
+  "version": "0.8.1",
+  "description": "AvioWeave Hangar: AvioWeave's own 3D vehicle models for three.js: Needle (low-wing trainer), Whorl (light helicopter), Bobbin (paraglider), Tatting (weight-shift trike and hang glider), Skein (hot-air balloon) and Darner (blimp with a walkable gondola), each in five stages of detail on one shared paint system, plus a small shared walk system. Part of the AvioWeave family.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser-demo.mjs",
+    "test:browser:models": "node test/browser-models.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.160.0"
+  },
+  "keywords": [
+    "avioweave",
+    "three",
+    "threejs",
+    "3d-model",
+    "airplane",
+    "helicopter",
+    "paraglider",
+    "balloon",
+    "blimp",
+    "airship",
+    "first-person",
+    "level-of-detail",
+    "flight-simulator"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lewismoten/avioweave-hangar.git"
+  },
+  "homepage": "https://lewismoten.github.io/avioweave-hangar/",
+  "bugs": {
+    "url": "https://github.com/lewismoten/avioweave-hangar/issues"
+  },
+  "devDependencies": {
+    "three": "^0.170.0"
+  }
+}

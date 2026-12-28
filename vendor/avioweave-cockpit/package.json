@@ -1,6 +1,6 @@
 {
   "name": "@lewismoten/avioweave-cockpit",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "AvioWeave Cockpit. Part of the AvioWeave family of browser-based flight simulator peripherals.",
   "type": "module",
   "main": "src/index.js",
@@ -41,6 +41,8 @@
     "./presets": "./src/presets.js",
     "./nav": "./src/nav.js",
     "./dial": "./src/draw/dial.js",
+    "./three/yoke": "./src/three/yoke.js",
+    "./three/yoke-state": "./src/three/yoke-state.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -61,7 +63,10 @@
     "canvas",
     "glass-cockpit",
     "autopilot",
-    "moving-map"
+    "moving-map",
+    "three.js",
+    "yoke",
+    "control-wheel"
   ],
   "author": "Lewis Moten",
   "license": "MIT",

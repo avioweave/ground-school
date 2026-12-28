@@ -2,9 +2,12 @@
 // trainer, the control surfaces, the three axes, and what the pilot's
 // controls (control wheel, rudder pedals, throttle, mixture, carburetor heat,
 // trim) do. Plain-language summaries of the FAA handbooks (PHAK chapters 3,
-// 6 and 7; Airplane Flying Handbook chapters 2 and 3). Own words and drawings.
+// 6 and 7; Airplane Flying Handbook chapters 2 and 3). Own words. Every airplane picture is the AvioWeave Hangar's
+// Needle trainer rendered live in 3D (src/lib/plane3d.js): a low-wing trainer with retractable tricycle gear and a
+// sliding canopy. Captions must be true of Needle (test/parts.test.mjs checks NEEDLE_FACTS and banned phrases).
 
-import { sceneHtml, PART_VIEW } from './draw.js';
+import { mountPlane, planeThumb } from '../../lib/plane3d.js';
+import { NOT_ON_NEEDLE } from '../../lib/plane3d-parts.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -40,7 +43,7 @@ export const ITEMS = [
     'The fuselage is the central body of the airplane. It carries the crew, passengers and cargo, and the wings and tail are attached to it.', 'Fuselage',
     { name: 'Fuselage', job: 'Carries the people and cargo; the wings and tail attach to it' }),
   I('wing', 'WING', 'Wing', 'parts', 'The wings: the main lifting surfaces',
-    'The wings are airfoils attached to each side of the fuselage. They are the main lifting surfaces that hold the airplane up in flight. The wing may be mounted on top of the fuselage (high wing, as drawn here), in the middle, or low.', 'Wing',
+    'The wings are airfoils attached to each side of the fuselage. They are the main lifting surfaces that hold the airplane up in flight. The wing may be mounted on top of the fuselage (high wing), in the middle (mid wing), or below it (low wing, like this trainer). Many high-wing trainers brace each wing with a strut; this low wing needs none.', 'Wing',
     { name: 'Wing', job: 'The main lifting surface that holds the airplane up' }),
   I('empennage', 'TAIL', 'Empennage', 'parts', 'The empennage: the whole tail group',
     'The empennage is the entire tail group: the fixed vertical and horizontal stabilizers, and the movable rudder, elevator and trim tabs.', 'Empennage (tail group)',
@@ -52,7 +55,7 @@ export const ITEMS = [
     'The vertical stabilizer, or fin, is the fixed upright part of the tail. It keeps the tail trailing behind the nose, and the rudder is hinged to its back edge.', 'Vertical stabilizer',
     { name: 'Vertical stabilizer', job: 'Fixed upright fin that keeps the tail behind the nose; the rudder hinges on it' }),
   I('gear', 'GEAR', 'Landing gear', 'parts', 'The landing gear',
-    'The landing gear holds the airplane up when parked, taxiing, taking off and landing. Many trainers have tricycle gear: two main wheels and a nosewheel. Gear with the third wheel at the tail is called conventional (tailwheel) gear.', 'Landing gear',
+    'The landing gear holds the airplane up when parked, taxiing, taking off and landing. Many trainers have tricycle gear: two main wheels and a nosewheel. Gear with the third wheel at the tail is called conventional (tailwheel) gear. This trainer has retractable tricycle gear that folds up in flight; many trainers have fixed gear that stays down.', 'Landing gear',
     { name: 'Landing gear', job: 'Supports the airplane when parked, taxiing, taking off and landing' }),
   I('powerplant', 'ENG', 'Powerplant', 'parts', 'The powerplant: engine and propeller',
     'The powerplant is the engine and the propeller. The engine turns the propeller, which makes thrust; the engine also makes electrical power. A cowling covers the engine to smooth the airflow and help cool it.', 'Powerplant (engine and propeller)',
@@ -76,45 +79,45 @@ export const ITEMS = [
   // the three axes (PHAK figure 6-4)
   I('roll', 'ROLL', 'Roll', 'axes', 'Roll: around the longitudinal axis',
     'Roll is the wings tipping up and down, around the longitudinal axis, a line from the nose to the tail. The ailerons control roll.', 'Roll · longitudinal axis · ailerons',
-    { surface: 'aileron', scene: { view: 'rear', arrow: 'roll', axisDot: true, bank: 18 } }),
+    { surface: 'aileron', axis: 'longitudinal' }),
   I('pitch', 'PTCH', 'Pitch', 'axes', 'Pitch: around the lateral axis',
     'Pitch is the nose moving up and down, around the lateral axis, a line from wingtip to wingtip. The elevator controls pitch.', 'Pitch · lateral axis · elevator',
-    { surface: 'elevator', scene: { view: 'side', arrow: 'pitch', axisDot: true, pitch: 14 } }),
+    { surface: 'elevator', axis: 'lateral' }),
   I('yaw', 'YAW', 'Yaw', 'axes', 'Yaw: around the vertical axis',
     'Yaw is the nose moving left and right, around the vertical axis, a line straight down through the airplane. The rudder controls yaw.', 'Yaw · vertical axis · rudder',
-    { surface: 'rudder', scene: { view: 'top', arrow: 'yaw', axisDot: true, yaw: -12 } }),
+    { surface: 'rudder', axis: 'vertical' }),
   // the pilot's hands and feet (PHAK ch. 6, AFH ch. 3)
   I('wheel-pitch', 'NOSE', 'Control wheel: back and forward', 'hands', 'Pull back: nose up. Push: nose down',
     'Pulling the control wheel back (toward you) raises the trailing edge of the elevator; the tail goes down and the nose comes up. Pushing it forward does the opposite: nose down.', 'Back = nose up; forward = nose down',
-    { scene: { view: 'wheel', push: 'back' } }),
+    { scene: P({ view: 'left-close', hl: ['elevator'], yoke: 'pitch', caption: true, alt: 'The control wheel pulled back and pushed forward, and the airplane from the left side with its elevator following' }) }),
   I('wheel-roll', 'BANK', 'Control wheel: turning it', 'hands', 'Turn the wheel the way you want to bank',
     'Turning the control wheel right raises the right aileron and lowers the left one: the right wing goes down and the airplane rolls right. Turning it left does the opposite.', 'Wheel right = right aileron up, roll right',
-    { scene: { view: 'rear', ailerons: 'right-up', bank: 14 } }),
+    { scene: P({ view: 'wing-rear', hl: ['aileron'], yoke: 'roll', caption: true, alt: 'The control wheel turned left and right, and the airplane from behind with its ailerons following' }) }),
   I('pedals', 'PED', 'Rudder pedals', 'hands', 'Push a pedal: the nose yaws that way',
     'Pushing the left rudder pedal moves the rudder to the left and yaws the nose to the left. Pushing the right pedal yaws the nose right.', 'Left pedal = rudder left = nose left',
-    { scene: { view: 'pedals', pushed: 'left' } }),
+    { scene: P({ view: 'tail-above', hl: ['rudder'], loop: { surface: 'rudder', amp: 0.9, period: 2.8 }, alt: 'The tail from behind and above, the rudder swinging left and right' }) }),
   I('turn', 'TURN', 'What turns the airplane', 'hands', 'Bank to turn',
     'In flight the airplane turns because it is banked: the wings tilt and part of their lift pulls the airplane sideways. You bank with the ailerons. The rudder does not turn the airplane; it keeps the turn coordinated.', 'Bank with the ailerons; the tilted lift turns it',
-    { scene: { view: 'rear', bank: 20 } }),
+    { scene: P({ view: 'rear', flight: true, attitude: { bank: 20 }, alt: 'The airplane in flight seen from behind, banked to the right' }) }),
   I('adverse', 'ADV', 'Adverse yaw', 'hands', 'Adverse yaw: rudder with aileron',
     'When you roll with the ailerons, the rising wing has more drag, so the nose first swings away from the turn. This is adverse yaw. Add rudder in the direction of the turn to keep the nose pointed where you are going.', 'Nose swings away from the turn; add rudder toward the turn',
-    { scene: { view: 'rear', ailerons: 'left-up', bank: -14 } }),
+    { scene: P({ view: 'rear', flight: true, attitude: { bank: -14 }, pose: { controls: { aileron: -0.7 } }, hl: ['aileron'], alt: 'The airplane in flight seen from behind, rolling left with the ailerons' }) }),
   // engine, trim and taxi controls (PHAK ch. 6 and 7, AFH ch. 2)
   I('throttle', 'THR', 'Throttle', 'panel', 'The throttle sets power',
     'The throttle controls how much fuel and air go into the engine, and so the engine power. With a fixed-pitch propeller you see the result on the tachometer (rpm).', 'Engine power (fuel and air into the engine)',
-    { scene: { view: 'knobs', hl: 'throttle' } }),
+    { scene: null, note: NOT_ON_NEEDLE.throttle }),
   I('mixture', 'MIX', 'Mixture', 'panel', 'The mixture sets fuel to air',
     'The mixture control sets the ratio of fuel to air. As you climb, the air thins and the mixture gets too rich, so you lean it (less fuel). Follow the airplane\'s handbook for how to lean.', 'The fuel-to-air ratio; lean it as you climb',
-    { scene: { view: 'knobs', hl: 'mixture' } }),
+    { scene: null, note: NOT_ON_NEEDLE.throttle }),
   I('carb', 'HEAT', 'Carburetor heat', 'panel', 'Carburetor heat stops ice',
     'Carburetor heat warms the air before it reaches the carburetor, to keep ice from forming there (it can also melt a little ice already formed). If ice is possible and you are about to close the throttle, turn the heat on first.', 'Warms the intake air to stop carburetor ice',
-    { scene: { view: 'knobs', hl: 'carb' } }),
+    { scene: null, note: NOT_ON_NEEDLE.throttle }),
   I('trim', 'TRIM', 'Elevator trim', 'panel', 'Trim: set it and relax',
     'Set the attitude and power first, then trim until you no longer hold pressure. If you keep pulling back, you need nose-up trim. Nose-up trim moves the elevator trim tab down: the tab moves opposite to the elevator.', 'Holding back pressure? Trim nose-up',
-    { scene: { view: 'trim', set: 'up' } }),
+    { scene: P({ view: 'tail', hl: ['trimtab'], loop: { surface: 'trim', amp: 1, period: 3.2 }, alt: 'The tail up close, the elevator trim tab moving' }) }),
   I('steer', 'TAXI', 'Steering on the ground', 'panel', 'Steer with your feet on the ground',
     'On the ground you steer most trainers with the rudder pedals, which turn the nosewheel; the toe brakes tighten a turn and slow you. The control wheel is not for steering: at taxi speed the ailerons and elevator do little for direction.', 'Rudder pedals (and brakes), not the control wheel',
-    { scene: { view: 'pedals' } })
+    { scene: P({ view: 'gear', hl: ['nosewheel'], loop: { surface: 'rudder', amp: 1, period: 3 }, alt: 'The nosewheel turning with the rudder' }) })
 ];
 // One short sentence shown after a miss (intro texts are longer than a miss screen allows at 1280x700).
 export const MISS = {
@@ -145,6 +148,8 @@ export const MISS = {
   steer: "Steer on the ground with the rudder pedals (nosewheel) and brakes, not the control wheel."
 };
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
+// A 3D scene (src/lib/plane3d.js spec) wrapped for the page: { plane: spec }.
+function P(spec) { return { plane: spec }; }
 const PART_IDS = ITEMS.filter((i) => i.group === 'parts').map((i) => i.id);
 const SURFACE_IDS = ITEMS.filter((i) => i.group === 'surfaces').map((i) => i.id);
 // Highlighting a group also lights its pieces, so those may not be wrong options.
@@ -178,56 +183,82 @@ function wheelKeys(item, { q, want, scene, detail }) {
   };
 }
 
+// Which camera shows each part best, and which parts move (they loop in intros and "what does it do" questions).
+export const PART_VIEW = {
+  fuselage: 'q-front', wing: 'q-front', empennage: 'q-rear', hstab: 'q-rear', vstab: 'q-rear', gear: 'gear', powerplant: 'nose',
+  aileron: 'wing-rear', elevator: 'tail', rudder: 'tail', flaps: 'wing-rear', trimtab: 'tail'
+};
+const MOVES = { aileron: { surface: 'aileron' }, elevator: { surface: 'elevator' }, rudder: { surface: 'rudder' }, flaps: { surface: 'flaps', amp: 1, period: 3.4 }, trimtab: { surface: 'trim', amp: 1, period: 3.2 } };
+const VIEW_ALT = { 'q-front': 'from the front left', 'q-rear': 'from behind on the left', gear: 'from low in front', nose: 'up close at the nose', 'wing-rear': 'from behind and above', tail: 'up close at the tail', 'tail-rear': 'from behind the tail', left: 'from the left side', rear: 'from behind', top: 'from above' };
+/** The 3D scene for a part: its best view, the part highlighted; `move` = its surface moves back and forth. No label. */
+export function partScene(id, { move = false, view = PART_VIEW[id] } = {}) {
+  const spec = { view, hl: [id], alt: `The airplane ${VIEW_ALT[view] || ''}, one part highlighted`.replace('  ', ' ') };
+  if (move && MOVES[id]) spec.loop = { amp: 0.9, period: 2.8, ...MOVES[id] };
+  return P(spec);
+}
+const AXIS_VIEW = { longitudinal: 'q-rear', lateral: 'left', vertical: 'top' };
+/** The axis line through the CG, the airplane rocking about it (still frame with reduced motion). */
+export function axisScene(axis) {
+  return P({ view: AXIS_VIEW[axis], flight: true, axis, swing: { deg: axis === 'vertical' ? 12 : 15, period: 3.2 }, alt: 'The airplane in flight rocking about a line through its center of gravity, with a curved arrow' });
+}
+/** The cockpit library's 3D control wheel alone (yokeOnly), easing from center to `to` and back. No caption. */
+const wheelScene = (to) => P({ view: 'cockpit', yoke: to, yokeOnly: true, alt: 'The control wheel, seen from the pilot\'s seat, moving' });
+const neutral = (view, extra = {}) => P({ view, flight: true, alt: `The airplane in flight ${VIEW_ALT[view] || ''}`, ...extra });
+
 function partPrompt(item, rng) {
-  const view = PART_VIEW[item.id];
-  const scene = { view, hl: [item.id] };
   const pool = item.group === 'parts' ? PART_IDS : SURFACE_IDS;
   const others = shuffle(rng, pool.filter((id) => id !== item.id && !(OVERLAP[item.id] || []).includes(id)));
   if (rng() < 0.5) {
     return choose(item, { q: item.group === 'parts' ? 'What is the highlighted part called?' : 'What is the highlighted control surface called?',
-      right: item.name, wrong: others.map((id) => BY_ID.get(id).name), scene }, rng);
+      right: item.name, wrong: others.map((id) => BY_ID.get(id).name), scene: partScene(item.id) }, rng);
   }
-  return choose(item, { q: item.group === 'parts' ? 'What is the highlighted part for?' : 'What does the highlighted surface do?',
-    right: item.job, wrong: others.map((id) => BY_ID.get(id).job), scene }, rng);
+  // "What does it do?": a control surface moves, so the motion is part of the picture
+  return choose(item, { q: item.group === 'parts' ? 'What is the highlighted part for?' : 'What does the highlighted surface do? (Watch it move.)',
+    right: item.job, wrong: others.map((id) => BY_ID.get(id).job), scene: partScene(item.id, { move: item.group === 'surfaces' }) }, rng);
 }
 
 const EXTRA = {
+  // still pictures: the motion would show the answer
   aileron: (item, rng) => choose(item, { q: 'How do the two ailerons move when you turn the control wheel?', right: 'Opposite to each other',
-    wrong: ['Both up together', 'Both down together', 'Only the one on the low wing moves'], scene: { view: 'top', hl: ['aileron'] } }, rng),
+    wrong: ['Both up together', 'Both down together', 'Only the one on the low wing moves'], scene: partScene('aileron') }, rng),
   flaps: (item, rng) => choose(item, { q: 'When the pilot extends the flaps, the flaps on both wings:', right: 'Move down together',
-    wrong: ['Move opposite to each other', 'Move up together', 'Fold back into the fuselage'], scene: { view: 'top', hl: ['flaps'], flapsDown: true } }, rng),
+    wrong: ['Move opposite to each other', 'Move up together', 'Fold back into the fuselage'], scene: partScene('flaps') }, rng),
+  // no picture: highlighting the tab would point at the answer
   trimtab: (item, rng) => choose(item, { q: 'Where is a trim tab found?', right: 'On the trailing edge of a control surface',
-    wrong: ['On the leading edge of the wing', 'On the propeller', 'Under the fuselage'], scene: { view: 'top', hl: ['trimtab'] } }, rng),
+    wrong: ['On the leading edge of the wing', 'On the propeller', 'Under the fuselage'] }, rng),
   gear: (item, rng) => choose(item, { q: 'Two main wheels and a nosewheel. What is this landing gear called?', right: 'Tricycle gear',
-    wrong: ['Conventional (tailwheel) gear', 'Retractable floats', 'Skids'], scene: { view: 'side', hl: ['gear'] },
+    wrong: ['Conventional (tailwheel) gear', 'Retractable floats', 'Skids'], scene: partScene('gear'),
     detail: 'Nosewheel = tricycle gear; a wheel at the tail instead = conventional, or tailwheel, gear.' }, rng)
 };
 
 function axisPrompt(item, rng) {
   const surf = AXES[item.surface];
+  const scene = axisScene(item.axis);
   const kind = pick(rng, ['motion', 'axis', 'surface']);
-  if (kind === 'motion') return choose(item, { q: 'The arrow shows how the airplane rotates. What is this motion called?', right: surf.motion, wrong: ['Roll', 'Pitch', 'Yaw'], scene: item.scene }, rng);
-  if (kind === 'axis') return choose(item, { q: 'The dot marks the line it rotates around. Which axis is that?', right: surf.axis, wrong: ['Longitudinal axis', 'Lateral axis', 'Vertical axis'], scene: item.scene }, rng);
+  if (kind === 'motion') return choose(item, { q: 'The airplane rocks the way the curved arrow shows. What is this motion called?', right: surf.motion, wrong: ['Roll', 'Pitch', 'Yaw'], scene }, rng);
+  if (kind === 'axis') return choose(item, { q: 'It turns about the bright line through its center of gravity. Which axis is that?', right: surf.axis, wrong: ['Longitudinal axis', 'Lateral axis', 'Vertical axis'], scene }, rng);
   const name = { aileron: 'The ailerons', elevator: 'The elevator', rudder: 'The rudder' };
-  return choose(item, { q: 'Which control surface makes the motion the arrow shows?', right: name[item.surface], wrong: [...Object.values(name), 'The flaps'], scene: item.scene }, rng);
+  // the moving surface would give it away, so this one turns the axis line on without the rocking
+  const still = P({ ...scene.plane, swing: undefined, attitude: { longitudinal: { bank: 14 }, lateral: { pitch: 10 }, vertical: { yaw: 10 } }[item.axis] });
+  return choose(item, { q: 'Which control surface turns the airplane about the bright line (the curved arrow shows the motion)?', right: name[item.surface], wrong: [...Object.values(name), 'The flaps'], scene: still }, rng);
 }
 
 const DIR = { up: 'Up', down: 'Down', left: 'Left', right: 'Right' };
 const HANDS = {
   'wheel-pitch': (item, rng) => {
     const k = pick(rng, ['keys-up', 'keys-down', 'elevator', 'nose']);
-    if (k === 'keys-up') return wheelKeys(item, { q: 'You want the nose to come up. What do you do with the control wheel?', want: 'back', scene: { view: 'side', arrow: 'pitch-up', pitch: 14 } });
-    if (k === 'keys-down') return wheelKeys(item, { q: 'You want the nose to go down. What do you do with the control wheel?', want: 'forward', scene: { view: 'side', arrow: 'pitch-down', pitch: -10 } });
-    if (k === 'elevator') {
-      const back = rng() < 0.5;
-      const r = surfaceResponse(back ? 'wheel-back' : 'wheel-forward');
-      return choose(item, { q: `The control wheel moves as the arrow shows. Which way does the elevator's trailing edge move?`,
-        right: DIR[r.elevator], wrong: ['Up', 'Down', 'Left', 'Right'], scene: { view: 'wheel', push: back ? 'back' : 'forward' } }, rng);
-    }
+    if (k === 'keys-up') return wheelKeys(item, { q: 'You want the nose to come up. What do you do with the control wheel?', want: 'back', scene: neutral('left', { attitude: { pitch: 10 } }) });
+    if (k === 'keys-down') return wheelKeys(item, { q: 'You want the nose to go down. What do you do with the control wheel?', want: 'forward', scene: neutral('left', { attitude: { pitch: -8 } }) });
     const back = rng() < 0.5;
     const r = surfaceResponse(back ? 'wheel-back' : 'wheel-forward');
-    return choose(item, { q: 'The control wheel moves as the arrow shows. Where does the nose go?', right: `Nose ${r.nose}`,
-      wrong: ['Nose up', 'Nose down', 'Nose left', 'Nose right'], scene: { view: 'wheel', push: back ? 'back' : 'forward' } }, rng);
+    // the 3D control wheel alone, moving one way and back (seen from the pilot's seat); no caption
+    const scene = wheelScene({ pitch: back ? 1 : -1 });
+    if (k === 'elevator') {
+      return choose(item, { q: `The control wheel moves as shown. Which way does the elevator's trailing edge move?`,
+        right: DIR[r.elevator], wrong: ['Up', 'Down', 'Left', 'Right'], scene }, rng);
+    }
+    return choose(item, { q: 'The control wheel moves as shown. Where does the nose go?', right: `Nose ${r.nose}`,
+      wrong: ['Nose up', 'Nose down', 'Nose left', 'Nose right'], scene }, rng);
   },
   'wheel-roll': (item, rng) => {
     const k = pick(rng, ['keys', 'aileron', 'roll']);
@@ -235,94 +266,98 @@ const HANDS = {
     const r = surfaceResponse(`wheel-${turn}`);
     if (k === 'keys') {
       const low = rng() < 0.5 ? 'left' : 'right';
-      return wheelKeys(item, { q: `You want to lower the ${low} wing. What do you do with the control wheel?`, want: low, scene: { view: 'rear', bank: low === 'right' ? 14 : -14 } });
+      return wheelKeys(item, { q: `You want to lower the ${low} wing. What do you do with the control wheel?`, want: low, scene: neutral('rear') });
     }
     if (k === 'aileron') {
-      return choose(item, { q: 'The control wheel is turned as shown. Which aileron goes up?', right: r.rightAileron === 'up' ? 'The right aileron' : 'The left aileron',
-        wrong: ['The right aileron', 'The left aileron', 'Both ailerons', 'Neither aileron'], scene: { view: 'wheel', turn } }, rng);
+      return choose(item, { q: 'The control wheel turns as shown (from the pilot\'s seat). Which aileron goes up?', right: r.rightAileron === 'up' ? 'The right aileron' : 'The left aileron',
+        wrong: ['The right aileron', 'The left aileron', 'Both ailerons', 'Neither aileron'], scene: wheelScene({ roll: turn === 'right' ? 1 : -1 }) }, rng);
     }
-    return choose(item, { q: 'The control wheel is turned as shown. What does the airplane do?', right: `Rolls ${r.roll}, ${r.roll} wing down`,
-      wrong: ['Rolls left, left wing down', 'Rolls right, right wing down', 'Nose goes up', 'Nose goes down'], scene: { view: 'wheel', turn } }, rng);
+    return choose(item, { q: 'The control wheel turns as shown (from the pilot\'s seat). What does the airplane do?', right: `Rolls ${r.roll}, ${r.roll} wing down`,
+      wrong: ['Rolls left, left wing down', 'Rolls right, right wing down', 'Nose goes up', 'Nose goes down'], scene: wheelScene({ roll: turn === 'right' ? 1 : -1 }) }, rng);
   },
   pedals: (item, rng) => {
+    // The pedals are not modeled: the picture is the rudder itself, deflected (seen from behind, so left is left).
     const side = rng() < 0.5 ? 'left' : 'right';
     const r = surfaceResponse(`pedal-${side}`);
+    const scene = P({ view: 'tail-above', hl: ['rudder'], pose: { controls: { rudder: side === 'right' ? 0.9 : -0.9 } }, alt: 'The tail from behind and above, the rudder deflected to one side' });
     if (rng() < 0.5) {
-      return choose(item, { q: 'The bright rudder pedal is pushed. Which way does the nose yaw?', right: `Nose ${r.nose}`,
-        wrong: ['Nose left', 'Nose right', 'Nose up', 'Nose down'], scene: { view: 'pedals', pushed: side } }, rng);
+      return choose(item, { q: 'A rudder pedal is pushed and the rudder moves as shown (seen from behind and above). Which way does the nose yaw?', right: `Nose ${r.nose}`,
+        wrong: ['Nose left', 'Nose right', 'Nose up', 'Nose down'], scene }, rng);
     }
-    return choose(item, { q: 'The bright rudder pedal is pushed. Which way does the rudder move (seen from behind)?', right: DIR[r.rudder],
-      wrong: ['Left', 'Right', 'Up', 'It does not move'], scene: { view: 'pedals', pushed: side } }, rng);
+    return choose(item, { q: 'The rudder has moved as shown (seen from behind and above). Which rudder pedal is pushed?', right: `The ${side} pedal`,
+      wrong: ['The left pedal', 'The right pedal', 'Both pedals together', 'Neither pedal'], scene }, rng);
   },
   turn: (item, rng) => {
+    const scene = neutral('rear', { attitude: { bank: 20 } });
     if (rng() < 0.5) {
       return choose(item, { q: 'In flight, which controls start a turn by banking the wings?', right: 'The ailerons (turn the control wheel)',
-        wrong: ['The rudder alone (pedals)', 'The elevator (pull back)', 'The flaps'], scene: { view: 'rear', bank: 20 } }, rng);
+        wrong: ['The rudder alone (pedals)', 'The elevator (pull back)', 'The flaps'], scene }, rng);
     }
     return choose(item, { q: 'Once the airplane is banked, what makes it turn?', right: 'Part of the wing\'s lift, tilted sideways',
-      wrong: ['The rudder pushing the tail around', 'The propeller pulling sideways', 'The flaps'], scene: { view: 'rear', bank: 20 } }, rng);
+      wrong: ['The rudder pushing the tail around', 'The propeller pulling sideways', 'The flaps'], scene }, rng);
   },
   adverse: (item, rng) => {
     if (rng() < 0.5) {
       const turn = rng() < 0.5 ? 'left' : 'right';
       return choose(item, { q: `You roll into a ${turn} bank with the ailerons and no rudder. Which way does the nose first swing?`, right: 'Away from the turn',
-        wrong: ['Into the turn', 'Straight up', 'It does not swing'], scene: { view: 'rear', ailerons: turn === 'right' ? 'right-up' : 'left-up', bank: turn === 'right' ? 14 : -14 },
+        wrong: ['Into the turn', 'Straight up', 'It does not swing'], scene: neutral('rear', { attitude: { bank: turn === 'right' ? 14 : -14 }, pose: { controls: { aileron: turn === 'right' ? 0.7 : -0.7 } } }),
         detail: 'The rising wing has more lift and drag, so the nose swings away from the turn. Rudder toward the turn fixes it.' }, rng);
     }
     return choose(item, { q: 'What do you use to stop adverse yaw while rolling into a turn?', right: 'Rudder in the direction of the turn',
-      wrong: ['Rudder away from the turn', 'More elevator back pressure', 'Less power'], scene: { view: 'pedals' } }, rng);
+      wrong: ['Rudder away from the turn', 'More elevator back pressure', 'Less power'] }, rng);
   }
 };
 
+// The engine controls are not modeled in Needle's cabin: these ask in words only (no picture).
 const PANEL = {
   throttle: (item, rng) => {
     if (rng() < 0.5) {
-      return choose(item, { q: 'What does the highlighted control do?', right: 'Engine power (fuel and air into the engine)',
-        wrong: ['The ratio of fuel to air', 'Warm air for the carburetor', 'The elevator trim'], scene: { view: 'knobs', hl: 'throttle' } }, rng);
+      return choose(item, { q: 'What does the throttle control?', right: 'Engine power (fuel and air into the engine)',
+        wrong: ['The ratio of fuel to air', 'Warm air for the carburetor', 'The elevator trim'] }, rng);
     }
     return choose(item, { q: 'In an airplane with a fixed-pitch propeller, which gauge shows what the throttle is doing?', right: 'The tachometer (rpm)',
-      wrong: ['The airspeed indicator', 'The fuel gauge', 'The heading indicator'], scene: { view: 'knobs', hl: 'throttle' } }, rng);
+      wrong: ['The airspeed indicator', 'The fuel gauge', 'The heading indicator'] }, rng);
   },
   mixture: (item, rng) => {
     if (rng() < 0.5) {
-      return choose(item, { q: 'What does the highlighted control do?', right: 'The ratio of fuel to air',
-        wrong: ['Engine power (fuel and air into the engine)', 'Warm air for the carburetor', 'The elevator trim'], scene: { view: 'knobs', hl: 'mixture' } }, rng);
+      return choose(item, { q: 'What does the mixture control set?', right: 'The ratio of fuel to air',
+        wrong: ['Engine power (fuel and air into the engine)', 'Warm air for the carburetor', 'The elevator trim'] }, rng);
     }
     return choose(item, { q: 'You climb to a high cruising altitude. The air is thinner, so the mixture is now too rich. What do you do?', right: 'Lean the mixture (less fuel)',
-      wrong: ['Make the mixture richer', 'Pull the carburetor heat', 'Trim nose-down'], scene: { view: 'knobs', hl: 'mixture' } }, rng);
+      wrong: ['Make the mixture richer', 'Pull the carburetor heat', 'Trim nose-down'] }, rng);
   },
   carb: (item, rng) => {
     if (rng() < 0.5) {
-      return choose(item, { q: 'What does the highlighted control do?', right: 'Warms the intake air to stop carburetor ice',
-        wrong: ['Heats the cabin', 'Sets the fuel-to-air ratio', 'Warms the engine oil'], scene: { view: 'knobs', hl: 'carb' } }, rng);
+      return choose(item, { q: 'What does the carburetor heat control do?', right: 'Warms the intake air to stop carburetor ice',
+        wrong: ['Heats the cabin', 'Sets the fuel-to-air ratio', 'Warms the engine oil'] }, rng);
     }
     return choose(item, { q: 'Carburetor ice is possible and you are about to close the throttle for a long descent. When should carburetor heat go on?', right: 'Before you close the throttle',
-      wrong: ['Only after the engine runs rough', 'Never with the throttle closed', 'Only on the ground'], scene: { view: 'knobs', hl: 'carb' } }, rng);
+      wrong: ['Only after the engine runs rough', 'Never with the throttle closed', 'Only on the ground'] }, rng);
   },
   trim: (item, rng) => {
     const k = pick(rng, ['need', 'tab', 'why']);
     if (k === 'need') {
       const back = rng() < 0.5;
       return choose(item, { q: `You keep holding ${back ? 'back' : 'forward'} pressure on the control wheel to stay level. What trim do you need?`,
-        right: back ? 'Nose-up trim' : 'Nose-down trim', wrong: ['Nose-up trim', 'Nose-down trim', 'No trim; keep holding it'], scene: { view: 'trim' } }, rng);
+        right: back ? 'Nose-up trim' : 'Nose-down trim', wrong: ['Nose-up trim', 'Nose-down trim', 'No trim; keep holding it'] }, rng);
     }
     if (k === 'tab') {
       const up = rng() < 0.5;
       const r = surfaceResponse(up ? 'trim-nose-up' : 'trim-nose-down');
-      return choose(item, { q: `You roll the trim wheel to ${up ? 'nose-up' : 'nose-down'}. Which way does the elevator trim tab move?`, right: DIR[r.trimTab],
-        wrong: ['Up', 'Down', 'It does not move'], scene: { view: 'trim', set: up ? 'up' : 'down' },
+      return choose(item, { q: `You roll the trim wheel to ${up ? 'nose-up' : 'nose-down'}. Which way does the elevator trim tab (highlighted) move?`, right: DIR[r.trimTab],
+        wrong: ['Up', 'Down', 'It does not move'], scene: P({ view: 'tail', hl: ['trimtab'], alt: 'The tail up close, one part highlighted' }),
         detail: 'The tab moves opposite to the way it pushes the elevator: tab down pushes the elevator up, and the nose comes up.' }, rng);
     }
     return choose(item, { q: 'When do you trim?', right: 'After setting attitude and power, until no pressure is needed',
-      wrong: ['Before takeoff only', 'Instead of using the control wheel', 'Only when the engine fails'], scene: { view: 'trim' } }, rng);
+      wrong: ['Before takeoff only', 'Instead of using the control wheel', 'Only when the engine fails'] }, rng);
   },
   steer: (item, rng) => {
     if (rng() < 0.5) {
       return choose(item, { q: 'How do you steer a typical tricycle-gear trainer while taxiing?', right: 'Rudder pedals (and brakes)',
-        wrong: ['Turn the control wheel', 'The ailerons', 'The throttle alone'], scene: { view: 'pedals' } }, rng);
+        wrong: ['Turn the control wheel', 'The ailerons', 'The throttle alone'] }, rng);
     }
     return choose(item, { q: 'With full rudder pedal already in, you need a tighter taxi turn. What helps?', right: 'Brake on the inside of the turn',
-      wrong: ['Turn the control wheel further', 'Extend the flaps', 'Pull the mixture'], scene: { view: 'pedals' } }, rng);
+      wrong: ['Turn the control wheel further', 'Extend the flaps', 'Pull the mixture'] }, rng);
   }
 };
 
@@ -339,8 +374,9 @@ export function makePrompt(itemId, rng) {
 }
 
 function introFor(item) {
-  const scene = item.scene || { view: PART_VIEW[item.id], hl: [item.id], labels: true };
-  return { title: item.title, text: item.text, scene, answer: item.answer };
+  // parts and surfaces: the part highlighted, a control surface moving; axes: the line and the rocking; the rest as set
+  const scene = item.axis ? axisScene(item.axis) : item.scene !== undefined ? item.scene : partScene(item.id, { move: true });
+  return { title: item.title, text: item.note ? `${item.text} (${item.note})` : item.text, scene, answer: item.answer };
 }
 
 const GROUP_IDS = ['parts', 'surfaces', 'axes', 'hands', 'panel'];
@@ -350,7 +386,7 @@ export const course = {
   id: 'parts',
   kind: 'visual',
   title: 'Airplane parts and what each control does',
-  summary: 'The main parts of a typical trainer, the control surfaces, the three axes, and what the control wheel, rudder pedals, throttle, mixture, carburetor heat and trim do. Drawn live; a study aid in plain words.',
+  summary: 'The main parts of a typical trainer, the control surfaces, the three axes, and what the control wheel, rudder pedals, throttle, mixture, carburetor heat and trim do, shown on a live 3D model of a low-wing trainer; a study aid in plain words.',
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
   startSet: { parts: 3, surfaces: 2, axes: 2, hands: 2, panel: 2 },
@@ -365,10 +401,13 @@ export const course = {
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) { return introFor(BY_ID.get(itemId)); },
+  // Every airplane picture is the 3D Needle model (src/lib/plane3d.js); thumbnails are cached stills from it.
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
-    if (!scene) return;
-    container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
+    if (!scene || !scene.plane) return;
+    const width = thumb ? Math.min(size, 140) : Math.round(size * 1.15), height = Math.round(width * 0.7);
+    if (thumb) planeThumb(container, scene.plane, { width, height });
+    else mountPlane(container, scene.plane, { width, height });
   },
   keysLine: 'Choices: 1-4 · Control wheel: arrows (↑ push, ↓ pull, ← →) or 1-4 · ?: show the answer · Esc: pause',
   sources: [

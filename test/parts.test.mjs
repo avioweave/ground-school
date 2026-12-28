@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import course, { ITEMS, makePrompt, AXES, surfaceResponse, WHEEL_CHOICES, MISS } from '../src/courses/parts/index.js';
-import { sceneHtml } from '../src/courses/parts/draw.js';
 import { COURSES } from '../src/courses/index.js';
 import { makeRng } from '../src/drill.js';
 
@@ -66,7 +65,7 @@ test('every prompt accepts its solution and rejects a wrong answer', () => {
         const low = p.question.match(/lower the (left|right) wing/);
         if (low) assert.equal(p.solution, low[1]);
       }
-      if (p.scene) assert.ok(sceneHtml(p.scene, 200).startsWith('<svg'), item.id);
+      if (p.scene) assert.ok(p.scene.plane && p.scene.plane.view, item.id + ': 3D scene');
     }
   }
   assert.deepEqual([...types].sort(), ['choose', 'keys']);
@@ -81,16 +80,28 @@ test('a highlighted group never has one of its own pieces as a wrong option', ()
   }
 });
 
-test('intro cards with live drawings, no brand names, no emoji', () => {
+test('intro cards: the 3D model (or words only where the model has no such part), no brand names, no emoji', () => {
+  const textOnly = ['throttle', 'mixture', 'carb'];
   for (const item of ITEMS) {
     const intro = course.intro(item.id);
-    assert.ok(intro.title && intro.text && intro.scene && intro.answer, item.id);
-    const svg = sceneHtml(intro.scene, 200);
-    assert.ok(svg.startsWith('<svg') && /role="img"/.test(svg), item.id);
-    assert.ok(!/[\u{1F000}-\u{1FFFF}]/u.test(svg), item.id);
+    assert.ok(intro.title && intro.text && intro.answer, item.id);
+    if (textOnly.includes(item.id)) assert.equal(intro.scene, null, item.id);
+    else assert.ok(intro.scene?.plane?.view, item.id);
+    assert.ok(!/[\u{1F000}-\u{1FFFF}]/u.test(JSON.stringify(intro)), item.id);
   }
   const all = JSON.stringify(ITEMS) + JSON.stringify(course.sources) + course.summary;
   assert.ok(!/cessna|piper|beech|cirrus|diamond|mooney|skyhawk|cherokee|garmin/i.test(all));
+});
+
+test('questions never label the highlighted part', () => {
+  const rng = makeRng(12);
+  for (let r = 0; r < 40; r++) for (const item of ITEMS) {
+    const p = makePrompt(item.id, rng);
+    if (!p.scene) continue;
+    const alt = p.scene.plane.alt || '';
+    assert.ok(!new RegExp(`\\b${item.label}\\b`, 'i').test(alt), `${item.id}: alt text names it`);
+    assert.ok(!/label/.test(JSON.stringify(p.scene)), item.id);
+  }
 });
 
 test('every miss explanation is one short line (fits a 1280x700 miss screen)', () => {

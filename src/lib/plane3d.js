@@ -1,0 +1,517 @@
+// plane3d.js - one shared three.js scene of the AvioWeave Hangar's Needle trainer for every course that shows an
+// airplane. Courses never draw cartoon airplanes: they describe a scene and this module renders the real model.
+//
+//   import { mountPlane, planeThumb } from '../../lib/plane3d.js';
+//   mountPlane(container, { view: 'q-front', hl: ['fuselage'], alt: 'Airplane, one part highlighted' }, { width, height });
+//   planeThumb(container, scene, { width, height });   // a cached still (img) from the same renderer
+//
+// Scene spec (plain JSON, so it can be cached and unit-tested):
+//   view    camera preset (PRESETS below): 'q-front' | 'q-rear' | 'left' | 'top' | 'front' | 'rear' | 'cockpit' |
+//           'tail' | 'tail-rear' | 'tail-above' | 'wing-rear' | 'nose' | 'gear'
+//   hl      course part ids (src/lib/plane3d-parts.js PART_MESHES): tinted + outlined in the site accent, rest dimmed
+//   pose    Needle state (hangar state.js): { controls: { aileron, elevator, rudder }, flaps, trim, gear, rpm, lights }
+//   loop    { surface: 'aileron' | 'elevator' | 'rudder' | 'flaps' | 'trim', amp, period }  a short back-and-forth
+//   attitude { bank, pitch, yaw } degrees (bank + = right wing down, pitch + = nose up, yaw + = nose right)
+//   axis    'longitudinal' | 'lateral' | 'vertical': a line through the center of gravity, with a curved arrow
+//   swing   { deg, period }: rock the airplane around `axis` (its control surface moves with it)
+//   flight  true = in the air: gear up, propeller turning, no ground
+//   yoke    the AvioWeave Cockpit's 3D control wheel, driving Needle's elevator and ailerons through the same loop:
+//           'pitch' (pulled back, centered, pushed forward), 'roll' (left, right) or { pitch, roll } (eases from center to
+//           there and back). Shown as an inset beside the airplane; `yokeOnly: true` shows the wheel alone.
+//   caption true = a one-line caption of what the controls do (cockpit explainControls); intros only, never questions
+//   alt     text for screen readers (never the answer in a question)
+//
+// Three.js and the model load lazily on the first mount (the landing page and other courses never fetch them). One
+// WebGL renderer and one canvas for the whole page: it moves into whichever container shows a scene; thumbnails are
+// stills copied out of it. Render on demand: frames only run while a scene moves, the canvas is on the page and the
+// tab is visible; prefers-reduced-motion shows still frames. No WebGL = a plain text note, the course still works.
+import { PART_MESHES, resolvePart, regionOf } from './plane3d-parts.js';
+
+export const ACCENT = 0x20def2;
+export const BACKGROUND = 0x1b3a52;   // between the site's card (#0d263e) and border (#214358) blues, lighter for contrast
+const HANGAR = new URL('../../vendor/avioweave-hangar/src/', import.meta.url).href;
+const COCKPIT = new URL('../../vendor/avioweave-cockpit/src/three/', import.meta.url).href;
+
+/** Camera presets: direction from the target (normalized here), distance in metres at a 1.43 aspect, target, up. */
+export const PRESETS = {
+  'q-front': { dir: [-0.78, 0.42, -0.9], dist: 13.5, target: [0, 1.1, 0.1], label: 'three-quarter front view' },
+  'q-rear': { dir: [-0.8, 0.5, 0.95], dist: 14, target: [0, 1.3, 0.6], label: 'three-quarter rear view' },
+  left: { dir: [-1, 0.06, 0], dist: 15, target: [0, 1.4, 0.1], label: 'left side view' },
+  top: { dir: [0, 1, 0.0001], dist: 19, target: [0, 1.2, 0.2], up: [0, 0, -1], label: 'view from above' },
+  front: { dir: [0, 0.12, -1], dist: 12.5, target: [0, 1.3, 0], label: 'front view' },
+  rear: { dir: [0, 0.16, 1], dist: 12.5, target: [0, 1.3, 0], label: 'view from behind' },
+  cockpit: { eye: [-0.21, 1.86, -0.86], target: [-0.21, 1.55, -3.2], fov: 62, label: "pilot's view" },
+  'left-close': { dir: [-1, 0.14, 0.05], dist: 10.5, target: [0, 1.45, 0.9], label: 'left side, closer' },
+  tail: { dir: [-0.85, 0.55, 0.75], dist: 8.5, target: [0, 1.75, 3.1], label: 'close view of the tail' },
+  'tail-rear': { dir: [0, 0.3, 1], dist: 8, target: [0, 1.75, 3.3], label: 'the tail from behind' },
+  'tail-above': { dir: [0, 1, 0.42], dist: 5.2, target: [0, 1.7, 3.4], label: 'the tail from behind and above' },
+  'wing-rear': { dir: [-0.55, 0.95, 1], dist: 13, target: [0, 1.1, -0.4], label: 'the wings from behind and above' },
+  nose: { dir: [-0.85, 0.35, -1], dist: 7.5, target: [0, 1.2, -2.9], label: 'close view of the nose' },
+  gear: { dir: [-0.8, 0.12, -1], dist: 10.5, target: [0, 0.75, -1.4], label: 'low front view' },
+};
+export const SURFACES = ['aileron', 'elevator', 'rudder', 'flaps', 'trim'];
+const AXIS_SURFACE = { longitudinal: 'aileron', lateral: 'elevator', vertical: 'rudder' };
+
+let webglOk = null;
+/** Can this browser make a WebGL context? (cached) */
+export function webglAvailable() {
+  if (webglOk !== null) return webglOk;
+  try {
+    const c = document.createElement('canvas');
+    webglOk = !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { webglOk = false; }
+  return webglOk;
+}
+export const NO_WEBGL_TEXT = 'The 3D view of the airplane needs WebGL, which this browser has turned off or does not support. The questions still work from the words alone.';
+const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// ------------------------------------------------------------------ the engine (one per page)
+let enginePromise = null, engine = null, loadError = null;
+const stats = { loads: 0, renders: 0, stills: 0, mounts: 0, loadMs: null, firstRenderMs: null, error: null, software: null, slow: false };
+export const plane3dStats = () => ({ ...stats, ready: !!engine, canvases: engine ? 1 : 0, live: engine?.liveKey() || null, highlighted: engine?.highlighted() || [] });
+
+/** Load three.js + Needle and build the shared scene (once). Resolves to the engine API. */
+export function loadPlane3d() {
+  if (enginePromise) return enginePromise;
+  const t0 = performance.now();
+  stats.loads++;
+  enginePromise = (async () => {
+    const [THREE, { buildNeedle }, { cg }, yokeMod] = await Promise.all([
+      import('three'), import(HANGAR + 'models/needle/needle.js'), import(HANGAR + 'models/needle/balance.js'), import(COCKPIT + 'yoke.js')]);
+    engine = makeEngine(THREE, buildNeedle, cg({ occupants: 1, fuel: 'full' }), yokeMod);
+    stats.loadMs = Math.round(performance.now() - t0);
+    return engine;
+  })().catch((e) => { loadError = e; stats.error = String(e?.message || e); enginePromise = null; throw e; });
+  return enginePromise;
+}
+export const getPlane3d = () => engine;
+
+function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'plane3d-canvas';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.localClippingEnabled = true;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(BACKGROUND);
+  const hemi = new THREE.HemisphereLight(0xe8f2ff, 0x5a5648, 1.5);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 2.6); sun.position.set(-7, 12, -5);
+  const fill = new THREE.DirectionalLight(0xdfe9ff, 0.8); fill.position.set(8, 4, 9);
+  scene.add(hemi, sun, fill);
+  const LIGHT = [[hemi, 1.5], [sun, 2.6], [fill, 0.8]];
+  const camera = new THREE.PerspectiveCamera(28, 1.43, 0.1, 200);
+  // A software renderer (no GPU) or slow frames: show still frames instead of loops, so the page stays responsive.
+  let software = false;
+  try {
+    const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    software = /swiftshader|llvmpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  } catch { /* unknown: assume a GPU */ }
+  let slow = software, frameMs = [];
+  stats.software = software;
+
+  // Needle at the high level only (realistic 'sim' mode), hung from a pivot at its center of gravity so attitude and
+  // the axes turn about the CG.
+  const plane = buildNeedle({ level: 'high', levels: ['high'], mode: 'sim', jacks: false });
+  const CG = new THREE.Vector3(0, cgPoint.y, cgPoint.z);
+  const pivot = new THREE.Group(); pivot.position.copy(CG); scene.add(pivot);
+  const inner = new THREE.Group(); inner.position.copy(CG).negate(); pivot.add(inner);
+  inner.add(plane.group);
+  const level = plane.levels.high.group;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshBasicMaterial({ color: 0x163246 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, (plane.groundY ?? 0) - 0.005, 0.2); scene.add(ground);
+
+  // every mesh of the high level, with its names (own + ancestors) and rest-pose box, for the part table
+  scene.updateMatrixWorld(true);
+  const meshes = [], records = [];
+  const SKIP = new Set(['prop-disc', 'prop-heat-ring']);   // the blur disc and heater ring: not the part's outline
+  level.traverse((m) => {
+    if (!m.isMesh || SKIP.has(m.name)) return;
+    const names = [];
+    for (let o = m; o && o !== level; o = o.parent) if (o.name) names.push(o.name);
+    const box = new THREE.Box3().setFromObject(m), c = new THREE.Vector3(), s = new THREE.Vector3();
+    box.getCenter(c); box.getSize(s);
+    meshes.push(m);
+    records.push({ names, named: !!m.name, parentName: m.parent?.name || '', center: { x: c.x, y: c.y, z: c.z }, size: { x: s.x, y: s.y, z: s.z } });
+  });
+
+  // highlight materials: a translucent accent fill and an accent outline (back faces pushed out along the normal)
+  const outlineW = { value: 0.05 };
+  const clipPlanes = [];   // { local, world } updated to the level's world matrix before each render
+  const fillMats = new Map(), lineMats = new Map();
+  const clipFor = (clip) => {
+    if (!clip) return null;
+    const local = new THREE.Plane(new THREE.Vector3(0, 0, clip.z === '<' ? -1 : 1), clip.z === '<' ? clip.at : -clip.at);
+    const rec = { local, world: local.clone() }; clipPlanes.push(rec); return [rec.world];
+  };
+  const keyOf = (clip) => (clip ? clip.z + clip.at : '');
+  function fillMat(clip) {
+    const k = keyOf(clip);
+    if (!fillMats.has(k)) fillMats.set(k, new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.55, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, clippingPlanes: clipFor(clip), toneMapped: false }));
+    return fillMats.get(k);
+  }
+  function lineMat(clip) {
+    const k = keyOf(clip);
+    if (!lineMats.has(k)) {
+      const m = new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.BackSide, clippingPlanes: clipFor(clip), toneMapped: false });
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.outlineW = outlineW;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float outlineW;')
+          .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + normalize(normal) * outlineW;');
+      };
+      m.customProgramCacheKey = () => 'plane3d-outline';
+      lineMats.set(k, m);
+    }
+    return lineMats.get(k);
+  }
+  let overlays = [], hlIds = [];
+  function highlight(ids = []) {
+    for (const o of overlays) o.parent?.remove(o);
+    overlays = [];
+    hlIds = [...ids];
+    const hits = new Map();
+    for (const id of ids) for (const h of resolvePart(id, records)) hits.set(h.index + keyOf(h.clip), h);
+    for (const { index, clip } of hits.values()) {
+      const m = meshes[index];
+      if (!m.geometry.attributes.normal) continue;
+      for (const mat of [lineMat(clip), fillMat(clip)]) {
+        const o = new THREE.Mesh(m.geometry, mat);
+        o.renderOrder = mat.side === THREE.BackSide ? 5 : 6;
+        o.userData.overlay = true; o.raycast = () => {};
+        m.add(o); overlays.push(o);
+      }
+    }
+    const dim = ids.length ? 0.68 : 1;
+    for (const [l, v] of LIGHT) l.intensity = v * dim;
+    return [...hits.values()].map((h) => meshes[h.index].name || meshes[h.index].parent?.name || '(unnamed)');
+  }
+
+  // axes through the CG (they turn with the airplane: body axes), with a double-headed curved arrow
+  const axisGroup = new THREE.Group(); pivot.add(axisGroup);
+  const axisMat = new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false, depthTest: false, transparent: true, opacity: 0.95 });
+  const arcMat = new THREE.MeshBasicMaterial({ color: 0xffd25a, toneMapped: false });
+  const own = [];   // geometries made here, disposed with the engine
+  const geo = (g) => { own.push(g); return g; };
+  function rod(len, along) {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.06, 0.06, len, 10)), axisMat); m.renderOrder = 8; g.add(m);
+    if (along === 'x') g.rotation.z = Math.PI / 2; if (along === 'z') g.rotation.x = Math.PI / 2;
+    return g;
+  }
+  function arcArrow(radius, spanDeg, startDeg) {
+    const g = new THREE.Group(), span = spanDeg * Math.PI / 180, a0 = startDeg * Math.PI / 180;
+    const tor = new THREE.Mesh(geo(new THREE.TorusGeometry(radius, 0.05, 8, 40, span)), arcMat); tor.rotation.z = a0; g.add(tor);
+    for (const [a, dir] of [[a0, -1], [a0 + span, 1]]) {
+      const cone = new THREE.Mesh(geo(new THREE.ConeGeometry(0.16, 0.42, 12)), arcMat);
+      cone.position.set(radius * Math.cos(a), radius * Math.sin(a), 0);
+      cone.rotation.z = a + (dir > 0 ? 0 : Math.PI);   // cone points along +y; tangent at angle a is a + 90 deg
+      g.add(cone);
+    }
+    return g;
+  }
+  const AXES = {};
+  {
+    const dot = () => new THREE.Mesh(geo(new THREE.SphereGeometry(0.13, 16, 12)), axisMat);
+    const lon = new THREE.Group(); lon.add(rod(10.5, 'z'), dot());
+    const rollArc = arcArrow(1.7, 70, 55); rollArc.position.z = 4.9; lon.add(rollArc);   // behind the tail, around z
+    const lat = new THREE.Group(); lat.add(rod(12, 'x'), dot());
+    const pitchArc = arcArrow(2.6, 60, 150); pitchArc.rotation.y = Math.PI / 2; pitchArc.position.x = -5.6; lat.add(pitchArc);   // left, at the nose
+    const ver = new THREE.Group(); ver.add(rod(4.2, 'y'), dot());
+    const yawArc = arcArrow(4.9, 60, 60); yawArc.rotation.x = Math.PI / 2; ver.add(yawArc);   // flat, ahead of the nose
+    for (const m of [lon, lat, ver]) m.children.forEach((c) => (c.renderOrder = 8));
+    Object.assign(AXES, { longitudinal: lon, lateral: lat, vertical: ver });
+    for (const g of Object.values(AXES)) { g.visible = false; axisGroup.add(g); }
+  }
+
+  // optional second objects (e.g. the cockpit library's yoke) in an inset, driven by the same pose loop
+  const insets = new Set();
+  /** addInset({ object, camera, rect: { x, y, w, h } (0..1 of the canvas, from the bottom left), drive(state, view) }) */
+  function addInset({ object, camera: cam, rect = { x: 0.68, y: 0.04, w: 0.3, h: 0.42 }, drive = null, background = 0x10263a }) {
+    const s = new THREE.Scene(); s.background = new THREE.Color(background);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2), object);
+    const c = cam || new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+    const inset = { scene: s, object, camera: c, rect, drive };
+    insets.add(inset); requestRender();
+    return () => { insets.delete(inset); s.remove(object); requestRender(); };
+  }
+
+  // ---- the cockpit library's control wheel (built on first use), in its own small scene with a dark panel behind it
+  let yoke = null, yokeScene = null, yokeCam = null, yokeNow = { pitch: 0, roll: 0 };
+  function ensureYoke() {
+    if (yoke || !yokeMod) return yoke;
+    yoke = yokeMod.buildYoke(THREE, { level: 'high' });
+    yokeScene = new THREE.Scene(); yokeScene.background = new THREE.Color(0x10263a);
+    const panel = new THREE.Mesh(geo(new THREE.PlaneGeometry(3, 2)), new THREE.MeshStandardMaterial({ color: 0x59616b, roughness: 0.85 }));
+    panel.position.z = -0.002; own.push(panel.material);
+    const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-0.6, 1, 1.2);
+    yokeScene.add(new THREE.HemisphereLight(0xeef4ff, 0x404040, 1.6), key, panel, yoke.group);
+    yokeCam = new THREE.PerspectiveCamera(34, 1, 0.02, 10);
+    return yoke;
+  }
+  // the wheel seen from the left seat, a little above: farther back when the view is narrow, so it always fits
+  function aimYoke(aspect) {
+    // fit a 0.25 m sphere round the wheel's hub (it travels 0.17 .. 0.33 m from the panel) in the narrower field of view
+    const half = Math.min(17 * DEG, Math.atan(Math.tan(17 * DEG) * aspect));
+    const d = new THREE.Vector3(-0.45, 0.25, 0.86).normalize(), dist = 0.3 / Math.sin(half);
+    yokeCam.aspect = aspect; yokeCam.position.set(0, 0, 0.22).addScaledVector(d, dist); yokeCam.lookAt(0, 0, 0.22);
+    yokeCam.updateProjectionMatrix();
+  }
+  /** The wheel's position at time t for a spec.yoke setting (the cockpit's own animate loop for 'pitch' / 'roll'). */
+  function yokeAt(set, t, still) {
+    const half = (yokeMod?.YOKE_SEQUENCE_LENGTH || 17.6) / 2;
+    if (set === 'pitch') return still ? { pitch: 1, roll: 0 } : yokeMod.yokeSequenceAt(t % half);
+    if (set === 'roll') return still ? { pitch: 0, roll: -1 } : yokeMod.yokeSequenceAt(half + (t % half));
+    const k = still ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 3);
+    return { pitch: (set.pitch || 0) * k, roll: (set.roll || 0) * k };
+  }
+
+  // ---- applying a scene spec at time t (seconds)
+  let live = null, liveHolder = null, liveKey = null, t0 = 0, lastT = 0, raf = 0;
+  const DEG = Math.PI / 180;
+  function stateAt(spec, t, still) {
+    const base = spec.flight ? { gear: { nose: 0, left: 0, right: 0 }, rpm: 2400 } : { gear: { nose: 1, left: 1, right: 1 }, rpm: 0 };
+    const p = spec.pose || {};
+    const st = { ...base, ...p, controls: { aileron: 0, elevator: 0, rudder: 0, ...(p.controls || {}) }, instant: true };
+    const att = { bank: 0, pitch: 0, yaw: 0, ...(spec.attitude || {}) };
+    const wave = (period) => (still ? 1 : Math.sin((2 * Math.PI * t) / (period || 2.6)));
+    if (spec.loop && SURFACES.includes(spec.loop.surface)) {
+      const amp = spec.loop.amp ?? 0.85, s = wave(spec.loop.period);
+      if (spec.loop.surface === 'flaps') st.flaps = amp * (still ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / (spec.loop.period || 3.2)));
+      else if (spec.loop.surface === 'trim') st.trim = amp * s;
+      else st.controls[spec.loop.surface] = amp * s;
+    }
+    if (spec.yoke && ensureYoke()) {
+      yokeNow = yokeAt(spec.yoke, t, still);
+      yoke.setPitch(yokeNow.pitch); yoke.setRoll(yokeNow.roll);
+      Object.assign(st.controls, yoke.controls());   // the airplane follows the wheel
+    }
+    if (spec.swing && spec.axis) {
+      const per = spec.swing.period || 3, deg = spec.swing.deg ?? 14;
+      const s = still ? 0.8 : Math.sin((2 * Math.PI * t) / per), rate = still ? 0.8 : Math.cos((2 * Math.PI * t) / per);
+      const surf = AXIS_SURFACE[spec.axis];
+      st.controls[surf] = 0.75 * rate;   // the surface leads the motion (it sets the rate)
+      if (spec.axis === 'longitudinal') att.bank += deg * s;
+      if (spec.axis === 'lateral') att.pitch += deg * s;
+      if (spec.axis === 'vertical') att.yaw += deg * s;
+    }
+    return { st, att };
+  }
+  function apply(spec, t, dt, still) {
+    drawSpec = spec;
+    const { st, att } = stateAt(spec, t, still);
+    const view = plane.update(st, dt);
+    // three.js: nose -z; bank right = right wing (+x) down = rotate about z negative; nose up = +x rotation; nose right = -y
+    pivot.rotation.set(att.pitch * DEG, -att.yaw * DEG, -att.bank * DEG, 'YXZ');
+    ground.visible = false;   // a ground disc read as a dark half-moon behind the model; the plain background is cleaner
+    for (const [k, g] of Object.entries(AXES)) g.visible = spec.axis === k;
+    for (const i of insets) i.drive?.(st, view);
+    if (captionEl && spec === live && spec.caption && yokeMod) captionEl.textContent = yokeMod.explainControls(yokeNow);
+  }
+  let captionEl = null;
+  function aim(spec, aspect) {
+    const p = PRESETS[spec.view] || PRESETS['q-front'];
+    camera.fov = p.fov || 28; camera.aspect = aspect;
+    if (p.eye) { camera.position.set(...p.eye); camera.up.set(0, 1, 0); camera.lookAt(...p.target); }
+    else {
+      const d = new THREE.Vector3(...p.dir).normalize();
+      const dist = p.dist * Math.max(1, 1.43 / aspect) * (spec.zoom || 1);
+      camera.position.set(...p.target).addScaledVector(d, dist);
+      camera.up.set(...(p.up || [0, 1, 0])); camera.lookAt(...p.target);
+      outlineW.value = Math.max(0.012, dist * 0.0028);
+    }
+    camera.updateProjectionMatrix();
+  }
+  let drawSpec = null;
+  function draw(w, h) {
+    level.updateMatrixWorld(true);
+    for (const c of clipPlanes) c.world.copy(c.local).applyMatrix4(level.matrixWorld);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, h);
+    const withYoke = drawSpec?.yoke && yoke;
+    if (withYoke && drawSpec.yokeOnly) { aimYoke(w / h); renderer.render(yokeScene, yokeCam); stats.renders++; return; }
+    if (withYoke) {   // side by side: the airplane on the left 60 %, the control wheel on the right 40 %
+      const pw = Math.round(w * 0.6), yw = w - pw;
+      aim(drawSpec, pw / h);
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, pw, h); renderer.setViewport(0, 0, pw, h);
+      renderer.render(scene, camera);
+      renderer.setScissor(pw, 0, yw, h); renderer.setViewport(pw, 0, yw, h);
+      aimYoke(yw / h);
+      renderer.render(yokeScene, yokeCam);
+      renderer.setScissorTest(false);
+    } else renderer.render(scene, camera);
+    for (const i of insets) {
+      const r = i.rect, x = Math.round(r.x * w), y = Math.round(r.y * h), iw = Math.round(r.w * w), ih = Math.round(r.h * h);
+      renderer.setScissorTest(true); renderer.setScissor(x, y, iw, ih); renderer.setViewport(x, y, iw, ih);
+      i.camera.aspect = iw / ih; i.camera.updateProjectionMatrix();
+      renderer.render(i.scene, i.camera);
+      renderer.setScissorTest(false);
+    }
+    stats.renders++;
+  }
+  let size = { w: 0, h: 0 };
+  function setSize(w, h) {
+    renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1));
+    renderer.setSize(w, h, true);
+    size = { w, h };
+  }
+  const animated = (spec) => !!(spec && (spec.loop || spec.swing || spec.yoke));
+  const stillOnly = () => reducedMotion() || slow;
+  function frame(now) {
+    raf = 0;
+    if (!live || !liveHolder?.isConnected || document.hidden) return;
+    const t = (now - t0) / 1000, dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+    const a = performance.now();
+    apply(live, t, dt, stillOnly());
+    aim(live, size.w / size.h);
+    draw(size.w, size.h);
+    // the first frames of a loop decide: slower than ~25 fps on average = still frames from now on
+    if (frameMs.length < 8) { frameMs.push(performance.now() - a); if (frameMs.length === 8 && frameMs.reduce((x, y) => x + y) / 8 > 40) { slow = true; stats.slow = true; } }
+    if (animated(live) && !stillOnly()) raf = requestAnimationFrame(frame);
+  }
+  function requestRender() { if (!raf && live) raf = requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestRender(); });
+
+  /** Show `spec` live in `holder` (a sized element); moves the one canvas there. */
+  function show(holder, spec, w, h) {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    live = spec; liveHolder = holder; liveKey = JSON.stringify(spec);
+    holder.textContent = '';
+    holder.append(canvas);
+    captionEl = null;
+    if (spec.caption && spec.yoke) { captionEl = document.createElement('div'); captionEl.className = 'plane3d-caption'; holder.append(captionEl); }
+    setSize(w, h);
+    highlight(spec.hl || []);
+    t0 = performance.now(); lastT = 0;
+    const still = stillOnly();
+    apply(spec, 0, 0, still);
+    aim(spec, w / h);
+    draw(w, h);
+    if (animated(spec) && !still) raf = requestAnimationFrame(frame);
+  }
+  /** A still of `spec` at w x h CSS px as a data URL; the live scene is put back afterwards. */
+  function still(spec, w, h) {
+    const keep = { ...size };
+    setSize(w, h);
+    highlight(spec.hl || []);
+    apply(spec, 0, 0, true);
+    aim(spec, w / h);
+    draw(w, h);
+    const url = canvas.toDataURL('image/png');
+    stats.stills++;
+    if (live) {
+      setSize(keep.w || w, keep.h || h);
+      highlight(live.hl || []);
+      apply(live, lastT, 0, stillOnly());
+      aim(live, (keep.w || w) / (keep.h || h));
+      draw(keep.w || w, keep.h || h);
+    }
+    return url;
+  }
+  function dispose() {
+    if (raf) cancelAnimationFrame(raf);
+    highlight([]);
+    for (const m of [...fillMats.values(), ...lineMats.values(), axisMat, arcMat, ground.material]) m.dispose();
+    for (const g of own) g.dispose();
+    yoke?.dispose();
+    ground.geometry.dispose();
+    level.traverse((m) => {
+      if (!m.isMesh && !m.isSprite) return;
+      m.geometry?.dispose?.();
+      for (const mat of [].concat(m.material || [])) { for (const v of Object.values(mat)) if (v?.isTexture) v.dispose(); mat.dispose(); }
+    });
+    renderer.dispose();
+    renderer.forceContextLoss?.();
+    canvas.remove();
+    live = null; liveHolder = null;
+  }
+  /** The part table resolved against this model: part id -> mesh names (tests and the report). */
+  function partTable() {
+    const out = {};
+    for (const id of Object.keys(PART_MESHES)) out[id] = [...new Set(resolvePart(id, records).map(({ index, clip }) => {
+      const m = meshes[index]; return (m.name || `${m.parent?.name}/(unnamed)`) + (clip ? ` (z ${clip.z} ${clip.at})` : '');
+    }))];
+    return out;
+  }
+  return {
+    THREE, renderer, canvas, scene, camera, plane, pivot, CG, records, show, still, highlight, addInset, requestRender, dispose, partTable,
+    pose(state) { if (!live) return; live = { ...live, pose: state }; liveKey = JSON.stringify(live); requestRender(); },
+    view(name) { if (!live) return; live = { ...live, view: name }; requestRender(); },
+    liveKey: () => liveKey,
+    animating: () => !!raf,
+    get stillOnly() { return stillOnly(); },
+    get yoke() { return yoke; },
+    yokeState: () => ({ ...yokeNow }),
+    highlighted: () => [...hlIds],
+    regionOf,
+  };
+}
+
+/** Free the renderer, the model and every texture (tests; a page never needs it). */
+export function disposePlane3d() { engine?.dispose(); engine = null; enginePromise = null; }
+
+// ------------------------------------------------------------------ what courses call
+let mountSerial = 0;
+function holderFor(container, spec, width, height, cls) {
+  const box = document.createElement('div');
+  box.className = cls;
+  box.style.width = width + 'px'; box.style.height = height + 'px';
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', spec.alt || '3D airplane');
+  container.append(box);
+  return box;
+}
+function fallback(box, text = NO_WEBGL_TEXT) {
+  box.classList.add('plane3d-fallback');
+  box.textContent = text;
+}
+
+/** Show a live scene in `container` (appends a sized box). Returns the box. Safe to call before three.js has loaded. */
+export function mountPlane(container, spec, { width = 320, height = 224 } = {}) {
+  const box = holderFor(container, spec, width, height, 'plane3d');
+  const serial = ++mountSerial;
+  stats.mounts++;
+  if (!webglAvailable()) { fallback(box); return box; }
+  const go = (e) => {
+    if (serial !== mountSerial || !box.isConnected) return;   // a newer scene took over
+    try {
+      const t = performance.now();
+      e.show(box, spec, width, height);
+      if (stats.firstRenderMs == null) stats.firstRenderMs = Math.round(performance.now() - t + (stats.loadMs || 0));
+    } catch (err) { stats.error = String(err?.message || err); fallback(box); }
+  };
+  if (engine) go(engine);
+  else {
+    box.classList.add('plane3d-loading');
+    box.textContent = 'Loading the 3D airplane…';
+    loadPlane3d().then((e) => { box.classList.remove('plane3d-loading'); go(e); }, () => fallback(box));
+  }
+  return box;
+}
+
+const thumbs = new Map();   // key -> data URL
+let thumbQueue = Promise.resolve();
+/** A small still of `spec` (cached) in `container`, rendered by the same renderer. Returns the box. */
+export function planeThumb(container, spec, { width = 120, height = 84 } = {}) {
+  const box = holderFor(container, spec, width, height, 'plane3d plane3d-thumb');
+  if (!webglAvailable()) { fallback(box, '3D view needs WebGL'); return box; }
+  const key = JSON.stringify(spec) + `@${width}x${height}`;
+  const put = (url) => { const img = new Image(width, height); img.alt = ''; img.src = url; box.textContent = ''; box.append(img); };
+  if (thumbs.has(key)) { put(thumbs.get(key)); return box; }
+  const render = () => {
+    thumbQueue = thumbQueue.then(() => loadPlane3d()).then((e) => new Promise((r) => setTimeout(r, 0)).then(() => {
+      if (!box.isConnected) return;
+      if (!thumbs.has(key)) thumbs.set(key, e.still(spec, width, height));
+      put(thumbs.get(key));
+    })).catch(() => fallback(box, '3D view needs WebGL'));
+  };
+  // only when it is on screen (a hidden help list never loads three.js or renders 26 stills)
+  if (typeof IntersectionObserver === 'function') {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); render(); } });
+    io.observe(box);
+  } else render();
+  return box;
+}
+export const thumbCacheSize = () => thumbs.size;

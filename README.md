@@ -178,7 +178,7 @@ Each item has its intro card first. Facts follow the FAA *Pilot's Handbook of Ae
 
 ## Course 3: airplane parts and what each control does
 
-The main parts of a typical trainer (fuselage, wings, empennage, stabilizers, landing gear, powerplant), the control surfaces (ailerons, elevator, rudder, flaps, trim tab), the three axes (roll, pitch, yaw), what the control wheel and rudder pedals move, adverse yaw and what turns the airplane, and the throttle, mixture, carburetor heat, elevator trim and steering on the ground. 25 items. Pictures are drawn live as SVG (side, top and rear views of a schematic high-wing trainer, the control wheel, the pedals, the engine knobs and the trim wheel). Answers are 1-4, and the control-wheel questions take one arrow key (↑ push, ↓ pull, ← → turn). Sources: FAA-H-8083-25C chapters 3, 6 and 7, and FAA-H-8083-3C chapters 2, 3 and 9. Checked at phone width with taps.
+The main parts of a typical trainer (fuselage, wings, empennage, stabilizers, landing gear, powerplant), the control surfaces (ailerons, elevator, rudder, flaps, trim tab), the three axes (roll, pitch, yaw), what the control wheel and rudder pedals move, adverse yaw and what turns the airplane, and the throttle, mixture, carburetor heat, elevator trim and steering on the ground. 25 items. Every airplane picture is a live 3D model: the AvioWeave Hangar's Needle trainer (a low-wing trainer with retractable tricycle gear and a sliding canopy), with the named part tinted and outlined, control surfaces moving, and the three axes drawn as lines through the center of gravity. Where this trainer differs from many others (high wings with struts, fixed gear, cabin doors) the cards say so in words. The engine controls are not modeled in its cabin yet, so those cards are words only. Answers are 1-4, and the control-wheel questions take one arrow key (↑ push, ↓ pull, ← → turn). Sources: FAA-H-8083-25C chapters 3, 6 and 7, and FAA-H-8083-3C chapters 2, 3 and 9. Checked at phone width with taps.
 
 ## Course 4: airport signs, markings and lights
 
@@ -269,7 +269,9 @@ Software and models:
 
 - **Kokoro-82M** by hexgrad, text-to-speech model, **Apache-2.0**. The four voices are stock voices shipped in the same Apache-2.0 repository; they are not copies of real people. The model card says it was trained on permissive and public-domain audio, including CC BY data (Koniwa `tnc`, CC BY 3.0; SIWIS, CC BY 4.0). https://huggingface.co/hexgrad/Kokoro-82M
 - **anywhere-store** v0.1.0, browser storage library, MIT. Vendored copy in `vendor/anywhere-store/` with its license.
-- **AvioWeave Cockpit** v0.2.1, flight instrument gauges, MIT. Vendored copy in `vendor/avioweave-cockpit/` (`npm run sync-cockpit`), for courses that show instruments. https://github.com/lewismoten/avioweave-cockpit
+- **AvioWeave Hangar** v0.8.1, the 3D Needle trainer, MIT, same author. Vendored copy in `vendor/avioweave-hangar/` (`npm install && npm run sync-hangar`), loaded only by courses that show an airplane. https://github.com/lewismoten/avioweave-hangar
+- **three.js** r170 (0.170.0), 3D rendering, MIT. Vendored `vendor/three/three.module.min.js` with its license, mapped by the import map in `index.html` (no CDN). https://threejs.org
+- **AvioWeave Cockpit** v0.3.0, flight instrument gauges and the 3D control wheel (yoke), MIT. Vendored copy in `vendor/avioweave-cockpit/` (`npm run sync-cockpit -- --ref v0.3.0`), for courses that show instruments or the control wheel. https://github.com/lewismoten/avioweave-cockpit
 - Clip encoding with ffmpeg (libopus, libmp3lame). Speech check with faster-whisper. Neither ships with the site.
 
 ## License

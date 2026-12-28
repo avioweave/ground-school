@@ -168,6 +168,47 @@ On a miss, draw the right placement on the tool (the dial puts a green mark wher
 
 A scene may carry `figure: '<slot-id>'` for a 4:3 picture (master 1200x900; the site ships 800x600 and 320x240 WebP). Until the picture is delivered the page shows a neutral "picture coming" placeholder (scene with only `figure`) or your own drawing (scene with `figure` plus your keys). The page handles it; your `renderScene` never sees `figure`. List the slot in `data/figures.json` or the shared wishlist, then `node scripts/figures-request.mjs`. Pictures are only for scene-setting (clouds, fog, places); anything where the exact detail is the lesson stays drawn or uses the 3D model. Full standard: [FIGURES.md](FIGURES.md).
 
+### Airplanes: use the 3D model, never cartoon airplanes
+
+Every picture of an airplane is the AvioWeave Hangar's **Needle** trainer rendered by `src/lib/plane3d.js` (three.js +
+the hangar, vendored, loaded lazily on the first airplane scene). Do not draw airplanes in SVG or canvas. Needle is a
+low-wing trainer with retractable tricycle gear, a sliding canopy, two side-by-side front seats and no wing struts
+(`NEEDLE_FACTS` in `src/lib/plane3d-parts.js`): captions must be true of it. Where common trainers differ (high wing,
+struts, fixed gear, cabin doors), say so in words (`NOT_ON_NEEDLE` has ready sentences); never draw a fake part. A part
+the model lacks (engine knobs, rudder pedals, trim wheel) is words only, flagged for a hangar follow-up.
+
+```js
+import { mountPlane, planeThumb } from '../../lib/plane3d.js';
+renderScene(container, scene, { size, thumb }) {
+  container.innerHTML = '';
+  if (!scene?.plane) return;
+  const width = thumb ? Math.min(size, 140) : Math.round(size * 1.15), height = Math.round(width * 0.7);
+  (thumb ? planeThumb : mountPlane)(container, scene.plane, { width, height });
+}
+```
+
+Scene spec (plain JSON):
+
+| field | meaning |
+|---|---|
+| `view` | camera preset: `q-front`, `q-rear`, `left`, `top`, `front`, `rear`, `cockpit` (pilot's eye), `tail`, `tail-rear`, `tail-above`, `wing-rear`, `nose`, `gear` |
+| `hl` | part ids from `PART_MESHES` (fuselage, wing, empennage, hstab, vstab, gear, nosewheel, powerplant, propeller, aileron, elevator, rudder, flaps, trimtab, canopy, cabin, control-wheel): tinted + outlined in the accent #20def2, the rest dimmed |
+| `pose` | Needle state: `{ controls: { aileron, elevator, rudder } (-1..1), flaps (0..1), trim (-1..1), gear, rpm, lights }` |
+| `loop` | `{ surface: 'aileron' \| 'elevator' \| 'rudder' \| 'flaps' \| 'trim', amp, period }`: the surface moves back and forth |
+| `attitude` | `{ bank, pitch, yaw }` degrees (bank + = right wing down) |
+| `axis` + `swing` | `'longitudinal' \| 'lateral' \| 'vertical'`: a line through the CG with a curved arrow; `swing: { deg, period }` rocks the airplane about it |
+| `flight` | in the air: gear up, propeller turning |
+| `alt` | screen-reader text; in questions it must not name the answer |
+
+Rules: questions show the highlighted part with **no label** (the alt text never names it); a moving surface may
+show in "what does it do" questions but not when the motion is the answer. One WebGL renderer and canvas per page
+(it moves between scenes; thumbnails are cached stills from it); frames run only while something moves, the canvas
+is on the page and the tab is visible; `prefers-reduced-motion` shows still frames; no WebGL = a plain text note and
+the course still answers. Advanced: `loadPlane3d()` resolves to the engine with `highlight(ids)`, `pose(state)`,
+`view(name)`, `still(spec, w, h)`, `addInset({ object, camera, rect, drive(state, view) })` (a second object, such as
+the cockpit library's yoke, drawn in a corner and driven by the same pose loop) and `partTable()`. Tests:
+`test/plane3d.test.mjs` resolves every part id on the vendored model and bans caption phrases that are false of it.
+
 ## 7. Intro cards (required)
 
 Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, answer }`.
