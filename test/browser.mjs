@@ -349,7 +349,8 @@ try {
     await page.keyboard.type(s.text);
     await page.keyboard.press('Enter');
     v = await verdict(page);
-    check(`level ${level}: "${s.text}" accepted`, v.ok && s.tokens.length >= 4, v.text);
+    // Multi-token prompts; an altitude such as 15,000 is only 3 tokens (one fife thousand).
+    check(`level ${level}: "${s.text}" accepted`, v.ok && s.tokens.length >= 2, `${v.text} (${s.tokens.length} tokens)`);
   }
 
   // ---- Static level from the slider

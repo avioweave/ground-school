@@ -30,4 +30,6 @@ test('tool result hook: the dial has onResult; the page calls it after checking 
   const api = readFileSync(new URL('../docs/COURSE-API.md', import.meta.url), 'utf8');
   assert.match(api, /### `onResult\(result, prompt\)`/);
   assert.equal(typeof dial.mount, 'function');
+  for (const t of ['plotter', 'vor']) assert.match(readFileSync(new URL(`../src/tools/${t}/index.js`, import.meta.url), 'utf8'), /onResult\(result/, t);
+  assert.doesNotMatch(readFileSync(new URL('../src/courses/plotter/index.js', import.meta.url), 'utf8'), /showAnswer\(\)/, 'check() stays pure');
 });

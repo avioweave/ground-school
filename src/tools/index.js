@@ -4,8 +4,9 @@
 // To add a tool, write src/tools/<name>/index.js (see dial/) and add one line here.
 import dial from './dial/index.js';
 import plotter from './plotter/index.js';
+import vor from './vor/index.js';
 
-export const TOOLS = { dial, plotter };
+export const TOOLS = { dial, plotter, vor };
 
 export function toolByName(name) {
   return TOOLS[name] || null;

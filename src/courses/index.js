@@ -12,9 +12,10 @@ import example from './_example/index.js';
 import instruments from './instruments/index.js';
 import airport from './airport/index.js';
 import plotter from './plotter/index.js';
+import vor from './vor/index.js';
 import airspace from './airspace/index.js';
 
-export const COURSES = [phonetic, instruments, airport, plotter, airspace];
+export const COURSES = [phonetic, instruments, airport, plotter, vor, airspace];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -24,7 +25,6 @@ export const FUTURE_COURSES = [
   'Airplane parts and what each control does',
   'Manual flight computer',
   'Electronic flight computer',
-  'Radio navigation needles (VOR/CDI)',
   'Aerodynamics basics',
   'Weight and balance',
   'Performance charts and density altitude',
