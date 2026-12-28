@@ -36,13 +36,13 @@ const WHERE = { ground: 'on the ground', air: 'in flight' };
 const TEACH = {
   'ground:green': 'On the ground, a steady green light from the tower means you are cleared for takeoff.',
   'ground:green-flash': 'On the ground, a flashing green light means you are cleared to taxi. It is not a takeoff clearance.',
-  'ground:red': 'On the ground, a steady red light means stop, right where you are.',
+  'ground:red': 'On the ground, a steady red light means stop.',
   'ground:red-flash': 'On the ground, a flashing red light means taxi clear of the runway in use: get off the active runway.',
-  'ground:white-flash': 'On the ground, a flashing white light means return to your starting point on the airport (for example, back to the ramp). It is the only white signal.',
+  'ground:white-flash': 'On the ground, a flashing white light means return to your starting point on the airport It is the only white signal.',
   'ground:alt': 'Alternating red and green is a general warning: exercise extreme caution. It means the same on the ground and in flight.',
   'air:green': 'In flight, a steady green light means you are cleared to land.',
-  'air:green-flash': 'In flight, a flashing green light means return for landing. Keep flying the pattern; a steady green will follow when you may land.',
-  'air:red': 'In flight, a steady red light means give way to other aircraft and continue circling. Do not land yet.',
+  'air:green-flash': 'In flight, a flashing green light means return for landing. A steady green will follow at the proper time: that is your clearance to land.',
+  'air:red': 'In flight, a steady red light means give way to other aircraft and continue circling.',
   'air:red-flash': 'In flight, a flashing red light means the airport is unsafe: do not land there.',
   'air:white-flash': 'Flashing white has no meaning for an aircraft in flight. The tower uses it only for aircraft and vehicles on the ground.',
   'air:alt': 'Alternating red and green is a general warning: exercise extreme caution. It means the same in flight and on the ground.'
@@ -108,7 +108,7 @@ export function meaningPrompt(item, rng, topic) {
   const twin = MEANINGS[other][item.signal];
   const wrong = (twin !== right && rng() < 0.5 ? [twin] : []).concat(pool).slice(0, 3);
   return choose(item, { q: `You are ${WHERE[item.where]}. What does this signal from the tower mean?`, right, wrong,
-    scene: { signal: item.signal, where: item.where }, topic, detail: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${right}${item.id === 'a-green-flash' ? ' (a steady green will follow when you may land)' : ''}.` }, rng);
+    scene: { signal: item.signal, where: item.where }, topic, detail: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${right}${item.id === 'a-green-flash' ? ' (a steady green follows at the proper time)' : ''}.` }, rng);
 }
 
 /** "Which signal means ...?" with four lamp pictures. */
@@ -191,7 +191,7 @@ export const course = {
   keysLine: 'Press 1-4 to answer, ? to see the answer.',
   sources: [
     { title: 'The rule (US government, public domain): 14 CFR 91.125 ATC light signals', url: 'https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-B/subject-group-ECFR4b1b1a3a5e0f7ec/section-91.125' },
-    { title: 'Aeronautical Information Manual (FAA): 4-3-13 Traffic Control Light Signals and Table 4-3-1; 6-4-2 Transponder Operation During Two-way Communications Failure', url: 'https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html' },
+    { title: 'Aeronautical Information Manual (FAA): 4-3-13 Traffic Control Light Signals and Table 4-3-1; 6-4-2 Transponder Operation During Two-way Communications Failure; 4-1-20 (code 1200), 6-2-2 (7700) and 6-3-4 (7500)', url: 'https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html' },
     { title: "Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C: Chapter 14 Airport Operations, Lost Communication Procedures and Figure 14-42 (the same text as the 25B revision)", url: 'https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak' }
   ]
 };

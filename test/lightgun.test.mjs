@@ -25,7 +25,7 @@ test('facts: the 91.125 table, ground and flight columns', () => {
   assert.match(g.red, /^Stop$/);
   assert.match(a.red, /Give way to other aircraft and continue circling/);
   assert.match(g['red-flash'], /Taxi clear of the runway in use/);
-  assert.match(ITEMS.find((i) => i.id === 'a-green-flash').text, /steady green will follow/);
+  assert.match(ITEMS.find((i) => i.id === 'a-green-flash').text, /steady green will follow at the proper time/);
   assert.match(a['red-flash'], /Airport unsafe.*do not land/);
   assert.match(g['white-flash'], /Return to your starting point on the airport/);
   assert.match(a['white-flash'], /Not used/);
