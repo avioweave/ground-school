@@ -103,7 +103,7 @@ test('docs: the course contract and curriculum are present and list 26 courses',
   for (const m of ['`key`', '`keys`', '`choose`', '`typed`', '`interactive`', 'Intro cards', 'Scheduler hooks', 'test hooks']) assert.ok(api.includes(m), m);
   const cur = readFileSync(new URL('../docs/CURRICULUM.md', import.meta.url), 'utf8');
   const rows = cur.split('\n').filter((l) => /^\| \d+ \|/.test(l));
-  assert.equal(rows.length, 26); // 20 original rows + systems, aeromed, adm, night (v0.10.0), compass, pitotstatic
+  assert.equal(rows.length, 27); // 20 original rows + systems, aeromed, adm, night (v0.10.0), compass, pitotstatic, certificates
 });
 
 test('static hosting: .nojekyll is present, so folders starting with _ (like _example) are served', () => {
