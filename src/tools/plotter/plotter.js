@@ -11,7 +11,7 @@ export const PLOTTER = {
   zeroX: -120,     // zero of every scale
   arcR: 56,        // protractor outer radius
   innerR: 36,      // small inner (parallel) scale radius
-  handleX: 112, handleY: -40, handleR: 7
+  handleX: 76, handleY: -40, handleR: 7
 };
 
 const f = (n) => Number(n.toFixed(2));

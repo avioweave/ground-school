@@ -9,8 +9,9 @@
 // To add a course, write a module like ./phonetic.js or ./instruments.js and add it below.
 import phonetic from './phonetic.js';
 import example from './_example/index.js';
+import plotter from './plotter/index.js';
 
-export const COURSES = [phonetic];
+export const COURSES = [phonetic, plotter];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -20,7 +21,6 @@ export const FUTURE_COURSES = [
   'Six instruments',
   'Airplane parts and what each control does',
   'Airport signs, markings, lighting and runway numbers',
-  'Plotter and sectional chart',
   'Manual flight computer',
   'Electronic flight computer',
   'Radio navigation needles (VOR/CDI)',

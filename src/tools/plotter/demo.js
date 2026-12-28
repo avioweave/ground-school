@@ -5,9 +5,10 @@
 // every new idea is taught before it is tested; single answers take one
 // key; questions start with a visible change; it fits without scrolling.
 
-import { chartSvg, VIEWBOX, airportSymbol, obstructionSymbol, vorSymbol, compassRose, airspaceRing, COLORS, HEIGHT, WIDTH, CHART } from './chart.js';
+import { chartSvg, VIEWBOX, HEIGHT, WIDTH, CHART } from './chart.js';
 import { plotterSvg, attachPlotter, PLOTTER } from './plotter.js';
 import { fmtCourse, localToChart } from './geometry.js';
+import { symbolSvg } from './scenes.js';
 import {
   lessons as makeLessons, nextQuestion, gradeAnswer, rng, PARK, routeInfo,
   SYMBOLS, drillStart, drillNext, drillGrade, drillChoices
@@ -334,21 +335,6 @@ function revealMeasure() {
 }
 
 // ---------- chart-symbol drill ----------
-function symbolSvg(item) {
-  const s = item.sym;
-  let vb = '-14 -14 28 28', inner = '';
-  if (s.airport) inner = `<g transform="scale(2.4)">${airportSymbol({ runways: [], ...s.airport })}</g>`;
-  else if (s.obstruction) { vb = '-10 -13 20 20'; inner = `<g transform="scale(1.6)">${obstructionSymbol(s.obstruction)}</g><text x="4" y="-6" font-size="3" font-weight="700">1549</text><text x="4" y="-2" font-size="2.8">(${s.obstruction.tall ? 1049 : 449})</text>`; }
-  else if (s.vor) inner = `<g>${compassRose(12, 6, 'W')}${vorSymbol(2.4)}</g>`;
-  else if (s.iso) inner = `<line x1="-6" y1="-13" x2="4" y2="13" stroke="${COLORS.magenta}" stroke-width="0.7" stroke-dasharray="3 1.6"/><text x="1" y="0" font-size="4" font-weight="700" fill="${COLORS.magenta}">6°W</text>`;
-  else if (s.ring) {
-    inner = airspaceRing(s.ring, 11);
-    if (s.ring === 'D') inner += `<g transform="translate(5 6)"><rect x="-2.6" y="-2.8" width="5.2" height="3.8" fill="none" stroke="${COLORS.blue}" stroke-width="0.3" stroke-dasharray="0.8 0.5"/><text y="0.3" font-size="2.8" text-anchor="middle" fill="${COLORS.blue}" font-weight="700">25</text></g>`;
-    if (s.ring === 'C') inner += airspaceRing('C', 6);
-  }
-  return `<svg xmlns="${SVGNS}" viewBox="${vb}" font-family="Arial, sans-serif">${inner}</svg>`;
-}
-
 function startDrill() {
   clearTimers();
   overlay.innerHTML = ''; overlayTop.innerHTML = '';

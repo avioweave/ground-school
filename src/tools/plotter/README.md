@@ -14,6 +14,8 @@ Open `index.html` in this folder from any static web server. It does not depend 
 | `chart.js` | The fictional chart as SVG markup: latitude and longitude lines every 30 minutes with minute tick marks, airports with chart-style symbols, towns, roads, a river and lake, two VORs with compass roses turned to magnetic north, an isogonic line (6°W), Class C, D and E airspace, an obstruction tower, maximum elevation figures and a NOT FOR NAVIGATION label. |
 | `plotter.js` | The plotter: a straight edge with sectional and WAC scales in nautical and statute miles, a half-circle protractor with outer (0-180) and inner (180-360) numbers, a small inner scale for courses near north or south, and a center hole on the edge. Drags with mouse or touch, turns with the round handles, and works from the keyboard. |
 | `course.js` | Lessons, test questions and grading, and the chart-symbol drill. |
+| `scenes.js` | Static chart crops with the plotter on them, single symbols and a variation diagram (pure SVG strings). |
+| `index.js` | The tool for the course API (`answer: { type: 'interactive', tool: 'plotter' }`), used by `src/courses/plotter/`. |
 | `demo.js`, `plotter.css` | The standalone page. |
 
 ## Using the plotter
@@ -49,10 +51,15 @@ A wrong answer shows the right placement on the chart and says what went wrong, 
 
 Each symbol is shown on an intro card first. Then you see a symbol and press 1-4 to name it: airport types (towered or not, hard or soft runway, large, private, heliport, seaplane base, fuel, beacon), obstructions, the VOR symbol, the isogonic line and airspace boundaries (Class B, C, D, E and the 700 ft and 1,200 ft shading).
 
+## In the main page
+
+The course `src/courses/plotter/` drills the same skills through the course API: placing the edge and the center hole (the plotter tool), reading the right number and the inner scale, choosing the scale, reading a distance, true to magnetic, measuring a whole course (type the answers in the boxes under the chart and press Enter), and 20 chart symbols. The standalone page is the roomier workbench with the guided lessons.
+
 ## Tests
 
 - `node --test test/plotter-geometry.test.mjs test/plotter-course.test.mjs` (part of `npm test`).
-- Browser: serve the repository folder, then `node test/plotter-browser.mjs http://127.0.0.1:PORT/src/tools/plotter/ [screenshot-dir]` (needs the `playwright` package).
+- Course: `node --test test/plotter.test.mjs`.
+- Browser: serve the repository folder, then `node test/plotter-browser.mjs http://127.0.0.1:PORT/src/tools/plotter/ [screenshot-dir]` (standalone page) and `node test/plotter-app-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]` (the course in the main page). Both need the `playwright` package.
 
 ## Sources
 

@@ -122,12 +122,13 @@ test('levels unlock with mastery and nextPrompt returns graded items', () => {
 });
 
 test('course framework: registry and future course list', () => {
-  assert.equal(COURSES.length, 1);
+  assert.ok(COURSES.length >= 1);
   for (const c of COURSES) {
     for (const key of ['id', 'title', 'items', 'levels', 'sources']) assert.ok(c[key], key);
     for (const lv of c.levels) assert.equal(typeof lv.make, 'function');
   }
-  assert.equal(FUTURE_COURSES.length, 19);
+  // Built courses leave the future list as they land: 20 in all.
+  assert.equal(FUTURE_COURSES.length + COURSES.length, 20);
   assert.equal(FUTURE_COURSES[0], 'Six instruments');
   assert.equal(FUTURE_COURSES.at(-1), 'Practice knowledge test');
 });
