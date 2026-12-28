@@ -8,8 +8,9 @@ import vor from './vor/index.js';
 import radioMic from './radio-mic/index.js';
 import flightComputer from './flight-computer/index.js';
 import flightCalculator from './flight-calculator/index.js';
+import navlogRow from './navlog-row/index.js';
 
-export const TOOLS = { dial, plotter, vor, 'radio-mic': radioMic, 'flight-computer': flightComputer, 'flight-calculator': flightCalculator };
+export const TOOLS = { dial, plotter, vor, 'radio-mic': radioMic, 'flight-computer': flightComputer, 'flight-calculator': flightCalculator, 'navlog-row': navlogRow };
 
 export function toolByName(name) {
   return TOOLS[name] || null;
