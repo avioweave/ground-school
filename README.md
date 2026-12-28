@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 3 teaches the plotter on a fictional sectional chart.
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, and course 5 the plotter on a fictional sectional chart (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -113,6 +113,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.4.0** Airport signs, markings and lights course (26 items).
 - **0.3.0** Course 3, plotter and sectional chart (28 items). The plotter shows the right placement through the new `onResult` hook.
 - **0.2.1** Progress from picture courses survives export and import (item ids such as `airspeed` were dropped before). Interactive tools get `onResult(result, prompt)` to show the right placement after a miss, and the page waits for Enter or Next after an interactive miss instead of moving on after 3 seconds.
 - **0.2.0** Course 2, six instruments: 10 items, all one-key answers, gauges drawn live, sources FAA-H-8083-25B chapter 8. Social preview image and link-preview tags.
@@ -144,13 +145,17 @@ The airspeed indicator, attitude indicator, altimeter, turn coordinator, heading
 
 Each item has its intro card first. Facts follow the FAA *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, in our own words. The course is silent: there is nothing to say aloud, so no audio plays.
 
-## Course 3: plotter and sectional chart
+## Course 4: airport signs, markings and lights
+
+Runway numbers (typed, from a magnetic heading or the other end of the runway), taxiway and runway signs, pavement markings, the rotating beacon, VASI and PAPI glide path lights, and the colors of airport lights: 26 items, each with an intro card first, answered with 1-4 except the typed runway numbers. Generic drawings, not any real airport. Facts follow the AIM chapter 2 and FAA-H-8083-25B chapter 14. Phone width and touch are not yet tested.
+
+## Course 5: plotter and sectional chart
 
 A drag-and-turn plotter on a fictional 1:500,000 chart (not for navigation). Eight plotter skills, each taught before it is tested: edge on the course line, center hole on a meridian (or a parallel for courses near north-south), the reciprocal trap, the inner scale, matching the scale to the chart, distance, true to magnetic course, and measuring a whole course; plus 20 chart symbols answered with 1-4. Placements are graded with a tolerance; after a miss the plotter moves to the right placement and waits for Enter. The plotter works with the mouse and the keyboard (arrow keys and Q/E/A/D, Z zooms). Touch dragging is built in but not yet tested inside the main page, and neither is phone width.
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, airport signs, the flight computer, radio navigation, airspace, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, radio navigation, airspace, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
