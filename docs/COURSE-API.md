@@ -116,6 +116,7 @@ export default {
     return {
       get value() {}, set(v) {},
       key(key, shift) { return handled; },  // the page forwards arrow keys here
+      onResult(result, prompt) {},          // optional: called once after the page checks the answer
       focus() {}, destroy() {}
     };
   }
@@ -128,6 +129,15 @@ Rules for tools:
 - Use pointer events with `touch-action: none` on the drawing, so dragging never scrolls the page.
 - Put the value in `data-value` and `aria-valuenow`, with `role="slider"` and a plain `aria-label`.
 - Keep the geometry (angles, distances, scales) in `pure` and unit test it.
+
+### `onResult(result, prompt)`: showing the right placement
+
+After the learner presses Enter or **Check**, the page calls `check(value)` and then, if the tool has it, `onResult(result, prompt)`:
+
+- `result` is what `check` returned plus `learning` (true after a "?" reveal) and `timedOut`.
+- `prompt` is the whole prompt, so the tool can read `prompt.solution` (or any field your course adds, like `target`).
+
+On a miss, draw the right placement on the tool (the dial puts a green mark where the right setting is and sets `data-answer`). Keep `check` pure: it must not draw. After a miss on an interactive question the page **waits** for Enter or **Next**, so the learner can compare their placement with the right one; only Timed practice moves on by itself.
 
 `src/tools/dial/` is the reference tool.
 

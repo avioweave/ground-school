@@ -130,6 +130,10 @@ export function exportProgress(state, now = new Date()) {
   }, null, 2) + '\n';
 }
 
+// Progress keys are '<course id>:<item id>'. Course ids are lowercase (the dev example starts with _);
+// item ids are letters, digits, '-', '_' or '.', as picture courses use ('sign-hold', 'airspeed').
+export const PROGRESS_KEY = /^[a-z0-9_-]{1,40}:[A-Za-z0-9_.-]{1,64}$/;
+
 export function parseImport(text) {
   const data = JSON.parse(text);
   if (data.format !== EXPORT_FORMAT || data.version !== 1 || typeof data.cards !== 'object') {
@@ -137,7 +141,7 @@ export function parseImport(text) {
   }
   const cards = {};
   for (const [key, c] of Object.entries(data.cards)) {
-    if (!c || typeof c !== 'object' || typeof c.box !== 'number' || !/^[a-z0-9-]+:[A-Z0-9]$/.test(key)) continue;
+    if (!c || typeof c !== 'object' || typeof c.box !== 'number' || !PROGRESS_KEY.test(key)) continue;
     cards[key] = { ...c, box: Math.max(0, Math.min(5, Math.round(c.box))) };
   }
   return { cards, settings: data.settings && typeof data.settings === 'object' ? data.settings : {} };

@@ -111,6 +111,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.2.1** Progress from picture courses survives export and import (item ids such as `airspeed` were dropped before). Interactive tools get `onResult(result, prompt)` to show the right placement after a miss, and the page waits for Enter or Next after an interactive miss instead of moving on after 3 seconds.
 - **0.2.0** Course 2, six instruments: 10 items, all one-key answers, gauges drawn live, sources FAA-H-8083-25B chapter 8. Social preview image and link-preview tags.
 - **0.1.5** Speak mode: recognizer sound-alikes of the radio words (fower, tree, fife, niner, wun, ait) count; digit runs such as "42" are split; up to 10 recognizer guesses are checked; the page shows what each word counted as.
 
@@ -120,6 +121,7 @@ python3 -m http.server 8000
 npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage, course contract)
 node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
 node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # six instruments course in the page
+node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # interactive miss waits; picture-course import
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 

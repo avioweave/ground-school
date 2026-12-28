@@ -8,7 +8,7 @@
 //     pure: { ... },                         // optional math, unit tested without a DOM
 //     mount(container, { value, size, options, onChange }) -> handle
 //   }
-//   handle = { get value(), set(v), key(key, shift) -> bool, focus(), destroy() }
+//   handle = { get value(), set(v), key(key, shift) -> bool, focus(), onResult(result, prompt), destroy() }
 //   key() lets the page forward arrow keys while the tool is on screen.
 
 const wrap360 = (d) => ((Math.round(d) % 360) + 360) % 360;
@@ -23,7 +23,7 @@ export function bearingError(a, b) {
   return Math.abs(((a - b + 540) % 360) - 180);
 }
 
-function draw(ctx, size, value, options) {
+function draw(ctx, size, value, options, answer = null) {
   const r = size / 2 - 6;
   const c = size / 2;
   ctx.clearRect(0, 0, size, size);
@@ -52,6 +52,15 @@ function draw(ctx, size, value, options) {
     ctx.rotate((5 * Math.PI) / 180);
   }
   ctx.restore();
+  if (answer !== null) {
+    // After a miss: a green mark on the card where the right setting is.
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(((answer - value) * Math.PI) / 180);
+    ctx.fillStyle = '#3fb950';
+    ctx.beginPath(); ctx.moveTo(0, -r + 2); ctx.lineTo(-9, -r + 18); ctx.lineTo(9, -r + 18); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
   // Fixed index at the top and the value in the middle.
   ctx.fillStyle = options.color || '#e3b341';
   ctx.beginPath();
@@ -83,8 +92,9 @@ export default {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     container.append(canvas);
     let grab = null; // bearing under the pointer when the drag started, and the value then
+    let answer = null; // the right setting, shown after a miss (onResult)
     const paint = () => {
-      draw(ctx, size, v, options);
+      draw(ctx, size, v, options, answer);
       canvas.setAttribute('aria-valuenow', String(v));
       canvas.dataset.value = String(v);
     };
@@ -121,6 +131,13 @@ export default {
         return false;
       },
       focus: () => canvas.focus(),
+      // The page calls this after it checks the answer. On a miss, mark where the right setting is.
+      onResult(result, prompt) {
+        if (result.correct || prompt?.solution === undefined) return;
+        answer = wrap360(Number(prompt.solution));
+        canvas.dataset.answer = String(answer);
+        paint();
+      },
       destroy: () => canvas.remove()
     };
     canvas.addEventListener('keydown', (e) => {

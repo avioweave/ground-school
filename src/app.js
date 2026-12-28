@@ -843,6 +843,11 @@ function finish(result, given, { timedOut = false } = {}) {
   renderStats();
   persist(state.store.saveCards(state.course.id, updated));
   saveSettings();
+  // Interactive tools learn the result, so they can show the right placement after a miss.
+  if (state.flow === 'interactive') {
+    $('tool-check').hidden = true;
+    try { state.tool?.onResult?.(result, p); } catch (err) { console.error(err); }
+  }
   if (isVisual()) visualFeedback(result, ms);
   else if (state.flow === 'quick') quickFeedback(result, ms);
   else fullFeedback(result, given, ms);
@@ -1120,6 +1125,12 @@ function visualFeedback(result, ms) {
     $('feedback').innerHTML = `<div class="last bad">${escapeHtml(p.label)}: ${escapeHtml(p.text)} ✗</div>`;
     flashCells(p.items, 'bad-flash', t.bad);
     $('next').hidden = false;
+    if (state.flow === 'interactive' && !result.timedOut) {
+      // Untimed: the tool shows the right placement; wait until the learner presses Enter or Next.
+      $('prompt-hint').textContent += ' Press Enter for the next one.';
+      $('next').focus();
+      return;
+    }
     scheduleNext(t.bad);
   }
 }
