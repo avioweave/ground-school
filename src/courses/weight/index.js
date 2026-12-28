@@ -83,10 +83,10 @@ export const ITEMS = [
   // balance
   I('fwd', 'FWD', 'CG too far forward', 'balance', 'Nose heavy: CG ahead of the limit',
     'A CG ahead of the forward limit makes the airplane nose heavy: the nose is hard to raise for takeoff and the landing flare, control forces are high, stall speed rises, and the nosewheel carries extra load.', 'Hard to raise the nose; higher stall speed',
-    { view: 'profile', items: [], range: [35, 46], cg: 31, tilt: 'nose' }),
+    { view: 'profile', items: [], range: [35, 46], cg: 31 }),
   I('aft', 'AFT', 'CG too far aft', 'balance', 'Tail heavy: CG behind the limit',
     'A CG behind the aft limit makes the airplane less stable, makes stall and spin recovery harder, and gives very light control forces, so it is easy to overstress the airplane.', 'Less stable, poor stall recovery, light controls',
-    { view: 'profile', items: [], range: [35, 46], cg: 51, tilt: 'tail' }),
+    { view: 'profile', items: [], range: [35, 46], cg: 51 }),
   I('fix', 'FIX', 'Fixing the CG', 'balance', 'Out of limits? Move the load',
     'If the CG is out of limits, move or remove load before flight: shift baggage or change who sits where. If the airplane is tail heavy, put heavier passengers in front.', 'Move baggage or passengers before flight',
     { view: 'profile', items: [{ arm: 95, label: 'bags', hl: true }, { arm: 37, label: 'front' }], range: [35, 46], arrow: { from: 95, to: 37 } }),
@@ -216,7 +216,7 @@ const BALANCE = {
   aft: (item, rng) => choose(item, { q: 'The CG is behind the aft limit. What can happen?', right: pick(rng, ['Less stability and harder stall and spin recovery', 'Very light control forces, easy to overstress']),
     wrong: ['It is hard to raise the nose for the flare', 'The airplane becomes more stable', 'Nothing while the weight is under maximum'], scene: item.scene }, rng),
   fix: (item, rng) => choose(item, { q: 'After loading, the CG is behind the aft limit. What is the best fix before flight?', right: 'Move heavy baggage or a heavier passenger forward',
-    wrong: ['Add baggage at the very back', 'Fly anyway and use trim', 'Burn off fuel during the flight'], scene: { view: 'profile', items: [{ arm: 95, label: 'bags' }, { arm: 73, label: 'rear' }, { arm: 37, label: 'front' }], range: [35, 46], cg: 48, tilt: 'tail' } }, rng),
+    wrong: ['Add baggage at the very back', 'Fly anyway and use trim', 'Burn off fuel during the flight'], scene: { view: 'profile', items: [{ arm: 95, label: 'bags' }, { arm: 73, label: 'rear' }, { arm: 37, label: 'front' }], range: [35, 46], cg: 48 } }, rng),
   burn: (item, rng) => {
     if (rng() < 0.5) return choose(item, { q: 'During a normal flight, what is usually the only change in weight?', right: 'Fuel being burned', wrong: ['Oil being burned', 'Passengers moving around', 'Ice on the wings'] }, rng);
     return choose(item, { q: 'Fuel is in the wings near the CG. As it burns, the CG:', right: 'Moves only a little', wrong: ['Moves far aft', 'Moves far forward', 'Goes out of limits'], scene: item.scene }, rng);

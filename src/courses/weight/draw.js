@@ -14,19 +14,14 @@ const sx = (inch) => X0 + inch * PX;
 
 /**
  * Side outline with an inch scale.
- * opts: { datum, items: [{ arm, label, hl }], cg, range: [fwd, aft], arrow: { from, to }, tilt: 'nose' | 'tail' }
+ * opts: { datum, items: [{ arm, label, hl }], cg, range: [fwd, aft], arrow: { from, to } }
  */
-export function profileSvg({ datum = true, items = [], cg = null, range = null, arrow = null, tilt = null, note = null } = {}, size = 280) {
+export function profileSvg({ datum = true, items = [], cg = null, range = null, arrow = null, note = null } = {}, size = 280) {
   let s = `<rect width="240" height="170" fill="#e9f1f8"/>`;
-  const rot = tilt === 'nose' ? -5 : tilt === 'tail' ? 5 : 0;
-  let g = '';
-  // fuselage outline (nose left), cowling ahead of the firewall
-  g += `<path d="M14 78 Q16 66 30 64 L46 62 L70 50 L120 50 L150 58 L214 64 L222 58 L232 58 L230 76 L150 84 L60 92 L30 90 Q16 88 14 78 Z" fill="#f7f9fb" stroke="#24364a" stroke-width="1"/>`;
-  g += `<path d="M74 54 L104 53 L104 64 L72 65 Z M108 53 L132 56 L131 64 L108 64 Z" fill="#9dbbd8" stroke="#24364a" stroke-width="0.5"/>`;
-  g += `<path d="M60 47 L140 47 L140 51 L60 51 Z" fill="#dfe6ee" stroke="#24364a" stroke-width="0.8"/>`;
-  g += `<path d="M10 60 L12 60 L12 96 L10 96 Z" fill="#555"/>`;
-  g += `<path d="M66 92 L60 106 M106 88 L112 106" stroke="#333" stroke-width="2"/><circle cx="58" cy="109" r="5" fill="#333"/><circle cx="113" cy="109" r="6" fill="#333"/>`;
-  s += `<g transform="rotate(${rot} 120 90)">${g}</g>`;
+  // No airplane drawing here (Lewis: no cartoon airplanes; the real 3D model is a follow-up).
+  // A cabin-floor strip from the nose to the tail cone stands in for the airplane's length.
+  s += `<rect x="${sx(-22)}" y="96" width="${sx(128) - sx(-22)}" height="8" rx="4" fill="#c9d6e3" stroke="#24364a" stroke-width="0.6"/>`;
+  s += `<text x="${sx(-22)}" y="114" font-size="7.5" fill="#24364a">nose</text><text x="${sx(128)}" y="114" font-size="7.5" text-anchor="end" fill="#24364a">tail</text>`;
   // scale
   s += `<line x1="${sx(-30)}" y1="130" x2="${sx(130)}" y2="130" stroke="#24364a" stroke-width="1"/>`;
   for (let i = -20; i <= 120; i += 20) {
@@ -46,14 +41,14 @@ export function profileSvg({ datum = true, items = [], cg = null, range = null, 
   });
   if (cg != null) {
     const x = sx(cg);
-    s += `<g transform="translate(${x} 78)"><circle r="6" fill="#fff" stroke="#111"/><path d="M0 -6 A6 6 0 0 1 6 0 L0 0Z M0 6 A6 6 0 0 1 -6 0 L0 0Z" fill="#111"/></g>`;
+    s += `<g transform="translate(${x} 100)"><circle r="6" fill="#fff" stroke="#111"/><path d="M0 -6 A6 6 0 0 1 6 0 L0 0Z M0 6 A6 6 0 0 1 -6 0 L0 0Z" fill="#111"/></g>`;
   }
   if (arrow) {
     const y = 160, x1 = sx(arrow.from), x2 = sx(arrow.to), dir = x2 > x1 ? 1 : -1;
     s += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" stroke="#ff9f1c" stroke-width="2.4"/><path transform="translate(${x2} ${y}) scale(${dir} 1)" d="M0 0 L-8 -4 L-8 4Z" fill="#ff9f1c"/>`;
   }
   if (note) s += `<text x="6" y="12" font-size="8" fill="#20354d">${esc(note)}</text>`;
-  else s += `<text x="6" y="12" font-size="8" fill="#20354d">fictional trainer, schematic</text>`;
+  else s += `<text x="6" y="12" font-size="8" fill="#20354d">loading diagram (fictional numbers)</text>`;
   return wrap(s, 'Side outline of a trainer over an inch scale', size);
 }
 
@@ -96,15 +91,16 @@ export function beamSvg({ loads = [], pivot = 0, note = null } = {}, size = 280)
   return wrap(s, 'Balance beam with weights', size);
 }
 
-/** Wing tanks seen from behind, one fuller than the other. */
+/** Left and right fuel tanks as two gauges, one fuller (no airplane drawing). */
 export function lateralSvg(size = 280) {
-  let s = `<rect width="240" height="170" fill="#cfe3f5"/>`;
-  s += `<g transform="rotate(-6 120 90)"><path d="M14 84 L226 84 L226 90 L14 90 Z" fill="#f4f6f8" stroke="#24364a"/><circle cx="120" cy="100" r="15" fill="#f4f6f8" stroke="#24364a"/>`;
-  s += `<rect x="40" y="76" width="40" height="8" fill="#fff" stroke="#24364a"/><rect x="40" y="78" width="10" height="6" fill="#1d5fb4"/>`;
-  s += `<rect x="160" y="76" width="40" height="8" fill="#fff" stroke="#24364a"/><rect x="160" y="76" width="40" height="8" fill="#1d5fb4"/>`;
-  s += `<text x="60" y="70" font-size="8" text-anchor="middle" fill="#10263d">left tank</text><text x="180" y="70" font-size="8" text-anchor="middle" fill="#10263d">right tank</text></g>`;
-  s += `<text x="6" y="12" font-size="8" fill="#20354d">seen from behind, schematic</text>`;
-  return wrap(s, 'Wing fuel tanks, unevenly filled', size);
+  let s = `<rect width="240" height="170" fill="#eef2e6"/>`;
+  for (const [x, lvl, t] of [[50, 0.25, 'left tank'], [150, 0.95, 'right tank']]) {
+    s += `<rect x="${x}" y="30" width="40" height="100" rx="5" fill="#fff" stroke="#24364a"/>`;
+    s += `<rect x="${x}" y="${30 + 100 * (1 - lvl)}" width="40" height="${100 * lvl}" rx="5" fill="#1d5fb4"/>`;
+    s += `<text x="${x + 20}" y="146" font-size="9" text-anchor="middle" fill="#10263d">${t}</text>`;
+  }
+  s += `<text x="6" y="12" font-size="8" fill="#20354d">fuel in each wing tank, schematic</text>`;
+  return wrap(s, 'Left and right fuel tanks, unevenly filled', size);
 }
 
 /** A few labeled cards (for standard weights and the weight terms). */
