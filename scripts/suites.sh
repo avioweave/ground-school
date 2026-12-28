@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run every browser suite (test/*-browser.mjs) against one copy of the site,
+# Run every browser suite (test/browser.mjs and test/*-browser.mjs) against one copy of the site,
 # one suite at a time, and print one line per suite.
 #
 #   scripts/suites.sh <base-url> <outdir> [suite ...]
 #
 #   base-url  the served site, ending in a slash: http://127.0.0.1:8000/ or the live Pages URL
 #   outdir    logs go to <outdir>/<suite>.log, screenshots to <outdir>/shots/
-#   suite     optional: only these suites (names without .mjs, e.g. parts-browser fit-browser)
+#   suite     optional: only these suites (names without .mjs, e.g. browser parts-browser fit-browser)
 #
 # Environment:
 #   SUITE_RUNNER  command put in front of each suite. Default: "lighttest --browser --" when
@@ -36,7 +36,7 @@ fi
 
 if [[ $# -gt 0 ]]; then suites=("$@"); else
   suites=()
-  for f in test/*-browser.mjs; do suites+=("$(basename "$f" .mjs)"); done
+  for f in test/browser.mjs test/*-browser.mjs; do suites+=("$(basename "$f" .mjs)"); done
 fi
 visual=$(node --input-type=module -e "import('$repo/src/courses/index.js').then((m) => console.log(m.COURSES.filter((c) => c.kind === 'visual').map((c) => c.id).join(' ')))")
 
