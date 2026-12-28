@@ -169,7 +169,7 @@ function tafPrompt(item, rng) {
 }
 
 function skyPrompt(item, rng) {
-  if (item.cloud) return choose(item, { q: 'Which cloud is this?', right: item.label, wrong: shuffle(rng, CLOUD_NAMES.filter((n) => n !== item.label)).slice(0, 3), scene: { cloud: item.cloud }, detail: item.text })(rng);
+  if (item.cloud) return choose(item, { q: 'Which cloud is this?', right: item.label, wrong: shuffle(rng, CLOUD_NAMES.filter((n) => n !== item.label)).slice(0, 3), scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud }, detail: item.text })(rng);
   if (item.front) return choose(item, { q: 'Which front does this symbol show?', right: item.label, wrong: FRONT_NAMES, scene: { front: item.front }, detail: item.text.split(':')[0] + '.' })(rng);
   // spread
   const t = 5 + Math.floor(rng() * 20);
@@ -209,7 +209,8 @@ export function makePrompt(itemId, rng) {
 const EX = makeMetar(() => 0.37, 'mixed');
 function introFor(item) {
   const base = { title: item.title, text: item.text };
-  if (item.cloud) return { ...base, scene: { cloud: item.cloud }, answer: item.label };
+  // figure: a real-world picture slot (docs/FIGURES.md); the drawing shows until it arrives.
+  if (item.cloud) return { ...base, scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud }, answer: item.label };
   if (item.front) return { ...base, scene: { front: item.front }, answer: item.label };
   if (item.vfr) { const v = VFR[item.vfr]; return { ...base, scene: { vfr: item.vfr }, answer: vfrText(v) }; }
   if (item.group === 'metar' || item.id === 'v-metar') {
@@ -223,7 +224,7 @@ function introFor(item) {
     const map = { 't-what': [0, [0]], 't-valid': [0, [3]], 't-fm': [1, [0]], 't-tempo': [2, [0, 1]], 't-prob': [3, [0, 1]] }[item.id];
     return { ...base, scene: { report: { lines: t.lines, line: map[0], hl: map[1], title: 'TAF' } }, answer: { 't-what': 'Forecast within 5 SM', 't-valid': `${t.valid}: day ${t.day} ${String(t.from).padStart(2, '0')}Z to day ${t.day + 1}`, 't-fm': `${t.fm}: from ${String(t.fmH).padStart(2, '0')}00Z on`, 't-tempo': 'At times, under an hour each', 't-prob': `${t.prob} percent chance` }[item.id] };
   }
-  if (item.id === 'spread') return { ...base, scene: { report: { lines: ['METAR XMLB 152253Z 00000KT 4SM BR CLR 12/11 A3004'], hl: [6], title: 'METAR' } }, answer: '12/11: spread 1°C, fog likely' };
+  if (item.id === 'spread') return { ...base, scene: { figure: 'radiation-fog' }, answer: 'METAR ... 12/11: spread 1°C, fog likely' };
   return { ...base, scene: { vfr: 'gDayLow' }, answer: 'Ceiling 1,000 ft, visibility 3 SM' };
 }
 

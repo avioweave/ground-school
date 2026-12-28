@@ -164,6 +164,10 @@ On a miss, draw the right placement on the tool (the dial puts a green mark wher
 - Flight instruments: use `renderGauges` from `src/lib/gauges.js` (the vendored AvioWeave Cockpit gauges) instead of drawing your own.
 - Charts, airports and frequencies are **fictional** and every chart scene says **"not for navigation"**.
 
+### Figures (real-world pictures)
+
+A scene may carry `figure: '<slot-id>'` for a 4:3 picture (master 1200x900; the site ships 800x600 and 320x240 WebP). Until the picture is delivered the page shows a neutral "picture coming" placeholder (scene with only `figure`) or your own drawing (scene with `figure` plus your keys). The page handles it; your `renderScene` never sees `figure`. List the slot in `data/figures.json` or the shared wishlist, then `node scripts/figures-request.mjs`. Pictures are only for scene-setting (clouds, fog, places); anything where the exact detail is the lesson stays drawn or uses the 3D model. Full standard: [FIGURES.md](FIGURES.md).
+
 ## 7. Intro cards (required)
 
 Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, answer }`.
