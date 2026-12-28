@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 14 weather reports, and course 15 radio calls and the airport weather recording (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -113,6 +113,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.9.0** VFR rules (19 items). Fact check against the current 14 CFR 61.3, 61.87, 91.17, 91.103, 91.113, 91.119, 91.151, 91.159, 91.203 and 91.211: the solo card said endorsements also go on the student pilot certificate (no longer; logbook only, within 90 days, for the make and model); the right-of-way category order now follows the current 91.113(d) (towing or refueling aircraft over airships and other powered aircraft); oxygen above 15,000 ft must be provided to everyone aboard (the card said "offered" to passengers); giving way now uses the rule's words (not over, under or ahead unless well clear).
 - **0.8.0** Weather reports, clouds and VFR minimums (35 items). Fact check against AC 00-45H, AIM chapter 7, FAA-H-8083-25C and 14 CFR 91.155: the thunderstorm card said "20 miles" (now 20 nautical miles from a severe thunderstorm), and the METAR card said an instrument rating alone allows landing below VFR minimums (now: a special VFR clearance, or an IFR clearance, which takes an instrument rating). 91.155 added to the sources.
 - **0.7.0** Radio calls and the airport weather recording (25 items). Fact check against AIM chapter 4, AC 90-66C and FAA-H-8083-25C: the pattern-legs card called the departure leg "upwind"; they are different legs, now explained. Brand names removed: the radio callsign was a make/model name (now "November 123AB"), and one airspace question used a manufacturer name. New phone-width test (`test/phone-browser.mjs`).
 - **0.6.0** VOR needles course (8 items) with an on-screen OBS tool.
@@ -174,9 +175,13 @@ Decoding fictional METARs (time, wind, visibility, weather codes, cloud layers, 
 
 Pattern calls at a fictional airport without a tower (on the CTAF: inbound about 10 miles out, downwind, base, final, clear of the runway, before takeoff), the order of a call, the pattern legs, UNICOM, reading an AWOS or ATIS recording (wind, visibility, clouds and ceiling, temperature and dew point, altimeter, runway in use), and readbacks (hold short, takeoff, landing, squawk, frequency, heading and altitude). 25 items. Calls are spoken through the browser's speech recognition or typed, and graded part by part; the rest are 1-4. The callsign is a registration (November 123AB), no make or model. Checked at phone width (390 px) with taps; touch on a real phone is not tested.
 
+## Course 17: VFR rules
+
+Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbooks: what the pilot carries and what must be in the airplane (ARROW), student solo endorsements, right-of-way (converging, head-on, overtaking, categories, landing), minimum safe altitudes, VFR fuel reserves, VFR cruising altitudes, alcohol, supplemental oxygen and preflight information. 19 items, 1-4 answers, each with an intro card first. VFR weather minimums are in the weather course. Not legal advice. Checked at phone width with taps.
+
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, aerodynamics, weight and balance, performance, flight planning, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, aerodynamics, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
