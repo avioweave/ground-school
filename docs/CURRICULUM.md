@@ -9,7 +9,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | # | Course | id | Owner | Status |
 |---|---|---|---|---|
 | 1 | Phonetic alphabet & numbers | `phonetic` | done | released v0.1.0 |
-| 2 | Six instruments | `instruments` | integrator | building |
+| 2 | Six instruments | `instruments` | done | released v0.2.0 |
 | 3 | Airplane parts & what each control does | `parts` | integrator | planned |
 | 4 | Airport signs, markings, lighting, runway numbers | `airport` | Builder A | planned |
 | 5 | Plotter & sectional chart: measure true course and distance on a fictional chart | `plotter` | Builder A | planned |

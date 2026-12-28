@@ -6,18 +6,18 @@
 //   { items:[id], label, question, scene:{gauges:[{type,state}], six?, map?},
 //     answer:{type:'number'|'keys'|'choose', ...}, text, check(input) -> {correct, expected, detail} }
 // plus intro(itemId) -> {title, text, scene, answer}, gridLabel(item), pools and startSet.
-// To add a course, write a module like ./phonetic.js or ./instruments.js and add it below.
+// To add a course, write a module like ./phonetic.js or ./instruments/index.js and add it below.
 import phonetic from './phonetic.js';
 import example from './_example/index.js';
+import instruments from './instruments/index.js';
 
-export const COURSES = [phonetic];
+export const COURSES = [phonetic, instruments];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
 
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
-  'Six instruments',
   'Airplane parts and what each control does',
   'Airport signs, markings, lighting and runway numbers',
   'Plotter and sectional chart',

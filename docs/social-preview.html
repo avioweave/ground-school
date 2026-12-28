@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AvioWeave Ground School: social preview</title>
+<!--
+  Source of docs/social-preview.png (1280x640), the link-preview image.
+  Rebuild after each course release: node scripts/social-preview.mjs http://127.0.0.1:PORT/
+  A tile is marked "coming soon" unless its course id is registered in src/courses/index.js,
+  so the image never claims a course that is not released.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 85% -10%, #1d3550 0%, #11161c 55%);
+    color: #e6edf3; font-family: "DejaVu Sans", system-ui, sans-serif; padding: 38px 36px 0;
+  }
+  header { display: flex; align-items: flex-end; justify-content: space-between; height: 118px; }
+  h1 { font-size: 58px; font-weight: 800; letter-spacing: -0.5px; line-height: 1; }
+  h1 span { color: #6cb6ff; }
+  .sub { font-size: 27px; color: #b8c4d0; margin-top: 14px; }
+  .count { text-align: right; font-size: 21px; color: #b8c4d0; line-height: 1.35; padding-bottom: 4px; }
+  .count b { color: #7ee2a8; font-size: 30px; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .tile {
+    height: 138px; background: #1a222c; border: 2px solid #2c3a49; border-radius: 16px;
+    display: flex; align-items: center; gap: 12px; padding: 0 12px; position: relative; min-width: 0;
+  }
+  .tile.ready { border-color: #3f7fb8; background: #1b2735; }
+  .icon { width: 92px; height: 92px; flex: none; display: grid; place-items: center; }
+  .icon canvas, .icon svg { width: 92px; height: 92px; display: block; }
+  .name { font-size: 21px; font-weight: 700; line-height: 1.15; }
+  .tag { font-size: 17px; margin-top: 8px; color: #7ee2a8; font-weight: 600; }
+  .soon .name { color: #c9d3dd; }
+  .soon .tag { color: #8b98a6; font-weight: 400; }
+  .soon .icon { opacity: 0.72; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AvioWeave <span>Ground School</span></h1>
+    <div class="sub">Free, interactive study for student pilots, in your browser</div>
+  </div>
+  <div class="count" id="count"></div>
+</header>
+<main class="grid" id="grid"></main>
+<script type="module">
+import { COURSES, FUTURE_COURSES } from '../src/courses/index.js';
+import { renderGauges } from '../src/lib/gauges.js';
+
+const S = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  phonetic: S(`<rect x="4" y="10" width="56" height="36" rx="9" fill="#2a4866"/><path d="M16 46 L14 58 L28 46Z" fill="#2a4866"/>
+    <text x="32" y="34" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="17" fill="#e6edf3">A B C</text>`),
+  airport: S(`<path d="M22 60 L28 4 L36 4 L42 60Z" fill="#3a4350"/><g fill="#f2f2f2"><rect x="30.5" y="8" width="3" height="7"/><rect x="30.5" y="21" width="3" height="7"/>
+    <text x="32" y="50" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="11">27</text>
+    <rect x="25" y="54" width="2" height="5"/><rect x="29" y="54" width="2" height="5"/><rect x="33" y="54" width="2" height="5"/><rect x="37" y="54" width="2" height="5"/></g>
+    <rect x="2" y="22" width="18" height="12" fill="#c8102e" stroke="#fff" stroke-width="1"/><text x="11" y="31.5" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="8" fill="#fff">9-27</text>
+    <rect x="44" y="22" width="18" height="12" fill="#ffd200"/><text x="53" y="31.5" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="9" fill="#111">B→</text>`),
+  plotter: S(`<rect x="3" y="6" width="58" height="52" rx="4" fill="#d9e3c8"/><path d="M3 40 C18 34 30 46 61 30 L61 58 L3 58Z" fill="#c4d6a8"/>
+    <circle cx="14" cy="46" r="3" fill="#2f6bd1"/><circle cx="50" cy="16" r="3" fill="#a3328c"/><path d="M14 46 L50 16" stroke="#222" stroke-width="1.6"/>
+    <g transform="rotate(-40 32 31)"><rect x="6" y="25" width="52" height="12" fill="#9fd4ff" fill-opacity="0.55" stroke="#2a6fa8"/>
+    <g stroke="#1d4f7a" stroke-width="1">${Array.from({ length: 11 }, (_, i) => `<line x1="${9 + i * 4.6}" y1="25" x2="${9 + i * 4.6}" y2="${i % 5 ? 29 : 32}"/>`).join('')}</g></g>`),
+  airspace: S(`<circle cx="32" cy="32" r="28" fill="none" stroke="#3a7bd5" stroke-width="3.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#3a7bd5" stroke-width="3.5"/>
+    <circle cx="32" cy="32" r="9" fill="none" stroke="#c03fa6" stroke-width="3" stroke-dasharray="4 3"/><rect x="29" y="29" width="6" height="6" fill="#e6edf3"/>`),
+  e6b: S(`<circle cx="32" cy="32" r="29" fill="#cfd6dd"/><circle cx="32" cy="32" r="20" fill="#eef2f5" stroke="#55606b"/>
+    <g stroke="#2b333c" stroke-width="1.4">${Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180; const r1 = i % 3 ? 25 : 23; return `<line x1="${32 + Math.sin(a) * r1}" y1="${32 - Math.cos(a) * r1}" x2="${32 + Math.sin(a) * 28.5}" y2="${32 - Math.cos(a) * 28.5}"/>`; }).join('')}</g>
+    <path d="M32 14 L32 50" stroke="#c8102e" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="#2b333c"/>`),
+  weight: S(`<path d="M32 12 L32 50" stroke="#c9d3dd" stroke-width="3"/><path d="M22 56 L42 56 L32 46Z" fill="#c9d3dd"/>
+    <path d="M6 18 L58 18" stroke="#c9d3dd" stroke-width="3"/><path d="M10 18 L4 34 L18 34Z M54 18 L48 34 L62 34Z" fill="none" stroke="#c9d3dd" stroke-width="2"/>
+    <path d="M3 34 Q11 42 19 34Z M47 34 Q55 42 63 34Z" fill="#6cb6ff"/><text x="32" y="12" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="800" font-size="9" fill="#e6edf3">CG</text>`),
+  radio: S(`<rect x="18" y="16" width="22" height="42" rx="5" fill="#3a4654"/><rect x="22" y="22" width="14" height="9" rx="1.5" fill="#7ee2a8"/>
+    <text x="29" y="29.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="5" fill="#0b2a18">121.5</text>
+    <rect x="24" y="4" width="4" height="13" fill="#3a4654"/><g fill="#9aa7b4"><circle cx="24" cy="40" r="2"/><circle cx="34" cy="40" r="2"/><circle cx="24" cy="49" r="2"/><circle cx="34" cy="49" r="2"/></g>
+    <path d="M46 24 Q51 31 46 38 M51 20 Q59 31 51 42" fill="none" stroke="#6cb6ff" stroke-width="2.5" stroke-linecap="round"/>`),
+  weather: S(`<circle cx="42" cy="20" r="11" fill="#ffc94a"/><path d="M14 46 a10 10 0 0 1 2-19 a13 13 0 0 1 25-3 a10 10 0 0 1 9 17 a6 6 0 0 1-4 5Z" fill="#dfe6ee"/>
+    <g stroke="#6cb6ff" stroke-width="2.5" stroke-linecap="round"><path d="M20 51 L17 59"/><path d="M30 51 L27 59"/><path d="M40 51 L37 59"/></g>`),
+  aero: S(`<path d="M8 36 C14 26 34 24 58 34 C40 38 20 40 8 36Z" fill="#c9d3dd"/>
+    <g stroke-width="3" fill="none" stroke-linecap="round"><path d="M32 30 L32 8" stroke="#7ee2a8"/><path d="M32 40 L32 60" stroke="#ff8a7a"/><path d="M20 34 L4 34" stroke="#6cb6ff"/><path d="M46 34 L62 34" stroke="#ffc94a"/></g>
+    <g fill="#7ee2a8"><path d="M27 12 L32 4 L37 12Z"/></g><g fill="#ff8a7a"><path d="M27 56 L32 63 L37 56Z"/></g>`),
+  practice: S(`<rect x="12" y="6" width="40" height="52" rx="4" fill="#dfe6ee"/><rect x="24" y="2" width="16" height="9" rx="2" fill="#8b98a6"/>
+    <g stroke="#1f8f4e" stroke-width="3" fill="none" stroke-linecap="round"><path d="M18 21 l3 3 l6-6"/><path d="M18 34 l3 3 l6-6"/><path d="M18 47 l3 3 l6-6"/></g>
+    <g fill="#8b98a6"><rect x="31" y="19" width="16" height="3"/><rect x="31" y="32" width="16" height="3"/><rect x="31" y="45" width="16" height="3"/></g>`)
+};
+
+// Tiles: the course ids that release each one (see docs/CURRICULUM.md).
+const TILES = [
+  { ids: ['phonetic'], name: 'Phonetic alphabet', icon: 'phonetic' },
+  { ids: ['instruments'], name: 'Six instruments', gauge: { type: 'attitude', state: { pitch: 6, bank: -18 } } },
+  { ids: ['airport'], name: 'Airport signs', icon: 'airport' },
+  { ids: ['plotter'], name: 'Chart & plotter', icon: 'plotter' },
+  { ids: ['airspace'], name: 'Airspace', icon: 'airspace' },
+  { ids: ['vor'], name: 'VOR navigation', gauge: { type: 'vor', state: { navCourse: 90, navBearing: 95, glideslope: null } } },
+  { ids: ['e6b', 'flightcalc'], name: 'Flight computer', icon: 'e6b' },
+  { ids: ['weight'], name: 'Weight & balance', icon: 'weight' },
+  { ids: ['radio'], name: 'Radio calls', icon: 'radio' },
+  { ids: ['weather'], name: 'Weather', icon: 'weather' },
+  { ids: ['aero'], name: 'Aerodynamics', icon: 'aero' },
+  { ids: ['practice'], name: 'Practice test', icon: 'practice' }
+];
+
+const released = new Set(COURSES.map((c) => c.id));
+const grid = document.getElementById('grid');
+for (const t of TILES) {
+  const ready = t.ids.some((id) => released.has(id));
+  const tile = document.createElement('div');
+  tile.className = 'tile ' + (ready ? 'ready' : 'soon');
+  tile.dataset.ready = String(ready);
+  const icon = document.createElement('div');
+  icon.className = 'icon';
+  if (t.gauge) renderGauges(icon, { gauges: [t.gauge] }, { size: 92 });
+  else icon.innerHTML = ICONS[t.icon];
+  const words = document.createElement('div');
+  words.innerHTML = `<div class="name">${t.name}</div><div class="tag">${ready ? 'Ready now' : 'Coming soon'}</div>`;
+  tile.append(icon, words);
+  grid.append(tile);
+}
+const total = COURSES.length + FUTURE_COURSES.length;
+document.getElementById('count').innerHTML = `<b>${COURSES.length} of ${total}</b> courses ready<br>more on the way`;
+window.__ready = true;
+</script>
+</body>
+</html>

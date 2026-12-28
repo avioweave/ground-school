@@ -1,6 +1,6 @@
 # AvioWeave Ground School
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. The first course teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear.
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live.
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -111,6 +111,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.2.0** Course 2, six instruments: 10 items, all one-key answers, gauges drawn live, sources FAA-H-8083-25B chapter 8. Social preview image and link-preview tags.
 - **0.1.5** Speak mode: recognizer sound-alikes of the radio words (fower, tree, fife, niner, wun, ait) count; digit runs such as "42" are split; up to 10 recognizer guesses are checked; the page shows what each word counted as.
 
 ## Tests
@@ -118,6 +119,7 @@ python3 -m http.server 8000
 ```sh
 npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage, course contract)
 node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
+node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # six instruments course in the page
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 
@@ -125,9 +127,21 @@ Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to th
 
 The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks intros wait for their key, that a fresh profile left idle for 30 seconds records no miss, the ? reveal, timed practice, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
 
+## Course 2: six instruments
+
+The airspeed indicator, attitude indicator, altimeter, turn coordinator, heading indicator and vertical speed indicator, drawn live with the AvioWeave Cockpit gauges. Every question is one key:
+
+- **Read the numbers:** airspeed in knots, altitude in feet (long hand hundreds, short hand thousands), heading, and climb or descent in feet per minute. Pick the reading with 1-4; the wrong options are the usual misreadings (a thousand feet off, the hands swapped, the reciprocal heading).
+- **Airspeed color marks:** white arc (flaps may be down), green arc (normal operating range), yellow arc (caution, smooth air only), red line (never exceed). The speeds are a made-up trainer's.
+- **Attitude:** nose up, level or down, and turning left, straight or right, with the arrow keys (two at once for both) or the keypad 1-9.
+- **Turn coordinator and the ball:** ← left, → right, Enter for not turning or centered. A wing on the L or R mark is a standard-rate turn, 3 degrees per second.
+- **What each one shows**, then **the scan**: all six together, agreeing with each other; pick what the airplane is doing.
+
+Each item has its intro card first. Facts follow the FAA *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, in our own words. The course is silent: there is nothing to say aloud, so no audio plays.
+
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): six instruments, airplane parts, airport signs, the plotter and chart, the flight computer, radio navigation, airspace, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test. None of these is built yet.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, airport signs, the plotter and chart, the flight computer, radio navigation, airspace, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -137,9 +151,10 @@ The phonetic course is the audio course: any new spoken words need clips. Add th
 
 ## Credits and sources
 
-Facts about the alphabet and numbers come from these sources; all wording in this project is our own.
+Facts come from these sources; all wording in this project is our own.
 
 - FAA, *Aeronautical Information Manual*, chapter 4 section 2: 4-2-7 Phonetic Alphabet, 4-2-8 Figures, 4-2-9 Altitudes and Flight Levels, 4-2-10 Directions. https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, Flight Instruments (six instruments course; current revision FAA-H-8083-25C). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
