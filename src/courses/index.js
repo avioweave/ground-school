@@ -11,8 +11,9 @@ import phonetic from './phonetic.js';
 import example from './_example/index.js';
 import instruments from './instruments/index.js';
 import plotter from './plotter/index.js';
+import vor from './vor/index.js';
 
-export const COURSES = [phonetic, instruments, plotter];
+export const COURSES = [phonetic, instruments, plotter, vor];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -23,7 +24,6 @@ export const FUTURE_COURSES = [
   'Airport signs, markings, lighting and runway numbers',
   'Manual flight computer',
   'Electronic flight computer',
-  'Radio navigation needles (VOR/CDI)',
   'Airspace on the chart',
   'Aerodynamics basics',
   'Weight and balance',

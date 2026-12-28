@@ -15,7 +15,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 5 | Plotter & sectional chart: measure true course and distance on a fictional chart | `plotter` | done | released v0.3.0 |
 | 6 | Manual flight computer: calculator side + wind side | `e6b` | Builder B | planned |
 | 7 | Electronic flight computer, generic | `flightcalc` | Builder B | planned |
-| 8 | Radio navigation needles: VOR/CDI | `vor` | Builder A | planned |
+| 8 | Radio navigation needles: VOR/CDI | `vor` | Builder A | ready on `course/vor` |
 | 9 | Airspace on the fictional chart | `airspace` | Builder A | planned |
 | 10 | Aerodynamics basics: four forces, stalls, load factor | `aero` | integrator | planned |
 | 11 | Weight & balance | `weight` | Builder B | planned |
