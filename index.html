@@ -21,12 +21,19 @@
 <meta name="twitter:image" content="https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="landing">
+<main id="landing-view" class="landing-view" aria-labelledby="landing-title">
+  <div class="landing-head">
+    <h1 id="landing-title">Avio<span>Weave</span> Ground School</h1>
+    <p class="landing-intro">Free study for student pilots, right in your browser: pick a course and drill it until it sticks.</p>
+  </div>
+  <ul class="course-cards" id="course-cards" aria-label="Courses"></ul>
+</main>
+
 <header class="top">
-  <h1>AvioWeave <span>Ground School</span></h1>
-  <label class="field">Course
-    <select id="course"></select>
-  </label>
+  <h1><a href="#" id="home-link" class="home-link" title="All courses">AvioWeave <span>Ground School</span></a></h1>
+  <a href="#" id="courses-link" class="courses-link">← Courses</a>
+  <select id="course" aria-label="Course"></select>
   <nav class="modes audio-only" role="radiogroup" aria-label="Answer mode" id="modes">
     <button type="button" role="radio" data-mode="listen-type" aria-checked="true">Listen &amp; type</button>
     <button type="button" role="radio" data-mode="listen-choose" aria-checked="false">Listen &amp; choose</button>

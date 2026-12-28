@@ -1,6 +1,7 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 import { VERSION } from './index.js';
 import { COURSES, DEV_COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
+import { catalog } from './courses/curriculum.js';
 import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
@@ -104,10 +105,93 @@ async function init() {
   }
   fillVoices();
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener?.('voiceschanged', fillVoices);
-  selectCourse(state.settings.course);
+  const routed = courseFromHash();
+  selectCourse(routed ? routed.id : state.settings.course);
   applySettingsToControls();
   wire();
   newPrompt();
+  renderLanding();
+  // The landing page comes first. A course link (#vor) opens that course;
+  // browser tests load ?seed=N and start in the course view.
+  showView(routed || params.has('seed') ? 'drill' : 'landing');
+}
+
+// ---------------------------------------------------------------- landing page
+
+function courseFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return null;
+  return COURSES.find((c) => c.id === id) || (params.has('dev') ? DEV_COURSES.find((c) => c.id === id) : null) || null;
+}
+
+function mastered(course) {
+  const prefix = course.id + ':';
+  let n = 0;
+  for (const item of course.items) if ((state.allCards[prefix + item.id]?.box || 0) >= BOXES - 1) n += 1;
+  return n;
+}
+
+// One card per curriculum row (src/courses/curriculum.js): released courses
+// open, planned ones are gray "Coming soon" cards.
+function renderLanding() {
+  const list = $('course-cards');
+  list.innerHTML = '';
+  for (const c of catalog(COURSES)) {
+    const li = document.createElement('li');
+    const card = document.createElement(c.released ? 'a' : 'div');
+    card.className = 'course-card' + (c.released ? '' : ' planned');
+    card.dataset.course = c.id;
+    if (c.released) card.href = '#' + encodeURIComponent(c.id);
+    else { card.setAttribute('role', 'link'); card.setAttribute('aria-disabled', 'true'); }
+    if (c.art) {
+      const img = document.createElement('img');
+      img.src = c.art.src;
+      img.srcset = c.art.srcset;
+      img.sizes = '(max-width: 580px) calc(100vw - 32px), (max-width: 920px) calc(50vw - 30px), 480px';
+      img.width = c.art.width;
+      img.height = c.art.height;
+      img.alt = '';
+      img.decoding = 'async';
+      img.className = 'cc-art';
+      card.append(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'cc-art cc-placeholder';
+      ph.setAttribute('aria-hidden', 'true');
+      ph.textContent = c.number;
+      card.append(ph);
+    }
+    const body = document.createElement('div');
+    body.className = 'cc-body';
+    const h = document.createElement('h2');
+    h.textContent = c.title;
+    const p = document.createElement('p');
+    p.className = 'cc-line';
+    p.textContent = c.line;
+    const status = document.createElement('p');
+    status.className = 'cc-status';
+    if (c.released) {
+      const n = mastered(c.course);
+      status.textContent = n ? `${n} of ${c.course.items.length} mastered` : `${c.course.items.length} to learn`;
+    } else status.textContent = 'Coming soon';
+    body.append(h, p, status);
+    card.append(body);
+    li.append(card);
+    list.append(li);
+  }
+}
+
+function onHashChange() {
+  const course = courseFromHash();
+  if (!course) { showView('landing'); return; }
+  if (course !== state.course) {
+    state.pausedByView = false;
+    selectCourse(course.id);
+    saveSettings();
+    newPrompt();
+  }
+  showView('drill');
+  $('play').focus({ preventScroll: true });
 }
 
 function safeLocalStorage() {
@@ -188,7 +272,11 @@ function applySettingsToControls() {
 // ---------------------------------------------------------------- events
 
 function wire() {
-  $('course').addEventListener('change', (e) => { selectCourse(e.target.value); saveSettings(); newPrompt(); });
+  $('course').addEventListener('change', (e) => {
+    selectCourse(e.target.value); saveSettings(); newPrompt();
+    history.replaceState(null, '', '#' + encodeURIComponent(state.course.id));
+  });
+  window.addEventListener('hashchange', onHashChange);
   $('modes').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
     if (b) { setMode(b.dataset.mode); newPrompt(); }
@@ -227,6 +315,7 @@ function wire() {
 }
 
 function onKey(e) {
+  if (state.view === 'landing') return; // links and Tab only; no drill keys
   const t = e.target;
   const inInput = t === $('answer');
   const action = keyAction({
@@ -271,6 +360,8 @@ function onKey(e) {
 // Drill, How it works, or the cheat sheet. Leaving the drill pauses it.
 function showView(view) {
   state.view = view;
+  document.body.classList.toggle('landing', view === 'landing');
+  if (view === 'landing') renderLanding(); // fresh mastered counts
   $('drill-view').hidden = view !== 'drill';
   $('about-view').hidden = view !== 'about';
   $('help-view').hidden = view !== 'help';
