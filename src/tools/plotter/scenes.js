@@ -56,7 +56,7 @@ export const PLOTTER_STYLE = `
 /**
  * A whole <svg> of a chart crop. opts: { view, route: [A, B], pose, line: {kind, v}, size, label }.
  */
-export function chartSceneSvg({ view, route, pose, line, size = 300, label = 'A piece of the fictional chart' } = {}) {
+export function chartSceneSvg({ view, route, pose, line, extra = '', size = 300, label = 'A piece of the fictional chart' } = {}) {
   const v = view || { x: VIEWBOX[0], y: VIEWBOX[1], w: VIEWBOX[2], h: VIEWBOX[3] };
   let s = `<svg xmlns="${SVGNS}" role="img" aria-label="${label}" width="${size}" height="${size}" viewBox="${f(v.x)} ${f(v.y)} ${f(v.w)} ${f(v.h)}" font-family="Arial, Helvetica, sans-serif" style="display:block;border-radius:10px;background:#e9e4d4">`;
   s += `<style>${PLOTTER_STYLE}</style>`;
@@ -64,6 +64,7 @@ export function chartSceneSvg({ view, route, pose, line, size = 300, label = 'A 
   if (line) s += lineMarkup(line.kind, line.v);
   if (route) s += routeMarkup(route[0], route[1]);
   if (pose) s += `<g class="plotter" transform="${poseTransform(pose)}">${plotterMarkup()}</g>`;
+  if (extra) s += extra;
   s += `<text x="${f(v.x + v.w - 2)}" y="${f(v.y + v.h - 2)}" text-anchor="end" font-size="${f(v.w / 34)}" font-weight="700" fill="#b01c1c" stroke="#fff" stroke-width="${f(v.w / 200)}" paint-order="stroke">NOT FOR NAVIGATION</text>`;
   return s + '</svg>';
 }
@@ -94,4 +95,13 @@ export function variationSvg({ deg, dir, size = 300 }) {
     `<text x="${v < 0 ? -12 : 12}" y="-8" font-size="3.4" text-anchor="middle" fill="${COLORS.magenta}" font-weight="700">MAG N</text>` +
     `<text x="0" y="27" font-size="4.6" text-anchor="middle" fill="${COLORS.magenta}" font-weight="700">${Math.abs(deg)}°${dir}</text>` +
     `<text x="-28" y="27" font-size="2.6" fill="#555">angle not to scale</text></svg>`;
+}
+
+/** An orange pointer arrow whose tip is at (x, y), coming from direction `from` (degrees, 0 = from above). */
+export function pointerMarkup(x, y, from = 315, len = 14) {
+  const a = (from - 90) * Math.PI / 180;
+  const tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len;
+  const ang = Math.atan2(y - ty, x - tx) * 180 / Math.PI;
+  return `<g pointer-events="none"><line x1="${f(tx)}" y1="${f(ty)}" x2="${f(x)}" y2="${f(y)}" stroke="#fff" stroke-width="2.2"/><line x1="${f(tx)}" y1="${f(ty)}" x2="${f(x)}" y2="${f(y)}" stroke="#ff6a00" stroke-width="1.2"/>` +
+    `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})" d="M0 0 L-4.2 -2.4 L-4.2 2.4Z" fill="#ff6a00" stroke="#fff" stroke-width="0.4"/></g>`;
 }
