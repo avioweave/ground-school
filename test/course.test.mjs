@@ -127,8 +127,8 @@ test('course framework: registry and future course list', () => {
     for (const key of ['id', 'title', 'items', 'levels', 'sources']) assert.ok(c[key], key);
     for (const lv of c.levels) assert.equal(typeof lv.make, 'function');
   }
-  // Built courses leave the future list as they land: 20 in all.
-  assert.equal(FUTURE_COURSES.length + COURSES.length, 20);
+  // Built courses leave the future list as they land: 24 in all (docs/CURRICULUM.md rows).
+  assert.equal(FUTURE_COURSES.length + COURSES.length, 24);
   // No released course is still listed as planned (the first planned one changes as courses land).
   for (const c of COURSES) assert.ok(!FUTURE_COURSES.some((f) => f.toLowerCase() === c.title.toLowerCase()), c.title);
   assert.equal(FUTURE_COURSES.at(-1), 'Practice knowledge test');

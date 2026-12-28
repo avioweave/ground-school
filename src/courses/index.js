@@ -22,8 +22,9 @@ import parts from './parts/index.js';
 import lightgun from './lightgun/index.js';
 import e6b from './e6b/index.js';
 import weight from './weight/index.js';
+import adm from './adm/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, vor, airspace, aero, weight, weather, radio, lightgun, vfr];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, vor, airspace, aero, weight, weather, radio, lightgun, vfr, adm];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -35,6 +36,9 @@ export const FUTURE_COURSES = [
   'Flight planning: the nav log',
   'Flight maneuvers visualized',
   'Emergencies',
+  'Engine and aircraft systems',
+  'Aeromedical factors',
+  'Night flying',
   'Practice knowledge test'
 ];
 

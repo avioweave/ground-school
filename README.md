@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules, course 23 decision making and risk (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -217,6 +217,10 @@ What the control tower's signal lamp means when your radio is out, from the tabl
 ## Course 17: VFR rules
 
 Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbooks: what the pilot carries and what must be in the airplane (ARROW), student solo endorsements, right-of-way (converging, head-on, overtaking, categories, landing), minimum safe altitudes, VFR fuel reserves, VFR cruising altitudes, alcohol, supplemental oxygen and preflight information. 19 items, 1-4 answers, each with an intro card first. VFR weather minimums are in the weather course. Not legal advice. Checked at phone width with taps.
+
+## Course 23: decision making and risk
+
+Aeronautical decision-making in plain words: the PAVE, IMSAFE, DECIDE, 3P (with CARE and TEAM) and 5 Ps memory aids, the five hazardous attitudes with their antidotes, hazard versus risk, likelihood and severity, the risk matrix, the four principles of risk management, personal minimums, external pressures, and the operational pitfalls (get-there-itis, scud running, VFR into clouds, peer pressure, getting behind the aircraft, skipping checklists). 25 items, 1-4 answers, each with an intro card first. Drawings are made live. Sources: FAA-H-8083-25C chapter 2 and the Risk Management Handbook FAA-H-8083-2A. Checked at phone width with taps.
 
 ## Adding a course
 
