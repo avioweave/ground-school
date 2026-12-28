@@ -36,7 +36,7 @@
       <option value="fast">Fast</option>
     </select>
   </label>
-  <label class="field static-field">Radio static
+  <label class="field static-field" title="Radio static">Static
     <select id="static-mode">
       <option value="auto">Auto</option>
       <option value="manual">Set</option>
@@ -46,10 +46,11 @@
   </label>
   <label class="field" id="read-dir-field" hidden>Show
     <select id="read-dir">
-      <option value="word">Word, type the letter</option>
-      <option value="letter">Letter, type the word</option>
+      <option value="word">Word → letter</option>
+      <option value="letter">Letter → word</option>
     </select>
   </label>
+  <label class="field check-field" title="Show the answer after 6 seconds and move on 4 seconds later"><input type="checkbox" id="timed"> Timed</label>
   <button type="button" id="help-toggle" class="quiet about-btn" aria-expanded="false" title="Cheat sheet (?)">Help ?</button>
   <button type="button" id="about-toggle" class="quiet" aria-expanded="false">How it works</button>
 </section>
@@ -94,7 +95,7 @@
       <div class="feedback" id="feedback" aria-live="polite"></div>
       <button type="button" id="next" class="next" hidden>Next now →</button>
     </div>
-    <div class="keys">Type the letter you hear · Space: replay · Esc: pause · ?: cheat sheet · Enter: check long answers</div>
+    <div class="keys">Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers</div>
   </section>
 
   <aside class="side card" aria-label="Progress">
@@ -133,7 +134,7 @@
     <div class="about-cols">
       <div>
         <h3>The drill</h3>
-        <p>Press Start once. You hear a letter or number: press its key and the next one plays right away. A miss shows the answer (<b>Fower = 4</b>); no key for 4 seconds also shows it and moves on. Each new item is shown first on an intro card. Longer calls (<b>N123AB</b>) are typed and checked with Enter. Esc pauses; ? opens the cheat sheet.</p>
+        <p>Press Start once. You hear a letter or number: press its key and the next one plays right away. A wrong key shows the answer (<b>Fower = 4</b>). There is no clock: a question waits, and ? shows the answer. Each new item is practiced first on an intro card. Longer calls (<b>N123AB</b>) are typed and checked with Enter. Esc pauses; Help opens the cheat sheet.</p>
         <p>Pilots and controllers say <b>tree</b>, <b>fower</b>, <b>fife</b> and <b>niner</b> so numbers survive a noisy radio. Letters are written ALFA and JULIETT so every speaker says them the same way.</p>
       </div>
       <div>

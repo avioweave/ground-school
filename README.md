@@ -4,20 +4,21 @@ A flight-school trainer that runs in your browser. Each course drills one piece 
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
-![The drill at 1440x760 right after a wrong key: the answer shown big as "Delta = D", with the mastery grid](docs/screenshots/1440-quick-miss.png)
+![The drill at 1440x760: a question waiting for a key, with the mastery grid](docs/screenshots/1440-question.png)
 
 Part of the AvioWeave family of browser tools for home flight simulation. MIT licensed. A study aid, not an official training source.
 
 ## How a session goes
 
-Press **Start** once (browsers only allow sound after a click or key press). From then on it runs by itself:
+Press **Start** once (browsers only allow sound after a click or key press). From then on:
 
-- You hear a letter or number and **press its key**: `b` for "Bravo", `9` for "Niner". There is no box to click and no Enter. A right answer flashes green and the next one plays at once.
+- **Every new item is practiced before it is tested.** The first time a letter or number comes up it is shown on an intro card, for example **Alfa = A**, while it is said, and the card waits for you to press **A**. A soft tick, and on you go. A wrong key only points at the right one; Space skips. Intros are never scored.
+- A question shows a big **?** ("Which letter? Press its key.") and plays the word. Press its key: `b` for "Bravo", `9` for "Niner". No box to click and no Enter. A right answer flashes green and the next one plays at once.
 - A wrong key shows the answer big in red, for example **Fower = 4**, says the word once more, and moves on after about 0.7 seconds.
-- No key for 2 seconds shows the answer; no key for 4 seconds counts as a miss and moves on, so you are never stuck.
-- **Every new item is taught before it is tested.** The first time a letter or number comes up it is shown on an intro card (the big answer, with how it is said under it) while it plays. It comes back as a question a few prompts later.
+- **There is no clock.** A question waits as long as it takes. After 6 seconds of quiet the word is said once more; after 12 seconds a small hint says **Press ? for the answer**. Pressing **?** shows the answer; pressing its key then counts as "still learning" (it comes back soon), not as wrong. Nothing is scored without a key press.
+- **Timed practice** (a checkbox, off by default) is for when you want pressure: the answer shows after 6 seconds of quiet and time is up 4 seconds later (a miss), except on the very first question after an intro.
 - You start with **A to E and 0 to 3**. New ones join as those are learned.
-- **Esc** pauses (so does switching to another tab); Esc, Space or Resume carries on. **Space** replays. **?** or the Help button opens a cheat sheet of every letter and number, each with a play button.
+- **Esc** pauses (so does switching to another tab); Esc, Space or Resume carries on. **Space** replays. The **Help** button opens a cheat sheet of every letter and number, each with a play button (**?** opens it too when no question is waiting).
 - On a touch screen, a small one-letter box keeps the on-screen keyboard open; type the letter there.
 
 ## Answer modes
@@ -118,7 +119,7 @@ python3 scripts/listen_check.py --whisper small.en               # needs faster-
 
 Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.
 
-The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks the wrong-key and no-key reveals, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
+The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks intros wait for their key, that a fresh profile left idle for 30 seconds records no miss, the ? reveal, timed practice, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
 
 ## Adding a course
 

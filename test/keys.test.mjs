@@ -73,8 +73,21 @@ test('? opens and closes the cheat sheet; Esc closes it; other keys wait', () =>
   assert.equal(k(' ', { helpOpen: true }), null);
 });
 
-test('intro cards take no answer keys', () => {
-  assert.equal(k('a', { flow: 'intro' }), null);
-  assert.equal(k('1', { flow: 'intro' }), null);
-  assert.equal(k(' ', { flow: 'intro' }), 'replay');
+test('intro cards are practice: any letter or digit goes to the intro, Space skips', () => {
+  assert.equal(k('a', { flow: 'intro' }), 'intro:A');
+  assert.equal(k('B', { flow: 'intro' }), 'intro:B');
+  assert.equal(k('1', { flow: 'intro' }), 'intro:1');
+  assert.equal(k(' ', { flow: 'intro' }), 'intro:skip');
+  assert.equal(k('Escape', { flow: 'intro' }), 'pause');
+  assert.equal(k('a', { flow: 'intro', started: false }), null, 'Start first');
+  assert.equal(k(' ', { flow: 'intro', started: false }), 'start');
+});
+
+test('? on a waiting one-key question reveals the answer; otherwise opens the cheat sheet', () => {
+  assert.equal(k('?', { canReveal: true }), 'reveal');
+  assert.equal(k('?', { canReveal: true, answered: true }), 'help');
+  assert.equal(k('?', { canReveal: true, paused: true }), 'help');
+  assert.equal(k('?', { canReveal: true, started: false }), 'help');
+  assert.equal(k('?', { canReveal: false }), 'help');
+  assert.equal(k('?', { canReveal: true, helpOpen: true }), 'help');
 });

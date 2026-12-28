@@ -2,8 +2,8 @@
 import { VERSION } from './index.js';
 import { COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
 import { score } from './scorer.js';
-import { review, newCard, settingsForDifficulty, BOXES, introduce } from './scheduler.js';
-import { ClipPlayer, browserVoices, speakWithBrowser } from './audio.js';
+import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
+import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction } from './keys.js';
 import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText } from './drill.js';
@@ -15,7 +15,7 @@ const rng = makeRng(params.has('seed') ? Number(params.get('seed')) : Date.now()
 
 const DEFAULT_SETTINGS = {
   course: COURSES[0].id, mode: 'listen-type', level: 'auto', voice: 'mixed', speed: 'auto',
-  staticMode: 'auto', staticLevel: 0, readDir: 'word', best: 0
+  staticMode: 'auto', staticLevel: 0, readDir: 'word', timed: false, best: 0
 };
 
 const state = {
@@ -52,9 +52,12 @@ export const ADVANCE_MS = {
   typed: { ok: 900, bad: 3000 },
   speak: { ok: 900, bad: 3000 }
 };
-export const INTRO_MS = 1200;      // intro card stays at least this long
-export const HINT_AFTER_MS = 2000; // no key this long after the audio: show the answer
-export const GIVE_UP_MS = 4000;    // no key this long: count a miss and move on
+// Default (untimed): a question waits for a key as long as it takes.
+export const NUDGE_REPLAY_MS = 6000;  // silence this long: say the word once more
+export const NUDGE_HINT_MS = 12000;   // silence this long: "Press ? for the answer"
+// Timed practice (a setting, off by default):
+export const HINT_AFTER_MS = 6000;    // silence this long after the audio: show the answer
+export const GIVE_UP_MS = 4000;       // this long after the answer is shown: time's up (never on a first test)
 
 const player = new ClipPlayer({ base: './audio/' });
 const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
@@ -114,7 +117,7 @@ function selectCourse(id) {
   for (const [k, c] of Object.entries(state.allCards)) if (k.startsWith(prefix)) state.cards[k.slice(prefix.length)] = c;
   const lv = $('level');
   lv.innerHTML = '';
-  lv.add(new Option('Auto (adapts to you)', 'auto'));
+  lv.add(new Option('Auto (adapts)', 'auto'));
   for (const l of state.course.levels) lv.add(new Option(l.title, l.id));
   $('sources').innerHTML = '';
   for (const s of state.course.sources) {
@@ -156,6 +159,7 @@ function applySettingsToControls() {
   $('static-mode').value = s.staticMode;
   $('static').value = Math.round(s.staticLevel * 100);
   $('read-dir').value = s.readDir;
+  $('timed').checked = !!s.timed;
   $('best').textContent = s.best || 0;
   setMode(s.mode, false);
   updateStaticControls();
@@ -176,13 +180,14 @@ function wire() {
   $('static').addEventListener('input', (e) => { state.settings.staticLevel = Number(e.target.value) / 100; updateStaticControls(); });
   $('static').addEventListener('change', saveSettings);
   $('read-dir').addEventListener('change', (e) => { state.settings.readDir = e.target.value; saveSettings(); newPrompt(); });
+  $('timed').addEventListener('change', (e) => { state.settings.timed = e.target.checked; saveSettings(); if (state.started && !state.paused && !state.answered) beginPrompt(); });
   $('next').addEventListener('click', () => { if (state.answered) newPrompt(); });
   $('quick-key').addEventListener('input', (e) => {
     const ch = e.target.value.slice(-1);
     e.target.value = '';
-    if (/^[a-z0-9]$/i.test(ch) && state.flow === 'quick' && state.started && !state.paused && !state.answered) {
-      finish(score(state.prompt, ch.toUpperCase()), ch.toUpperCase());
-    }
+    if (!/^[a-z0-9]$/i.test(ch) || !state.started || state.paused) return;
+    if (state.flow === 'intro') introKey(ch);
+    else if (state.flow === 'quick' && !state.answered) quickAnswer(ch.toUpperCase());
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pause(); });
   $('play').addEventListener('click', onPlayButton);
@@ -212,6 +217,7 @@ function onKey(e) {
     started: state.started,
     paused: state.paused,
     helpOpen: state.view === 'help',
+    canReveal: state.view === 'drill' && state.flow === 'quick' && !state.revealed,
     inputEmpty: $('answer').value.trim() === ''
   });
   if (!action) return;
@@ -222,7 +228,9 @@ function onKey(e) {
   else if (action === 'resume') resume();
   else if (action === 'replay') replay();
   else if (action === 'next') newPrompt();
-  else if (action.startsWith('answer:')) finish(score(state.prompt, action.slice(7)), action.slice(7));
+  else if (action === 'reveal') revealAnswer();
+  else if (action.startsWith('intro:')) introKey(action.slice(6));
+  else if (action.startsWith('answer:')) quickAnswer(action.slice(7));
   else if (action.startsWith('choose:')) {
     const btn = $('choice-area').querySelectorAll('button')[Number(action.slice(7)) - 1];
     if (btn) btn.click();
@@ -280,37 +288,90 @@ function answerLine(item) {
   return `${capitalize(state.course.spokenWord(item.token))} = ${item.id}`;
 }
 
-// Intro card: show the answer and say it; it comes back as a test later.
-async function runIntro() {
-  const p = state.prompt;
-  const item = state.course.itemById(p.items[0]);
-  const serial = state.serial;
-  const shown = new Promise((r) => later(INTRO_MS, r));
-  await Promise.all([shown, playTokens(p.tokens, true)]);
-  if (state.serial !== serial || state.paused) return;
+// Intro card = practice: show the answer, say it, and wait for its key.
+// No timer and no score; Space skips.
+function runIntro() {
+  playTokens(state.prompt.tokens, true);
+}
+
+// One key on a quick question. After the answer was shown, a wrong key
+// only points at the right one again.
+function quickAnswer(ch) {
+  const result = score(state.prompt, ch);
+  if (state.revealed && !result.correct) {
+    const item = state.course.itemById(state.prompt.items[0]);
+    $('prompt-hint').textContent = `That was ${ch}. Press ${item.id}.`;
+    const text = $('prompt-text');
+    text.classList.remove('nudge'); void text.offsetWidth; text.classList.add('nudge');
+    flashCells([item.id], 'hint-flash', 700);
+    return;
+  }
+  finish(result, ch);
+}
+
+function introKey(ch) {
+  if (state.flow !== 'intro' || !state.started || state.paused || state.introDone) return;
+  const item = state.course.itemById(state.prompt.items[0]);
+  if (ch !== 'skip' && ch.toUpperCase() !== item.id) {
+    // Wrong key: just point at the right one.
+    $('prompt-hint').textContent = `That was ${ch.toUpperCase()}. Press ${item.id} for ${capitalize(state.course.spokenWord(item.token))}.`;
+    const text = $('prompt-text');
+    text.classList.remove('nudge'); void text.offsetWidth; text.classList.add('nudge');
+    flashCells([item.id], 'hint-flash', 700);
+    return;
+  }
+  state.introDone = true;
+  if (ch !== 'skip') playTick(player.context());
   const card = introduce(state.cards[item.id] || newCard(item.id), Date.now());
   state.cards[item.id] = card;
   state.allCards[`${state.course.id}:${item.id}`] = card;
   persist(state.store.saveCards(state.course.id, [card]));
-  newPrompt();
+  flashCells([item.id], 'ok-flash', 200);
+  later(ch === 'skip' ? 0 : 250, () => newPrompt());
 }
 
-// Single letter or digit with no key pressed: show the answer, then give up.
+// Single letter or digit with no key pressed: show the answer after a
+// quiet spell, then time's up 4 s later. The first test right after an
+// intro only shows the answer and waits (a learning result, never a miss).
 function armNoAnswerTimers() {
   const p = state.prompt;
   const item = state.course.itemById(p.items[0]);
+  if (!state.settings.timed) {
+    // Untimed: nudge, never score.
+    later(NUDGE_REPLAY_MS, () => { if (!state.answered && !state.revealed && isListenMode()) playTokens(p.tokens, true); });
+    later(NUDGE_HINT_MS, () => { if (!state.answered && !state.revealed) $('prompt-hint').textContent = 'Press ? for the answer.'; });
+    return;
+  }
+  const firstTest = isFirstTest(item.id);
   later(HINT_AFTER_MS, () => {
     if (state.answered) return;
-    state.revealed = true;
-    const text = $('prompt-text');
-    text.textContent = answerLine(item);
-    text.classList.add('reveal');
-    $('prompt-hint').textContent = `Press ${item.id}. It counts as a miss this time, so it comes back soon.`;
+    revealAnswer();
+    if (firstTest) return;
+    later(GIVE_UP_MS, () => {
+      if (state.answered) return;
+      finish(score(p, ''), '', { timedOut: true });
+    });
   });
-  later(GIVE_UP_MS, () => {
-    if (state.answered) return;
-    finish(score(p, ''), '', { timedOut: true });
-  });
+}
+
+// Show the answer on a waiting question ("?" key, or the timed-practice
+// timer). Pressing the key afterwards is a learning result, not a miss.
+function revealAnswer() {
+  if (state.answered || state.flow !== 'quick' || state.revealed) return;
+  const item = state.course.itemById(state.prompt.items[0]);
+  state.revealed = true;
+  const text = $('prompt-text');
+  text.textContent = answerLine(item);
+  text.classList.remove('question');
+  text.classList.add('reveal');
+  $('prompt-hint').textContent = `Press ${item.id}.`;
+  if (isListenMode() && !state.playing) playTokens(state.prompt.tokens, false);
+}
+
+// Introduced but never answered yet.
+function isFirstTest(id) {
+  const c = state.cards[id];
+  return !!(c && c.introducedAt && !c.seen);
 }
 
 function start() {
@@ -348,6 +409,9 @@ function beginPrompt() {
   if (state.revealed) {
     $('prompt-text').textContent = answerLine(state.course.itemById(state.prompt.items[0]));
   }
+  if (state.flow === 'quick' && state.revealed && state.settings.timed && !isFirstTest(state.prompt.items[0])) {
+    later(GIVE_UP_MS, () => { if (!state.answered) finish(score(state.prompt, ''), '', { timedOut: true }); });
+  }
   const played = isListenMode() ? replay() : Promise.resolve();
   if (state.flow === 'quick' && !state.revealed) {
     const serial = state.serial;
@@ -358,11 +422,13 @@ function beginPrompt() {
 function hintFor() {
   if (state.flow === 'intro') {
     const item = state.course.itemById(state.prompt.items[0]);
-    return `Said "${state.course.spokenWord(item.token)}". Remember it: it comes back in a moment.` +
-      (state.started ? '' : ' Press Start (or Space).');
+    return state.started ? `Press ${item.id}. (Space skips.)` : `Press Start (or Space), then press ${item.id}.`;
   }
   if (!state.started) return 'Press Start (or Space). Audio plays by itself after that.';
-  if (state.flow === 'quick') return isListenMode() ? 'Type the letter or number you hear.' : 'Type the letter or number for this word.';
+  if (state.flow === 'quick') {
+    const what = state.course.itemById(state.prompt.items[0]).kind === 'digit' ? 'number' : 'letter';
+    return isListenMode() ? `Which ${what}? Press its key.` : `Which ${what} is this word? Press its key.`;
+  }
   if (state.flow === 'choose') return 'Press 1-4 or pick one.';
   if (state.flow === 'typed') return 'Type it and press Enter.';
   return 'Say it the radio way, then check what was heard.';
@@ -384,6 +450,7 @@ function setMode(mode, save = true) {
   state.settings.mode = mode;
   for (const b of $('modes').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.mode === mode));
   $('read-dir-field').hidden = mode !== 'read';
+  document.querySelector('.static-field').hidden = mode === 'read'; // no prompt audio to add static to
   if (save) saveSettings();
 }
 
@@ -424,6 +491,7 @@ function newPrompt() {
   clearTimers();
   state.serial += 1;
   state.revealed = false;
+  state.introDone = false;
   const last = state.prompt && state.prompt.items.length === 1 ? state.prompt.items[0] : null;
   state.prompt = nextPrompt(state.course, state.cards, { levelId: state.settings.level, rng, last });
   state.answered = false;
@@ -445,13 +513,19 @@ function newPrompt() {
   $('quick-area').hidden = !(TOUCH && (state.flow === 'quick' || state.flow === 'intro'));
   $('speak-area').hidden = state.flow !== 'speak';
   const text = $('prompt-text');
-  text.classList.remove('small', 'miss', 'hit', 'intro', 'reveal');
+  text.classList.remove('small', 'miss', 'hit', 'intro', 'reveal', 'question', 'enter', 'nudge');
+  void text.offsetWidth; // restart the slide-in so each new prompt is visibly new
+  text.classList.add('enter');
   $('play').disabled = false;
   if (state.flow === 'intro') {
     const item = state.course.itemById(p.items[0]);
     $('prompt-kind').textContent = item.kind === 'digit' ? 'New number' : 'New letter';
-    text.textContent = item.id;
+    text.textContent = answerLine(item);
     text.classList.add('intro');
+  } else if (isListenMode() && state.flow === 'quick') {
+    $('prompt-kind').textContent = 'Question';
+    text.textContent = '?';
+    text.classList.add('question');
   } else if (isListenMode()) {
     text.textContent = 'Listen…';
     $('answer-label').textContent = 'What did you hear?';
@@ -619,11 +693,11 @@ function onListen() {
 function finish(result, given, { timedOut = false } = {}) {
   if (state.answered || state.flow === 'intro') return;
   clearTimers();
-  if (state.revealed && result.correct) {
-    // Right key, but only after the answer was shown: counts as a miss.
-    result = { ...result, correct: false, wrongTokens: state.prompt.tokens.slice(), afterReveal: true };
-  }
+  // Right key, but only after the answer was shown: a learning result
+  // (back to box 1, not counted as wrong).
+  const learning = state.revealed && result.correct;
   result.timedOut = timedOut;
+  result.learning = learning;
   state.answered = true;
   const ms = elapsedMs();
   const p = state.prompt;
@@ -640,12 +714,13 @@ function finish(result, given, { timedOut = false } = {}) {
       if (n > 0) misses.set(tok, n - 1);
       correct = n === 0 && result.rows.length > 0 && !result.wordsMissing;
     }
-    const card = review(state.cards[id] || newCard(id), { correct, ms, tokens: p.tokens.length, now });
+    const card = learning ? learn(state.cards[id] || newCard(id), now)
+      : review(state.cards[id] || newCard(id), { correct, ms, tokens: p.tokens.length, now });
     state.cards[id] = card;
     state.allCards[`${state.course.id}:${id}`] = card;
     updated.push(card);
   });
-  state.streak = result.correct ? state.streak + 1 : 0;
+  state.streak = result.correct && !learning ? state.streak + 1 : learning ? state.streak : 0;
   if (state.streak > (state.settings.best || 0)) state.settings.best = state.streak;
   renderStats();
   persist(state.store.saveCards(state.course.id, updated));
@@ -678,7 +753,16 @@ function quickFeedback(result, ms) {
   const item = state.course.itemById(p.items[0]);
   const text = $('prompt-text');
   const secs = (ms / 1000).toFixed(1);
-  if (result.correct) {
+  text.classList.remove('question');
+  if (result.learning) {
+    text.textContent = answerLine(item);
+    text.classList.remove('reveal');
+    text.classList.add('hit');
+    $('prompt-hint').textContent = 'Got it. It comes back again soon.';
+    $('feedback').innerHTML = `<div class="last">${escapeHtml(item.id)} ${escapeHtml(item.word)}: learning</div>`;
+    flashCells([item.id], 'ok-flash', 400);
+    scheduleNext(400);
+  } else if (result.correct) {
     text.textContent = item.id;
     text.classList.add('hit');
     $('feedback').innerHTML = `<div class="last ok">${escapeHtml(item.id)} ${escapeHtml(item.word)} ✓ ${secs} s</div>`;
@@ -688,9 +772,8 @@ function quickFeedback(result, ms) {
     text.textContent = answerLine(item);
     text.classList.remove('reveal');
     text.classList.add('miss');
-    $('prompt-hint').textContent = result.timedOut ? 'No key pressed. Counted as a miss; it comes back soon.'
-      : result.afterReveal ? 'Counted as a miss because the answer was showing; it comes back soon.'
-        : `You typed ${result.tokens.length ? tokensToText(result.tokens, state.course) : '?'}.`;
+    $('prompt-hint').textContent = result.timedOut ? `Time's up — it was ${answerLine(item)}.`
+      : `Not quite: you pressed ${result.tokens.length ? tokensToText(result.tokens, state.course) : '?'}.`;
     $('feedback').innerHTML = `<div class="last bad">${escapeHtml(item.id)} ${escapeHtml(item.word)} ✗</div>`;
     flashCells([item.id], 'bad-flash', ADVANCE_MS.quick.bad);
     // Say the word once more while its letter is on screen.

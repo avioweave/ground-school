@@ -41,6 +41,14 @@ export function review(card, { correct, ms = 0, tokens = 1, now = Date.now() }) 
   return c;
 }
 
+/**
+ * learn(card, now) -> new card. The learner needed to see the answer
+ * first: back to box 1 to practice soon, but not counted as wrong.
+ */
+export function learn(card, now = Date.now()) {
+  return { ...card, seen: card.seen + 1, last: now, box: 1, due: now + INTERVALS[1] };
+}
+
 // 0..1 for one card. Box 5 = mastered.
 export function mastery(card) {
   return card ? card.box / (BOXES - 1) : 0;
@@ -92,7 +100,15 @@ export function pick(cards, ids, rng = Math.random, now = Date.now(), avoid = nu
   const learning = active.filter((id) => cards[id].box <= 1).length;
   const unseen = ids.filter((id) => needsIntro(cards[id]));
   let pool = active.filter((id) => !(cards[id].box === 0 && cards[id].due > now));
-  if (learning < maxNew && unseen.length) pool.push(unseen[0]);
+  const addNew = learning < maxNew && unseen.length > 0;
+  if (addNew) pool.push(unseen[0]);
+  else if (pool.filter((id) => id !== avoid).length < 2) {
+    // Nothing else to ask: bring in the introduced item that is due soonest
+    // rather than asking the same one again and again.
+    const waiting = active.filter((id) => cards[id].box === 0 && cards[id].due > now && id !== avoid)
+      .sort((a, b) => cards[a].due - cards[b].due);
+    pool.push(...waiting.slice(0, 2 - pool.filter((id) => id !== avoid).length));
+  }
   if (!pool.length) {
     // Everything is waiting: take the introduced item that is due soonest.
     const waiting = active.slice().sort((a, b) => cards[a].due - cards[b].due);

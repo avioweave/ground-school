@@ -2,19 +2,21 @@
 //
 // keyAction({key, ctrl, inInput, inOtherControl, onButton, answered, mode,
 //            flow, started, paused, inputEmpty})
-//   -> 'help' | 'start' | 'pause' | 'resume' | 'replay' | 'next' | 'answer:<char>'
+//   -> 'help' | 'reveal' | 'start' | 'pause' | 'intro:<char>' | 'intro:skip' | 'resume' | 'replay' | 'next' | 'answer:<char>'
 //      | 'choose:1'..'choose:4' | null
 // null means "let the browser do its normal thing" (type the key, submit the
 // form, press the focused button).
 //
 // helpOpen: the cheat sheet is showing ('?' or Esc closes it).
-// flow: 'intro' (an intro card; no answer keys), 'quick' (one keystroke answers a single letter or digit), 'choose',
+// canReveal: a one-key question is waiting ('?' shows its answer instead of the cheat sheet).
+// flow: 'intro' (an intro card: practice; its key moves on, Space skips), 'quick' (one keystroke answers a single letter or digit), 'choose',
 // 'typed' (longer answers, Enter submits) or 'speak'.
 export function keyAction({ key, ctrl = false, inInput = false, inOtherControl = false, onButton = false,
   answered = false, mode = 'listen-type', flow = 'quick', started = true, paused = false, helpOpen = false,
-  inputEmpty = true }) {
+  canReveal = false, inputEmpty = true }) {
   if (ctrl || inOtherControl) return null;
-  if (key === '?' && !inInput) return 'help';
+  // ? on a waiting one-key question shows its answer; otherwise the cheat sheet.
+  if (key === '?' && !inInput) return canReveal && started && !paused && !answered && !helpOpen ? 'reveal' : 'help';
   if (helpOpen) return key === 'Escape' ? 'help' : null;
   if (key === 'Escape') {
     if (!started) return null;
@@ -24,6 +26,13 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
   if (onButton && (key === 'Enter' || key === ' ')) return null;
   if (!started || paused) {
     if (key === ' ' || (key === 'Enter' && !inInput)) return started ? 'resume' : 'start';
+    return null;
+  }
+  if (flow === 'intro') {
+    // Intro = practice: its key (or any letter/digit, which gets a nudge)
+    // goes to the intro; Space skips it.
+    if (key === ' ') return 'intro:skip';
+    if (/^[a-z0-9]$/i.test(key) && !inInput) return 'intro:' + key.toUpperCase();
     return null;
   }
   if (key === ' ') {

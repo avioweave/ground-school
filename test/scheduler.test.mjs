@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   newCard, review, mastery, poolMastery, weight, pick, INTERVALS, BOXES, MAX_NEW_IN_PLAY,
-  difficultyFrom, settingsForDifficulty, needsIntro, introduce, INTRO_GAP_MS
+  difficultyFrom, settingsForDifficulty, needsIntro, introduce, INTRO_GAP_MS, learn
 } from '../src/scheduler.js';
 import { makeRng, nextPrompt, START_SET } from '../src/drill.js';
 import course from '../src/courses/phonetic.js';
@@ -163,4 +163,31 @@ test('a brand-new profile is never tested on an item before its intro card', () 
     }
     assert.ok(intros >= 9 && tests > 400, `${intros} intros, ${tests} tests`);
   }
+});
+
+test('learn: after seeing the answer, back to box 1 without counting a miss', () => {
+  const c = learn({ ...introduce(newCard('B'), T0), box: 0 }, T0 + 10);
+  assert.equal(c.box, 1);
+  assert.equal(c.wrong, 0);
+  assert.equal(c.lapses, 0);
+  assert.equal(c.seen, 1);
+  assert.equal(c.due, T0 + 10 + INTERVALS[1]);
+  assert.equal(needsIntro(c), false);
+});
+
+test('fast answers after the intros do not repeat one item while others wait', () => {
+  const rng = makeRng(5);
+  let cards = {};
+  let now = T0;
+  for (const id of 'ABCDE') { cards[id] = introduce(newCard(id), now); now += 300; }
+  now = T0 + INTRO_GAP_MS + 1; // A is due, B-E still waiting
+  const asked = [];
+  for (let i = 0; i < 10; i++) {
+    const id = pick(cards, [...'ABCDEFGHIJ'], rng, now, asked.at(-1) || null, { maxNew: 5 });
+    asked.push(id);
+    cards[id] = review(cards[id], { correct: true, ms: 300, tokens: 1, now });
+    now += 300;
+  }
+  for (let i = 1; i < asked.length; i++) assert.notEqual(asked[i], asked[i - 1], asked.join(''));
+  assert.ok(new Set(asked).size >= 4, asked.join(''));
 });

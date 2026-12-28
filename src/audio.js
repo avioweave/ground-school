@@ -192,6 +192,24 @@ function noiseBuffer(ctx, seconds, rng) {
   return buf;
 }
 
+/** A short, soft "ok" tick (two quiet sine blips) for a practiced intro. */
+export function playTick(ctx) {
+  if (!ctx || !ctx.createOscillator) return;
+  const t = ctx.currentTime + 0.01;
+  for (const [i, f] of [[0, 880], [1, 1320]]) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + i * 0.07);
+    g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.07 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + 0.09);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t + i * 0.07);
+    o.stop(t + i * 0.07 + 0.1);
+  }
+}
+
 // --- Browser speech voices ---------------------------------------------
 
 export function browserVoices() {

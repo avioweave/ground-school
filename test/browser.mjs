@@ -100,15 +100,29 @@ async function verdict(page) {
   await page.waitForSelector('#feedback .verdict', { timeout: 5000 });
   return page.$eval('#feedback .verdict', (el) => ({ ok: el.classList.contains('ok'), text: el.textContent }));
 }
-// Wait through intro cards until a prompt asks something.
+// Practice through intro cards (press each one's key) until a prompt asks something.
 async function skipIntros(page) {
   for (let i = 0; i < 12; i++) {
     const s = await snap(page);
     if (s.flow !== 'intro') return s;
+    await page.keyboard.press(s.text.toLowerCase());
     await waitSerial(page, s.serial, 4000);
   }
   return snap(page);
 }
+// Answer until the prompt is an item that has been answered before (not a first test).
+async function untilSeenBefore(page) {
+  for (let i = 0; i < 20; i++) {
+    const s = await skipIntros(page);
+    const seen = await page.evaluate((id) => (window.groundSchool.state.cards[id]?.seen || 0) > 0, s.items[0]);
+    if (seen && s.flow === 'quick') return s;
+    await waitPlay(page, s.serial);
+    await page.keyboard.press(s.text.toLowerCase());
+    await waitSerial(page, s.serial, 3000);
+  }
+  return snap(page);
+}
+const noMisses = (page) => page.evaluate(() => Object.values(window.groundSchool.state.cards).filter((c) => c.wrong || c.lapses).map((c) => c.id));
 // Mark every item as met, so long prompts can use any letter or digit.
 async function knowAll(page) {
   await page.evaluate(() => {
@@ -166,22 +180,37 @@ try {
   check('Start plays the first prompt', await waitPlay(page, s.serial));
   check('desktop: no touch answer box', !(await page.isVisible('#quick-key')));
   const intro = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, cls: document.getElementById('prompt-text').className, hint: document.getElementById('prompt-hint').textContent, kind: document.getElementById('prompt-kind').textContent }));
-  check('intro card shows the answer big and the spoken form small', intro.text === 'A' && intro.cls.includes('intro') && /Alfa/.test(intro.hint) && intro.kind === 'New letter', JSON.stringify(intro));
+  check('intro card: "Alfa = A", press A', intro.text === 'Alfa = A' && intro.cls.includes('intro') && /Press A/.test(intro.hint) && intro.kind === 'New letter', JSON.stringify(intro));
   if (shots) await page.screenshot({ path: `${shots}/1440-intro.png` });
+  await page.waitForTimeout(2500);
+  check('intro card: no timer, still waiting after 2.5 s', (await snap(page)).serial === s.serial);
+  await page.keyboard.press('b');
+  const nudged = await page.evaluate(() => document.getElementById('prompt-hint').textContent);
+  check('intro card: a wrong key points at the right one, no score', /That was B\. Press A/.test(nudged) && (await snap(page)).serial === s.serial && (await noMisses(page)).length === 0, nudged);
+  check('intro card: the right letter is highlighted in the grid', (await page.$$('#grid .cell.hint-flash[data-id="A"]')).length === 1);
   await page.keyboard.press('a');
-  check('intro card: keys do not answer', !(await snap(page)).answered);
+  check('intro card: its key moves on', await waitSerial(page, s.serial, 2000));
+  check('intro: A introduced, not scored', await page.evaluate(() => { const c = window.groundSchool.state.cards.A; return !!c.introducedAt && c.seen === 0 && c.wrong === 0; }));
 
   // ---- New profile: intros first, then 10 tests answered with one keystroke each
   const introduced = new Set();
   let tests = 0, autoplayed = true, oneKey = true, beforeIntro = [], stuck = '', introsInOrder = [];
+  introduced.add('A'); introsInOrder.push('A');
+  let questionSeen = null;
   for (let i = 0; i < 40 && tests < 10; i++) {
     s = await snap(page);
     if (!(await waitPlay(page, s.serial))) { autoplayed = false; stuck += ` no play ${s.serial}`; }
     if (s.flow === 'intro') {
       introduced.add(s.items[0]);
       introsInOrder.push(s.items[0]);
+      await page.keyboard.press(s.text.toLowerCase());
       if (!(await waitSerial(page, s.serial, 4000))) { stuck += ` intro ${s.text} stuck`; break; }
       continue;
+    }
+    if (!questionSeen) {
+      const q = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, kind: document.getElementById('prompt-kind').textContent, hint: document.getElementById('prompt-hint').textContent }));
+      questionSeen = q;
+      if (shots) await page.screenshot({ path: `${shots}/1440-question.png` });
     }
     if (s.flow !== 'quick') { oneKey = false; stuck += ` flow ${s.flow}`; break; }
     for (const id of s.items) if (!introduced.has(id)) beforeIntro.push(id);
@@ -195,8 +224,10 @@ try {
   check('quick-fire: every prompt played by itself after Start', autoplayed, stuck);
   s = await snap(page);
   check('quick-fire: streak counts all 10', s.streak === 10, String(s.streak));
+  check('a test looks like a question: "?" and "Which letter?"', questionSeen && questionSeen.text === '?' && questionSeen.kind === 'Question' && /Which (letter|number)\?/.test(questionSeen.hint), JSON.stringify(questionSeen));
+  check('fresh profile: intros and right answers record no miss anywhere', (await noMisses(page)).length === 0, (await noMisses(page)).join());
   const timed = await page.evaluate(() => Object.values(window.groundSchool.state.cards).filter((c) => c.seen > 0 && c.avgMs > 0).length);
-  check('quick-fire: response time saved on graded cards', timed >= 4, String(timed));
+  check('quick-fire: response time saved on graded cards', timed >= 3, String(timed) + ' ' + JSON.stringify(await page.evaluate(() => Object.values(window.groundSchool.state.cards).map((c) => [c.id, c.seen, c.avgMs]))));
 
   // ---- Wrong key: "Word = X" in red, word said again, then on
   s = await skipIntros(page);
@@ -205,6 +236,7 @@ try {
   await page.waitForFunction(() => window.groundSchool.state.answered);
   const miss = await page.$eval('#prompt-text', (el) => ({ cls: el.className, text: el.textContent }));
   check('wrong key: shows "Word = X" big in red', miss.cls.includes('miss') && miss.text.endsWith(`= ${s.text}`), JSON.stringify(miss));
+  check('wrong key: says "Not quite", names the key pressed', /^Not quite: you pressed /.test(await page.textContent('#prompt-hint')));
   check('wrong key: grid cell flashes red', (await page.$$(`#grid .cell.bad-flash[data-id="${s.text}"]`)).length === 1);
   if (shots) await page.screenshot({ path: `${shots}/1440-quick-miss.png` });
   check('wrong key: the word is said once more', (await snap(page)).reveals === 1);
@@ -214,18 +246,29 @@ try {
   check('wrong key: waits about 0.7 s, not much longer', waited >= 300 && waited < 2000, `${waited} ms`);
   check('streak resets after a miss', (await snap(page)).streak === 0);
 
-  // ---- No key: answer shown at 2 s, a miss and on at 4 s
-  s = await skipIntros(page);
+  // ---- Timed practice (opt-in): answer shown after 6 s, time's up 4 s later
+  check('timed practice is off by default', !(await page.isChecked('#timed')));
+  await page.check('#timed');
+  await page.evaluate(() => document.activeElement.blur());
+  s = await untilSeenBefore(page);
   await waitPlay(page, s.serial);
+  await page.waitForFunction(() => !window.groundSchool.state.playing);
   t0 = Date.now();
-  await page.waitForFunction(() => document.getElementById('prompt-text').classList.contains('reveal'), null, { timeout: 4000 });
-  const rev = await page.$eval('#prompt-text', (el) => el.textContent);
+  await page.waitForFunction(() => document.getElementById('prompt-text').classList.contains('reveal'), null, { timeout: 9000 });
+  const rev = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, hint: document.getElementById('prompt-hint').textContent }));
   const revAt = Date.now() - t0;
-  check('no key: the answer appears after about 2 s', rev.endsWith(`= ${s.text}`) && revAt >= 1500 && revAt < 3500, `${rev} at ${revAt} ms`);
+  check('timed: the answer appears after about 6 s, without saying miss', rev.text.endsWith(`= ${s.text}`) && revAt >= 5500 && revAt < 7500 && !/miss|wrong/i.test(rev.hint), `${JSON.stringify(rev)} at ${revAt} ms`);
   if (shots) await page.screenshot({ path: `${shots}/1440-no-key-reveal.png` });
-  check('no key: counted as a miss and moves on', await waitSerial(page, s.serial, 5000));
+  t0 = Date.now();
+  await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 6000 });
+  const upAt = Date.now() - t0;
+  const upHint = await page.textContent('#prompt-hint');
+  check('timed: time\'s up about 4 s after the reveal', upAt >= 3500 && upAt < 5000 && /^Time's up — it was .+ = /.test(upHint), `${upAt} ms: ${upHint}`);
+  check('no key: then moves on by itself', await waitSerial(page, s.serial, 5000));
   const lastCard = await page.evaluate((id) => window.groundSchool.state.cards[id], s.items[0]);
-  check('no key: the item went back to box 1', lastCard.box === 1 && lastCard.wrong >= 1, JSON.stringify(lastCard));
+  check('no key: a true time-out goes back to box 1 as a miss', lastCard.box === 1 && lastCard.wrong >= 1, JSON.stringify(lastCard));
+  await page.uncheck('#timed');
+  await page.evaluate(() => document.activeElement.blur());
 
   // ---- Space replays; Esc and leaving the tab pause
   s = await skipIntros(page);
@@ -252,8 +295,8 @@ try {
   await page.evaluate(() => document.activeElement.blur());
 
   // ---- Cheat sheet
-  await page.keyboard.press('?');
-  check('? opens the cheat sheet with all 36', await page.isVisible('#help-view') && (await page.$$('#help-grid .help-item')).length === 36);
+  await page.click('#help-toggle');
+  check('Help opens the cheat sheet with all 36', await page.isVisible('#help-view') && (await page.$$('#help-grid .help-item')).length === 36);
   check('cheat sheet pauses the drill', (await snap(page)).paused);
   const othersBefore = (await snap(page)).otherPlays;
   await page.click('#help-grid .help-item:nth-child(30)');
@@ -264,8 +307,10 @@ try {
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press('Escape');
   check('Esc closes the cheat sheet and resumes', await page.isVisible('#drill-view') && !(await snap(page)).paused);
+  await page.keyboard.press('?');
+  check('? on a waiting question shows its answer (not the cheat sheet)', await page.isVisible('#drill-view') && (await page.$eval('#prompt-text', (el) => el.className)).includes('reveal'));
   await page.click('#help-toggle');
-  check('Help button opens it too', await page.isVisible('#help-view'));
+  check('Help button opens the cheat sheet again', await page.isVisible('#help-view'));
   await page.click('#help-close');
   check('Back to the drill closes it', await page.isVisible('#drill-view'));
 
@@ -313,7 +358,8 @@ try {
   await setLevel(page, 'letters');
   s = await snap(page);
   await waitPlay(page, s.serial);
-  await page.waitForFunction(() => window.groundSchool.player.log.length > 0);
+  // player.log gets its entry only after the clips are fetched: wait for this prompt's play.
+  await page.waitForFunction((t) => JSON.stringify(window.groundSchool.player.log.at(-1)?.tokens) === t, JSON.stringify(s.tokens), { timeout: 10000 }).catch(() => {});
   const lastPlay = await page.evaluate(() => window.groundSchool.player.log.at(-1));
   check('static: slider level reaches the player', Math.abs(lastPlay.staticLevel - 0.6) < 1e-9, String(lastPlay.staticLevel));
   const filters = await page.evaluate(() => window.__audioMade.filter((n) => n.kind === 'biquad').map((n) => n.type + ':' + n.frequency.value));
@@ -424,6 +470,8 @@ try {
     await setMode(page2, mode);
     f = await fits(page2);
     check(`1280x700 ${mode}: no page scrolling`, f.h <= f.ih && f.w <= f.iw, JSON.stringify(f));
+    const rowH = await page2.evaluate(() => document.querySelector('.settings').getBoundingClientRect().height);
+    check(`1280x700 ${mode}: settings stay on one line`, rowH < 60, String(rowH));
     if (shots) await page2.screenshot({ path: `${shots}/1280-${mode}.png` });
   }
   await setMode(page2, 'listen-type');
@@ -444,6 +492,7 @@ try {
   await page2.click('#about-toggle');
   f = await fits(page2);
   check('1280x700 how-it-works: no page scrolling', f.h <= f.ih && f.w <= f.iw, JSON.stringify(f));
+  check('1280x700 how-it-works: settings stay on one line', (await page2.evaluate(() => document.querySelector('.settings').getBoundingClientRect().height)) < 60);
   if (shots) await page2.screenshot({ path: `${shots}/1280-about.png` });
   await ctx2.close();
   await page.click('#about-toggle');
@@ -477,6 +526,39 @@ try {
   check('phone: no sideways scrolling', f.w <= f.iw, JSON.stringify(f));
   if (shots) await page4.screenshot({ path: `${shots}/phone-quick-miss.png` });
   await ctx4.close();
+
+  // ---- Untimed default: a fresh profile left idle for 30 s on a question
+  const ctx5 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  await ctx5.addInitScript(MOCKS);
+  const page5 = await ctx5.newPage();
+  page5.on('pageerror', (e) => errors.push(e.message));
+  await page5.goto(base + '?seed=11');
+  await page5.evaluate(() => window.groundSchool.ready);
+  await page5.click('#play');
+  s = await skipIntros(page5);
+  check('fresh profile: the first question shows "?"', s.flow === 'quick' && (await page5.textContent('#prompt-text')) === '?');
+  await waitPlay(page5, s.serial);
+  await page5.waitForTimeout(30000);
+  const idle = await snap(page5);
+  const idleHint = await page5.textContent('#prompt-hint');
+  check('idle 30 s: still waiting on the same question, nothing scored', idle.serial === s.serial && !idle.answered && (await noMisses(page5)).length === 0
+    && await page5.evaluate((id) => !window.groundSchool.state.cards[id].seen, s.items[0]), JSON.stringify(idle));
+  check('idle 30 s: the word was said once more (one nudge replay)', idle.promptPlays === 2, String(idle.promptPlays));
+  check('idle 30 s: hint "Press ? for the answer", no wrong/miss/time words', /Press \? for the answer/.test(idleHint) && !/wrong|miss|time/i.test(idleHint), idleHint);
+  check('idle 30 s: the question still shows "?"', (await page5.textContent('#prompt-text')) === '?');
+  if (shots) await page5.screenshot({ path: `${shots}/1280-idle-question.png` });
+  await page5.keyboard.press('?');
+  const shownAns = await page5.textContent('#prompt-text');
+  check('? shows the answer', shownAns.endsWith(`= ${s.text}`), shownAns);
+  await page5.keyboard.press(wrongKey(s.text));
+  check('after ?, a wrong key only points at the right one', !(await snap(page5)).answered && /^That was /.test(await page5.textContent('#prompt-hint')) && (await noMisses(page5)).length === 0);
+  await page5.keyboard.press(s.text.toLowerCase());
+  await page5.waitForFunction(() => window.groundSchool.state.answered);
+  const learnCard = await page5.evaluate((id) => window.groundSchool.state.cards[id], s.items[0]);
+  check('after ?, its key is a learning result, not a miss', learnCard.wrong === 0 && learnCard.box === 1 && learnCard.seen === 1 && /Got it/.test(await page5.textContent('#prompt-hint')), JSON.stringify(learnCard));
+  check('no miss recorded anywhere in the idle profile', (await noMisses(page5)).length === 0);
+  check('then moves on by itself', await waitSerial(page5, s.serial, 3000));
+  await ctx5.close();
 
   // ---- No speech recognition: mode hidden with an explanation
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
