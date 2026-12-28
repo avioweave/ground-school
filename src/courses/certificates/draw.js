@@ -21,12 +21,12 @@ export const LADDER = [
 export function ladderSvg({ hl = null, names = true, cfi = false } = {}, size = 280) {
   let s = `<rect width="240" height="170" fill="#10263d"/>`;
   LADDER.forEach((st, i) => {
-    const x = 12 + i * 37, h = 26 + i * 18, y = 150 - h;
+    const x = 12 + i * 37, h = 44 + i * 16, y = 150 - h;
     const on = st.id === hl;
     s += `<rect x="${x}" y="${y}" width="33" height="${h}" rx="3" fill="${on ? '#ffd84a' : '#2b5a82'}" stroke="${on ? '#fff' : '#4d7ea8'}"/>`;
     if (names) s += `<text transform="translate(${x + 20} ${y + h - 6}) rotate(-90)" font-size="9" font-weight="700" fill="${on ? '#10263d' : '#e6edf3'}">${esc(st.name)}</text>`;
   });
-  if (cfi) s += `<rect x="150" y="14" width="84" height="22" rx="4" fill="${hl === 'cfi' ? '#ffd84a' : '#2b5a82'}" stroke="#4d7ea8"/><text x="192" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="${hl === 'cfi' ? '#10263d' : '#e6edf3'}">Flight instructor</text>`;
+  if (cfi) s += `<rect x="12" y="14" width="84" height="22" rx="4" fill="${hl === 'cfi' ? '#ffd84a' : '#2b5a82'}" stroke="#4d7ea8"/><text x="54" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="${hl === 'cfi' ? '#10263d' : '#e6edf3'}">Flight instructor</text>`;
   s += `<text x="8" y="164" font-size="8" fill="#9fb6cc">pilot certificates, schematic</text>`;
   return wrap(s, 'Pilot certificate steps', size);
 }
