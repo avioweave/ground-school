@@ -17,8 +17,9 @@ import airspace from './airspace/index.js';
 import weather from './weather/index.js';
 import radio from './radio/index.js';
 import vfr from './vfr/index.js';
+import aero from './aero/index.js';
 
-export const COURSES = [phonetic, instruments, airport, plotter, vor, airspace, weather, radio, vfr];
+export const COURSES = [phonetic, instruments, airport, plotter, vor, airspace, aero, weather, radio, vfr];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -28,7 +29,6 @@ export const FUTURE_COURSES = [
   'Airplane parts and what each control does',
   'Manual flight computer',
   'Electronic flight computer',
-  'Aerodynamics basics',
   'Weight and balance',
   'Performance charts and density altitude',
   'Flight planning: the nav log',

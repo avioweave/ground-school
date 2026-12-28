@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -171,6 +171,10 @@ The VOR indicator drawn live with the AvioWeave Cockpit gauge: radials, the cour
 
 Airspace classes as drawn on the fictional chart (Class B, C, D, E from the surface, E from 700 ft, G, and where Class A starts), reading the altitude numbers printed on it ("51 over SFC", "51 over 23", the Class D ceiling box), and what it takes to enter: two-way radio contact for Class C and D, a clearance for Class B. 12 items, answered with 1-4, each with an intro card first. Not for navigation. Phone width and touch are not yet tested.
 
+## Course 10: aerodynamics basics
+
+The four forces and steady flight, P-factor and adverse yaw; the wing (chord line, relative wind, angle of attack, Bernoulli and Newton, lift with the square of airspeed, air density); parasite and induced drag, the bottom of the drag curve, wingtip vortices and ground effect; what a stall is, the critical angle of attack, stall recovery, the center of gravity and stalls, spins and spin recovery; what turns the airplane, load factor by bank angle (1 / cos bank), stall speed with load factor, limit load factors and maneuvering speed. 30 items, 1-4 answers, each with an intro card first. Schematic drawings made live in the browser; question pictures carry no names. Facts follow FAA-H-8083-25C chapters 4, 5 and 6 and FAA-H-8083-3C chapter 5. Checked at phone width with taps.
+
 ## Course 14: weather reports, clouds and VFR minimums
 
 Decoding fictional METARs (time, wind, visibility, weather codes, cloud layers, the ceiling, temperature and dew point, altimeter, flight category) and TAFs (valid period, FM, TEMPO, PROB), recognizing clouds and front symbols, the temperature/dew point spread, and the VFR visibility and cloud-clearance minimums of 14 CFR 91.155 by airspace class, plus the 1,000 ft / 3 SM rule at a Class D airport. 35 items, 1-4 answers, each with an intro card first. Fictional reports, not for flight planning. Checked at phone width with taps.
@@ -185,7 +189,7 @@ Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbook
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, aerodynamics, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -199,6 +203,7 @@ Facts come from these sources; all wording in this project is our own.
 
 - FAA, *Aeronautical Information Manual*, chapter 4 section 2: 4-2-7 Phonetic Alphabet, 4-2-8 Figures, 4-2-9 Altitudes and Flight Levels, 4-2-10 Directions. https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, Flight Instruments (six instruments course; current revision FAA-H-8083-25C). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapters 4, 5 and 6, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 5 (aerodynamics course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
