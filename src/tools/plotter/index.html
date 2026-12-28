@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plotter and sectional chart · AvioWeave Ground School</title>
+<link rel="stylesheet" href="plotter.css">
+</head>
+<body>
+<header class="pl-top">
+  <h1>Ground School <span>Plotter &amp; sectional chart</span></h1>
+  <nav class="pl-tabs" role="tablist" aria-label="Mode">
+    <button role="tab" data-mode="learn" aria-selected="true">Learn</button>
+    <button role="tab" data-mode="measure" aria-selected="false">Measure test</button>
+    <button role="tab" data-mode="symbols" aria-selected="false">Chart symbols</button>
+  </nav>
+  <button id="zoom-btn" class="quiet" aria-pressed="false" title="Zoom in around the plotter (Z)">Zoom (Z)</button>
+  <span class="pl-fict">Fictional chart · not for navigation</span>
+</header>
+<main class="pl-main">
+  <section class="pl-chart-wrap" aria-label="Fictional sectional chart with a plotter">
+    <svg id="chart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" font-family="Arial, Helvetica, sans-serif">
+      <g id="chart-art"></g>
+      <g id="overlay"></g>
+      <g id="plotter" class="plotter" tabindex="0" role="application" aria-label="Plotter. Arrow keys move, Q and E turn, A and D slide along the edge."></g>
+      <g id="overlay-top"></g>
+    </svg>
+  </section>
+  <aside class="pl-side" id="side" aria-live="polite"></aside>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
