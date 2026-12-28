@@ -146,6 +146,7 @@ node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weathe
 node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
 node test/lightgun-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # light-gun signals course in the page
 node test/e6b-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # manual flight computer course, worked on the on-screen computer
+node test/flightcalc-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # electronic flight computer course, worked on the on-screen computer
 node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
 scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
 node test/landing-browser.mjs http://127.0.0.1:8000/ docs/screenshots    # the course catalog: cards open courses, images load, fits 390/1280/1440
@@ -186,6 +187,10 @@ A drag-and-turn plotter on a fictional 1:500,000 chart (not for navigation). Eig
 ## Course 6: manual flight computer
 
 The round slide-rule flight computer, drawn live and worked on screen. Calculator side: the fixed outer scale (miles, gallons, knots), the turning inner scale (minutes, with hours:minutes), the speed index at 60, placing the decimal point, time en route, distance, ground speed, fuel used and endurance. Wind side: turn the clear azimuth disc to the wind, mark the wind dot above the grommet with the pencil, turn the disc to the true course, slide the card until the dot sits on the true airspeed arc, then read the ground speed at the grommet and the wind correction at the dot and work out the true heading. 15 items, each with an intro card first. The computer works with the mouse, touch and the keyboard (arrow keys turn and slide; W, S and M work the pencil); answers are typed beside the question and graded with a tolerance, and after a miss the computer shows the right setting and waits. Its wind side does the same vector arithmetic as the wind triangle in FAA-H-8083-25C chapter 16, and the tests check it against computed wind triangles (including the handbook's own example: TC 090, TAS 120, wind 045 at 40 gives TH 076 and GS 88). Generic, not any one maker's computer.
+
+## Course 7: electronic flight computer
+
+A generic pocket electronic flight computer, on screen: function keys (time en route, distance, ground speed, fuel used, endurance, heading and ground speed from the wind, nautical/statute miles, Celsius/Fahrenheit, fuel gallons/pounds and pressure altitude), a display that asks for each input in turn, and a keypad. Questions are worked on it (click the keys or type with it focused; Up and Down move between inputs) and the answer is typed beside the question, graded with a tolerance; after a miss the computer shows the right setup and waits. Also what goes in: ground speed (not airspeed) for time and fuel, and true courses with forecast winds, which are true. 13 items. Facts from FAA-H-8083-25C chapters 10, 11, 13 and 16. Not any one maker's device.
 
 ## Course 8: VOR needles
 
