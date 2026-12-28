@@ -4,18 +4,28 @@ A flight-school trainer that runs in your browser. Each course drills one piece 
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
-![The drill at 1440x760: a missed answer with word-by-word feedback and the mastery grid](docs/screenshots/1440-listen-type-feedback.png)
+![The drill at 1440x760 right after a wrong key: the answer shown big as "Delta = D", with the mastery grid](docs/screenshots/1440-quick-miss.png)
 
 Part of the AvioWeave family of browser tools for home flight simulation. MIT licensed. A study aid, not an official training source.
 
-## What you can do
+## How a session goes
 
-- **Listen and type.** Hear a letter, number or call and type what you heard. `N123AB` and `November one two tree alfa bravo` both count, small typos in spelled words are forgiven, and a miss shows you word by word what was right, wrong or missing.
-- **Listen and choose.** Pick the call you heard from four options. The wrong options swap one letter or digit for one that sounds alike or is often confused (B, D, P and V; M and N; 5 and 9).
-- **Read only.** No sound. See the words and type the letters, or see the letters and type the words.
+Press **Start** once (browsers only allow sound after a click or key press). From then on it runs by itself:
+
+- You hear a letter or number and **press its key**: `b` for "Bravo", `9` for "Niner". There is no box to click and no Enter. A right answer flashes green and the next one plays at once.
+- A wrong key shows the answer big in red, for example **Fower = 4**, says the word once more, and moves on after about 0.7 seconds.
+- No key for 2 seconds shows the answer; no key for 4 seconds counts as a miss and moves on, so you are never stuck.
+- **Every new item is taught before it is tested.** The first time a letter or number comes up it is shown on an intro card (the big answer, with how it is said under it) while it plays. It comes back as a question a few prompts later.
+- You start with **A to E and 0 to 3**. New ones join as those are learned.
+- **Esc** pauses (so does switching to another tab); Esc, Space or Resume carries on. **Space** replays. **?** or the Help button opens a cheat sheet of every letter and number, each with a play button.
+- On a touch screen, a small one-letter box keeps the on-screen keyboard open; type the letter there.
+
+## Answer modes
+
+- **Listen and type** (default). Single letters and numbers use the one-key flow above. Longer calls (callsigns, frequencies, headings, altitudes, squawks) are typed: `N123AB` and `November one two tree alfa bravo` both count, small typos in spelled words are forgiven, and a miss shows word by word what was right, wrong or missing. Press Enter to check; the next one plays by itself a moment later (**Next now** skips the wait).
+- **Listen and choose.** Press 1 to 4 (or click) to pick the call you heard. The wrong options swap one letter or digit for one that sounds alike or is often confused (B, D, P and V; M and N; 5 and 9).
+- **Read only.** No sound. See the word and press the letter, or see the letters and type the words.
 - **Speak.** See a letter or call and say it out loud; the browser's speech recognition grades it. This mode only appears in browsers that offer speech recognition. Some browsers send your voice to an online service to turn it into text; the page says so next to the button.
-
-Keys: **Space** replays (when the answer box is empty), **Enter** checks your answer and then moves on, **N** moves on, **1-4** pick a choice.
 
 ## Course 1: phonetic alphabet and numbers
 
@@ -41,6 +51,7 @@ A few things the course teaches along the way:
 
 Every letter and number has its own place in a set of five boxes (a Leitner system, a simple form of **spaced repetition**):
 
+- New items arrive a few at a time (five letters, four numbers to begin with), each on an intro card first.
 - A quick, correct answer moves it up a box. A correct but slow answer keeps it where it is. A miss sends it back to box 1.
 - Higher boxes wait longer before the item comes back (20 seconds in box 1, up to four days in box 5).
 - Items that are due, low in the boxes, often missed or slow to answer are picked more often, so your time goes to what you still get wrong. New items come in a few at a time.
@@ -107,7 +118,7 @@ python3 scripts/listen_check.py --whisper small.en               # needs faster-
 
 Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.
 
-The browser test mocks audio and speech recognition, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
+The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks the wrong-key and no-key reveals, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
 
 ## Adding a course
 

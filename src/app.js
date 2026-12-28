@@ -2,9 +2,10 @@
 import { VERSION } from './index.js';
 import { COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
 import { score } from './scorer.js';
-import { review, newCard, settingsForDifficulty, BOXES } from './scheduler.js';
+import { review, newCard, settingsForDifficulty, BOXES, introduce } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser } from './audio.js';
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
+import { keyAction } from './keys.js';
 import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText } from './drill.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
@@ -30,11 +31,35 @@ const state = {
   streak: 0,
   voiceForPrompt: null,
   store: null,
-  playing: false
+  playing: false,
+  serial: 0,
+  autoTimer: null,
+  flow: 'quick',     // quick | choose | typed | speak, set per prompt
+  started: false,    // one Start per page load unlocks audio
+  paused: false,
+  plays: [],         // {serial, kind, tokens} for every play (test hook)
+  timers: [],        // intro and no-answer timers for the current prompt
+  revealed: false,   // the answer was shown before the learner pressed a key
+  view: 'drill',
+  pendingSaves: 0,
+  pausedByView: false
 };
+
+// How long feedback stays before the next prompt (milliseconds).
+export const ADVANCE_MS = {
+  quick: { ok: 150, bad: 700 },
+  choose: { ok: 500, bad: 1500 },
+  typed: { ok: 900, bad: 3000 },
+  speak: { ok: 900, bad: 3000 }
+};
+export const INTRO_MS = 1200;      // intro card stays at least this long
+export const HINT_AFTER_MS = 2000; // no key this long after the audio: show the answer
+export const GIVE_UP_MS = 4000;    // no key this long: count a miss and move on
 
 const player = new ClipPlayer({ base: './audio/' });
 const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+// Touch screens have no keys to press: quick answers go through a one-letter box.
+const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 
 // ---------------------------------------------------------------- setup
 
@@ -64,6 +89,7 @@ async function init() {
   fillVoices();
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener?.('voiceschanged', fillVoices);
   selectCourse(state.settings.course);
+  renderHelp();
   applySettingsToControls();
   wire();
   newPrompt();
@@ -150,39 +176,207 @@ function wire() {
   $('static').addEventListener('input', (e) => { state.settings.staticLevel = Number(e.target.value) / 100; updateStaticControls(); });
   $('static').addEventListener('change', saveSettings);
   $('read-dir').addEventListener('change', (e) => { state.settings.readDir = e.target.value; saveSettings(); newPrompt(); });
+  $('next').addEventListener('click', () => { if (state.answered) newPrompt(); });
+  $('quick-key').addEventListener('input', (e) => {
+    const ch = e.target.value.slice(-1);
+    e.target.value = '';
+    if (/^[a-z0-9]$/i.test(ch) && state.flow === 'quick' && state.started && !state.paused && !state.answered) {
+      finish(score(state.prompt, ch.toUpperCase()), ch.toUpperCase());
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pause(); });
   $('play').addEventListener('click', onPlayButton);
   $('answer-form').addEventListener('submit', (e) => { e.preventDefault(); onSubmit(); });
   $('listen-btn').addEventListener('click', onListen);
   $('export').addEventListener('click', onExport);
   $('import').addEventListener('change', onImport);
   $('reset').addEventListener('click', onReset);
-  $('about-toggle').addEventListener('click', () => {
-    const show = $('about-view').hidden;
-    $('about-view').hidden = !show;
-    $('drill-view').hidden = show;
-    $('about-toggle').setAttribute('aria-expanded', String(show));
-    $('about-toggle').textContent = show ? 'Back to the drill' : 'How it works';
-  });
+  $('about-toggle').addEventListener('click', () => showView(state.view === 'about' ? 'drill' : 'about'));
+  $('help-toggle').addEventListener('click', () => showView(state.view === 'help' ? 'drill' : 'help'));
+  $('help-close').addEventListener('click', () => showView('drill'));
   document.addEventListener('keydown', onKey);
 }
 
 function onKey(e) {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const inInput = e.target === $('answer');
-  const inControl = !inInput && e.target.closest?.('select, input, textarea');
-  if (inControl) return;
-  if (e.key === ' ' && (!inInput || $('answer').value.trim() === '') && !e.target.closest?.('button')) {
-    e.preventDefault();
-    replay();
-  } else if (e.key === 'Enter' && state.answered && !inInput) {
-    e.preventDefault();
-    newPrompt(true);
-  } else if (!inInput && (e.key === 'n' || e.key === 'N') && state.answered) {
-    newPrompt(true);
-  } else if (!inInput && state.settings.mode === 'listen-choose' && /^[1-4]$/.test(e.key) && !state.answered) {
-    const btn = $('choice-area').querySelectorAll('button')[Number(e.key) - 1];
+  const t = e.target;
+  const inInput = t === $('answer');
+  const action = keyAction({
+    key: e.key,
+    ctrl: e.ctrlKey || e.metaKey || e.altKey,
+    inInput,
+    inOtherControl: !inInput && t.id !== 'quick-key' && !!t.closest?.('select, input, textarea'),
+    onButton: !!t.closest?.('button, label.file-btn'),
+    answered: state.answered,
+    mode: state.settings.mode,
+    flow: state.flow,
+    started: state.started,
+    paused: state.paused,
+    helpOpen: state.view === 'help',
+    inputEmpty: $('answer').value.trim() === ''
+  });
+  if (!action) return;
+  e.preventDefault();
+  if (action === 'help') showView(state.view === 'help' ? 'drill' : 'help');
+  else if (action === 'start') start();
+  else if (action === 'pause') pause();
+  else if (action === 'resume') resume();
+  else if (action === 'replay') replay();
+  else if (action === 'next') newPrompt();
+  else if (action.startsWith('answer:')) finish(score(state.prompt, action.slice(7)), action.slice(7));
+  else if (action.startsWith('choose:')) {
+    const btn = $('choice-area').querySelectorAll('button')[Number(action.slice(7)) - 1];
     if (btn) btn.click();
   }
+}
+
+// ---------------------------------------------------------------- start / pause
+
+// Drill, How it works, or the cheat sheet. Leaving the drill pauses it.
+function showView(view) {
+  state.view = view;
+  $('drill-view').hidden = view !== 'drill';
+  $('about-view').hidden = view !== 'about';
+  $('help-view').hidden = view !== 'help';
+  $('about-toggle').setAttribute('aria-expanded', String(view === 'about'));
+  $('about-toggle').textContent = view === 'about' ? '← Drill' : 'How it works';
+  $('help-toggle').setAttribute('aria-expanded', String(view === 'help'));
+  if (view !== 'drill') {
+    if (state.started && !state.paused) { pause(); state.pausedByView = true; }
+  } else if (state.pausedByView) {
+    state.pausedByView = false;
+    resume();
+  }
+}
+
+function renderHelp() {
+  const grid = $('help-grid');
+  grid.innerHTML = '';
+  for (const item of state.course.items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'help-item';
+    b.title = item.note || '';
+    b.setAttribute('aria-label', `${item.id}: ${state.course.spokenWord(item.token)}, said ${item.say}. Play`);
+    b.innerHTML = `<b>${escapeHtml(item.id)}</b><span>${escapeHtml(capitalize(state.course.spokenWord(item.token)))}</span>` +
+      `<small>${escapeHtml(item.say)}</small><i aria-hidden="true">▶</i>`;
+    b.addEventListener('click', () => { player.context(); playTokens([item.token], false); });
+    grid.append(b);
+  }
+}
+
+function clearTimers() {
+  for (const t of state.timers) clearTimeout(t);
+  state.timers = [];
+  clearTimeout(state.autoTimer);
+  state.autoTimer = null;
+}
+
+function later(ms, fn) {
+  const serial = state.serial;
+  state.timers.push(setTimeout(() => { if (state.serial === serial && !state.paused) fn(); }, ms));
+}
+
+function answerLine(item) {
+  return `${capitalize(state.course.spokenWord(item.token))} = ${item.id}`;
+}
+
+// Intro card: show the answer and say it; it comes back as a test later.
+async function runIntro() {
+  const p = state.prompt;
+  const item = state.course.itemById(p.items[0]);
+  const serial = state.serial;
+  const shown = new Promise((r) => later(INTRO_MS, r));
+  await Promise.all([shown, playTokens(p.tokens, true)]);
+  if (state.serial !== serial || state.paused) return;
+  const card = introduce(state.cards[item.id] || newCard(item.id), Date.now());
+  state.cards[item.id] = card;
+  state.allCards[`${state.course.id}:${item.id}`] = card;
+  persist(state.store.saveCards(state.course.id, [card]));
+  newPrompt();
+}
+
+// Single letter or digit with no key pressed: show the answer, then give up.
+function armNoAnswerTimers() {
+  const p = state.prompt;
+  const item = state.course.itemById(p.items[0]);
+  later(HINT_AFTER_MS, () => {
+    if (state.answered) return;
+    state.revealed = true;
+    const text = $('prompt-text');
+    text.textContent = answerLine(item);
+    text.classList.add('reveal');
+    $('prompt-hint').textContent = `Press ${item.id}. It counts as a miss this time, so it comes back soon.`;
+  });
+  later(GIVE_UP_MS, () => {
+    if (state.answered) return;
+    finish(score(p, ''), '', { timedOut: true });
+  });
+}
+
+function start() {
+  if (state.started) return resume();
+  state.started = true;
+  player.context(); // created inside the user gesture, so audio is allowed
+  if (TOUCH) $('quick-key').focus(); // keeps the on-screen keyboard up
+  else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  beginPrompt();
+}
+
+function pause() {
+  if (!state.started || state.paused) return;
+  state.paused = true;
+  clearTimers();
+  stopPlayback();
+  setPlayLabel('Resume');
+  $('prompt-hint').textContent = 'Paused. Press Esc, Space or Resume to go on.';
+}
+
+function resume() {
+  if (!state.paused) return;
+  state.paused = false;
+  if (state.answered) newPrompt();
+  else beginPrompt();
+}
+
+// Show the hint for this prompt and play it when that makes sense.
+function beginPrompt() {
+  setPlayLabel(state.started ? 'Replay' : 'Start');
+  $('prompt-hint').textContent = hintFor();
+  if (!state.started || state.paused) return;
+  clearTimers();
+  if (state.flow === 'intro') { runIntro(); return; }
+  if (state.revealed) {
+    $('prompt-text').textContent = answerLine(state.course.itemById(state.prompt.items[0]));
+  }
+  const played = isListenMode() ? replay() : Promise.resolve();
+  if (state.flow === 'quick' && !state.revealed) {
+    const serial = state.serial;
+    Promise.resolve(played).then(() => { if (state.serial === serial && !state.answered) armNoAnswerTimers(); });
+  }
+}
+
+function hintFor() {
+  if (state.flow === 'intro') {
+    const item = state.course.itemById(state.prompt.items[0]);
+    return `Said "${state.course.spokenWord(item.token)}". Remember it: it comes back in a moment.` +
+      (state.started ? '' : ' Press Start (or Space).');
+  }
+  if (!state.started) return 'Press Start (or Space). Audio plays by itself after that.';
+  if (state.flow === 'quick') return isListenMode() ? 'Type the letter or number you hear.' : 'Type the letter or number for this word.';
+  if (state.flow === 'choose') return 'Press 1-4 or pick one.';
+  if (state.flow === 'typed') return 'Type it and press Enter.';
+  return 'Say it the radio way, then check what was heard.';
+}
+
+function flowFor(prompt) {
+  if (prompt.intro) return 'intro';
+  const mode = state.settings.mode;
+  if (mode === 'listen-choose') return 'choose';
+  if (mode === 'speak') return 'speak';
+  const single = prompt.tokens.length === 1;
+  if (mode === 'listen-type' && single) return 'quick';
+  if (mode === 'read' && state.settings.readDir === 'word' && single) return 'quick';
+  return 'typed';
 }
 
 function setMode(mode, save = true) {
@@ -225,8 +419,11 @@ function isListenMode() {
   return state.settings.mode === 'listen-type' || state.settings.mode === 'listen-choose';
 }
 
-function newPrompt(autoplay = false) {
+function newPrompt() {
   stopPlayback();
+  clearTimers();
+  state.serial += 1;
+  state.revealed = false;
   const last = state.prompt && state.prompt.items.length === 1 ? state.prompt.items[0] : null;
   state.prompt = nextPrompt(state.course, state.cards, { levelId: state.settings.level, rng, last });
   state.answered = false;
@@ -236,22 +433,29 @@ function newPrompt(autoplay = false) {
   state.choices = null;
   const mode = state.settings.mode;
   const p = state.prompt;
+  state.flow = flowFor(p);
+  $('next').hidden = true;
+  $('submit').disabled = false;
   $('prompt-kind').textContent = p.label;
   $('feedback').innerHTML = '';
   $('answer').value = '';
   $('heard').textContent = '';
-  $('prompt-hint').textContent = '';
-  $('type-area').hidden = !(mode === 'listen-type' || mode === 'read');
-  $('choice-area').hidden = mode !== 'listen-choose';
-  $('speak-area').hidden = mode !== 'speak';
+  $('type-area').hidden = state.flow !== 'typed';
+  $('choice-area').hidden = state.flow !== 'choose';
+  $('quick-area').hidden = !(TOUCH && (state.flow === 'quick' || state.flow === 'intro'));
+  $('speak-area').hidden = state.flow !== 'speak';
   const text = $('prompt-text');
-  text.classList.remove('small');
-  if (mode === 'listen-type' || mode === 'listen-choose') {
+  text.classList.remove('small', 'miss', 'hit', 'intro', 'reveal');
+  $('play').disabled = false;
+  if (state.flow === 'intro') {
+    const item = state.course.itemById(p.items[0]);
+    $('prompt-kind').textContent = item.kind === 'digit' ? 'New number' : 'New letter';
+    text.textContent = item.id;
+    text.classList.add('intro');
+  } else if (isListenMode()) {
     text.textContent = 'Listen…';
     $('answer-label').textContent = 'What did you hear?';
     $('answer').placeholder = 'N123AB or November one two tree alfa bravo';
-    setPlayLabel(autoplay ? 'Replay' : 'Play');
-    $('play').disabled = false;
   } else if (mode === 'read') {
     if (state.settings.readDir === 'word') {
       text.textContent = capitalize(state.course.spokenText(p.tokens));
@@ -263,21 +467,16 @@ function newPrompt(autoplay = false) {
       $('answer-label').textContent = 'Type it the way you would say it';
       $('answer').placeholder = 'For example November one two tree alfa bravo';
     }
-    setPlayLabel('Hear it');
-    $('play').disabled = true;
   } else if (mode === 'speak') {
     text.textContent = p.text;
-    $('prompt-hint').textContent = 'Say it the radio way, then check what was heard.';
-    setPlayLabel('Hear it');
-    $('play').disabled = true;
   }
-  if (mode === 'listen-choose') renderChoices();
-  if (mode !== 'speak' && mode !== 'listen-choose') setTimeout(() => $('answer').focus(), 0);
+  if (state.flow === 'choose') renderChoices();
+  if (state.flow === 'typed' && state.started) setTimeout(() => $('answer').focus(), 0);
   // Warm the clip cache for this prompt.
   const v = voiceFor();
   if (!v.startsWith('browser:') && player.manifest) player.preload(v, playbackSettings().speed, p.tokens);
   renderStats();
-  if (autoplay && isListenMode()) replay();
+  if (!state.paused) beginPrompt();
 }
 
 function capitalize(s) {
@@ -302,11 +501,13 @@ function voiceFor() {
 }
 
 async function onPlayButton() {
+  if (!state.started) return start();
+  if (state.paused) return resume();
   await replay();
 }
 
 async function replay() {
-  if (!state.prompt || state.playing) return;
+  if (!state.prompt || state.playing || !state.started || state.paused) return;
   if (!isListenMode() && !state.answered) return;
   const p = state.prompt;
   return playTokens(p.tokens, true);
@@ -321,6 +522,8 @@ function stopPlayback() {
 }
 
 async function playTokens(tokens, isPrompt) {
+  state.plays.push({ serial: state.serial, kind: isPrompt ? 'prompt' : 'reveal', tokens: tokens.slice() });
+  if (state.plays.length > 200) state.plays.splice(0, 100);
   const v = voiceFor();
   const ps = playbackSettings();
   const id = state.playId = (state.playId || 0) + 1;
@@ -339,7 +542,6 @@ async function playTokens(tokens, isPrompt) {
   state.playing = false;
   $('play').classList.remove('busy');
   if (isPrompt && !state.heardAt) state.heardAt = performance.now();
-  if (isPrompt && isListenMode()) setPlayLabel('Replay');
 }
 
 function renderChoices() {
@@ -362,7 +564,8 @@ function elapsedMs() {
 }
 
 function onSubmit() {
-  if (state.answered) { newPrompt(true); return; }
+  if (state.answered) { newPrompt(); return; }
+  if (!state.started) { start(); return; }
   const value = $('answer').value;
   if (!value.trim()) {
     if (isListenMode()) replay();
@@ -374,7 +577,7 @@ function onSubmit() {
 }
 
 function onChoose(opt, btn) {
-  if (state.answered) return;
+  if (state.answered || !state.started || state.paused) return;
   const result = score(state.prompt, opt);
   for (const b of $('choice-area').querySelectorAll('button')) {
     if (b.textContent === state.choices.answer) b.classList.add('right');
@@ -385,6 +588,7 @@ function onChoose(opt, btn) {
 
 function onListen() {
   if (state.answered || !SpeechRec) return;
+  if (!state.started) start();
   const rec = new SpeechRec();
   rec.lang = 'en-US';
   rec.interimResults = false;
@@ -412,7 +616,14 @@ function onListen() {
   try { rec.start(); } catch { $('listen-btn').disabled = false; }
 }
 
-function finish(result, given) {
+function finish(result, given, { timedOut = false } = {}) {
+  if (state.answered || state.flow === 'intro') return;
+  clearTimers();
+  if (state.revealed && result.correct) {
+    // Right key, but only after the answer was shown: counts as a miss.
+    result = { ...result, correct: false, wrongTokens: state.prompt.tokens.slice(), afterReveal: true };
+  }
+  result.timedOut = timedOut;
   state.answered = true;
   const ms = elapsedMs();
   const p = state.prompt;
@@ -436,18 +647,72 @@ function finish(result, given) {
   });
   state.streak = result.correct ? state.streak + 1 : 0;
   if (state.streak > (state.settings.best || 0)) state.settings.best = state.streak;
-  renderFeedback(result, given, ms);
-  renderGrid(p.items);
   renderStats();
-  state.store.saveCards(state.course.id, updated).catch(() => {});
+  persist(state.store.saveCards(state.course.id, updated));
   saveSettings();
-  setPlayLabel(isListenMode() ? 'Replay' : 'Hear it');
-  $('play').disabled = false;
+  if (state.flow === 'quick') quickFeedback(result, ms);
+  else fullFeedback(result, given, ms);
+}
+
+function flashCells(ids, cls, ms) {
+  renderGrid();
+  for (const id of ids) {
+    const cell = $('grid').querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (cell) {
+      cell.classList.add(cls);
+      setTimeout(() => cell.classList.remove(cls), ms);
+    }
+  }
+}
+
+function scheduleNext(ms, waitFor = null) {
+  const serial = state.serial;
+  const go = () => { if (state.serial === serial && state.answered && !state.paused) newPrompt(); };
+  const timer = new Promise((r) => { state.autoTimer = setTimeout(r, ms); });
+  Promise.all([timer, waitFor || Promise.resolve()]).then(go);
+}
+
+// Single letter or digit: tiny feedback, then straight on.
+function quickFeedback(result, ms) {
+  const p = state.prompt;
+  const item = state.course.itemById(p.items[0]);
+  const text = $('prompt-text');
+  const secs = (ms / 1000).toFixed(1);
+  if (result.correct) {
+    text.textContent = item.id;
+    text.classList.add('hit');
+    $('feedback').innerHTML = `<div class="last ok">${escapeHtml(item.id)} ${escapeHtml(item.word)} ✓ ${secs} s</div>`;
+    flashCells([item.id], 'ok-flash', ADVANCE_MS.quick.ok);
+    scheduleNext(ADVANCE_MS.quick.ok);
+  } else {
+    text.textContent = answerLine(item);
+    text.classList.remove('reveal');
+    text.classList.add('miss');
+    $('prompt-hint').textContent = result.timedOut ? 'No key pressed. Counted as a miss; it comes back soon.'
+      : result.afterReveal ? 'Counted as a miss because the answer was showing; it comes back soon.'
+        : `You typed ${result.tokens.length ? tokensToText(result.tokens, state.course) : '?'}.`;
+    $('feedback').innerHTML = `<div class="last bad">${escapeHtml(item.id)} ${escapeHtml(item.word)} ✗</div>`;
+    flashCells([item.id], 'bad-flash', ADVANCE_MS.quick.bad);
+    // Say the word once more while its letter is on screen.
+    scheduleNext(ADVANCE_MS.quick.bad, playTokens(p.tokens, false));
+  }
+}
+
+// Longer answers, choices and speech: full feedback, then on by itself.
+function fullFeedback(result, given, ms) {
+  const p = state.prompt;
+  renderFeedback(result, given, ms);
+  flashCells(p.items, result.correct ? 'ok-flash' : 'bad-flash', 600);
   if (isListenMode() || state.settings.mode === 'speak') {
     $('prompt-text').textContent = p.text;
     $('prompt-text').classList.remove('small');
   }
-  $('prompt-hint').textContent = 'Press Enter or N for the next one.';
+  $('submit').disabled = true;
+  const wait = ADVANCE_MS[state.flow] || ADVANCE_MS.typed;
+  const ms2 = result.correct ? wait.ok : wait.bad;
+  $('prompt-hint').textContent = result.correct ? 'Next one coming up.' : 'Next one in a few seconds. Esc pauses.';
+  if (state.flow !== 'choose') $('next').hidden = false;
+  scheduleNext(ms2);
 }
 
 function renderFeedback(result, given, ms) {
@@ -531,10 +796,16 @@ function renderStats() {
   updateStaticControls();
 }
 
+// Track writes still in flight (the store applies them one at a time).
+function persist(promise) {
+  state.pendingSaves += 1;
+  return Promise.resolve(promise).catch(() => {}).finally(() => { state.pendingSaves -= 1; });
+}
+
 let settingsTimer = null;
 function saveSettings() {
   clearTimeout(settingsTimer);
-  settingsTimer = setTimeout(() => state.store.saveSettings({ ...state.settings }).catch(() => {}), 150);
+  settingsTimer = setTimeout(() => persist(state.store.saveSettings({ ...state.settings })), 150);
 }
 
 async function onExport() {

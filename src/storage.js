@@ -6,19 +6,29 @@ export const APP_ID = 'avioweave-ground-school';
 export const EXPORT_FORMAT = 'avioweave-ground-school-progress';
 
 // anywhere-store record IDs are ULIDs. Derive a stable ULID-shaped ID from a
-// key ("phonetic:B") so each card always maps to the same record.
+// key ("phonetic:B") so each card always maps to the same record. Each of the
+// 25 characters comes from the top 5 bits of a separately seeded, fully mixed
+// 32-bit hash (v0.1.0 used low bits of one running hash and collided).
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function hash32(text, seed) {
+  let h = (0x811c9dc5 ^ Math.imul(seed + 1, 0x9e3779b1)) >>> 0;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
 export function keyToId(key) {
   let out = '0';
-  let h = 2166136261;
-  for (let i = 0; i < 25; i++) {
-    for (const ch of key + '#' + i) {
-      h ^= ch.charCodeAt(0);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    out += CROCKFORD[h % 32];
-  }
+  for (let i = 0; i < 25; i++) out += CROCKFORD[hash32(key, i) >>> 27];
   return out;
+}
+
+// When two saved copies of one card exist, keep the most recent.
+function newer(a, b) {
+  const t = (c) => Math.max(c.last || 0, c.introducedAt || 0);
+  if (!a) return b;
+  return t(b) > t(a) || (t(b) === t(a) && (b.seen || 0) > (a.seen || 0)) ? b : a;
 }
 
 export function localStore(storage, prefix = APP_ID + ':') {
@@ -66,17 +76,19 @@ export async function anywhereStore(open) {
       let cursor = null;
       do {
         const page = await cardsCol.list({ limit: 500, cursor });
-        for (const r of page.items) if (!r.deleted && r.data && r.data.key) cards[r.data.key] = r.data.card;
+        for (const r of page.items) if (!r.deleted && r.data && r.data.key) cards[r.data.key] = newer(cards[r.data.key], r.data.card);
         cursor = page.cursor;
       } while (cursor);
       const s = await settingsCol.get(keyToId('settings'));
       return { cards, settings: (s && s.data) || {} };
     },
     async saveCards(courseId, cards) {
-      for (const c of cards) {
+      // Queue every write now: the store applies writes in call order, so a
+      // later save of the same card can never be overtaken by an earlier one.
+      await Promise.all(cards.map((c) => {
         const key = `${courseId}:${c.id}`;
-        await cardsCol.put({ id: safeId(key), type: 'Card', data: { key, card: c } });
-      }
+        return cardsCol.put({ id: safeId(key), type: 'Card', data: { key, card: c } });
+      }));
     },
     async saveSettings(settings) {
       await settingsCol.put({ id: keyToId('settings'), type: 'Settings', data: settings });

@@ -60,6 +60,10 @@ test('anywhere-store backend writes ULID record IDs that stay stable', async () 
   assert.equal(all.settings.mode, 'speak');
   assert.match(keyToId('phonetic:B'), /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
   assert.notEqual(keyToId('phonetic:B'), keyToId('phonetic:D'));
+  const ids36 = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map((c) => keyToId('phonetic:' + c));
+  assert.equal(new Set(ids36).size, 36, 'every card has its own record (v0.1.0 collided)');
+  const many = Array.from({ length: 5000 }, (_, i) => keyToId('course' + (i % 50) + ':' + i));
+  assert.equal(new Set(many).size, many.length);
 });
 
 test('export and import round trip; bad files are refused', () => {
@@ -90,4 +94,24 @@ test('format choice prefers Opus and falls back to MP3', () => {
   assert.equal(pickFormat((t) => (t.includes('opus') ? 'probably' : '')), 'ogg');
   assert.equal(pickFormat(() => ''), 'mp3');
   assert.equal(pickFormat(null), 'mp3');
+});
+
+test('all 36 cards survive a save and load through anywhere-store', async () => {
+  const { open } = await import('../vendor/anywhere-store/anywhere-store.js');
+  const s = await openProgressStore({ open: (cfg) => open({ ...cfg, backend: 'memory' }) });
+  const ids = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+  await s.saveCards('phonetic', ids.map((id, i) => ({ id, box: i % 6, last: i })));
+  const all = await s.loadAll();
+  assert.equal(Object.keys(all.cards).length, 36);
+  for (const [i, id] of ids.entries()) assert.equal(all.cards['phonetic:' + id].box, i % 6, id);
+});
+
+test('overlapping saves keep the newest copy of a card', async () => {
+  const { open } = await import('../vendor/anywhere-store/anywhere-store.js');
+  const s = await openProgressStore({ open: (cfg) => open({ ...cfg, backend: 'memory' }) });
+  const ids = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+  const big = s.saveCards('phonetic', ids.map((id) => ({ id, box: 2, last: 1 })));
+  const small = s.saveCards('phonetic', [{ id: 'X', box: 3, last: 2 }]);
+  await Promise.all([big, small]);
+  assert.equal((await s.loadAll()).cards['phonetic:X'].box, 3);
 });

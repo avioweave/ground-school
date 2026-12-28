@@ -65,21 +65,46 @@ export function weight(card, now = Date.now()) {
 }
 
 export const MAX_NEW_IN_PLAY = 4;
+// Wait after an intro card before the item comes back as a test.
+export const INTRO_GAP_MS = 4000;
+
+/** True when the learner has never been shown or asked this item. */
+export function needsIntro(card) {
+  return !card || (!card.introducedAt && !card.seen);
+}
+
+/** Mark a card as shown on an intro card; it is tested a few prompts later. */
+export function introduce(card, now = Date.now()) {
+  return { ...card, introducedAt: now, due: now + INTRO_GAP_MS };
+}
 
 /**
- * pick(cards, ids, rng, now) -> id
- * ids: the pool to choose from. Introduces new cards only while fewer than
- * MAX_NEW_IN_PLAY cards sit in box 1.
+ * pick(cards, ids, rng, now, avoid, {maxNew}) -> id
+ * ids: the pool to choose from, in teaching order. A new item is let in only
+ * while fewer than maxNew items are still being learned (introduced but not
+ * yet answered, or in box 1), so the course starts with a small set and
+ * grows as items are learned. A newly introduced item waits INTRO_GAP_MS
+ * before it is tested. The caller shows an intro card for any picked item
+ * that needsIntro().
  */
-export function pick(cards, ids, rng = Math.random, now = Date.now(), avoid = null) {
-  const learning = ids.filter((id) => cards[id] && cards[id].box === 1).length;
-  const unseen = ids.filter((id) => !cards[id] || cards[id].box === 0);
-  const allowNew = learning < MAX_NEW_IN_PLAY;
-  let pool = ids.filter((id) => cards[id] && cards[id].box > 0);
-  if (allowNew && unseen.length) pool.push(unseen[0]);
-  if (!pool.length) pool = ids.slice();
+export function pick(cards, ids, rng = Math.random, now = Date.now(), avoid = null, { maxNew = MAX_NEW_IN_PLAY } = {}) {
+  const active = ids.filter((id) => !needsIntro(cards[id]));
+  const learning = active.filter((id) => cards[id].box <= 1).length;
+  const unseen = ids.filter((id) => needsIntro(cards[id]));
+  let pool = active.filter((id) => !(cards[id].box === 0 && cards[id].due > now));
+  if (learning < maxNew && unseen.length) pool.push(unseen[0]);
+  if (!pool.length) {
+    // Everything is waiting: take the introduced item that is due soonest.
+    const waiting = active.slice().sort((a, b) => cards[a].due - cards[b].due);
+    pool = waiting.length ? [waiting[0]] : ids.slice(0, 1);
+  }
   if (pool.length > 1 && avoid) pool = pool.filter((id) => id !== avoid);
-  const weights = pool.map((id) => (cards[id] && cards[id].box > 0 ? weight(cards[id], now) : 6));
+  const weights = pool.map((id) => {
+    const c = cards[id];
+    if (needsIntro(c)) return 6;
+    if (c.box === 0) return 8; // introduced and due: test it
+    return weight(c, now);
+  });
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rng() * total;
   for (let i = 0; i < pool.length; i++) {

@@ -1,7 +1,10 @@
 // Drill helpers shared by the page and the tests: seeded random numbers,
 // turning tokens back into compact text, multiple-choice options, and
 // choosing the next prompt.
-import { pick as schedPick, poolMastery, difficultyFrom } from './scheduler.js';
+import { pick as schedPick, poolMastery, difficultyFrom, needsIntro } from './scheduler.js';
+
+// How many items a pool learns at once: A-E, then 0-3, growing as they are learned.
+export const START_SET = { letter: 5, digit: 4 };
 
 export function makeRng(seed = Date.now()) {
   let s = (seed >>> 0) || 1;
@@ -145,17 +148,33 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
     level = course.levels.find((l) => l.id === levelId) || course.levels[0];
   }
   let lastPick = last;
+  // Only single letter/digit levels bring in new items (with an intro card);
+  // longer prompts draw from items already met.
+  const single = level.id === 'letters' || level.id === 'digits';
   const ctx = {
     rng,
     difficulty,
     pick(pool = 'any') {
       const ids = poolIds(course, pool === 'any' ? 'any' : pool);
-      const id = schedPick(cards, ids, rng, now, lastPick);
+      const maxNew = single ? (START_SET[pool] || START_SET.letter) : 0;
+      const id = schedPick(cards, ids, rng, now, lastPick, { maxNew });
       lastPick = id;
       return course.itemById(id);
     }
   };
-  const prompt = level.make(ctx);
+  let prompt = level.make(ctx);
+  // Long prompts may only use items already met. Try again a few times,
+  // then introduce the first unmet item instead.
+  const unmet = (pr) => pr.items.find((id) => needsIntro(cards[id]));
+  for (let tries = 0; !single && unmet(prompt) && tries < 30; tries++) prompt = level.make(ctx);
+  if (!single && unmet(prompt)) {
+    const id = unmet(prompt);
+    const item = course.itemById(id);
+    const lv = course.levels.find((l) => l.id === (item.kind === 'digit' ? 'digits' : 'letters'));
+    level = lv;
+    prompt = { kind: item.kind, label: item.kind === 'digit' ? 'Number' : 'Letter', display: id, tokens: [item.token], items: [id] };
+  }
+  prompt.intro = prompt.items.length === 1 && needsIntro(cards[prompt.items[0]]);
   prompt.level = level.id;
   prompt.difficulty = difficulty;
   prompt.text = tokensToText(prompt.tokens, course);

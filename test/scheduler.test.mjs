@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   newCard, review, mastery, poolMastery, weight, pick, INTERVALS, BOXES, MAX_NEW_IN_PLAY,
-  difficultyFrom, settingsForDifficulty
+  difficultyFrom, settingsForDifficulty, needsIntro, introduce, INTRO_GAP_MS
 } from '../src/scheduler.js';
-import { makeRng } from '../src/drill.js';
+import { makeRng, nextPrompt, START_SET } from '../src/drill.js';
+import course from '../src/courses/phonetic.js';
 
 const T0 = 1_800_000_000_000;
 
@@ -69,7 +70,7 @@ test('pick favors weak items over many draws', () => {
 test('pick lets new items in a few at a time', () => {
   const ids = 'ABCDEFGH'.split('');
   const cards = {};
-  for (const id of ids.slice(0, MAX_NEW_IN_PLAY)) cards[id] = { ...newCard(id), box: 1, due: T0 - 1 };
+  for (const id of ids.slice(0, MAX_NEW_IN_PLAY)) cards[id] = { ...newCard(id), box: 1, due: T0 - 1, seen: 1 };
   const rng = makeRng(2);
   for (let i = 0; i < 300; i++) {
     const id = pick(cards, ids, rng, T0);
@@ -83,7 +84,7 @@ test('pick lets new items in a few at a time', () => {
 });
 
 test('pick avoids repeating the last item when it can', () => {
-  const cards = { A: { ...newCard('A'), box: 1, due: 0 }, B: { ...newCard('B'), box: 5, due: T0 + 1e9 } };
+  const cards = { A: { ...newCard('A'), box: 1, due: 0, seen: 1 }, B: { ...newCard('B'), box: 5, due: T0 + 1e9, seen: 1 } };
   const rng = makeRng(3);
   for (let i = 0; i < 50; i++) assert.equal(pick(cards, ['A', 'B'], rng, T0, 'A'), 'B');
 });
@@ -102,4 +103,64 @@ test('difficulty raises speed, shortens gaps and adds static', () => {
   assert.equal(hard.speed, 'fast');
   assert.ok(hard.gapMs < easy.gapMs);
   assert.ok(hard.staticLevel > 0.5);
+});
+
+test('intro: new cards need an intro; introduced ones wait, then come back as a test', () => {
+  assert.equal(needsIntro(undefined), true);
+  assert.equal(needsIntro(newCard('A')), true);
+  const a = introduce(newCard('A'), T0);
+  assert.equal(needsIntro(a), false);
+  assert.equal(a.due, T0 + INTRO_GAP_MS);
+  assert.equal(needsIntro({ ...newCard('A'), seen: 3, box: 2 }), false, 'old progress needs no intro');
+  const rng = makeRng(4);
+  // Right after its intro, A is not picked while B can be introduced.
+  const cards = { A: a };
+  for (let i = 0; i < 50; i++) assert.equal(pick(cards, ['A', 'B', 'C'], rng, T0 + 10), 'B');
+  // Once the gap passes, A is tested.
+  const seen = new Set();
+  for (let i = 0; i < 50; i++) seen.add(pick({ A: a, B: introduce(newCard('B'), T0 + 3000) }, ['A', 'B', 'C'], rng, T0 + INTRO_GAP_MS + 1));
+  assert.ok(seen.has('A'));
+});
+
+test('start small: the first new items are A-E and 0-3, in order', () => {
+  const rng = makeRng(9);
+  const cards = {};
+  const introduced = [];
+  let now = T0;
+  for (let i = 0; i < 400 && introduced.length < 20; i++) {
+    now += 1000;
+    const p = nextPrompt(course, cards, { rng, now });
+    for (const id of p.items) {
+      if (p.intro) { cards[id] = introduce(cards[id] || newCard(id), now); introduced.push(id); }
+      else cards[id] = review(cards[id] || newCard(id), { correct: true, ms: 800, tokens: 1, now });
+    }
+  }
+  assert.deepEqual(introduced.slice(0, 5), ['A', 'B', 'C', 'D', 'E']);
+  const digits = introduced.filter((id) => /\d/.test(id));
+  assert.deepEqual(digits.slice(0, 4), ['0', '1', '2', '3'].slice(0, Math.min(4, digits.length)));
+  assert.equal(START_SET.letter, 5);
+  assert.equal(START_SET.digit, 4);
+});
+
+test('a brand-new profile is never tested on an item before its intro card', () => {
+  for (const seed of [1, 2, 3]) {
+    const rng = makeRng(seed);
+    const cards = {};
+    let now = T0, intros = 0, tests = 0;
+    for (let i = 0; i < 600; i++) {
+      now += 900;
+      const p = nextPrompt(course, cards, { rng, now });
+      if (p.intro) {
+        intros++;
+        assert.equal(p.items.length, 1);
+        cards[p.items[0]] = introduce(cards[p.items[0]] || newCard(p.items[0]), now);
+        continue;
+      }
+      tests++;
+      for (const id of p.items) assert.ok(cards[id] && (cards[id].introducedAt || cards[id].seen), `seed ${seed}: tested ${id} (${p.text}) before its intro`);
+      const correct = rng() < 0.85;
+      for (const id of p.items) cards[id] = review(cards[id], { correct, ms: 900, tokens: p.tokens.length, now });
+    }
+    assert.ok(intros >= 9 && tests > 400, `${intros} intros, ${tests} tests`);
+  }
 });

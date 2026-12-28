@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { keyAction } from '../src/keys.js';
+
+const base = { started: true, paused: false, answered: false, mode: 'listen-type', flow: 'quick' };
+const k = (key, extra = {}) => keyAction({ ...base, key, ...extra });
+
+test('quick-fire: one letter or digit key answers, in either case', () => {
+  assert.equal(k('b'), 'answer:B');
+  assert.equal(k('B'), 'answer:B');
+  assert.equal(k('9'), 'answer:9');
+  assert.equal(k('b', { mode: 'read' }), 'answer:B');
+});
+
+test('quick-fire: keys do nothing while feedback shows, or for other keys', () => {
+  assert.equal(k('b', { answered: true }), null);
+  assert.equal(k('-'), null);
+  assert.equal(k('Tab'), null);
+  assert.equal(k('F5'), null);
+});
+
+test('typed answers are left to the text box; Enter submits natively, then skips the wait', () => {
+  const typed = { flow: 'typed', inInput: true };
+  assert.equal(k('b', typed), null);
+  assert.equal(k('Enter', typed), null, 'first Enter: let the form submit');
+  assert.equal(k('Enter', { ...typed, answered: true }), 'next', 'Enter after an answer moves on');
+  assert.equal(k('n', { flow: 'typed', answered: true, inInput: true }), null, 'N types in the box');
+  assert.equal(k('b', { flow: 'typed', inInput: false }), null, 'no one-key answers for long prompts');
+});
+
+test('choose: 1-4 answer once', () => {
+  assert.equal(k('3', { flow: 'choose', mode: 'listen-choose' }), 'choose:3');
+  assert.equal(k('5', { flow: 'choose', mode: 'listen-choose' }), null);
+  assert.equal(k('3', { flow: 'choose', mode: 'listen-choose', answered: true }), null);
+});
+
+test('Space replays except inside a typed answer', () => {
+  assert.equal(k(' '), 'replay');
+  assert.equal(k(' ', { answered: true }), 'replay');
+  assert.equal(k(' ', { inInput: true, inputEmpty: true, flow: 'typed' }), 'replay');
+  assert.equal(k(' ', { inInput: true, inputEmpty: false, flow: 'typed' }), null);
+  assert.equal(k(' ', { mode: 'read' }), null, 'nothing to replay before a read-only answer');
+});
+
+test('Start: Space or Enter starts; letters wait for Start', () => {
+  assert.equal(k(' ', { started: false }), 'start');
+  assert.equal(k('Enter', { started: false }), 'start');
+  assert.equal(k('b', { started: false }), null);
+  assert.equal(k('Escape', { started: false }), null);
+});
+
+test('Esc pauses and resumes; while paused, answers are ignored', () => {
+  assert.equal(k('Escape'), 'pause');
+  assert.equal(k('Escape', { paused: true }), 'resume');
+  assert.equal(k(' ', { paused: true }), 'resume');
+  assert.equal(k('b', { paused: true }), null);
+});
+
+test('focused buttons, other controls and modifier keys are left alone', () => {
+  assert.equal(k('Enter', { onButton: true, answered: true }), null);
+  assert.equal(k(' ', { onButton: true }), null);
+  assert.equal(k('b', { onButton: true }), 'answer:B', 'letters still answer after clicking a button');
+  assert.equal(k('b', { inOtherControl: true }), null);
+  assert.equal(k('b', { ctrl: true }), null);
+});
+
+test('? opens and closes the cheat sheet; Esc closes it; other keys wait', () => {
+  assert.equal(k('?'), 'help');
+  assert.equal(k('?', { started: false }), 'help');
+  assert.equal(k('?', { inInput: true, flow: 'typed' }), null, '? can be typed in an answer');
+  assert.equal(k('Escape', { helpOpen: true }), 'help');
+  assert.equal(k('b', { helpOpen: true }), null);
+  assert.equal(k(' ', { helpOpen: true }), null);
+});
+
+test('intro cards take no answer keys', () => {
+  assert.equal(k('a', { flow: 'intro' }), null);
+  assert.equal(k('1', { flow: 'intro' }), null);
+  assert.equal(k(' ', { flow: 'intro' }), 'replay');
+});
