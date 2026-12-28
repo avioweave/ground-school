@@ -854,6 +854,32 @@
    "art": true
   },
   {
+   "id": "compass",
+   "title": "Magnetic compass",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Variation, deviation, and why the compass lies in turns.",
+   "notes": "variation, deviation, turning/acceleration errors",
+   "cover": [
+    "True north, magnetic north and variation",
+    "Deviation and the compass correction card",
+    "True, magnetic and compass courses, in order",
+    "Turning errors in the northern hemisphere (UNOS)",
+    "Acceleration errors (ANDS)",
+    "Setting the heading indicator to the compass"
+   ],
+   "related": [
+    "pitotstatic",
+    "plotter",
+    "navlog"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "cockpit",
+   "art": true
+  },
+  {
    "id": "pitotstatic",
    "title": "Pitot-static & gyros",
    "section": "private-pilot",
@@ -872,33 +898,6 @@
     "instruments",
     "ifr-basics",
     "compass"
-   ],
-   "sources": [
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
-    "Instrument Flying Handbook (FAA-H-8083-15)"
-   ],
-   "group": "cockpit",
-   "art": true
-  },
-  {
-   "id": "compass",
-   "title": "Magnetic compass",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Variation, deviation, and why the compass lies in turns.",
-   "notes": "variation, deviation, turning/acceleration errors",
-   "cover": [
-    "True north, magnetic north and variation",
-    "Deviation and the compass card",
-    "Turning errors (northerly and southerly turns)",
-    "Acceleration errors (speeding up, slowing down)",
-    "Setting the heading indicator to the compass",
-    "Flying a compass heading after a gyro failure"
-   ],
-   "related": [
-    "pitotstatic",
-    "plotter",
-    "navlog"
    ],
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
