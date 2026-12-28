@@ -142,6 +142,7 @@ node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # in
 node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
 node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
 node test/lightgun-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # light-gun signals course in the page
+node test/e6b-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # manual flight computer course, worked on the on-screen computer
 node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
 scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
 node test/landing-browser.mjs http://127.0.0.1:8000/ docs/screenshots    # the course catalog: cards open courses, images load, fits 390/1280/1440
@@ -179,6 +180,10 @@ Runway numbers (typed, from a magnetic heading or the other end of the runway), 
 
 A drag-and-turn plotter on a fictional 1:500,000 chart (not for navigation). Eight plotter skills, each taught before it is tested: edge on the course line, center hole on a meridian (or a parallel for courses near north-south), the reciprocal trap, the inner scale, matching the scale to the chart, distance, true to magnetic course, and measuring a whole course; plus 20 chart symbols answered with 1-4. Placements are graded with a tolerance; after a miss the plotter moves to the right placement and waits for Enter. The plotter works with the mouse and the keyboard (arrow keys and Q/E/A/D, Z zooms). Touch dragging is built in but not yet tested inside the main page, and neither is phone width.
 
+## Course 6: manual flight computer
+
+The round slide-rule flight computer, drawn live and worked on screen. Calculator side: the fixed outer scale (miles, gallons, knots), the turning inner scale (minutes, with hours:minutes), the speed index at 60, placing the decimal point, time en route, distance, ground speed, fuel used and endurance. Wind side: turn the clear azimuth disc to the wind, mark the wind dot above the grommet with the pencil, turn the disc to the true course, slide the card until the dot sits on the true airspeed arc, then read the ground speed at the grommet and the wind correction at the dot and work out the true heading. 15 items, each with an intro card first. The computer works with the mouse, touch and the keyboard (arrow keys turn and slide; W, S and M work the pencil); answers are typed beside the question and graded with a tolerance, and after a miss the computer shows the right setting and waits. Its wind side does the same vector arithmetic as the wind triangle in FAA-H-8083-25C chapter 16, and the tests check it against computed wind triangles (including the handbook's own example: TC 090, TAS 120, wind 045 at 40 gives TH 076 and GS 88). Generic, not any one maker's computer.
+
 ## Course 8: VOR needles
 
 The VOR indicator drawn live with the AvioWeave Cockpit gauge: radials, the course selector (OBS), the TO/FROM flag, needle dots (2 degrees each, 10 degrees full scale), which way to turn, which radial you are on, a map that matches the gauge, and reverse sensing. 8 items, each with an intro card first; some answers are set on an on-screen OBS knob, which waits for Enter after a miss. Fictional station, not for navigation. Phone width and touch are not yet tested.
@@ -209,7 +214,7 @@ Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbook
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): the flight computer, weight and balance, performance, flight planning, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): weight and balance, performance, flight planning, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. Its card on the landing page comes from its row in `src/courses/curriculum.js` (which mirrors `docs/CURRICULUM.md`); artwork is `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp` (2:1) with `art: true` on that row. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -227,6 +232,7 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 3 Aircraft Construction, chapter 6 Flight Controls, chapter 7 Aircraft Systems (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 2 Ground Operations, chapter 3 Basic Flight Maneuvers, chapter 9 Approaches and Landings (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - 14 CFR 91.125, ATC light signals; FAA, *Aeronautical Information Manual*, 4-3-13 Traffic Control Light Signals (Table 4-3-1) and 6-4-2 Transponder Operation During Two-way Communications Failure; FAA-H-8083-25C chapter 14, Lost Communication Procedures (light-gun signals course). https://www.ecfr.gov/current/title-14/section-91.125
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 16, Navigation: Basic Calculations and Wind Triangle or Vector Analysis (manual flight computer course). https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/phak/chapter-16-navigation
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm

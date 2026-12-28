@@ -13,7 +13,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 3 | Airplane parts & what each control does | `parts` | done | released v0.11.0 |
 | 4 | Airport signs, markings, lighting, runway numbers | `airport` | done | released v0.4.0 |
 | 5 | Plotter & sectional chart: measure true course and distance on a fictional chart | `plotter` | done | released v0.3.0 |
-| 6 | Manual flight computer: calculator side + wind side | `e6b` | Builder B | planned |
+| 6 | Manual flight computer: calculator side + wind side | `e6b` | Builder C | in progress |
 | 7 | Electronic flight computer, generic | `flightcalc` | Builder B | planned |
 | 8 | Radio navigation needles: VOR/CDI | `vor` | done | released v0.6.0 |
 | 9 | Airspace on the fictional chart | `airspace` | done | released v0.5.0 |
