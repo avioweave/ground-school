@@ -27,15 +27,15 @@ import flightcalc from './flightcalc/index.js';
 import navlog from './navlog/index.js';
 import aeromed from './aeromed/index.js';
 import night from './night/index.js';
+import performance from './performance/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, weight, navlog, weather, radio, lightgun, vfr, aeromed, adm, night];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, aeromed, adm, night];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
 
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
-  'Performance charts and density altitude',
   'Flight maneuvers visualized',
   'Emergencies',
   'Engine and aircraft systems',
