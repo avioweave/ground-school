@@ -8,14 +8,16 @@
 // and 1440x760 with the Courses link in the header; drill keys do nothing on the
 // landing page; the mastered count shows. The landing page itself may scroll.
 import { readdirSync } from 'node:fs';
-import { CURRICULUM, FUTURE_IDEAS, GROUPS, catalog } from '../src/courses/curriculum.js';
+import { CURRICULUM, FUTURE_IDEAS, GROUPS, landingSections } from '../src/courses/curriculum.js';
 import { COURSES } from '../src/courses/index.js';
 import { suite, standalone, appReady } from './lib/harness.mjs';
 
 const run = suite('landing', async (t) => {
 const { base, shots, check, sleep } = t;
 
-const expected = catalog(COURSES).map((c) => ({ id: c.id, released: c.released, art: !!c.art }));
+const HOME = landingSections(COURSES);
+// Cards by category (group order), released first within a group, then coming soon.
+const expected = HOME.groups.flatMap((g) => g.cards).map((c) => ({ id: c.id, released: c.released, art: !!c.art, group: c.groupSlug }));
 const SIZES = [{ width: 1440, height: 760 }, { width: 1280, height: 700 }, { width: 390, height: 844 }];
 
 const view = (page) => page.evaluate(() => ({ view: window.groundSchool.state.view, course: window.groundSchool.state.course.id, hash: location.hash }));
@@ -50,10 +52,33 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   // ---- cards match the curriculum
   const cards = await page.$$eval('#course-cards .course-card', (els) => els.map((e) => ({
     id: e.dataset.course, tag: e.tagName.toLowerCase(), href: e.getAttribute('href'), disabled: e.getAttribute('aria-disabled'),
-    title: e.querySelector('h2')?.textContent, status: e.querySelector('.cc-status')?.textContent, img: !!e.querySelector('img'),
+    title: e.querySelector('h3')?.textContent, group: e.closest('.home-group')?.dataset.group, status: e.querySelector('.cc-status')?.textContent, img: !!e.querySelector('img'),
     placeholder: !!e.querySelector('.cc-placeholder'), tab: e.tabIndex })));
-  check(`one card per curriculum row, in order (${cards.length})`, cards.length === expected.length && cards.length >= CURRICULUM.length &&
-    cards.every((c, i) => c.id === expected[i].id), cards.map((c) => c.id).join());
+  check(`one card per curriculum row, by category, released first (${cards.length})`, cards.length === expected.length && cards.length === CURRICULUM.length &&
+    cards.every((c, i) => c.id === expected[i].id && c.group === expected[i].group), cards.map((c) => c.id).join());
+  const heads = await page.$$eval('#course-cards .home-group', (els) => els.map((e) => [e.dataset.group, e.querySelector('h2 a').textContent, e.querySelector('h2 a').getAttribute('href')]));
+  check(`category headings in group order, each linking to its group page (${heads.length})`, heads.length === HOME.groups.length &&
+    heads.every(([slug, t, href], i) => slug === HOME.groups[i].slug && t === GROUPS.find((g) => g.slug === slug).title && href === '#/catalog/group/' + slug) &&
+    heads.map((h) => GROUPS.findIndex((g) => g.slug === h[0])).every((n, i, a) => !i || n > a[i - 1]));
+  check('within a category, released cards come before coming soon', HOME.groups.every((g) => {
+    const r = cards.filter((c) => c.group === g.slug).map((c) => c.tag === 'a');
+    return r.every((x, i) => !i || r[i - 1] || !x);
+  }));
+  // ---- being considered: small lazy thumbnails, title, one line, notes link; by category; bonus last
+  const ideas = await page.$$eval('#considering-list .idea-group', (gs) => gs.map((g) => ({ slug: g.dataset.group, title: g.querySelector('h3').textContent,
+    rows: [...g.querySelectorAll('.idea-row')].map((r) => { const img = r.querySelector('img');
+      return { id: r.dataset.course, href: r.getAttribute('href'), title: r.querySelector('b')?.textContent, line: r.querySelector('.idea-text span')?.textContent,
+        lazy: img?.loading, w: img?.getAttribute('width'), h: img?.getAttribute('height'), ph: !!r.querySelector('.cat-ph'), img: !!img }; }) })));
+  const wantIdeas = HOME.considering;
+  check(`"Being considered" lists every considering idea by category (${ideas.reduce((n, g) => n + g.rows.length, 0)} in ${ideas.length} groups)`,
+    ideas.map((g) => g.slug).join() === wantIdeas.map((g) => g.slug).join() &&
+    ideas.every((g, i) => g.rows.map((r) => r.id).join() === wantIdeas[i].ideas.map((x) => x.id).join() && g.title === wantIdeas[i].title));
+  check('considering rows: 160x80 lazy thumbnail (or placeholder), title, one line, notes link', ideas.every((g, i) => g.rows.every((r, k) => {
+    const x = wantIdeas[i].ideas[k];
+    return r.href === '#/catalog/' + r.id && r.title === x.title && r.line === x.summary && (x.art ? r.img && r.lazy === 'lazy' && r.w === '160' && r.h === '80' : r.ph);
+  })));
+  check('the made-up bonus ideas come last, under "Made-up fun"', ideas.at(-1)?.slug === 'saucer' && ideas.at(-1).title === 'Made-up fun' &&
+    ideas.slice(0, -1).every((g) => g.slug !== 'saucer'));
   const released = cards.filter((c) => c.tag === 'a');
   const planned = cards.filter((c) => c.tag !== 'a');
   check(`released cards are the registered courses (${released.length})`,

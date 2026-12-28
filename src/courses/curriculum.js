@@ -63,14 +63,37 @@ export function catalog(courses) {
       line: row.line || (course ? firstSentence(course.summary) : ''),
       art: row.art ? artFor(row.id) : null,
       group: GROUP_BY_SLUG.get(row.group)?.title || '',
+      groupSlug: row.group,
       course: course || null
     };
   });
   for (const course of byId.values()) {
     cards.push({ id: course.id, number: cards.length + 1, released: true, title: course.title,
-      line: firstSentence(course.summary), art: null, group: '', course });
+      line: firstSentence(course.summary), art: null, group: '', groupSlug: '', course });
   }
   return cards;
+}
+
+/**
+ * The home page by category: { groups: [{slug, title, cards}] } holds the big
+ * cards (released first, then building / coming soon, each in teaching order),
+ * only for groups that have some; { considering: [{slug, title, fiction, ideas}] }
+ * lists every idea being considered, by group, with the made-up bonus last.
+ */
+export function landingSections(courses) {
+  const cards = catalog(courses);
+  const rank = (c) => (c.released ? 0 : 1);
+  const groups = GROUPS.map((g) => ({ slug: g.slug, title: g.title,
+    cards: cards.filter((c) => c.groupSlug === g.slug).sort((a, b) => rank(a) - rank(b) || a.number - b.number) }));
+  const loose = cards.filter((c) => !GROUP_BY_SLUG.has(c.groupSlug)); // registered with no catalog row yet
+  if (loose.length) groups[0].cards.push(...loose);
+  const registered = new Set(courses.map((c) => c.id));
+  const considering = GROUPS.map((g) => ({ slug: g.slug, title: g.fiction ? 'Made-up fun' : g.title, fiction: !!g.fiction,
+    ideas: IDEAS.filter((i) => i.group === g.slug && !registered.has(i.id) && (i.status === 'considering' || i.status === 'bonus'))
+      .map((i) => ({ id: i.id, title: i.title, summary: i.summary, status: i.status, art: i.art ? artFor(i.id) : null })) }))
+    .filter((g) => g.ideas.length)
+    .sort((a, b) => Number(a.fiction) - Number(b.fiction));
+  return { groups: groups.filter((g) => g.cards.length), considering };
 }
 
 /** The status shown for an idea: released when registered, else the JSON status. */

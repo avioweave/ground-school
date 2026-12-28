@@ -123,7 +123,7 @@ test('landing cards: released from the registry, planned otherwise, unknown rele
   const more = catalog([...COURSES, extra]);
   assert.equal(more.length, CURRICULUM.length + 1);
   assert.deepEqual({ ...more.at(-1), course: null }, { id: 'renamed', number: CURRICULUM.length + 1, released: true,
-    title: 'Renamed course', line: 'First sentence.', art: null, group: '', course: null });
+    title: 'Renamed course', line: 'First sentence.', art: null, group: '', groupSlug: '', course: null });
   assert.ok(catalog([]).every((c) => !c.released));
 });
 
@@ -231,4 +231,19 @@ test('landing cards carry their group name', () => {
   for (const c of catalog(COURSES)) assert.equal(c.group, GROUPS.find((g) => g.slug === IDEAS.find((i) => i.id === c.id).group).title, c.id);
   assert.deepEqual(catalogRoute('#/catalog/group/radio'), { view: 'group', slug: 'radio' });
   assert.equal(groupHref('fly-it'), '#/catalog/group/fly-it');
+});
+
+test('home page: big cards by category (released first), considering ideas by category with the bonus last', async () => {
+  const { landingSections } = await import('../src/courses/curriculum.js');
+  const home = landingSections(COURSES);
+  const big = home.groups.flatMap((g) => g.cards.map((c) => c.id));
+  assert.deepEqual([...big].sort(), CURRICULUM.map((r) => r.id).sort());
+  assert.ok(home.groups.every((g) => g.cards.length));
+  const order = GROUPS.map((g) => g.slug);
+  assert.ok(home.groups.every((g, i) => !i || order.indexOf(g.slug) > order.indexOf(home.groups[i - 1].slug)));
+  for (const g of home.groups) assert.ok(g.cards.every((c, i) => !i || g.cards[i - 1].released || !c.released), g.slug);
+  const ideas = home.considering.flatMap((g) => g.ideas.map((i) => i.id));
+  assert.deepEqual([...ideas].sort(), IDEAS.filter((i) => ['considering', 'bonus'].includes(i.status) && !COURSES.some((c) => c.id === i.id)).map((i) => i.id).sort());
+  assert.equal(home.considering.at(-1).slug, 'saucer');
+  assert.equal(home.considering.at(-1).title, 'Made-up fun');
 });

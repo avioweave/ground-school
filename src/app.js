@@ -1,7 +1,7 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 import { VERSION } from './index.js';
 import { COURSES, DEV_COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
-import { catalog } from './courses/curriculum.js';
+import { landingSections } from './courses/curriculum.js';
 import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
 import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
@@ -173,54 +173,134 @@ function mastered(course) {
 // One card per curriculum row (src/courses/curriculum.js): released courses
 // open, planned ones are gray "Coming soon" cards.
 function renderLanding() {
-  const list = $('course-cards');
-  list.innerHTML = '';
-  for (const c of catalog(COURSES)) {
-    const li = document.createElement('li');
-    const card = document.createElement(c.released ? 'a' : 'div');
-    card.className = 'course-card' + (c.released ? '' : ' planned');
-    card.dataset.course = c.id;
-    if (c.released) card.href = '#' + encodeURIComponent(c.id);
-    else { card.setAttribute('role', 'link'); card.setAttribute('aria-disabled', 'true'); }
-    if (c.art) {
-      const img = document.createElement('img');
-      img.src = c.art.src;
-      img.srcset = c.art.srcset;
-      img.sizes = '(max-width: 580px) calc(100vw - 32px), (max-width: 920px) calc(50vw - 30px), 480px';
-      img.width = c.art.width;
-      img.height = c.art.height;
-      img.alt = '';
-      img.decoding = 'async';
-      img.className = 'cc-art';
-      card.append(img);
-    } else {
-      const ph = document.createElement('div');
-      ph.className = 'cc-art cc-placeholder';
-      ph.setAttribute('aria-hidden', 'true');
-      ph.textContent = c.number;
-      card.append(ph);
-    }
-    const body = document.createElement('div');
-    body.className = 'cc-body';
+  const wrap = $('course-cards');
+  wrap.innerHTML = '';
+  const { groups, considering } = landingSections(COURSES);
+  for (const g of groups) {
+    const sec = document.createElement('section');
+    sec.className = 'home-group';
+    sec.dataset.group = g.slug;
     const h = document.createElement('h2');
-    h.textContent = c.title;
-    const p = document.createElement('p');
-    p.className = 'cc-line';
-    p.textContent = c.line;
-    const grp = document.createElement('p');
-    grp.className = 'cc-group';
-    grp.textContent = c.group;
-    const status = document.createElement('p');
-    status.className = 'cc-status';
-    if (c.released) {
-      const n = mastered(c.course);
-      status.textContent = n ? `${n} of ${c.course.items.length} mastered` : `${c.course.items.length} to learn`;
-    } else status.textContent = 'Coming soon';
-    body.append(grp, h, p, status);
-    card.append(body);
-    li.append(card);
-    list.append(li);
+    h.className = 'home-group-title';
+    const a = document.createElement('a');
+    a.href = '#/catalog/group/' + encodeURIComponent(g.slug);
+    a.textContent = g.title;
+    h.append(a);
+    const list = document.createElement('ul');
+    list.className = 'course-cards';
+    list.setAttribute('aria-label', g.title);
+    for (const c of g.cards) list.append(landingCard(c));
+    sec.append(h, list);
+    wrap.append(sec);
   }
+  renderConsidering(considering);
+}
+
+// Every idea being considered, by category: small lazy thumbnails, title, one line, notes link.
+function renderConsidering(groups) {
+  const box = $('considering-list');
+  box.innerHTML = '';
+  for (const g of groups) {
+    const sec = document.createElement('section');
+    sec.className = 'idea-group' + (g.fiction ? ' bonus' : '');
+    sec.dataset.group = g.slug;
+    const h = document.createElement('h3');
+    const a = document.createElement('a');
+    a.href = '#/catalog/group/' + encodeURIComponent(g.slug);
+    a.textContent = g.title;
+    h.append(a);
+    sec.append(h);
+    if (g.fiction) {
+      const note = document.createElement('p');
+      note.className = 'idea-fiction';
+      note.textContent = 'Made-up fun: jokes, not flying advice.';
+      sec.append(note);
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'idea-list';
+    for (const i of g.ideas) {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'idea-row';
+      link.href = '#/catalog/' + encodeURIComponent(i.id);
+      link.dataset.course = i.id;
+      if (i.art) {
+        const img = document.createElement('img');
+        img.src = i.art.src;
+        img.width = 160;
+        img.height = 80;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.className = 'idea-thumb';
+        link.append(img);
+      } else {
+        const ph = document.createElement('span');
+        ph.className = 'idea-thumb cat-ph';
+        ph.setAttribute('aria-hidden', 'true');
+        link.append(ph);
+      }
+      const text = document.createElement('span');
+      text.className = 'idea-text';
+      const t = document.createElement('b');
+      t.textContent = i.title;
+      const sum = document.createElement('span');
+      sum.textContent = i.summary;
+      text.append(t, sum);
+      link.append(text);
+      li.append(link);
+      ul.append(li);
+    }
+    sec.append(ul);
+    box.append(sec);
+  }
+}
+
+function landingCard(c) {
+  const li = document.createElement('li');
+  const card = document.createElement(c.released ? 'a' : 'div');
+  card.className = 'course-card' + (c.released ? '' : ' planned');
+  card.dataset.course = c.id;
+  if (c.released) card.href = '#' + encodeURIComponent(c.id);
+  else { card.setAttribute('role', 'link'); card.setAttribute('aria-disabled', 'true'); }
+  if (c.art) {
+    const img = document.createElement('img');
+    img.src = c.art.src;
+    img.srcset = c.art.srcset;
+    img.sizes = '(max-width: 580px) calc(100vw - 32px), (max-width: 920px) calc(50vw - 30px), 480px';
+    img.width = c.art.width;
+    img.height = c.art.height;
+    img.alt = '';
+    img.decoding = 'async';
+    img.className = 'cc-art';
+    card.append(img);
+  } else {
+    const ph = document.createElement('div');
+    ph.className = 'cc-art cc-placeholder';
+    ph.setAttribute('aria-hidden', 'true');
+    ph.textContent = c.number;
+    card.append(ph);
+  }
+  const body = document.createElement('div');
+  body.className = 'cc-body';
+  const h = document.createElement('h3');
+  h.textContent = c.title;
+  const p = document.createElement('p');
+  p.className = 'cc-line';
+  p.textContent = c.line;
+  const grp = document.createElement('p');
+  grp.className = 'cc-group';
+  grp.textContent = c.group;
+  const status = document.createElement('p');
+  status.className = 'cc-status';
+  if (c.released) {
+    const n = mastered(c.course);
+    status.textContent = n ? `${n} of ${c.course.items.length} mastered` : `${c.course.items.length} to learn`;
+  } else status.textContent = 'Coming soon';
+  body.append(grp, h, p, status);
+  card.append(body);
+  li.append(card);
+  return li;
 }
 
 function onHashChange() {
