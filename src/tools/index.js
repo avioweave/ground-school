@@ -4,8 +4,9 @@
 // To add a tool, write src/tools/<name>/index.js (see dial/) and add one line here.
 import dial from './dial/index.js';
 import plotter from './plotter/index.js';
+import radioMic from './radio-mic/index.js';
 
-export const TOOLS = { dial, plotter };
+export const TOOLS = { dial, plotter, 'radio-mic': radioMic };
 
 export function toolByName(name) {
   return TOOLS[name] || null;
