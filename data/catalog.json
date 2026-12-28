@@ -1,0 +1,4195 @@
+{
+ "$comment": "The course catalog: the one source for the landing page, the Course catalog pages and docs/CURRICULUM.md. A course whose id is in the COURSES registry shows as Released; status here is used otherwise. See docs/CURRICULUM.md.",
+ "statuses": {
+  "released": "Released",
+  "building": "Building",
+  "planned": "Coming soon",
+  "considering": "Considering",
+  "bonus": "Bonus"
+ },
+ "sections": [
+  {
+   "id": "curriculum",
+   "title": "Student pilot courses",
+   "line": "The core courses in teaching order. Released ones open; the rest are on the way."
+  },
+  {
+   "id": "private-pilot",
+   "title": "Private pilot knowledge",
+   "line": "More of what the private pilot knowledge test and checkride ask."
+  },
+  {
+   "id": "advanced",
+   "title": "Advanced ratings & aircraft",
+   "line": "Instrument flying, more engines, other kinds of aircraft."
+  },
+  {
+   "id": "sim-practice",
+   "title": "Sim practice",
+   "line": "Fly it in the browser and get scored. Needs a shared in-page practice sim first."
+  },
+  {
+   "id": "other-roles",
+   "title": "Other roles in aviation",
+   "line": "The jobs around the airplane, and other ways to fly."
+  },
+  {
+   "id": "signals-codes",
+   "title": "Signals & communication",
+   "line": "Codes, clicks, lights and hand signals."
+  },
+  {
+   "id": "pilot-life",
+   "title": "Pilot life & careers",
+   "line": "Costs, travel, rules about money, and finding your path."
+  },
+  {
+   "id": "specialty",
+   "title": "Specialty flying",
+   "line": "Unusual jobs and the science of flight."
+  },
+  {
+   "id": "more",
+   "title": "More ideas",
+   "line": "Big airplanes, odd landings, hard moments in the cabin, and flight sims at home."
+  },
+  {
+   "id": "bonus",
+   "title": "Bonus: saucer school",
+   "line": "Made-up fun. Nothing in this section is real flying.",
+   "fiction": true
+  }
+ ],
+ "courses": [
+  {
+   "id": "phonetic",
+   "title": "Phonetic alphabet & numbers",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Hear and say the radio alphabet, numbers and callsigns.",
+   "notes": "",
+   "cover": [
+    "The radio spelling alphabet, Alfa to Zulu",
+    "Numbers the radio way",
+    "Callsigns",
+    "Frequencies",
+    "Headings and altitudes",
+    "Squawk codes",
+    "Listen and type, listen and choose, or say it out loud"
+   ],
+   "related": [
+    "radio",
+    "morse",
+    "squawk"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "instruments",
+   "title": "Six instruments",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Read the six flight instruments at a glance.",
+   "notes": "",
+   "cover": [
+    "Airspeed indicator and its colored arcs",
+    "Attitude indicator",
+    "Altimeter",
+    "Turn coordinator",
+    "Heading indicator",
+    "Vertical speed indicator",
+    "Reading all six together"
+   ],
+   "related": [
+    "pitotstatic",
+    "ifr-basics",
+    "parts"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Instrument Flying Handbook (FAA-H-8083-15)"
+   ],
+   "art": true
+  },
+  {
+   "id": "parts",
+   "title": "Airplane parts & controls",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Name the parts of an airplane and what each control does.",
+   "notes": "wings, fuselage, tail, ailerons, elevator, rudder, flaps, trim, what each control does",
+   "cover": [
+    "The wings, fuselage, tail and landing gear",
+    "Ailerons and what turning the yoke does",
+    "Elevator and pitch",
+    "Rudder, yaw and the pedals",
+    "Flaps: why and when to use them",
+    "Trim: taking the pressure off the controls",
+    "Which way each surface moves for each control input"
+   ],
+   "related": [
+    "aero",
+    "preflight",
+    "systems"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airport",
+   "title": "Airport signs, markings & lights",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Runway numbers, signs, pavement markings and lights.",
+   "notes": "",
+   "cover": [
+    "Runway numbers",
+    "Taxiway and runway signs",
+    "Pavement markings",
+    "The rotating beacon",
+    "Glide path lights (VASI and PAPI)",
+    "The colors of airport lights"
+   ],
+   "related": [
+    "airportops",
+    "night",
+    "mic-clicks"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "plotter",
+   "title": "Plotter & sectional chart",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Measure true course and distance on a fictional chart.",
+   "notes": "",
+   "cover": [
+    "Measuring true course with an on-screen plotter",
+    "Reading the right protractor number",
+    "Measuring distance with the right scale",
+    "Turning true course into magnetic course",
+    "Chart symbols"
+   ],
+   "related": [
+    "charts",
+    "navlog",
+    "pilotage"
+   ],
+   "sources": [
+    "Aeronautical Chart Users' Guide",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "e6b",
+   "title": "Manual flight computer",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "The calculator side and the wind side.",
+   "notes": "time-speed-distance, fuel, wind side",
+   "cover": [
+    "Time, speed and distance on the round slide rule",
+    "Fuel burn and fuel needed",
+    "True airspeed and density altitude windows",
+    "Unit conversions: knots, miles, gallons, pounds",
+    "The wind side: wind correction angle and groundspeed",
+    "Working each problem on screen, then on a real one"
+   ],
+   "related": [
+    "flightcalc",
+    "navlog",
+    "performance"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "flightcalc",
+   "title": "Electronic flight computer",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Work flight problems on a generic electronic computer.",
+   "notes": "same problems on a generic calculator-style tool",
+   "cover": [
+    "The same problems as the manual computer, on a generic calculator-style tool",
+    "Time, speed, distance and fuel",
+    "Wind correction and groundspeed",
+    "True airspeed and density altitude",
+    "Weight and balance with the computer",
+    "Checking an answer with a quick mental estimate"
+   ],
+   "related": [
+    "e6b",
+    "navlog",
+    "weight"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "vor",
+   "title": "VOR needles (CDI)",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Course selector, needle, TO/FROM flag and radials.",
+   "notes": "",
+   "cover": [
+    "The course selector",
+    "Needle deflection",
+    "The TO/FROM flag",
+    "Which way to turn to center the needle",
+    "Which radial you are on",
+    "A map that matches the gauge"
+   ],
+   "related": [
+    "gps",
+    "morse",
+    "ifr-basics"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airspace",
+   "title": "Airspace on the chart",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Airspace classes, their chart symbols and entry rules.",
+   "notes": "",
+   "cover": [
+    "Airspace classes",
+    "Rings, dashes and shading on the chart",
+    "The numbers printed on airspace",
+    "What it takes to enter each class",
+    "Practice on a fictional chart"
+   ],
+   "related": [
+    "charts",
+    "atc",
+    "notams"
+   ],
+   "sources": [
+    "Aeronautical Chart Users' Guide",
+    "Aeronautical Information Manual (AIM)",
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "aero",
+   "title": "Aerodynamics basics",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "The four forces, stalls and load factor.",
+   "notes": "lift, weight, thrust, drag, angle of attack, stalls, load factor",
+   "cover": [
+    "Lift, weight, thrust and drag",
+    "Angle of attack and the relative wind",
+    "Why a wing stalls, at any airspeed",
+    "Load factor in turns",
+    "Ground effect",
+    "Left-turning tendencies",
+    "Stability and the center of gravity"
+   ],
+   "related": [
+    "parts",
+    "maneuvers",
+    "g-force"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "weight",
+   "title": "Weight & balance",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Load the airplane within its weight and balance limits.",
+   "notes": "weights, arms, moments, CG limits, loading problems",
+   "cover": [
+    "Weight, arm and moment",
+    "The datum and the center of gravity",
+    "Reading a loading chart",
+    "Standard weights for fuel and oil",
+    "Finding the CG and checking it against the envelope",
+    "Moving or removing weight to fix a problem"
+   ],
+   "related": [
+    "performance",
+    "flightcalc",
+    "cargo"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aircraft Weight and Balance Handbook (FAA-H-8083-1)"
+   ],
+   "art": true
+  },
+  {
+   "id": "performance",
+   "title": "Performance & density altitude",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Read performance charts and work out density altitude.",
+   "notes": "takeoff/landing distance, climb, hot/high/humid",
+   "cover": [
+    "Pressure altitude and density altitude",
+    "Hot, high and humid: why the airplane feels weak",
+    "Takeoff and landing distance charts",
+    "Climb performance",
+    "Headwind and tailwind corrections",
+    "Runway surface and slope"
+   ],
+   "related": [
+    "weight",
+    "runway-fit",
+    "mountain"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aviation Weather Handbook (FAA-H-8083-28)"
+   ],
+   "art": true
+  },
+  {
+   "id": "navlog",
+   "title": "Flight planning: the nav log",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Plan a trip with the plotter and the flight computer.",
+   "notes": "build a nav log from plotter, computer, weather",
+   "cover": [
+    "Picking checkpoints along the route",
+    "True course to magnetic heading, step by step",
+    "Groundspeed, leg times and fuel per leg",
+    "Weather and winds aloft on the log",
+    "Cruising altitude for the direction of flight",
+    "Following the log in flight and updating it"
+   ],
+   "related": [
+    "plotter",
+    "e6b",
+    "pilotage"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Chart Users' Guide"
+   ],
+   "art": true
+  },
+  {
+   "id": "weather",
+   "title": "Weather reports, clouds & VFR minimums",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Decode METARs and TAFs, clouds, fronts and VFR minimums.",
+   "notes": "",
+   "cover": [
+    "Decoding METARs",
+    "Decoding TAFs",
+    "Cloud types",
+    "Front symbols",
+    "Visibility and cloud-distance rules for flying by sight"
+   ],
+   "related": [
+    "weatherhazards",
+    "notams",
+    "adm"
+   ],
+   "sources": [
+    "Aviation Weather Handbook (FAA-H-8083-28)",
+    "Aeronautical Information Manual (AIM)",
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "radio",
+   "title": "Radio calls & weather recordings",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Pattern calls, ATIS and AWOS, and readbacks.",
+   "notes": "",
+   "cover": [
+    "Pattern calls at an airport without a tower",
+    "The airport weather recording (AWOS and ATIS)",
+    "Reading back ATC instructions",
+    "Saying calls out loud or typing them"
+   ],
+   "related": [
+    "phonetic",
+    "atc",
+    "ctaf"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "lightgun",
+   "title": "Light-gun signals",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "What each tower light signal means, on the ground and in the air.",
+   "notes": "tower light colors, meaning on ground vs in flight (91.125, AIM)",
+   "cover": [
+    {
+     "text": "Steady green, flashing green, steady red, flashing red, flashing white, and alternating red and green",
+     "checked": "14 CFR 91.125",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Each signal means one thing on the ground and another in flight",
+     "checked": "14 CFR 91.125",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Flashing white has a meaning only on the ground: return to the starting point",
+     "checked": "14 CFR 91.125",
+     "on": "2026-12-28"
+    },
+    "How to acknowledge a signal, day and night",
+    "When you would see light signals: radio failure"
+   ],
+   "related": [
+    "no-radio",
+    "atc-tower",
+    "radio"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "vfr",
+   "title": "VFR rules",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Documents, right-of-way, minimum altitudes and fuel reserves.",
+   "notes": "",
+   "cover": [
+    "Documents for the pilot and the airplane",
+    "Right-of-way",
+    "Minimum safe altitudes",
+    "Fuel reserves",
+    "VFR cruising altitudes",
+    "Alcohol and oxygen rules",
+    "What to check before a flight"
+   ],
+   "related": [
+    "certificates",
+    "airworthy",
+    "altitudes"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "14 CFR Part 61"
+   ],
+   "art": true
+  },
+  {
+   "id": "maneuvers",
+   "title": "Flight maneuvers visualized",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Traffic pattern, steep turns, slow flight, stalls and landings.",
+   "notes": "pattern, steep turns, slow flight, stalls, ground reference, landings",
+   "cover": [
+    "The traffic pattern, leg by leg",
+    "Steep turns",
+    "Slow flight",
+    "Power-off and power-on stalls",
+    "Ground reference: turns around a point, S-turns",
+    "Normal, short-field and soft-field takeoffs and landings",
+    "What the examiner looks for, in plain words"
+   ],
+   "related": [
+    "sim-pattern",
+    "aero",
+    "oral"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "emergencies",
+   "title": "Emergencies",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "What to do first when something goes wrong.",
+   "notes": "engine failure, fires incl. cabin fire, forced landing, best glide, 7700",
+   "cover": [
+    "Engine failure after takeoff and in cruise",
+    "Best glide speed and picking a field",
+    "Engine fire and cabin fire",
+    "Electrical failures",
+    {
+     "text": "Squawk 7700 and say mayday for a distress",
+     "checked": "AIM 6-2-2 and 6-3-1",
+     "on": "2026-12-28"
+    },
+    "Forced landing checklist flow"
+   ],
+   "related": [
+    "offfield",
+    "distress",
+    "sim-engineout"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "practice",
+   "title": "Practice knowledge test",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Mixed questions across every course.",
+   "notes": "mixed questions from every course",
+   "cover": [
+    "Mixed questions from every released course",
+    "Timed and untimed sets",
+    "A review list of the topics you miss most",
+    "Figures drawn for this site, in the style of the test supplement",
+    "Scores per subject area"
+   ],
+   "related": [
+    "oral",
+    "certificates",
+    "pathways"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "systems",
+   "title": "Engine & aircraft systems",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "The engine, fuel, electrical and other aircraft systems.",
+   "notes": "piston engine, mixture, carb heat, ignition, fuel, electrical, oil",
+   "cover": [
+    "How a four-stroke piston engine works",
+    "Mixture and leaning",
+    "Carburetor ice and carb heat",
+    "Dual magneto ignition",
+    "Fuel system: tanks, selector, pump, sumps",
+    "Electrical system: battery, alternator, ammeter",
+    "Oil pressure and temperature"
+   ],
+   "related": [
+    "engines",
+    "preflight",
+    "parts"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "aeromed",
+   "title": "Aeromedical factors",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "How altitude, fatigue, illusions and health affect a pilot.",
+   "notes": "hypoxia, disorientation, CO, fatigue, alcohol, medication",
+   "cover": [
+    "Hypoxia: kinds, signs and what to do",
+    "Spatial disorientation and the inner ear",
+    "Carbon monoxide from the heater",
+    "Fatigue and stress",
+    "Alcohol and medication",
+    "Ear and sinus blocks",
+    "Vision and scanning for traffic"
+   ],
+   "related": [
+    "high-altitude",
+    "g-force",
+    "adm"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Information Manual (AIM)",
+    "FAA Civil Aerospace Medical Institute pilot safety brochures"
+   ],
+   "art": true
+  },
+  {
+   "id": "adm",
+   "title": "Decision making & risk",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Weigh risks and make go/no-go decisions.",
+   "notes": "IMSAFE, PAVE, hazardous attitudes, go/no-go",
+   "cover": [
+    "IMSAFE: a checklist for the pilot",
+    "PAVE: pilot, aircraft, environment, external pressures",
+    "The five hazardous attitudes and their antidotes",
+    "Personal minimums",
+    "Go/no-go practice with made-up flights",
+    "Changing plans in the air without regret"
+   ],
+   "related": [
+    "aeromed",
+    "weatherhazards",
+    "oral"
+   ],
+   "sources": [
+    "Risk Management Handbook (FAA-H-8083-2)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "night",
+   "title": "Night flying",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Lighting, vision and planning for flying after dark.",
+   "notes": "night vision, aircraft lights, airport lighting, illusions",
+   "cover": [
+    "How night vision works and how to protect it",
+    "Aircraft position lights: which color on which side",
+    "Airport lighting at night",
+    "Night illusions on approach",
+    "Planning: fuel, alternates, emergency landing options",
+    "Turning on the runway lights from the air"
+   ],
+   "related": [
+    "mic-clicks",
+    "sim-night",
+    "aeromed"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "pitotstatic",
+   "title": "Pitot-static & gyros",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "How the flight instruments work, and how they fail.",
+   "notes": "how instruments work and fail",
+   "cover": [
+    "The pitot tube, static port and the three instruments they feed",
+    "What a blocked pitot tube or static port does to each one",
+    "The alternate static source",
+    "Gyroscopic instruments: rigidity and precession",
+    "Vacuum and electric gyros, and their failures",
+    "Spotting a failed instrument by cross-checking"
+   ],
+   "related": [
+    "instruments",
+    "ifr-basics",
+    "compass"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Instrument Flying Handbook (FAA-H-8083-15)"
+   ],
+   "art": true
+  },
+  {
+   "id": "compass",
+   "title": "Magnetic compass",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Variation, deviation, and why the compass lies in turns.",
+   "notes": "variation, deviation, turning/acceleration errors",
+   "cover": [
+    "True north, magnetic north and variation",
+    "Deviation and the compass card",
+    "Turning errors (northerly and southerly turns)",
+    "Acceleration errors (speeding up, slowing down)",
+    "Setting the heading indicator to the compass",
+    "Flying a compass heading after a gyro failure"
+   ],
+   "related": [
+    "pitotstatic",
+    "plotter",
+    "navlog"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Instrument Flying Handbook (FAA-H-8083-15)"
+   ],
+   "art": true
+  },
+  {
+   "id": "charts",
+   "title": "Chart symbols",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Read every symbol on a sectional chart.",
+   "notes": "chart symbols",
+   "cover": [
+    "Airport symbols and the information next to them",
+    "Obstacles and their heights",
+    "Navigation aids",
+    "Terrain, contour lines and maximum elevation figures",
+    "Special use airspace",
+    "Roads, railroads, towns and other landmarks",
+    "Practice on a fictional chart (not for navigation)"
+   ],
+   "related": [
+    "plotter",
+    "airspace",
+    "pilotage"
+   ],
+   "sources": [
+    "Aeronautical Chart Users' Guide"
+   ],
+   "art": true
+  },
+  {
+   "id": "pilotage",
+   "title": "Pilotage & dead reckoning",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Navigate by landmarks and by math.",
+   "notes": "landmarks, dead reckoning",
+   "cover": [
+    "Picking landmarks that stand out from the air",
+    "Matching the chart to the ground",
+    "Dead reckoning: heading, speed and time",
+    "Getting back on course after drifting",
+    "What to do when lost",
+    "Combining both on a real trip"
+   ],
+   "related": [
+    "navlog",
+    "charts",
+    "gps"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "gps",
+   "title": "GPS navigation",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Waypoints, direct-to, and cross-checking with the chart.",
+   "notes": "waypoints, direct-to, cross-check with chart",
+   "cover": [
+    "Waypoints and flight plans in a generic GPS unit",
+    "Direct-to and what it skips",
+    "Reading the moving map and the course needle",
+    "Cross-checking the GPS with the chart",
+    "What to do when the signal is lost",
+    "Database currency"
+   ],
+   "related": [
+    "vor",
+    "pilotage",
+    "autopilot"
+   ],
+   "sources": [
+    "Advanced Avionics Handbook (FAA-H-8083-6)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "atc",
+   "title": "ATC services",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Flight following, clearances, the transponder, and who to call when.",
+   "notes": "flight following, clearances, transponder, ground/tower/approach",
+   "cover": [
+    "Ground, tower, departure, approach and center: who does what",
+    "Asking for flight following",
+    "Clearances and readbacks",
+    {
+     "text": "VFR transponder code 1200 unless ATC gives another",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Press IDENT only when ATC asks",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    "When a clearance is required and when it is not"
+   ],
+   "related": [
+    "radio",
+    "airspace",
+    "squawk"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airportops",
+   "title": "Airport operations",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Pattern entry, wind indicators, wake turbulence and runway safety.",
+   "notes": "pattern entry, wind indicators, wake turbulence, runway incursions",
+   "cover": [
+    "Entering the traffic pattern at an airport without a tower",
+    "Reading the wind sock and segmented circle",
+    "Wake turbulence: where it goes and how to avoid it",
+    "Runway incursions and hold short lines",
+    "Taxi clearances at towered airports",
+    "Collision avoidance in the pattern"
+   ],
+   "related": [
+    "airport",
+    "wind-indicators",
+    "ctaf"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "notams",
+   "title": "Preflight info",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "NOTAMs, the airport directory, TFRs and weather briefings.",
+   "notes": "NOTAMs, airport directory, TFRs, briefings",
+   "cover": [
+    "What a NOTAM is and how to read one",
+    "The airport directory (Chart Supplement)",
+    "Temporary flight restrictions (TFRs)",
+    "Getting a standard weather briefing",
+    "Putting it all on a preflight checklist"
+   ],
+   "related": [
+    "weather",
+    "events",
+    "airspace"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Chart Supplement",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "preflight",
+   "title": "Preflight inspection & checklists",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "The walkaround, fuel sampling, and using checklists.",
+   "notes": "walkaround, fuel sampling, checklists",
+   "cover": [
+    "The walkaround, station by station",
+    "Sampling fuel: water, debris and the right color",
+    "Checking oil, tires and control surfaces",
+    "Using a checklist versus flows",
+    "Finding things that make the airplane unairworthy",
+    "Securing the airplane afterward"
+   ],
+   "related": [
+    "parts",
+    "airworthy",
+    "fueling"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airworthy",
+   "title": "Airworthiness & documents",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Inspections, required equipment, and the papers on board.",
+   "notes": "inspections, required equipment, documents",
+   "cover": [
+    "The documents that must be on board",
+    "The required inspections and when they come due",
+    "Required equipment for day and night flight",
+    "Inoperative equipment: what you can fly with",
+    "Airworthiness directives",
+    "Reading the maintenance logbooks"
+   ],
+   "related": [
+    "vfr",
+    "mechanic",
+    "ownership"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "certificates",
+   "title": "Pilot certificates & privileges",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "What each certificate lets you do, plus medicals and currency.",
+   "notes": "student/sport/recreational/private privileges, medical, currency",
+   "cover": [
+    "Student, sport, recreational and private: what each allows",
+    "Medical certificates and the other options",
+    "Flight review",
+    "Passenger currency: takeoffs and landings",
+    "Night currency",
+    {
+     "text": "A private pilot may not pay less than the pro rata share of a flight with passengers",
+     "checked": "14 CFR 61.113(c)",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "pathways",
+    "vfr",
+    "for-hire"
+   ],
+   "sources": [
+    "14 CFR Part 61"
+   ],
+   "art": true
+  },
+  {
+   "id": "weatherhazards",
+   "title": "Weather hazards",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Storms, icing, wind shear, fog, whiteout and mountain wave.",
+   "notes": "storms, icing, wind shear, fog, snow/whiteout, mountain wave",
+   "cover": [
+    "Thunderstorms: life cycle and how far to stay away",
+    "Airframe icing and carburetor icing",
+    "Wind shear and microbursts",
+    "Fog types and when they form",
+    "Snow, whiteout and flat light",
+    "Mountain wave and rotor turbulence"
+   ],
+   "related": [
+    "weather",
+    "adm",
+    "mountain"
+   ],
+   "sources": [
+    "Aviation Weather Handbook (FAA-H-8083-28)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "oral",
+   "title": "Checkride oral prep",
+   "section": "private-pilot",
+   "status": "considering",
+   "summary": "Practice the questions an examiner asks.",
+   "notes": "checkride oral prep",
+   "cover": [
+    "How the oral exam is organized",
+    "Scenario questions instead of memorized facts",
+    "Practice by subject area",
+    "Saying \"I would look it up here\" and where",
+    "A mock oral with follow-up questions",
+    "Building your own study sheet"
+   ],
+   "related": [
+    "practice",
+    "adm",
+    "maneuvers"
+   ],
+   "sources": [
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ifr-basics",
+   "title": "Instrument flying basics",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Flying by the instruments alone.",
+   "notes": "",
+   "cover": [
+    "Attitude instrument flying",
+    "The scan: cross-check, interpret, control",
+    "Partial panel flying",
+    "Unusual attitude recovery",
+    "Spatial disorientation and trusting the instruments",
+    "What an instrument rating adds"
+   ],
+   "related": [
+    "instruments",
+    "sim-instruments",
+    "ifr-rules"
+   ],
+   "sources": [
+    "Instrument Flying Handbook (FAA-H-8083-15)"
+   ],
+   "art": true
+  },
+  {
+   "id": "approach-plates",
+   "title": "Reading approach charts",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Find your way through an instrument approach chart.",
+   "notes": "",
+   "cover": [
+    "The parts of an approach chart",
+    "Plan view, profile view and minimums",
+    "Precision and non-precision approaches",
+    "Missed approach instructions",
+    "Briefing an approach out loud",
+    "Practice on fictional charts (not for navigation)"
+   ],
+   "related": [
+    "ifr-rules",
+    "holding",
+    "ifr-basics"
+   ],
+   "sources": [
+    "Instrument Procedures Handbook (FAA-H-8083-16)",
+    "Instrument Flying Handbook (FAA-H-8083-15)"
+   ],
+   "art": true
+  },
+  {
+   "id": "holding",
+   "title": "Holding patterns",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Fly and enter a holding pattern.",
+   "notes": "",
+   "cover": [
+    "What a holding pattern is for",
+    "Reading a hold clearance",
+    "Direct, teardrop and parallel entries",
+    "Timing and wind correction",
+    "Drawing the hold on paper first"
+   ],
+   "related": [
+    "approach-plates",
+    "ifr-rules",
+    "vor"
+   ],
+   "sources": [
+    "Instrument Procedures Handbook (FAA-H-8083-16)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ifr-rules",
+   "title": "IFR rules & clearances",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "The rules for flying in the clouds.",
+   "notes": "",
+   "cover": [
+    "IFR flight plans and clearances",
+    "Required equipment and inspections",
+    "Alternate airport rules",
+    "IFR fuel requirements",
+    "Lost communications procedures",
+    "Instrument currency"
+   ],
+   "related": [
+    "ifr-basics",
+    "approach-plates",
+    "atc"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Aeronautical Information Manual (AIM)",
+    "Instrument Procedures Handbook (FAA-H-8083-16)"
+   ],
+   "art": true
+  },
+  {
+   "id": "multiengine",
+   "title": "Twin-engine basics",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Flying with two engines, and with one.",
+   "notes": "Vmc, feathering",
+   "cover": [
+    "Why two engines are not twice as safe",
+    "Minimum control speed with one engine out (Vmc)",
+    "Identify, verify, feather",
+    "Critical engine and what makes it critical",
+    "Single-engine climb performance",
+    "Zero sideslip"
+   ],
+   "related": [
+    "engines",
+    "aero",
+    "emergencies"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "tailwheel",
+   "title": "Tailwheel basics",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Taxiing, taking off and landing with the wheel at the back.",
+   "notes": "",
+   "cover": [
+    "Why tailwheel airplanes want to swap ends",
+    "Taxiing and S-turns to see ahead",
+    "Three-point and wheel landings",
+    "Crosswind technique",
+    "The endorsement and what training covers"
+   ],
+   "related": [
+    "biplane",
+    "ag",
+    "snow-ice"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "14 CFR Part 61"
+   ],
+   "art": true
+  },
+  {
+   "id": "seaplane",
+   "title": "Water flying",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Floats, flying boats and amphibians.",
+   "notes": "floats, flying boats, amphibians, docking, step taxi, glassy water",
+   "cover": [
+    "Floats, flying boats and amphibians",
+    "Step taxi, idle taxi and plowing",
+    "Docking, beaching and sailing with the wind",
+    "Glassy water landings",
+    "Rough water and crosswind",
+    "Rules of the road on the water"
+   ],
+   "related": [
+    "ditching",
+    "snow-ice",
+    "mountain"
+   ],
+   "sources": [
+    "Seaplane, Skiplane, and Float/Ski Equipped Helicopter Operations Handbook (FAA-H-8083-23)"
+   ],
+   "art": true
+  },
+  {
+   "id": "helicopter",
+   "title": "Helicopter basics",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "How helicopters fly and what the controls do.",
+   "notes": "",
+   "cover": [
+    "Main rotor, tail rotor and the anti-torque pedals",
+    "Collective, cyclic and throttle",
+    "Hovering and ground effect",
+    "Translational lift",
+    "Autorotation",
+    "Dynamic rollover and other hazards"
+   ],
+   "related": [
+    "medevac",
+    "vtol",
+    "airborne-le"
+   ],
+   "sources": [
+    "Helicopter Flying Handbook (FAA-H-8083-21)"
+   ],
+   "art": true
+  },
+  {
+   "id": "drone",
+   "title": "Drone rules",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "The rules for flying small drones.",
+   "notes": "Part 107",
+   "cover": [
+    {
+     "text": "Small drones under the commercial rules weigh less than 55 pounds",
+     "checked": "14 CFR 107.3",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Stay at or below 400 feet above the ground, or within 400 feet of a structure",
+     "checked": "14 CFR 107.51",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "At least 3 statute miles visibility, 500 feet below and 2,000 feet away from clouds",
+     "checked": "14 CFR 107.51",
+     "on": "2026-12-28"
+    },
+    "Keeping the drone in sight",
+    "Airspace authorizations",
+    "Remote pilot certificate and recreational rules"
+   ],
+   "related": [
+    "airspace",
+    "aerial-survey",
+    "science-flights"
+   ],
+   "sources": [
+    "14 CFR Part 107",
+    "Remote Pilot Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)"
+   ],
+   "art": true
+  },
+  {
+   "id": "mountain",
+   "title": "Mountain flying",
+   "section": "advanced",
+   "status": "considering",
+   "summary": "Density altitude, winds and terrain in the mountains.",
+   "notes": "",
+   "cover": [
+    "Density altitude and climb performance",
+    "Mountain winds, waves and rotors",
+    "Crossing ridges at an angle",
+    "Canyon turns and escape routes",
+    "Landing at high-elevation strips",
+    "Planning around weather"
+   ],
+   "related": [
+    "performance",
+    "weatherhazards",
+    "high-altitude"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aviation Weather Handbook (FAA-H-8083-28)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-straight",
+   "title": "First flight",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Straight and level, climbs, descents and gentle turns.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Holding altitude and heading",
+    "Climbs and descents at a set speed",
+    "Gentle turns to a heading",
+    "Using trim",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "parts",
+    "instruments",
+    "sim-pattern"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-pattern",
+   "title": "Traffic pattern",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Fly a full traffic pattern.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Pattern altitude and spacing from the runway",
+    "Turning onto each leg at the right point",
+    "Pattern calls on the radio",
+    "Configuring flaps and power",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "maneuvers",
+    "airportops",
+    "sim-landings"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-landings",
+   "title": "Landings",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Approach, flare and touchdown.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Stabilized approach",
+    "Aim point and speed control",
+    "The flare",
+    "Going around",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "sim-pattern",
+    "sim-crosswind",
+    "maneuvers"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-crosswind",
+   "title": "Crosswind landings",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Land with the wind from the side.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Crab and sideslip",
+    "Switching from crab to slip on short final",
+    "Keeping the airplane on the centerline",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "sim-landings",
+    "aero",
+    "wind-indicators"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-stalls",
+   "title": "Stalls & slow flight",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Feel the airplane near the stall, then recover.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Slow flight at a set speed",
+    "Power-off stall and recovery",
+    "Power-on stall and recovery",
+    "Keeping the wings level with rudder",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "aero",
+    "maneuvers",
+    "sim-steepturns"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-steepturns",
+   "title": "Steep turns",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Hold a steep bank and altitude.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Rolling into the bank",
+    "Back pressure and power",
+    "Rolling out on the heading",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "maneuvers",
+    "g-force",
+    "aero"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-groundref",
+   "title": "Ground reference",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Turns around a point and S-turns over a road.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Wind drift and changing bank",
+    "Turns around a point",
+    "S-turns across a road",
+    "Rectangular course",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "maneuvers",
+    "wind-indicators",
+    "sim-crosswind"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-engineout",
+   "title": "Engine failure",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Glide to a safe landing.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Best glide speed",
+    "Choosing a field",
+    "Restart checklist",
+    "Planning the approach to the field",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "emergencies",
+    "offfield",
+    "sim-landings"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-xc",
+   "title": "Cross-country",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Fly a planned trip with checkpoints.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Following a nav log",
+    "Checkpoints and time estimates",
+    "Diverting to another airport",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "navlog",
+    "pilotage",
+    "gps"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-night",
+   "title": "Night landing",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Approach and land in the dark.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Runway lights and approach lights",
+    "Visual glide path lights",
+    "Night illusions on final",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "night",
+    "mic-clicks",
+    "sim-landings"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-scenarios",
+   "title": "Scenario flights",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Short flights with a surprise in them.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Weather that gets worse",
+    "A system failure",
+    "A busy pattern",
+    "Decisions you have to make, and why",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "adm",
+    "emergencies",
+    "weatherhazards"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sim-instruments",
+   "title": "Hood work",
+   "section": "sim-practice",
+   "status": "considering",
+   "summary": "Fly by the instruments with the view hidden.",
+   "notes": "each scores what you fly (altitude ±100 ft, airspeed, alignment)",
+   "cover": [
+    "Straight and level by instruments",
+    "Turns to headings",
+    "Recovering from an unusual attitude",
+    "Scored on what you fly: altitude, airspeed and heading tolerances"
+   ],
+   "related": [
+    "ifr-basics",
+    "instruments",
+    "pitotstatic"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "atc-tower",
+   "title": "Tower controller",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "What the tower sees and does.",
+   "notes": "what the tower sees: radar display, strips, sequencing, light gun",
+   "cover": [
+    "The view from the tower cab",
+    "Flight progress strips",
+    "Sequencing arrivals and departures",
+    "The light gun for radio-out aircraft",
+    "Ground control versus local control",
+    "Listening to a busy hour"
+   ],
+   "related": [
+    "atc",
+    "atc-radar",
+    "lightgun"
+   ],
+   "sources": [
+    "FAA Order JO 7110.65 (Air Traffic Control)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "atc-radar",
+   "title": "Approach controller",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Radar targets, data tags, vectors and spacing.",
+   "notes": "targets, data tags, vectors, spacing",
+   "cover": [
+    "Reading targets and data tags on a radar display",
+    "Vectors to final",
+    "Keeping airplanes apart",
+    "VFR flight following from the other side",
+    "Handoffs between controllers"
+   ],
+   "related": [
+    "atc",
+    "atc-tower",
+    "squawk"
+   ],
+   "sources": [
+    "FAA Order JO 7110.65 (Air Traffic Control)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ground-crew",
+   "title": "Ground crew & marshaling",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Moving airplanes safely on the ground.",
+   "notes": "marshaling, wingwalking, chocks, prop safety",
+   "cover": [
+    "Marshaling signals",
+    "Wing walking",
+    "Chocks and tie-downs",
+    "Propeller safety",
+    "Towing an airplane"
+   ],
+   "related": [
+    "marshaling",
+    "fueling",
+    "preflight"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "AC 00-34 (aircraft ground handling and servicing)"
+   ],
+   "art": true
+  },
+  {
+   "id": "fueling",
+   "title": "Fueling",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Fuel grades, safe fueling, and avoiding the wrong fuel.",
+   "notes": "grades/colors, bonding, sampling, misfueling",
+   "cover": [
+    {
+     "text": "Fuel grades are dyed different colors so they can be told apart",
+     "verify": true
+    },
+    "Bonding the airplane before fueling",
+    "Sampling fuel for water and debris",
+    "How misfueling happens and how to prevent it",
+    "Fire safety at the fuel pump"
+   ],
+   "related": [
+    "preflight",
+    "systems",
+    "ground-crew"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "AC 20-43 (aircraft fuel control)"
+   ],
+   "art": true
+  },
+  {
+   "id": "mechanic",
+   "title": "Mechanic's view",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "An inspection walk through a mechanic's eyes.",
+   "notes": "inspection walk, wear, logbook sign-offs",
+   "cover": [
+    "What a mechanic looks for on an inspection",
+    "Wear, corrosion and cracks",
+    "Logbook entries and sign-offs",
+    "What a pilot may fix (preventive maintenance)",
+    "Becoming a mechanic"
+   ],
+   "related": [
+    "airworthy",
+    "preflight",
+    "experimental"
+   ],
+   "sources": [
+    "Aviation Maintenance Technician Handbook – General (FAA-H-8083-30)",
+    "14 CFR Part 43"
+   ],
+   "art": true
+  },
+  {
+   "id": "experimental",
+   "title": "Homebuilt & experimental",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Homebuilt airplanes and how they are tested.",
+   "notes": "homebuilts, phase-one testing, limitations",
+   "cover": [
+    "What \"experimental\" means on an airplane",
+    "Building your own airplane",
+    "Flight testing a new homebuilt",
+    "Operating limitations",
+    "Passengers and experimental aircraft"
+   ],
+   "related": [
+    "mechanic",
+    "ultralight",
+    "airworthy"
+   ],
+   "sources": [
+    "AC 90-89 (amateur-built aircraft flight testing)",
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "ultralight",
+   "title": "Ultralights & light sport",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "The lightest flying machines and their rules.",
+   "notes": "Part 103 limits",
+   "cover": [
+    {
+     "text": "A powered ultralight carries one person and weighs less than 254 pounds empty",
+     "checked": "14 CFR 103.1",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "At most 5 U.S. gallons of fuel, 55 knots at full power, and a power-off stall speed of 24 knots or less",
+     "checked": "14 CFR 103.1",
+     "on": "2026-12-28"
+    },
+    "No pilot certificate or registration for a true ultralight",
+    "Where ultralights may and may not fly",
+    "Light-sport aircraft compared"
+   ],
+   "related": [
+    "certificates",
+    "experimental",
+    "pathways"
+   ],
+   "sources": [
+    "14 CFR Part 103",
+    "Weight-Shift Control Aircraft Flying Handbook (FAA-H-8083-5)"
+   ],
+   "art": true
+  },
+  {
+   "id": "skydiving",
+   "title": "Skydiving",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Gear, exit, freefall, canopy and landing.",
+   "notes": "gear, exit, freefall, canopy, landing pattern; skydiving association rules, not FAA",
+   "cover": [
+    "The main and reserve parachutes",
+    "Exit and freefall position",
+    "Opening and checking the canopy",
+    "The landing pattern",
+    "Student training steps",
+    "Who makes the rules: FAA for the aircraft, a skydiving association for most jumper training"
+   ],
+   "related": [
+    "jump-pilot",
+    "tandem-instructor",
+    "aerobatics"
+   ],
+   "sources": [
+    "14 CFR Part 105",
+    "Parachute Rigger Handbook (FAA-H-8083-17)"
+   ],
+   "art": true
+  },
+  {
+   "id": "jump-pilot",
+   "title": "Jump pilot",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Flying the airplane that skydivers jump from.",
+   "notes": "jump run, spotting, calls, descent",
+   "cover": [
+    "Climbing with a full load",
+    "Jump run and spotting",
+    "Radio calls before jumpers exit",
+    "Fast, safe descents and engine care"
+   ],
+   "related": [
+    "skydiving",
+    "weight",
+    "atc"
+   ],
+   "sources": [
+    "14 CFR Part 105",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "glider",
+   "title": "Gliders",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Soaring without an engine.",
+   "notes": "tow, thermals, ridge lift, off-field",
+   "cover": [
+    "Aerotow and winch launch",
+    "Thermals and how to find them",
+    "Ridge lift and wave",
+    "Off-field landings",
+    "Glider tow signals"
+   ],
+   "related": [
+    "tow-signals",
+    "weather",
+    "shuttle"
+   ],
+   "sources": [
+    "Glider Flying Handbook (FAA-H-8083-13)"
+   ],
+   "art": true
+  },
+  {
+   "id": "balloon",
+   "title": "Hot-air balloons",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "The burner, wind layers and the chase crew.",
+   "notes": "burner, wind layers, chase crew",
+   "cover": [
+    "The envelope, basket and burner",
+    "Steering with wind layers",
+    "Landing and the chase crew",
+    "Weather limits",
+    "Inflation and packing up"
+   ],
+   "related": [
+    "blimp",
+    "science-flights",
+    "weather"
+   ],
+   "sources": [
+    "Balloon Flying Handbook (FAA-H-8083-11)"
+   ],
+   "art": true
+  },
+  {
+   "id": "vtol",
+   "title": "VTOL & air taxi basics",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Aircraft that take off straight up.",
+   "notes": "hover-to-cruise transition, vertiports, tiltrotor/multirotor",
+   "cover": [
+    "Hover to cruise transition",
+    "Tiltrotor versus multirotor",
+    "Vertiports",
+    "Battery and range limits",
+    "How new aircraft types get approved"
+   ],
+   "related": [
+    "helicopter",
+    "drone",
+    "engines"
+   ],
+   "sources": [
+    "FAA powered-lift guidance",
+    "Helicopter Flying Handbook (FAA-H-8083-21)"
+   ],
+   "art": true
+  },
+  {
+   "id": "sar",
+   "title": "Search & rescue",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Search patterns and spotting from the air.",
+   "notes": "expanding square, sector, creeping line, spotting, survivor signals",
+   "cover": [
+    "Expanding square, sector and creeping line searches",
+    "Scanning and spotting from low altitude",
+    "Survivor signals",
+    "Working with ground teams",
+    "Search and rescue in a flight sim over a fictional county"
+   ],
+   "related": [
+    "ground-air",
+    "after-crash",
+    "distress"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "National Search and Rescue Supplement"
+   ],
+   "art": true
+  },
+  {
+   "id": "firefighting",
+   "title": "Aerial firefighting",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Bucket dips, drop runs and fire traffic areas.",
+   "notes": "bucket dips from lakes/rivers/ponds, fire traffic areas, drop runs",
+   "cover": [
+    "Bucket dips from lakes, rivers and ponds",
+    "Fire traffic areas",
+    "Drop runs",
+    "Temporary flight restrictions over fires",
+    {
+     "text": "Firefighting aircraft not talking to ATC may squawk 1255 instead of 1200",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "sar",
+    "notams",
+    "helicopter"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airborne-le",
+   "title": "Police air support",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Searchlights, orbits and describing what you see.",
+   "notes": "searchlight operation, describing positions to ground units, orbits, night vision, privacy rules",
+   "cover": [
+    "Searchlight operation",
+    "Describing positions to ground units",
+    "Orbits over a scene",
+    "Night vision",
+    "Privacy rules and limits"
+   ],
+   "related": [
+    "helicopter",
+    "night",
+    "sar"
+   ],
+   "sources": [
+    "Helicopter Flying Handbook (FAA-H-8083-21)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "medevac",
+   "title": "Air ambulance",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Landing zones, wires and fast decisions.",
+   "notes": "landing zones, wires, LZ setup",
+   "cover": [
+    "Choosing and setting up a landing zone",
+    "Wires and other obstacles",
+    "Night landing zones",
+    "Weather and the pressure to go"
+   ],
+   "related": [
+    "helicopter",
+    "adm",
+    "medical"
+   ],
+   "sources": [
+    "Helicopter Flying Handbook (FAA-H-8083-21)",
+    "Risk Management Handbook (FAA-H-8083-2)"
+   ],
+   "art": true
+  },
+  {
+   "id": "banner-tow",
+   "title": "Banner towing",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Picking up, towing and dropping a banner.",
+   "notes": "pickup poles, low and slow, drop, waiver",
+   "cover": [
+    "Pickup poles and the hook",
+    "Low and slow flight",
+    "Dropping the banner",
+    "Waivers for banner towing"
+   ],
+   "related": [
+    "tow-signals",
+    "events",
+    "aero"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ag",
+   "title": "Crop dusting",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Low passes, wires and turnarounds.",
+   "notes": "low passes, wires, turnarounds; ag planes are mostly turboprops",
+   "cover": [
+    "Low passes over a field",
+    "Wires and how to spot them",
+    "Turnarounds",
+    {
+     "text": "Most ag airplanes today are turboprops",
+     "verify": true
+    },
+    "The special rules for ag flying"
+   ],
+   "related": [
+    "tailwheel",
+    "engines",
+    "aero"
+   ],
+   "sources": [
+    "14 CFR Part 137",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "morse",
+   "title": "Morse code for navigation",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Identify a station by ear and on the chart.",
+   "notes": "station IDs by ear and on charts",
+   "cover": [
+    "Why navigation stations send a Morse identifier",
+    "Reading the dots and dashes printed on the chart",
+    "Hearing an identifier by ear",
+    "What a missing or test identifier means",
+    "Practice with fictional stations"
+   ],
+   "related": [
+    "vor",
+    "phonetic",
+    "charts"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Aeronautical Chart Users' Guide"
+   ],
+   "art": true
+  },
+  {
+   "id": "squawk",
+   "title": "Transponder codes",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "The codes every pilot knows, and IDENT.",
+   "notes": "1200/7500/7600/7700, ident",
+   "cover": [
+    {
+     "text": "1200 for VFR unless ATC assigns another code",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "7500 for unlawful interference",
+     "checked": "AIM 6-3-4",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "7600 for lost radio communications",
+     "checked": "AIM 6-4-2",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "7700 for an emergency",
+     "checked": "AIM 6-2-2",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Avoid passing through 7500, 7600 and 7700 when changing codes",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Press IDENT only when ATC asks",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "VFR gliders squawk 1202 instead of 1200",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "atc",
+    "no-radio",
+    "emergencies"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "mic-clicks",
+   "title": "Pilot-controlled lighting",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Turn on runway lights by clicking the microphone.",
+   "notes": "pilot-controlled lighting 3/5/7 clicks",
+   "cover": [
+    {
+     "text": "Key the microphone 7 times within 5 seconds for the highest intensity",
+     "checked": "AIM 2-1-8",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "5 times for medium or lower, 3 times for the lowest",
+     "checked": "AIM 2-1-8",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "The lights stay on for 15 minutes from the last activation",
+     "checked": "AIM 2-1-8",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Start with 7 clicks, then step down if you want",
+     "checked": "AIM 2-1-8",
+     "on": "2026-12-28"
+    },
+    "Finding the frequency in the airport directory"
+   ],
+   "related": [
+    "night",
+    "airport",
+    "sim-night"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Chart Supplement"
+   ],
+   "art": true
+  },
+  {
+   "id": "distress",
+   "title": "Mayday & pan-pan",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Distress versus urgency, and how to call for help.",
+   "notes": "mayday vs pan-pan, 121.5, ELT tone",
+   "cover": [
+    {
+     "text": "Mayday for distress, pan-pan for urgency, each preferably said three times",
+     "checked": "AIM 6-3-1",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "A distress call has priority over all other calls on the frequency",
+     "checked": "AIM 6-3-1",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "121.5 MHz is an emergency frequency; ELTs transmit on 121.5, 243.0 or 406 MHz",
+     "checked": "AIM 6-2-4",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "An analog ELT sends a downward swept tone",
+     "checked": "AIM 6-2-4",
+     "on": "2026-12-28"
+    },
+    "What to say: who, where, what is wrong, what you want"
+   ],
+   "related": [
+    "emergencies",
+    "squawk",
+    "after-crash"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "marshaling",
+   "title": "Marshaling signals",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Hand and wand signals on the ramp, day and night.",
+   "notes": "wands, day and night",
+   "cover": [
+    "Move ahead, turn left, turn right, stop",
+    "Cut engines and chocks in",
+    "Wands at night",
+    "What to do if you are unsure of a signal"
+   ],
+   "related": [
+    "ground-crew",
+    "airportops",
+    "ground-air"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ground-air",
+   "title": "Ground-to-air rescue signals",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Signals a survivor makes for searchers to see.",
+   "notes": "V, X, arrow; body signals Y = yes; wing rock",
+   "cover": [
+    {
+     "text": "V means require assistance and X means require medical assistance",
+     "verify": true
+    },
+    {
+     "text": "An arrow means proceeding in this direction",
+     "verify": true
+    },
+    {
+     "text": "Body signals: arms raised in a Y means yes",
+     "verify": true
+    },
+    {
+     "text": "A pilot rocks the wings to show a message was understood",
+     "verify": true
+    },
+    "Making signals big enough to see from the air"
+   ],
+   "related": [
+    "sar",
+    "after-crash",
+    "intercept"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "intercept",
+   "title": "Interception signals",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "What to do if a military aircraft intercepts you.",
+   "notes": "AIM interception signals",
+   "cover": [
+    "Why intercepts happen (usually a TFR or ADIZ mistake)",
+    "The signals the interceptor makes and what they mean",
+    "Your replies",
+    "Radio and transponder steps",
+    "Avoiding it with a good briefing"
+   ],
+   "related": [
+    "notams",
+    "events",
+    "squawk"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "tow-signals",
+   "title": "Glider tow signals",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Signals between the towplane and the glider.",
+   "notes": "glider tow signals",
+   "cover": [
+    "Signals before takeoff",
+    "Signals from the towplane in flight",
+    "Signals from the glider",
+    "Emergency release"
+   ],
+   "related": [
+    "glider",
+    "banner-tow",
+    "marshaling"
+   ],
+   "sources": [
+    "Glider Flying Handbook (FAA-H-8083-13)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ctaf",
+   "title": "Talking to other pilots",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Self-announce at airports without a tower, and air-to-air calls.",
+   "notes": "self-announce, air-to-air position reports",
+   "cover": [
+    "What the CTAF is",
+    "What to say and when in the pattern",
+    "Position reports that others can picture",
+    "Listening before you talk"
+   ],
+   "related": [
+    "radio",
+    "airportops",
+    "phonetic"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "AC 90-66 (non-towered airport operations)"
+   ],
+   "art": true
+  },
+  {
+   "id": "no-radio",
+   "title": "Radio failure procedures",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "What to do when the radio goes quiet.",
+   "notes": "light gun, wing rock, 7600",
+   "cover": [
+    {
+     "text": "Squawk 7600 for lost two-way radio",
+     "checked": "AIM 6-4-2",
+     "on": "2026-12-28"
+    },
+    "Light-gun signals from the tower",
+    "Rocking the wings to acknowledge",
+    "Troubleshooting the radio first",
+    "Planning the arrival"
+   ],
+   "related": [
+    "lightgun",
+    "squawk",
+    "atc"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "wind-indicators",
+   "title": "Airport wind signs",
+   "section": "signals-codes",
+   "status": "considering",
+   "summary": "Windsocks, tetrahedrons and segmented circles.",
+   "notes": "windsock, tetrahedron, segmented circle",
+   "cover": [
+    "Reading wind direction and strength from a windsock",
+    "The tetrahedron",
+    "Segmented circles and traffic pattern indicators",
+    "Choosing the runway from what you see"
+   ],
+   "related": [
+    "airportops",
+    "sim-crosswind",
+    "airport"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "airport-costs",
+   "title": "What flying costs",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Landing fees, ramp fees, fuel and the rest.",
+   "notes": "landing fees mostly at bigger airports; FBO ramp fees often waived with fuel; ground crew not billed separately",
+   "cover": [
+    {
+     "text": "Landing fees are mostly at bigger airports",
+     "verify": true
+    },
+    {
+     "text": "Ramp fees at a fixed-base operator are often waived when you buy fuel",
+     "verify": true
+    },
+    "Tie-down and overnight fees",
+    "Asking about fees before you go",
+    "A sample budget for a weekend trip"
+   ],
+   "related": [
+    "fbo-services",
+    "renting",
+    "ownership"
+   ],
+   "sources": [
+    "Chart Supplement"
+   ],
+   "art": true
+  },
+  {
+   "id": "fbo-services",
+   "title": "Arriving somewhere new",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Crew cars, rides, hotels and the front desk.",
+   "notes": "crew cars, taxis, hotels; look up in the airport directory and phone the FBO",
+   "cover": [
+    "What a fixed-base operator does",
+    "Crew cars and rides into town",
+    "Finding services in the airport directory",
+    "Calling ahead"
+   ],
+   "related": [
+    "airport-costs",
+    "rural-city",
+    "notams"
+   ],
+   "sources": [
+    "Chart Supplement"
+   ],
+   "art": true
+  },
+  {
+   "id": "rural-city",
+   "title": "Small airport vs big airport",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Grass strips, busy airspace and everything between.",
+   "notes": "grass strips, towered vs untowered, busy airspace, wake, fees, wildlife",
+   "cover": [
+    "Grass strips and small fields",
+    "Towered versus untowered airports",
+    "Busy airspace near cities",
+    "Wake turbulence behind big airplanes",
+    "Wildlife on rural runways",
+    "Fees and services"
+   ],
+   "related": [
+    "airportops",
+    "airspace",
+    "airport-costs"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "altitudes",
+   "title": "Height above what?",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "MSL, AGL and the heights on the chart.",
+   "notes": "MSL vs AGL, chart obstacle heights, minimum safe altitudes",
+   "cover": [
+    "Mean sea level versus above ground level",
+    "Obstacle heights on the chart",
+    "Field elevation and pattern altitude",
+    {
+     "text": "Over congested areas, 1,000 feet above the highest obstacle within 2,000 feet",
+     "checked": "14 CFR 91.119(b)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Elsewhere, 500 feet above the surface; over open water or sparse areas, 500 feet from any person, vessel, vehicle or structure",
+     "checked": "14 CFR 91.119(c)",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "vfr",
+    "charts",
+    "instruments"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Aeronautical Chart Users' Guide"
+   ],
+   "art": true
+  },
+  {
+   "id": "autopilot",
+   "title": "Using the autopilot",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Heading, nav, altitude and vertical speed modes.",
+   "notes": "HDG/NAV/ALT/VS/APR, limits; ties to multi panel",
+   "cover": [
+    "Heading and nav modes",
+    "Altitude hold and vertical speed",
+    "Approach mode",
+    "What the autopilot will not do",
+    "Disconnecting and taking over"
+   ],
+   "related": [
+    "gps",
+    "airliner",
+    "ifr-basics"
+   ],
+   "sources": [
+    "Advanced Avionics Handbook (FAA-H-8083-6)"
+   ],
+   "art": true
+  },
+  {
+   "id": "pinch-hitter",
+   "title": "If the pilot passes out",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "A passenger lands with radio help.",
+   "notes": "passenger lands with radio help; crew incapacitation",
+   "cover": [
+    "Taking the controls and keeping the wings level",
+    "Using the radio to ask for help",
+    "Finding an airport",
+    "A simple approach and landing",
+    "Crew incapacitation in two-pilot cockpits"
+   ],
+   "related": [
+    "medical",
+    "distress",
+    "discovery"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "recorders",
+   "title": "The “black box”",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Flight data and cockpit voice recorders.",
+   "notes": "FDR + CVR, orange, tail, underwater beacon, airliners only; small planes have ELT; NTSB 830 after accidents",
+   "cover": [
+    {
+     "text": "Flight data and cockpit voice recorders are painted orange and usually sit near the tail",
+     "verify": true
+    },
+    {
+     "text": "An underwater locator beacon helps find them",
+     "verify": true
+    },
+    {
+     "text": "Recorders are required on airliners, not on most small airplanes",
+     "verify": true
+    },
+    {
+     "text": "Small airplanes carry an emergency locator transmitter instead",
+     "verify": true
+    },
+    "What investigators do after an accident"
+   ],
+   "related": [
+    "after-crash",
+    "airliner",
+    "distress"
+   ],
+   "sources": [
+    "49 CFR Part 830 (accident notification and reporting)",
+    "14 CFR 91.609 (flight recorders)"
+   ],
+   "art": true
+  },
+  {
+   "id": "discovery",
+   "title": "Your first flight",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "What a first lesson with an instructor is like.",
+   "notes": "no license/medical, instructor flies, time can be logged",
+   "cover": [
+    {
+     "text": "No license or medical is needed for a first lesson; the instructor is the pilot in command",
+     "verify": true
+    },
+    {
+     "text": "The time can be logged",
+     "verify": true
+    },
+    "What happens before, during and after",
+    "Questions to ask the flight school"
+   ],
+   "related": [
+    "pathways",
+    "certificates",
+    "fear"
+   ],
+   "sources": [
+    "14 CFR Part 61"
+   ],
+   "art": true
+  },
+  {
+   "id": "pathways",
+   "title": "Which license is for you?",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "A map of certificates, what each needs, and which courses help.",
+   "notes": "chart of certificates with requirements and linked courses; could filter landing page",
+   "cover": [
+    "Student, sport, recreational, private, commercial and airline pilot",
+    "Requirements for each, in plain words",
+    "Ratings: instrument, multiengine and more",
+    "Which courses here help with which step"
+   ],
+   "related": [
+    "certificates",
+    "discovery",
+    "practice"
+   ],
+   "sources": [
+    "14 CFR Part 61"
+   ],
+   "art": true
+  },
+  {
+   "id": "tandem-instructor",
+   "title": "Becoming a tandem instructor",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Jump numbers, ratings, gear checks and passenger care.",
+   "notes": "jump numbers, rating, gear checks, passenger brief, malfunctions; skydiving association and equipment maker rules",
+   "cover": [
+    "Experience needed before training",
+    "The tandem rating",
+    "Gear checks",
+    "Briefing a passenger",
+    "Handling malfunctions",
+    "Who sets the rules: a skydiving association and the equipment maker"
+   ],
+   "related": [
+    "skydiving",
+    "jump-pilot",
+    "for-hire"
+   ],
+   "sources": [
+    "14 CFR Part 105",
+    "Parachute Rigger Handbook (FAA-H-8083-17)"
+   ],
+   "art": true
+  },
+  {
+   "id": "tours",
+   "title": "Giving rides and tours",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Sharing costs with friends versus selling rides.",
+   "notes": "private = pro-rata cost sharing only; paid tours need commercial certificate, LOA under 91.147 and drug testing for many local tours; charity rules",
+   "cover": [
+    {
+     "text": "A private pilot may share costs but not pay less than the pro rata share (fuel, oil, airport fees, rental)",
+     "checked": "14 CFR 61.113(c)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Paid local rides within 25 statute miles that start and end at the same airport need a Letter of Authorization",
+     "checked": "14 CFR 91.147",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Those operators also need a drug and alcohol testing program",
+     "checked": "14 CFR 91.147(b)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Paid tours need a commercial pilot certificate",
+     "verify": true
+    },
+    "Charity and community event flights have their own rules"
+   ],
+   "related": [
+    "for-hire",
+    "certificates",
+    "airport-costs"
+   ],
+   "sources": [
+    "14 CFR Part 61",
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "for-hire",
+   "title": "Flying for money",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Holding out, compensation, charter and illegal charter traps.",
+   "notes": "holding out, compensation, charter certificates, illegal charter traps",
+   "cover": [
+    {
+     "text": "A private pilot may not fly passengers or property for compensation or hire, with narrow exceptions",
+     "checked": "14 CFR 61.113(a)",
+     "on": "2026-12-28"
+    },
+    "What \"holding out\" means",
+    "Compensation is more than money",
+    "Charter certificates",
+    "Spotting an illegal charter"
+   ],
+   "related": [
+    "tours",
+    "pathways",
+    "certificates"
+   ],
+   "sources": [
+    "14 CFR Part 61",
+    "14 CFR Part 119"
+   ],
+   "art": true
+  },
+  {
+   "id": "ownership",
+   "title": "Owning a plane",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Buying, insuring, inspecting and storing.",
+   "notes": "buying, insurance, annual, hangar vs tie-down, partnerships, clubs",
+   "cover": [
+    "The prebuy inspection",
+    "Insurance",
+    "Annual inspections and what they cost",
+    "Hangar versus tie-down",
+    "Partnerships and flying clubs"
+   ],
+   "related": [
+    "renting",
+    "airworthy",
+    "airport-costs"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "renting",
+   "title": "Renting a plane",
+   "section": "pilot-life",
+   "status": "considering",
+   "summary": "Checkouts, rates and insurance.",
+   "notes": "checkout, wet vs dry rates, daily minimums, renter's insurance",
+   "cover": [
+    "The checkout flight",
+    "Wet versus dry rates",
+    "Daily minimums for trips",
+    "Renter's insurance",
+    "Reading the rental agreement"
+   ],
+   "related": [
+    "ownership",
+    "airport-costs",
+    "preflight"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": true
+  },
+  {
+   "id": "skywriting",
+   "title": "Skywriting & skytyping",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Words in the sky, one puff at a time.",
+   "notes": "smoke by oil into exhaust; skytyping with ~5 planes and computer-timed puffs; calm dry air",
+   "cover": [
+    {
+     "text": "Skywriting makes smoke by putting oil into the hot exhaust",
+     "verify": true
+    },
+    {
+     "text": "Skytyping uses about five airplanes flying side by side",
+     "verify": true
+    },
+    {
+     "text": "A computer times each puff so the dots form letters",
+     "verify": true
+    },
+    "Why calm, dry air works best",
+    "Reading the message from the ground"
+   ],
+   "related": [
+    "events",
+    "aerobatics",
+    "banner-tow"
+   ],
+   "sources": [
+    "14 CFR Part 91"
+   ],
+   "art": true
+  },
+  {
+   "id": "events",
+   "title": "Flyovers & airshows",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Stadium flyovers, airshow boxes and crowd lines.",
+   "notes": "stadium TFRs, flyover approvals, airshow box, crowd lines, waivers",
+   "cover": [
+    {
+     "text": "Many large stadium events have temporary flight restrictions",
+     "verify": true
+    },
+    "How flyovers get approved",
+    "The airshow box and crowd line",
+    "Waivers for airshows",
+    "Watching an airshow as a pilot"
+   ],
+   "related": [
+    "notams",
+    "aerobatics",
+    "intercept"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "wildlife",
+   "title": "Flying with wildlife",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Bird strikes, refuges and flying with migrating birds.",
+   "notes": "ultralight-led crane migrations, conservation surveys, refuges 2,000 ft AGL request, bird strikes",
+   "cover": [
+    {
+     "text": "Pilots are asked to stay at least 2,000 feet above national wildlife refuges and national parks",
+     "checked": "AIM 7-5-6",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "When meeting birds en route, climb: flocks tend to spread downward",
+     "checked": "AIM 7-5-2",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Report bird strikes on FAA Form 5200-7",
+     "checked": "AIM 7-5-3",
+     "on": "2026-12-28"
+    },
+    "Ultralight-led migrations",
+    "Wildlife surveys from the air"
+   ],
+   "related": [
+    "ultralight",
+    "rural-city",
+    "aerial-survey"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": true
+  },
+  {
+   "id": "aerial-survey",
+   "title": "Mapping from the air",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Survey lines, photo overlap and lidar.",
+   "notes": "survey lines, photo overlap, height/heading hold, ground control, lidar; ties to county mapping",
+   "cover": [
+    "Flying straight survey lines",
+    "Photo overlap and why it matters",
+    "Holding height and heading exactly",
+    "Ground control points",
+    "Lidar",
+    "Turning the pictures into a county map"
+   ],
+   "related": [
+    "drone",
+    "science-flights",
+    "pilotage"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Remote Pilot Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)"
+   ],
+   "art": true
+  },
+  {
+   "id": "science-flights",
+   "title": "Flying science",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Research flights, weather reports from airliners and hurricane hunters.",
+   "notes": "air sampling research flights, airliner weather reports, weather balloons vs planes vs drones, hurricane hunters",
+   "cover": [
+    "Air sampling research flights",
+    "Airliners that report weather as they fly",
+    "Weather balloons versus airplanes versus drones",
+    "Flying into hurricanes to measure them",
+    "Who uses the data"
+   ],
+   "related": [
+    "weather",
+    "balloon",
+    "drone"
+   ],
+   "sources": [
+    "Aviation Weather Handbook (FAA-H-8083-28)"
+   ],
+   "art": true
+  },
+  {
+   "id": "paint",
+   "title": "Why planes are white",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Heat, weight and what color does (and does not) change.",
+   "notes": "dark paint heat, composite gliders painted white, paint weight on airliners, color barely matters",
+   "cover": [
+    {
+     "text": "Dark paint makes a composite structure hot in the sun",
+     "verify": true
+    },
+    {
+     "text": "Composite gliders are usually painted white",
+     "verify": true
+    },
+    {
+     "text": "Paint on an airliner weighs a lot",
+     "verify": true
+    },
+    {
+     "text": "Otherwise color barely matters to performance",
+     "verify": true
+    }
+   ],
+   "related": [
+    "glider",
+    "airliner",
+    "experimental"
+   ],
+   "sources": [
+    "Aviation Maintenance Technician Handbook – General (FAA-H-8083-30)"
+   ],
+   "art": true
+  },
+  {
+   "id": "high-altitude",
+   "title": "High-altitude flying",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Pressurization, oxygen and the thin air up high.",
+   "notes": "pressurization, cabin altitude, decompression and time of useful consciousness, oxygen rules 12,500/14,000/15,000 ft, cosmic radiation, high-altitude endorsement",
+   "cover": [
+    {
+     "text": "Above 12,500 up to 14,000 feet cabin altitude, the crew needs oxygen for any part over 30 minutes",
+     "checked": "14 CFR 91.211(a)(1)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Above 14,000 feet the crew uses oxygen the whole time",
+     "checked": "14 CFR 91.211(a)(2)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Above 15,000 feet every occupant must be provided with oxygen",
+     "checked": "14 CFR 91.211(a)(3)",
+     "on": "2026-12-28"
+    },
+    "Pressurization and cabin altitude",
+    {
+     "text": "Time of useful consciousness gets shorter the higher you go",
+     "verify": true
+    },
+    {
+     "text": "Pressurized aircraft with a ceiling above 25,000 feet need training and a logbook endorsement",
+     "checked": "14 CFR 61.31(g)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Cosmic radiation exposure on high, long flights",
+     "verify": true
+    }
+   ],
+   "related": [
+    "aeromed",
+    "bizjet",
+    "g-force"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "14 CFR Part 61",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "AC 61-107 (high-altitude operations)"
+   ],
+   "art": true
+  },
+  {
+   "id": "g-force",
+   "title": "G-forces",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Gray-out, G-LOC and how pilots fight back.",
+   "notes": "G-LOC, gray-out, tunnel vision, anti-G straining, g-suits, negative g",
+   "cover": [
+    "What a \"g\" is",
+    "Gray-out and tunnel vision",
+    "G-induced loss of consciousness",
+    "The anti-G straining maneuver",
+    "G-suits",
+    "Negative g"
+   ],
+   "related": [
+    "aerobatics",
+    "fighter",
+    "aeromed"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "FAA Civil Aerospace Medical Institute pilot safety brochures"
+   ],
+   "art": true
+  },
+  {
+   "id": "aerobatics",
+   "title": "Aerobatics",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Rolls, loops and spins, and the rules that keep them safe.",
+   "notes": "rolls, barrel roll, loops, spins, upset recovery, 91.303, parachutes 91.307",
+   "cover": [
+    "Rolls, barrel rolls, loops and spins",
+    "Upset recovery",
+    {
+     "text": "No aerobatics below 1,500 feet above the surface or with less than 3 miles visibility",
+     "checked": "14 CFR 91.303",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "No aerobatics over congested areas, open air assemblies, airport surface areas, or within 4 nautical miles of a federal airway",
+     "checked": "14 CFR 91.303",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "With a passenger on board, everyone wears a parachute for banks over 60° or pitch over 30°",
+     "checked": "14 CFR 91.307(c)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Parachutes made of synthetic fabric must be repacked within 180 days",
+     "checked": "14 CFR 91.307(a)",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "g-force",
+    "events",
+    "skywriting"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": true
+  },
+  {
+   "id": "ditching",
+   "title": "Emergency water landing",
+   "section": "more",
+   "status": "considering",
+   "summary": "Landing on water and getting out.",
+   "notes": "ditching technique, into the wind vs along swells, life vests, exits, staying with the plane",
+   "cover": [
+    {
+     "text": "Land into the wind unless the swells are large; then land along them",
+     "verify": true
+    },
+    "Life vests: when to put them on and when to inflate",
+    "Opening the doors before touchdown",
+    "Getting out and staying with the airplane",
+    "Briefing passengers over water"
+   ],
+   "related": [
+    "seaplane",
+    "emergencies",
+    "after-crash"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": false
+  },
+  {
+   "id": "engines",
+   "title": "Prop vs turboprop vs jet",
+   "section": "more",
+   "status": "considering",
+   "summary": "How each engine works and where each fits.",
+   "notes": "how each works, where each is used, speed/altitude/fuel tradeoffs, sounds",
+   "cover": [
+    "How a piston engine turns a propeller",
+    "How a turboprop works",
+    "How a jet engine works",
+    "Speed, altitude and fuel tradeoffs",
+    "What each one sounds like"
+   ],
+   "related": [
+    "systems",
+    "multiengine",
+    "airliner"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": false
+  },
+  {
+   "id": "blimp",
+   "title": "Flying a blimp",
+   "section": "more",
+   "status": "considering",
+   "summary": "Buoyancy, ballonets, ballast and the mooring mast.",
+   "notes": "buoyancy, ballonets, ballast, mast mooring, ground crew",
+   "cover": [
+    "Buoyancy: lighter than air",
+    "Ballonets and keeping the shape",
+    "Ballast",
+    "Mooring to the mast",
+    "The ground crew"
+   ],
+   "related": [
+    "balloon",
+    "events",
+    "aero"
+   ],
+   "sources": [
+    "FAA airship guidance"
+   ],
+   "art": false
+  },
+  {
+   "id": "cargo",
+   "title": "Cargo planes",
+   "section": "more",
+   "status": "considering",
+   "summary": "Pallets, loading and night freight.",
+   "notes": "loading, weight and balance at scale, night freight, pallets",
+   "cover": [
+    "Loading pallets and containers",
+    "Weight and balance at large scale",
+    "Night freight flying",
+    "Hazardous cargo basics"
+   ],
+   "related": [
+    "weight",
+    "heavy",
+    "airliner"
+   ],
+   "sources": [
+    "Aircraft Weight and Balance Handbook (FAA-H-8083-1)"
+   ],
+   "art": false
+  },
+  {
+   "id": "bizjet",
+   "title": "Private jets",
+   "section": "more",
+   "status": "considering",
+   "summary": "Type ratings, single-pilot jets and fast approaches.",
+   "notes": "type ratings, single-pilot jets, high altitude, fast approaches",
+   "cover": [
+    "Type ratings",
+    "Single-pilot jets",
+    "Flying high",
+    "Fast approaches and planning descents"
+   ],
+   "related": [
+    "high-altitude",
+    "airliner",
+    "engines"
+   ],
+   "sources": [
+    "14 CFR Part 61",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": false
+  },
+  {
+   "id": "airliner",
+   "title": "Airliners",
+   "section": "more",
+   "status": "considering",
+   "summary": "Two pilots, checklists and automation.",
+   "notes": "two-crew flying, checklists, automation, ATC at airline scale",
+   "cover": [
+    "Two-pilot crew coordination",
+    "Checklists and callouts",
+    "Automation and the flight management computer",
+    "ATC at airline scale",
+    "A day in the life of an airline crew"
+   ],
+   "related": [
+    "heavy",
+    "autopilot",
+    "cargo"
+   ],
+   "sources": [
+    "Advanced Avionics Handbook (FAA-H-8083-6)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": false
+  },
+  {
+   "id": "heavy",
+   "title": "Heavy jets",
+   "section": "more",
+   "status": "considering",
+   "summary": "The \"heavy\" callsign, wake and long takeoff runs.",
+   "notes": "\"heavy\" callsign, wake categories, long takeoff runs, fuel planning",
+   "cover": [
+    {
+     "text": "Some large jets add \"heavy\" to the callsign",
+     "verify": true
+    },
+    "Wake turbulence categories",
+    "Long takeoff runs",
+    "Fuel planning for long flights"
+   ],
+   "related": [
+    "airliner",
+    "airportops",
+    "cargo"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": false
+  },
+  {
+   "id": "fighter",
+   "title": "Fighter jets",
+   "section": "more",
+   "status": "considering",
+   "summary": "High g, afterburners and ejection seats, from public history.",
+   "notes": "high g, afterburner, ejection seats, formation; history and public facts only",
+   "cover": [
+    "High-g maneuvering",
+    "Afterburners",
+    "Ejection seats",
+    "Formation flying",
+    "Public history only"
+   ],
+   "related": [
+    "g-force",
+    "supersonic",
+    "intercept"
+   ],
+   "sources": [
+    "Public military aviation history"
+   ],
+   "art": false
+  },
+  {
+   "id": "bomber",
+   "title": "Bombers",
+   "section": "more",
+   "status": "considering",
+   "summary": "Long range, big crews and aerial refueling, from public history.",
+   "notes": "long range, large crews, aerial refueling; history and public facts only",
+   "cover": [
+    "Long-range flights",
+    "Large crews and who does what",
+    "Aerial refueling",
+    "Public history only"
+   ],
+   "related": [
+    "fighter",
+    "heavy",
+    "cargo"
+   ],
+   "sources": [
+    "Public military aviation history"
+   ],
+   "art": false
+  },
+  {
+   "id": "biplane",
+   "title": "Flying a biplane",
+   "section": "more",
+   "status": "considering",
+   "summary": "Open cockpits, tailwheels and rigging wires.",
+   "notes": "open cockpit, tailwheel, drag, rigging wires",
+   "cover": [
+    "Open cockpit flying",
+    "Tailwheel handling",
+    "All that drag",
+    "Rigging wires and struts"
+   ],
+   "related": [
+    "tailwheel",
+    "aerobatics",
+    "aero"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": false
+  },
+  {
+   "id": "supersonic",
+   "title": "Supersonic flight",
+   "section": "more",
+   "status": "considering",
+   "summary": "The sound barrier and sonic booms.",
+   "notes": "sound barrier, sonic booms, why supersonic flight over land is banned in the US",
+   "cover": [
+    "What the sound barrier is",
+    "Shock waves and sonic booms",
+    {
+     "text": "Civil aircraft may not fly faster than Mach 1 in the United States without an FAA authorization",
+     "checked": "14 CFR 91.817",
+     "on": "2026-12-28"
+    },
+    "Why that rule exists",
+    "Quieter supersonic designs"
+   ],
+   "related": [
+    "fighter",
+    "aero",
+    "engines"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": false
+  },
+  {
+   "id": "shuttle",
+   "title": "Landing a space shuttle",
+   "section": "more",
+   "status": "considering",
+   "summary": "An unpowered glider with one chance to land.",
+   "notes": "unpowered glider, steep approach, one chance, heading alignment circle",
+   "cover": [
+    "An unpowered glider from orbit",
+    "A very steep approach",
+    "One chance to land",
+    "The heading alignment circle",
+    "Public history only"
+   ],
+   "related": [
+    "glider",
+    "supersonic",
+    "sim-engineout"
+   ],
+   "sources": [
+    "Public space program history"
+   ],
+   "art": false
+  },
+  {
+   "id": "snow-ice",
+   "title": "Landing on snow & ice",
+   "section": "more",
+   "status": "considering",
+   "summary": "Skis, frozen lakes and whiteouts.",
+   "notes": "skis, frozen lakes, ice thickness, whiteouts, bush flying in the far north",
+   "cover": [
+    "Skis on airplanes",
+    "Landing on frozen lakes",
+    {
+     "text": "How thick ice must be to hold an airplane",
+     "verify": true
+    },
+    "Whiteout and flat light",
+    "Bush flying in the far north"
+   ],
+   "related": [
+    "seaplane",
+    "weatherhazards",
+    "tailwheel"
+   ],
+   "sources": [
+    "Seaplane, Skiplane, and Float/Ski Equipped Helicopter Operations Handbook (FAA-H-8083-23)",
+    "Aviation Weather Handbook (FAA-H-8083-28)"
+   ],
+   "art": false
+  },
+  {
+   "id": "runway-fit",
+   "title": "Can it land here?",
+   "section": "more",
+   "status": "considering",
+   "summary": "Runway length, weight limits, width and obstacles.",
+   "notes": "runway length vs required distance, weight limits on pavement, width, obstacles",
+   "cover": [
+    "Runway length versus required distance",
+    "Pavement weight limits",
+    "Runway width",
+    "Obstacles near the runway",
+    "Reading it from the airport directory"
+   ],
+   "related": [
+    "performance",
+    "rural-city",
+    "offfield"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Chart Supplement"
+   ],
+   "art": false
+  },
+  {
+   "id": "offfield",
+   "title": "Emergency landing anywhere",
+   "section": "more",
+   "status": "considering",
+   "summary": "Choosing a field, a road or a short runway.",
+   "notes": "choosing a field, roads and highways (wires, traffic, signs), unkempt fields, short runways",
+   "cover": [
+    "Choosing a field from the air",
+    "Roads and highways: wires, traffic and signs",
+    "Unkempt fields",
+    "Short runways",
+    "Touching down as slowly as possible"
+   ],
+   "related": [
+    "emergencies",
+    "sim-engineout",
+    "runway-fit"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": false
+  },
+  {
+   "id": "aircraft-id",
+   "title": "Aircraft identification",
+   "section": "more",
+   "status": "considering",
+   "summary": "Recognize airplanes by shape.",
+   "notes": "high vs low wing, engines, tails, gear; recognizing types by shape",
+   "cover": [
+    "High wing versus low wing",
+    "Number and kind of engines",
+    "Tail shapes",
+    "Landing gear",
+    "Practice by silhouette, with generic names only"
+   ],
+   "related": [
+    "engines",
+    "parts",
+    "airliner"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "art": false
+  },
+  {
+   "id": "after-crash",
+   "title": "After a crash",
+   "section": "more",
+   "status": "considering",
+   "summary": "What to do next: remote, populated or at an airport.",
+   "notes": "remote (stay with plane, signals, ELT), populated (bystanders, police), airport (fire crews); NTSB reporting",
+   "cover": [
+    "Remote area: stay with the airplane, make signals, check the ELT",
+    "Populated area: bystanders and police",
+    "At an airport: fire crews",
+    {
+     "text": "Reporting to the accident board and when it is required",
+     "verify": true
+    }
+   ],
+   "related": [
+    "sar",
+    "ground-air",
+    "recorders"
+   ],
+   "sources": [
+    "49 CFR Part 830 (accident notification and reporting)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "art": false
+  },
+  {
+   "id": "unruly",
+   "title": "Unruly passengers",
+   "section": "more",
+   "status": "considering",
+   "summary": "Before and during flight, and what the law says.",
+   "notes": "before vs during flight, crew coordination, single-pilot options, diverting, the law",
+   "cover": [
+    "Spotting trouble before departure",
+    "Crew coordination",
+    "Options for a single pilot",
+    "Diverting",
+    {
+     "text": "What the law says about interfering with a crew",
+     "verify": true
+    }
+   ],
+   "related": [
+    "adm",
+    "fear",
+    "airliner"
+   ],
+   "sources": [
+    "14 CFR Part 91"
+   ],
+   "art": false
+  },
+  {
+   "id": "fear",
+   "title": "Fear of flying in flight",
+   "section": "more",
+   "status": "considering",
+   "summary": "Calming a nervous passenger.",
+   "notes": "calming a nervous passenger, explaining sounds, returning to land",
+   "cover": [
+    "Briefing before the flight",
+    "Explaining sounds and bumps",
+    "Giving the passenger a job",
+    "When to return and land"
+   ],
+   "related": [
+    "discovery",
+    "unruly",
+    "medical"
+   ],
+   "sources": [
+    "Risk Management Handbook (FAA-H-8083-2)"
+   ],
+   "art": false
+  },
+  {
+   "id": "medical",
+   "title": "In-flight medical emergencies",
+   "section": "more",
+   "status": "considering",
+   "summary": "Fainting, heart trouble, allergies and choking.",
+   "notes": "fainting, heart, allergic reaction, choking, diversion and ATC help",
+   "cover": [
+    "Fainting",
+    "Chest pain",
+    "Allergic reactions",
+    "Choking",
+    "Diverting and asking ATC for help"
+   ],
+   "related": [
+    "pinch-hitter",
+    "distress",
+    "aeromed"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "FAA Civil Aerospace Medical Institute pilot safety brochures"
+   ],
+   "art": false
+  },
+  {
+   "id": "sim-start",
+   "title": "Flight sim at home: getting started",
+   "section": "more",
+   "status": "considering",
+   "summary": "A computer, some controls, and where to begin.",
+   "notes": "a computer and controls, what to buy first, learning without a license",
+   "cover": [
+    "What computer you need",
+    "What controls to buy first",
+    "Learning to fly before a license",
+    "Free and low-cost starting points"
+   ],
+   "related": [
+    "sim-gear",
+    "sim-learning",
+    "sim-software"
+   ],
+   "sources": [
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "art": false
+  },
+  {
+   "id": "sim-gear",
+   "title": "Sim controls & equipment",
+   "section": "more",
+   "status": "considering",
+   "summary": "Yokes, sticks, throttles, pedals and more.",
+   "notes": "yokes, sticks, throttles, pedals, panels, head tracking, VR, powered USB hubs",
+   "cover": [
+    "Yokes versus sticks",
+    "Throttles and pedals",
+    "Switch and radio panels",
+    "Head tracking and VR",
+    "Powered USB hubs and why they help"
+   ],
+   "related": [
+    "sim-start",
+    "sim-diy",
+    "sim-cockpit"
+   ],
+   "sources": [],
+   "art": false
+  },
+  {
+   "id": "sim-diy",
+   "title": "Build your own sim devices",
+   "section": "more",
+   "status": "considering",
+   "summary": "Make switches, knobs and displays into game controllers.",
+   "notes": "microcontrollers as game controllers, switches, encoders, displays (ties to AvioWeave libraries)",
+   "cover": [
+    "Microcontrollers as game controllers",
+    "Switches and rotary encoders",
+    "Small displays",
+    "Talking to the sim from a web page"
+   ],
+   "related": [
+    "sim-gear",
+    "sim-cockpit",
+    "sim-start"
+   ],
+   "sources": [],
+   "art": false
+  },
+  {
+   "id": "sim-cockpit",
+   "title": "Building a home cockpit",
+   "section": "more",
+   "status": "considering",
+   "summary": "Frames, seats, screens, wiring and cost.",
+   "notes": "frames, seats incl. rumble/motion, screens vs projectors, wiring, power, cost tiers",
+   "cover": [
+    "Frames and seats, including rumble and motion",
+    "Screens versus projectors",
+    "Wiring and power",
+    "Cost tiers from desk to full cockpit"
+   ],
+   "related": [
+    "sim-diy",
+    "sim-gear",
+    "sim-stream"
+   ],
+   "sources": [],
+   "art": false
+  },
+  {
+   "id": "sim-stream",
+   "title": "Streaming your flights",
+   "section": "more",
+   "status": "considering",
+   "summary": "Camera angles, overlays and online ATC networks.",
+   "notes": "camera angles, overlays, sharing, ATC networks for sim pilots",
+   "cover": [
+    "Camera angles",
+    "Overlays",
+    "Sharing flights",
+    "Online ATC networks for sim pilots"
+   ],
+   "related": [
+    "sim-cockpit",
+    "radio",
+    "sim-software"
+   ],
+   "sources": [],
+   "art": false
+  },
+  {
+   "id": "sim-software",
+   "title": "Flight sim software over time",
+   "section": "more",
+   "status": "considering",
+   "summary": "Kinds of sims and how they improved since the 1980s.",
+   "notes": "generic types (study-level, casual, open source), history since the 1980s, improvements; no brand names",
+   "cover": [
+    "Study-level, casual and open-source sims (generic types only)",
+    "A short history of home flight sims",
+    "What got better: weather, scenery, flight models",
+    "Picking one for what you want to learn"
+   ],
+   "related": [
+    "sim-start",
+    "sim-learning",
+    "sim-stream"
+   ],
+   "sources": [],
+   "art": false
+  },
+  {
+   "id": "sim-learning",
+   "title": "Learning with a sim",
+   "section": "more",
+   "status": "considering",
+   "summary": "What sims teach well, what they teach badly, and what counts.",
+   "notes": "what sims teach well and badly, what counts toward a license (only FAA-approved devices)",
+   "cover": [
+    "What a home sim teaches well: procedures, radios, instruments",
+    "What it teaches badly: feel, scanning outside",
+    {
+     "text": "Only FAA-approved training devices count toward a certificate",
+     "verify": true
+    },
+    "Making sim time useful for real lessons"
+   ],
+   "related": [
+    "sim-start",
+    "sim-instruments",
+    "pathways"
+   ],
+   "sources": [
+    "14 CFR Part 61"
+   ],
+   "art": false
+  },
+  {
+   "id": "saucer",
+   "title": "Flying the saucer",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Hover, zip, and stop on a dime. No runway needed.",
+   "notes": "Flying the saucer",
+   "cover": [
+    "The preflight walkaround: count the lights, polish the dome",
+    "Hovering without wobbling the cows below",
+    "The right-angle turn, and apologizing to passengers afterward",
+    "Parking quietly behind the barn",
+    "Fuel: a teaspoon of starlight goes a long way"
+   ],
+   "related": [
+    "glyphs",
+    "saucer-lights",
+    "boarding"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": true
+  },
+  {
+   "id": "glyphs",
+   "title": "Saucer glyphs",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Read the squiggles on the control panel.",
+   "notes": "Saucer glyphs",
+   "cover": [
+    "The big round button (do not press)",
+    "Squiggle, swirl and dot: up, around and stop",
+    "The glyph for \"are we there yet?\"",
+    "Telling the snack glyph from the self-destruct glyph"
+   ],
+   "related": [
+    "saucer",
+    "crop-circles",
+    "gestures"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": true
+  },
+  {
+   "id": "crop-circles",
+   "title": "Crop circle design",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Geometry, overnight timing and being nice to farmers.",
+   "notes": "geometry, overnight timing, farmer relations",
+   "cover": [
+    "Compass, string and a clear night",
+    "Finishing before the rooster",
+    "Choosing a pattern that looks good from above",
+    "Leaving a thank-you note for the farmer"
+   ],
+   "related": [
+    "glyphs",
+    "cloak-failure",
+    "return-protocol"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "specimen-selection",
+   "title": "Specimen selection",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Picking polite guests, bovine or otherwise.",
+   "notes": "bovine and human selection criteria, appropriate times and locations",
+   "cover": [
+    "Cows: calm, patient and good at sitting still",
+    "Humans: pick the ones already looking up",
+    "Good times: late, quiet and not during dinner",
+    "Good places: empty fields, never the middle of a parade"
+   ],
+   "related": [
+    "boarding",
+    "return-protocol",
+    "telepathy"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "boarding",
+   "title": "Boarding & transport",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Tractor beam manners, seating and queasy guests.",
+   "notes": "tractor beam etiquette, seating, motion sickness",
+   "cover": [
+    "Beam up slowly; nobody likes a surprise",
+    "Window seats for first-time guests",
+    "Motion sickness bags in every seat pocket",
+    "Never beam up a guest mid-sandwich"
+   ],
+   "related": [
+    "specimen-selection",
+    "return-protocol",
+    "saucer"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "saucer-lights",
+   "title": "Saucer light signals",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "What the rim lights mean.",
+   "notes": "rim light patterns and meanings",
+   "cover": [
+    "Slow blue spin: just looking around",
+    "Fast rainbow: showing off",
+    "Blinking orange: lost, please do not stare",
+    "All lights off: you did not see anything"
+   ],
+   "related": [
+    "saucer",
+    "glyphs",
+    "cloak-failure"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "entry",
+   "title": "Atmospheric entry",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Heat, angles, and not landing in a stadium.",
+   "notes": "heat, angle, not landing in stadiums",
+   "cover": [
+    "Coming in at the right angle (not too steep, not too skippy)",
+    "The heat shield is not a griddle",
+    "Picking a quiet field",
+    "Big lit-up rectangles full of people are not landing pads"
+   ],
+   "related": [
+    "saucer",
+    "cloak-failure",
+    "galactic-pr"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "cloak-failure",
+   "title": "Cloaking failure protocols",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Suddenly visible over the county fair. Now what?",
+   "notes": "what to do when visible over a county fair",
+   "cover": [
+    "Stay calm and hover like a weather balloon",
+    "Wave politely; do not land on the pie table",
+    "Restart the cloak: off, on, gentle tap",
+    "Leave before the funnel cakes run out"
+   ],
+   "related": [
+    "balloon-disguise",
+    "blurry-photos",
+    "saucer-lights"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "blurry-photos",
+   "title": "The art of the blurry photo",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Staying exactly out of focus.",
+   "notes": "staying exactly out of focus",
+   "cover": [
+    "Speed: zip just as the camera clicks",
+    "Distance: a smudge on the horizon",
+    "Wobble: a little shimmy goes a long way",
+    "Never pose; it only encourages them"
+   ],
+   "related": [
+    "cloak-failure",
+    "human-media",
+    "balloon-disguise"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "leader",
+   "title": "“Take me to your leader”",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Why the question ends in a three-hour meeting.",
+   "notes": "why Earth has ~195 leaders and the question ends in a 3-hour committee meeting",
+   "cover": [
+    {
+     "text": "Earth has nearly two hundred countries, and each has a leader",
+     "verify": true
+    },
+    "Then there are mayors, principals and team captains",
+    "Everyone schedules a meeting about it",
+    "Bring snacks and a comfy chair"
+   ],
+   "related": [
+    "galactic-pr",
+    "gestures",
+    "telepathy"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "return-protocol",
+   "title": "Guest return & ethics",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Waivers, manners and minimal confusion.",
+   "notes": "waivers, ethical standards, minimal lingering confusion",
+   "cover": [
+    "Signed waivers in friendly fonts",
+    "Return guests to the exact spot, shoes included",
+    "Leave them feeling refreshed, not puzzled",
+    "Never borrow their car keys"
+   ],
+   "related": [
+    "boarding",
+    "specimen-selection",
+    "galactic-pr"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "human-media",
+   "title": "Decoding human media",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Documentaries, local news and late-night reruns.",
+   "notes": "documentaries vs local news fluff vs ancient-astronaut reruns",
+   "cover": [
+    "Nature documentaries: mostly accurate, very calm narrators",
+    "Local news: a lot about weather and lost dogs",
+    "Reruns about ancient visitors: we are flattered but confused",
+    "How to tell a cooking show from a science lesson"
+   ],
+   "related": [
+    "blurry-photos",
+    "galactic-pr",
+    "swamp-gas"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "conspiracy",
+   "title": "Managing conspiracy theorists",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Shiny hats and polite non-answers.",
+   "notes": "tin foil hats, polite non-answers",
+   "cover": [
+    "Compliment the hat; it is very shiny",
+    "Answer every question with \"interesting question\"",
+    "Never confirm the secret base (there is no base)",
+    "Change the subject to the weather"
+   ],
+   "related": [
+    "galactic-pr",
+    "swamp-gas",
+    "telepathy"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "gestures",
+   "title": "Gestures & cultural taboos",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Some hand signals are not greetings.",
+   "notes": "some hand gestures are not greetings; thumbs-up while vaporizing a mailbox sends mixed signals",
+   "cover": [
+    "A wave is usually safe",
+    "Not every hand shape means hello",
+    "A thumbs-up while zapping a mailbox sends mixed signals",
+    "When in doubt, nod slowly"
+   ],
+   "related": [
+    "leader",
+    "telepathy",
+    "marshaling"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "balloon-disguise",
+   "title": "Weather balloon impersonation",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Shape, drift and plausible deniability.",
+   "notes": "shape, drift, plausible deniability",
+   "cover": [
+    "Puff out, round and shiny",
+    "Drift with the wind, never against it",
+    "Bob a little; balloons are not in a hurry",
+    "Pop sound effects for emergencies"
+   ],
+   "related": [
+    "cloak-failure",
+    "swamp-gas",
+    "science-flights"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "telepathy",
+   "title": "Voice modulation & telepathy etiquette",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Volume, consent and no thinking over people.",
+   "notes": "volume, consent, no thinking over people",
+   "cover": [
+    "Indoor thoughts, please",
+    "Ask before beaming a thought into someone",
+    "No thinking over people who are talking",
+    "Earth radio is noisy enough already"
+   ],
+   "related": [
+    "gestures",
+    "leader",
+    "conspiracy"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "swamp-gas",
+   "title": "A history of official excuses",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Swamp gas and friends, plus funnier ones to inspire.",
+   "notes": "swamp gas and other explanations; inspiring funnier ones",
+   "cover": [
+    "The classics: swamp gas, the planet Venus, a very shiny bird",
+    "Grading excuses: believable, silly, wonderful",
+    "Inventing better ones: \"a disco ball escaped\"",
+    "Why nobody ever blames a saucer"
+   ],
+   "related": [
+    "balloon-disguise",
+    "galactic-pr",
+    "conspiracy"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  },
+  {
+   "id": "galactic-pr",
+   "title": "Intergalactic public relations",
+   "section": "bonus",
+   "status": "bonus",
+   "summary": "Press releases and apology tours.",
+   "notes": "press releases, apology tours",
+   "cover": [
+    "Writing a press release in under 4 billion words",
+    "The apology tour: one planet at a time",
+    "Matching outfits for the photo op",
+    "Never end a speech with \"we come in peace, mostly\""
+   ],
+   "related": [
+    "leader",
+    "human-media",
+    "return-protocol"
+   ],
+   "sources": [
+    "The Saucer Operator's Handbook (made up)"
+   ],
+   "art": false
+  }
+ ]
+}

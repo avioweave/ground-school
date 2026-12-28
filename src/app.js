@@ -2,6 +2,7 @@
 import { VERSION } from './index.js';
 import { COURSES, DEV_COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
 import { catalog } from './courses/curriculum.js';
+import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
 import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
@@ -112,9 +113,42 @@ async function init() {
   wire();
   newPrompt();
   renderLanding();
-  // The landing page comes first. A course link (#vor) opens that course;
-  // browser tests load ?seed=N and start in the course view.
-  showView(routed || params.has('seed') ? 'drill' : 'landing');
+  // The landing page comes first. A course link (#vor) opens that course,
+  // #/catalog the Course catalog and #/catalog/<id> a notes page; browser
+  // tests load ?seed=N and start in the course view.
+  const page = catalogRoute(location.hash);
+  if (page) showPage(page);
+  else showView(routed || params.has('seed') ? 'drill' : 'landing');
+}
+
+// ---------------------------------------------------------------- course catalog
+
+let catalogFilter = 'all';
+let catalogScroll = 0;
+const PAGE_VIEWS = ['landing', 'catalog', 'notes'];
+
+function drawCatalog() {
+  renderCatalog($('catalog-view'), COURSES, catalogFilter, (f) => {
+    catalogFilter = f;
+    drawCatalog();
+    $('catalog-view').querySelector(`[data-filter="${f}"]`)?.focus({ preventScroll: true });
+  });
+}
+
+// The catalog (#/catalog) or one idea's notes page (#/catalog/<id>).
+function showPage(page) {
+  if (state.view === 'catalog') catalogScroll = scrollY;
+  if (page.view === 'catalog') {
+    drawCatalog();
+    showView('catalog');
+    scrollTo(0, catalogScroll);
+    document.title = 'Course catalog · AvioWeave Ground School';
+  } else {
+    const idea = renderNotes($('notes-view'), page.id, COURSES);
+    showView('notes');
+    scrollTo(0, 0);
+    document.title = (idea ? idea.title : 'Not found') + ' · AvioWeave Ground School';
+  }
 }
 
 // ---------------------------------------------------------------- landing page
@@ -183,6 +217,10 @@ function renderLanding() {
 }
 
 function onHashChange() {
+  const page = catalogRoute(location.hash);
+  if (page) { showPage(page); return; }
+  if (state.view === 'catalog') catalogScroll = scrollY;
+  document.title = 'AvioWeave Ground School';
   const course = courseFromHash();
   if (!course) { showView('landing'); return; }
   if (course !== state.course) {
@@ -316,7 +354,7 @@ function wire() {
 }
 
 function onKey(e) {
-  if (state.view === 'landing') return; // links and Tab only; no drill keys
+  if (PAGE_VIEWS.includes(state.view)) return; // landing, catalog, notes: links and Tab only; no drill keys
   const t = e.target;
   const inInput = t === $('answer');
   const action = keyAction({
@@ -361,8 +399,11 @@ function onKey(e) {
 // Drill, How it works, or the cheat sheet. Leaving the drill pauses it.
 function showView(view) {
   state.view = view;
-  document.body.classList.toggle('landing', view === 'landing');
+  document.body.classList.toggle('landing', PAGE_VIEWS.includes(view)); // hides the course header and settings
   if (view === 'landing') renderLanding(); // fresh mastered counts
+  $('landing-view').hidden = view !== 'landing';
+  $('catalog-view').hidden = view !== 'catalog';
+  $('notes-view').hidden = view !== 'notes';
   $('drill-view').hidden = view !== 'drill';
   $('about-view').hidden = view !== 'about';
   $('help-view').hidden = view !== 'help';
