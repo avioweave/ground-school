@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -137,10 +137,13 @@ node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # in
 node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
 node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
 node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
+scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 
 Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.
+
+`scripts/suites.sh <url> <outdir> [suite ...]` runs every `test/*-browser.mjs` against a served copy or the live site, one after another, and prints one line per suite (`parts-browser: 94 passed, 0 failed (exit 0, 0 FAIL)`); logs go to `<outdir>/<suite>.log` and screenshots to `<outdir>/shots/`. It gives the plotter tool test its own page, passes every picture course to the phone test, and exits non-zero if any suite fails. It puts `lighttest --browser --` in front of each suite when that wrapper is installed (set `SUITE_RUNNER=` to run plainly) and finds Playwright through `NODE_PATH`, falling back to a sibling `../anywhere-store/node_modules`. The fit, leak and phone suites take several minutes each.
 
 The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks intros wait for their key, that a fresh profile left idle for 30 seconds records no miss, the ? reveal, timed practice, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
 
@@ -155,6 +158,10 @@ The airspeed indicator, attitude indicator, altimeter, turn coordinator, heading
 - **What each one shows**, then **the scan**: all six together, agreeing with each other; pick what the airplane is doing.
 
 Each item has its intro card first. Facts follow the FAA *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, in our own words. The course is silent: there is nothing to say aloud, so no audio plays.
+
+## Course 3: airplane parts and what each control does
+
+The main parts of a typical trainer (fuselage, wings, empennage, stabilizers, landing gear, powerplant), the control surfaces (ailerons, elevator, rudder, flaps, trim tab), the three axes (roll, pitch, yaw), what the control wheel and rudder pedals move, adverse yaw and what turns the airplane, and the throttle, mixture, carburetor heat, elevator trim and steering on the ground. 25 items. Pictures are drawn live as SVG (side, top and rear views of a schematic high-wing trainer, the control wheel, the pedals, the engine knobs and the trim wheel). Answers are 1-4, and the control-wheel questions take one arrow key (↑ push, ↓ pull, ← → turn). Sources: FAA-H-8083-25C chapters 3, 6 and 7, and FAA-H-8083-3C chapters 2, 3 and 9. Checked at phone width with taps.
 
 ## Course 4: airport signs, markings and lights
 
@@ -190,7 +197,7 @@ Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbook
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): the flight computer, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -205,6 +212,8 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Aeronautical Information Manual*, chapter 4 section 2: 4-2-7 Phonetic Alphabet, 4-2-8 Figures, 4-2-9 Altitudes and Flight Levels, 4-2-10 Directions. https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, Flight Instruments (six instruments course; current revision FAA-H-8083-25C). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapters 4, 5 and 6, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 5 (aerodynamics course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 3 Aircraft Construction, chapter 6 Flight Controls, chapter 7 Aircraft Systems (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
+- FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 2 Ground Operations, chapter 3 Basic Flight Maneuvers, chapter 9 Approaches and Landings (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm

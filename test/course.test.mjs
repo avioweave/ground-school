@@ -129,6 +129,6 @@ test('course framework: registry and future course list', () => {
   }
   // Built courses leave the future list as they land: 20 in all.
   assert.equal(FUTURE_COURSES.length + COURSES.length, 20);
-  assert.equal(FUTURE_COURSES[0], 'Airplane parts and what each control does');
+  assert.equal(FUTURE_COURSES[0], 'Manual flight computer');
   assert.equal(FUTURE_COURSES.at(-1), 'Practice knowledge test');
 });
