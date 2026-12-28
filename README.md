@@ -148,6 +148,7 @@ node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...] 
 node test/lightgun-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # light-gun signals course in the page
 node test/e6b-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # manual flight computer course, worked on the on-screen computer
 node test/flightcalc-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # electronic flight computer course, worked on the on-screen computer
+node test/navlog-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # nav log course
 node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
 scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
 node test/landing-browser.mjs http://127.0.0.1:8000/ docs/screenshots    # the course catalog: cards open courses, images load, fits 390/1280/1440
@@ -192,6 +193,9 @@ The round slide-rule flight computer, drawn live and worked on screen. Calculato
 ## Course 7: electronic flight computer
 
 A generic pocket electronic flight computer, on screen: function keys (time en route, distance, ground speed, fuel used, endurance, heading and ground speed from the wind, nautical/statute miles, Celsius/Fahrenheit, fuel gallons/pounds and pressure altitude), a display that asks for each input in turn, and a keypad. Questions are worked on it (click the keys or type with it focused; Up and Down move between inputs) and the answer is typed beside the question, graded with a tolerance; after a miss the computer shows the right setup and waits. Also what goes in: ground speed (not airspeed) for time and fuel, and true courses with forecast winds, which are true. 13 items. Facts from FAA-H-8083-25C chapters 10, 11, 13 and 16. Not any one maker's device.
+## Course 13: flight planning, the nav log
+
+Filling in a VFR navigation log leg by leg on the fictional chart of the plotter course (not for navigation): true course ± wind correction = true heading; ± variation (east is least, west is best) = magnetic heading; ± deviation from a fictional compass deviation card = compass heading; then ground speed, time en route, leg fuel, arrival time and total fuel with the VFR reserve (30 minutes by day, 45 at night). Rows are typed into a nav log form (Tab moves between boxes); after a miss each box shows the right value. 11 items. Facts from FAA-H-8083-25C chapter 16 and 14 CFR 91.151.
 
 ## Course 8: VOR needles
 
@@ -231,7 +235,7 @@ Aeronautical decision-making in plain words: the PAVE, IMSAFE, DECIDE, 3P (with 
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): performance, flight planning, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): performance, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. Its card on the landing page comes from its row in `src/courses/curriculum.js` (which mirrors `docs/CURRICULUM.md`); artwork is `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp` (2:1) with `art: true` on that row. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 

@@ -150,7 +150,7 @@ export const MAKERS = {
     const legs = [between(rng, 15, 60, 0.5), between(rng, 15, 60, 0.5), between(rng, 10, 45, 0.5)].map((x) => x / 10);
     const burn = between(rng, 70, 100, 5) / 10, night = rng() < 0.3; const res = (burn * (night ? 45 : 30)) / 60;
     const total = legs.reduce((a, b) => a + b, 0) + res;
-    return typed(item, { q: `${night ? 'Night' : 'Day'} VFR. Leg fuel: ${legs.map((l) => l.toFixed(1)).join(', ')} gallons; fuel burn ${burn} gallons per hour. Minimum fuel to take off with?`, want: String(r1(total)), text: `${r1(total)} gal`, placeholder: 'gallons',
+    return typed(item, { q: `${night ? 'Night' : 'Day'} VFR. Leg fuel: ${legs.map((l) => l.toFixed(1)).join(', ')} gallons; fuel burn ${burn} gallons per hour. Least fuel the VFR fuel rule allows you to start the flight with (no taxi fuel)?`, want: String(r1(total)), text: `${r1(total)} gal`, placeholder: 'gallons',
       check: (s) => ({ correct: Math.abs(parseNumber(s) - total) <= 0.5, expected: `${r1(total)} gal`, detail: `Legs ${r1(total - res)} + ${night ? 45 : 30} min reserve ${r1(res)} = ${r1(total)} gallons.` }) });
   },
   'n-heading': (item, rng) => rowPrompt(item, rng, ['wca', 'th', 'mh', 'ch'], 'Fill in the heading boxes for this leg.'),
