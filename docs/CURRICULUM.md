@@ -17,7 +17,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 7 | Electronic flight computer, generic | `flightcalc` | Builder B | planned |
 | 8 | Radio navigation needles: VOR/CDI | `vor` | done | released v0.6.0 |
 | 9 | Airspace on the fictional chart | `airspace` | done | released v0.5.0 |
-| 10 | Aerodynamics basics: four forces, stalls, load factor | `aero` | integrator | planned |
+| 10 | Aerodynamics basics: four forces, stalls, load factor | `aero` | done | released v0.10.0 |
 | 11 | Weight & balance | `weight` | Builder B | planned |
 | 12 | Performance charts & density altitude | `performance` | Builder B | planned |
 | 13 | Flight planning: nav log using the plotter + computer | `navlog` | Builder B | planned |

@@ -85,7 +85,8 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     const path = await download.path();
     await page.setInputFiles('#import', path);
-    await page.waitForFunction(() => /Imported \d+ cards/.test(document.getElementById('store-note').textContent), null, { timeout: 8000 }).catch(() => {});
+    // Each import rewrites the whole store; with ten picture courses on a loaded machine it can take well over 8 s.
+    await page.waitForFunction(() => /Imported \d+ cards/.test(document.getElementById('store-note').textContent), null, { timeout: 30000 }).catch(() => {});
     const note = await page.textContent('#store-note');
     const back = Number((note.match(/Imported (\d+)/) || [])[1] || 0);
     const kept = await page.evaluate((c) => Object.keys(window.groundSchool.state.allCards).filter((k) => k.startsWith(c + ':')).length, cid);

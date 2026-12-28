@@ -19,7 +19,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 let passed = 0, failed = 0;
 const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const COURSE_IDS = ['phonetic', 'instruments', 'airport', 'plotter', 'vor', 'airspace', 'weather', 'radio', 'vfr'];
+const COURSE_IDS = ['phonetic', 'instruments', 'airport', 'plotter', 'vor', 'airspace', 'aero', 'weather', 'radio', 'vfr'];
 const PER_LEVEL = 12;
 
 // Everything the rule needs, read from the page while the question waits.
