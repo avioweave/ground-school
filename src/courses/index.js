@@ -11,8 +11,9 @@ import phonetic from './phonetic.js';
 import example from './_example/index.js';
 import instruments from './instruments/index.js';
 import plotter from './plotter/index.js';
+import weather from './weather/index.js';
 
-export const COURSES = [phonetic, instruments, plotter];
+export const COURSES = [phonetic, instruments, plotter, weather];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -29,7 +30,6 @@ export const FUTURE_COURSES = [
   'Weight and balance',
   'Performance charts and density altitude',
   'Flight planning: the nav log',
-  'Weather reports and clouds',
   'Radio calls and the airport weather recording',
   'Light-gun signals',
   'VFR rules',
