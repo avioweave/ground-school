@@ -58,10 +58,10 @@ export function calendarSvg({ unit = 'month', count = 24, marks = [], label = ''
   return wrap(s, `Calendar of ${count} ${unit}s`, size);
 }
 
-/** Two seats from above: the instructor and the learner, dual controls. */
+/** Two seats side by side with a control wheel each (dual controls); no airplane drawing. */
 export function cockpitSvg({ who = 'discovery' } = {}, size = 280) {
   let s = `<rect width="240" height="170" fill="#cfe3f5"/>`;
-  s += `<path d="M120 12 Q170 20 176 60 L176 150 L64 150 L64 60 Q70 20 120 12Z" fill="#f4f6f8" stroke="#24364a"/>`;
+  // Two seats and two control wheels only: no airplane outline (the real 3D model is a follow-up).
   s += `<rect x="76" y="56" width="88" height="14" rx="3" fill="#2b3440"/>`;
   for (const [x, t] of [[94, 'you'], [146, 'instructor']]) {
     s += `<rect x="${x - 18}" y="96" width="36" height="40" rx="8" fill="#5a7894"/><circle cx="${x}" cy="104" r="9" fill="#f1c9a5" stroke="#24364a"/>`;
