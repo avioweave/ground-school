@@ -2,7 +2,7 @@
 
 The courses planned for Ground School, in teaching order. Each course lands as its own minor release.
 
-**Owner:** `done` = released; `integrator` merges and releases and also builds courses; `Builder A` and `Builder B` are the two other course builders; `open` = free to take.
+**Owner:** `done` = released; `integrator` merges and releases and also builds courses; `Builder A`, `Builder B` and `Builder C` are the other course builders; `open` = free to take.
 
 Whoever frees up takes the next `open` row: put your name in the Owner column on your `course/<id>` branch, then follow [COURSE-API.md](COURSE-API.md).
 
@@ -23,7 +23,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 13 | Flight planning: nav log using the plotter + computer | `navlog` | Builder B | planned |
 | 14 | Weather reports: METAR/TAF, clouds, fronts, VFR minimums | `weather` | done | released v0.8.0 |
 | 15 | Radio calls & the airport weather recording | `radio` | done | released v0.7.0 |
-| 16 | Light-gun signals | `lightgun` | open | |
+| 16 | Light-gun signals | `lightgun` | done | released v0.13.0 |
 | 17 | VFR rules: documents, right-of-way, minimum altitudes, fuel reserves (weather minimums are in `weather`) | `vfr` | done | released v0.9.0 |
 | 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | open | |
 | 19 | Emergencies | `emergencies` | open | |
