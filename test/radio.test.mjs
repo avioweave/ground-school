@@ -79,3 +79,16 @@ test('intro cards for every item', () => {
     assert.ok(intro.title && intro.text && intro.scene && intro.answer, item.id);
   }
 });
+
+test('the ATIS call puts the microphone beside the question (fits 1280x700); calls under small pictures do not', () => {
+  for (let i = 0; i < 5; i++) {
+    const p = makePrompt('wx-letter', makeRng(40 + i));
+    assert.equal(p.answer.tool, 'radio-mic');
+    assert.equal(p.answer.options.beside, true);
+    assert.ok(p.scene.recording);
+  }
+  for (const id of ITEMS.filter((it) => it.id !== 'wx-letter').map((it) => it.id)) {
+    const p = makePrompt(id, makeRng(7));
+    if (p.answer.tool === 'radio-mic') assert.ok(!p.answer.options.beside, id);
+  }
+});

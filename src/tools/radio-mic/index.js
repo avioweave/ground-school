@@ -5,7 +5,8 @@
 // Keyboard: the Say-it button is focused, so Enter or Space starts
 // listening; when words come back they are checked at once (speaking is the
 // key press). In the text box, Enter checks. "?" shows the answer.
-// options: { placeholder, label }
+// options: { placeholder, label, beside }: with beside (and the page's
+// answerArea) the whole tool sits next to the question, not under the picture.
 
 const SpeechRec = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition || null;
 
@@ -13,20 +14,21 @@ export default {
   name: 'radio-mic',
   title: 'Say it on the radio',
   pure: {},
-  mount(container, { size = 280, options = {}, onChange } = {}) {
+  mount(container, { size = 280, options = {}, onChange, answerArea } = {}) {
     const Rec = SpeechRec();
     const wrap = document.createElement('div');
     wrap.className = 'tool tool-radio-mic';
-    wrap.style.cssText = `display:flex;flex-direction:column;gap:8px;width:${Math.round(size * 1.15)}px;max-width:100%`;
+    const beside = !!(options.beside && answerArea);
+    wrap.style.cssText = `display:flex;flex-direction:column;gap:8px;width:${beside ? '100%' : Math.round(size * 1.15) + 'px'};max-width:100%`;
     wrap.innerHTML = `
       ${Rec ? '<button type="button" class="primary mic-btn" style="font-size:18px;padding:10px 16px">🎤 Say it (Enter)</button>' : ''}
-      <div class="mic-heard" aria-live="polite" style="min-height:20px;font-size:14px;color:#a3b1bf"></div>
+      <div class="mic-heard" aria-live="polite" style="font-size:14px;color:#a3b1bf"></div>
       <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#a3b1bf">${Rec ? 'Or type the call:' : 'Type the call the way you would say it:'}
         <input class="mic-typed" type="text" autocomplete="off" spellcheck="false" placeholder="${options.placeholder || 'Millbrook traffic, November one two three alfa bravo, ...'}"
           style="font-size:16px;padding:7px 10px;background:#212b36;border:1px solid #2e3a47;border-radius:8px;color:inherit">
       </label>
       ${Rec ? '<div style="font-size:12px;color:#6e7f8f">Some browsers send your voice to an online service to turn it into text. Nothing is saved by this page.</div>' : ''}`;
-    container.append(wrap);
+    (beside ? answerArea : container).append(wrap);
     const btn = wrap.querySelector('.mic-btn');
     const heard = wrap.querySelector('.mic-heard');
     const typed = wrap.querySelector('.mic-typed');

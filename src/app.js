@@ -928,7 +928,7 @@ function sceneSize(scene) {
   const phone = innerWidth < 700;
   const six = scene && scene.six;
   if (phone) return six ? Math.floor((innerWidth - 80) / 3) : Math.min(280, innerWidth - 80);
-  if (six) return innerWidth >= 1400 ? 168 : 146;
+  if (six) return innerWidth >= 1400 ? 168 : 132; // 132: the intro text beside the six-pack fits 1280x700
   return innerWidth >= 1400 ? 320 : 280;
 }
 
@@ -947,6 +947,8 @@ function renderVisualPrompt() {
   state.tool?.destroy();
   state.tool = null;
   $('tool-area').hidden = true;
+  $('tool-answer').innerHTML = '';
+  $('tool-answer').hidden = true;
   $('tool-check').hidden = true;
   if (state.flow === 'intro') {
     const intro = state.course.intro(p.items[0]);
@@ -970,7 +972,11 @@ function renderVisualPrompt() {
     $('tool-area').hidden = false;
     $('tool-area').innerHTML = '';
     $('tool-check').hidden = false;
-    if (tool) state.tool = tool.mount($('tool-area'), { value: p.answer.start ?? 0, size: sceneSize(p.scene || {}) - 20, options: p.answer.options || {} });
+    // answerArea: a place beside the question (by the Check button) for a
+    // tool's answer boxes, so the tool under the picture stays short.
+    if (tool) state.tool = tool.mount($('tool-area'), { value: p.answer.start ?? 0, size: sceneSize(p.scene || {}) - 20, options: p.answer.options || {}, answerArea: $('tool-answer') });
+    $('tool-answer').hidden = !$('tool-answer').childElementCount;
+    $('tool-area').hidden = !$('tool-area').childElementCount;
   } else if (state.flow === 'keys' || state.flow === 'choose') {
     renderVisualChoices();
   }
@@ -1089,6 +1095,7 @@ function revealVisual() {
   $('prompt-kind').textContent = state.prompt.label;
   text.textContent = 'Answer: ' + state.prompt.text;
   text.classList.add('reveal');
+  text.classList.toggle('long', isLongAnswer('Answer: ' + state.prompt.text));
   $('prompt-hint').textContent = { typed: 'Now type it and press Enter.', key: 'Now press its key.', interactive: 'Now set it and press Enter.' }[state.flow] || 'Now pick it.';
   if (state.flow !== 'typed') {
     for (const b of $('choice-area').querySelectorAll('button')) if (isRightChoice(b.dataset.choice)) b.classList.add('hint');
@@ -1103,31 +1110,39 @@ function isRightChoice(c) {
     : p.answer.options[Number(c)]?.label === p.text;
 }
 
+// A long answer (a whole radio call, a TAF line) is shown at question size, not
+// headline size, so it fits beside the picture at 1280x700.
+function isLongAnswer(s) {
+  return String(s ?? '').length > 48;
+}
+
 function visualFeedback(result, ms) {
   const p = state.prompt;
   const t = VISUAL_TIMES[state.flow] || VISUAL_TIMES.choose;
   const text = $('prompt-text');
   text.classList.remove('reveal');
+  text.classList.toggle('long', isLongAnswer(p.text));
   $('prompt-kind').textContent = p.label; // the name, now that it is answered
   const secs = (ms / 1000).toFixed(1);
   if (result.learning) {
     text.textContent = p.text;
     text.classList.add('hit');
     $('prompt-hint').textContent = 'Got it. It comes back again soon.';
-    $('feedback').innerHTML = `<div class="last">${escapeHtml(p.label)}: ${escapeHtml(p.text)} (learning)</div>`;
+    // The answer itself is the big line above; the result line stays one short line.
+    $('feedback').innerHTML = `<div class="last">${escapeHtml(p.label)} (learning)</div>`;
     flashCells(p.items, 'ok-flash', t.ok);
     scheduleNext(t.ok + 300);
   } else if (result.correct) {
     text.textContent = '✓ ' + p.text;
     text.classList.add('hit');
-    $('feedback').innerHTML = `<div class="last ok">${escapeHtml(p.label)}: ${escapeHtml(p.text)} ✓ ${secs} s</div>`;
+    $('feedback').innerHTML = `<div class="last ok">${escapeHtml(p.label)} ✓ ${secs} s</div>`;
     flashCells(p.items, 'ok-flash', t.ok);
     scheduleNext(t.ok);
   } else {
     text.textContent = p.text;
     text.classList.add('miss');
     $('prompt-hint').textContent = result.timedOut ? `Time's up — it was ${p.text}.` : ('Not quite. ' + (result.detail || ''));
-    $('feedback').innerHTML = `<div class="last bad">${escapeHtml(p.label)}: ${escapeHtml(p.text)} ✗</div>`;
+    $('feedback').innerHTML = `<div class="last bad">${escapeHtml(p.label)} ✗</div>`;
     flashCells(p.items, 'bad-flash', t.bad);
     $('next').hidden = false;
     if (state.flow === 'interactive' && !result.timedOut) {

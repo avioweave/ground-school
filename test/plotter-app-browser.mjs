@@ -151,10 +151,10 @@ try {
     const wrong = measured === 0;
     if (wrong) course = (course + 180) % 360;
     if (shots && measured === 0) await page.screenshot({ path: `${shots}/app-1440-measure.png` });
-    await page.fill('.tool-plotter input[data-field=course]', String(course).padStart(3, '0'));
-    await page.fill('.tool-plotter input[data-field=distance]', String(dist));
-    if (q.opts.askMagnetic) await page.fill('.tool-plotter input[data-field=magnetic]', String((course + 6) % 360));
-    await page.focus('.tool-plotter input[data-field=distance]');
+    await page.fill('input[data-field=course]', String(course).padStart(3, '0'));
+    await page.fill('input[data-field=distance]', String(dist));
+    if (q.opts.askMagnetic) await page.fill('input[data-field=magnetic]', String((course + 6) % 360));
+    await page.focus('input[data-field=distance]');
     await page.keyboard.press('Enter'); // Enter in the tool's box checks
     const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
     const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));

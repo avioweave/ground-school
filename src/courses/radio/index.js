@@ -29,9 +29,11 @@ export const TEMPLATES = {
 const vars = (extra) => ({ airportName: L.airportName, callsign: `${AC.type} ${sayChars(AC.nNumber)}`, ...extra });
 
 // ---------------- the speak tool answer ----------------
-function speakAnswer(slots, model, placeholder) {
+// beside: put the microphone next to the question instead of under a tall
+// picture (the ATIS transcript), so the page does not scroll at 1280x700.
+function speakAnswer(slots, model, placeholder, { beside = false } = {}) {
   return {
-    answer: { type: 'interactive', tool: 'radio-mic', start: null, options: { placeholder } },
+    answer: { type: 'interactive', tool: 'radio-mic', start: null, options: { placeholder, ...(beside ? { beside: true } : {}) } },
     text: model,
     solution: { alternatives: [model] },
     check(v) {
@@ -346,7 +348,7 @@ export const MAKERS = {
     const slots = [slot(`"${L.tower.name} Ground"`, [`${L.tower.name} ground`], { first: true }), callsignSlot(),
       slot(`"information ${rec.letter}"`, [`information ${rec.letter}`, `with ${rec.letter}`, `information ${rec.letter.replace('Alfa', 'alpha')}`])];
     return { label: item.label, items: [item.id], question: 'You listened to this ATIS. Call ground: you are at the ramp, ready to taxi.', hint: 'Say it (Enter) or type it, then Enter.',
-      scene: { recording: { title: rec.title, freq: rec.freq, lines: rec.lines } }, ...speakAnswer(slots, model, `${L.tower.name} Ground, ${AC.type} …`) };
+      scene: { recording: { title: rec.title, freq: rec.freq, lines: rec.lines } }, ...speakAnswer(slots, model, `${L.tower.name} Ground, ${AC.type} …`, { beside: true }) };
   }
 };
 

@@ -115,7 +115,7 @@ export default {
   name: 'dial',
   title: 'Turn the dial',
   pure: { ... },     // the math, exported for unit tests without a browser
-  mount(container, { value, size, options, onChange }) {
+  mount(container, { value, size, options, onChange, answerArea }) {
     return {
       get value() {}, set(v) {},
       key(key, shift) { return handled; },  // the page forwards arrow keys here
@@ -132,6 +132,7 @@ Rules for tools:
 - Use pointer events with `touch-action: none` on the drawing, so dragging never scrolls the page.
 - Put the value in `data-value` and `aria-valuenow`, with `role="slider"` and a plain `aria-label`.
 - Keep the geometry (angles, distances, scales) in `pure` and unit test it.
+- Fit 1280x700 and 1440x760 without scrolling, with the picture above the tool. `answerArea` is an empty element beside the question, next to **Check**: put text boxes there (the plotter puts its course and distance boxes there), or the whole tool when the picture is tall (the radio microphone does with `options.beside`). Anything put there is removed with the question. `test/fit-browser.mjs` checks every course, level and item at both sizes.
 
 ### `onResult(result, prompt)`: showing the right placement
 

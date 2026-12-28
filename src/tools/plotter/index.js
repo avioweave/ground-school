@@ -34,7 +34,7 @@ export default {
   name: 'plotter',
   title: 'Navigation plotter',
   pure: { ...geometry, startPose, routeView },
-  mount(container, { value = null, size = 280, options = {}, onChange } = {}) {
+  mount(container, { value = null, size = 280, options = {}, onChange, answerArea } = {}) {
     const A = airportById(options.from), B = airportById(options.to);
     const ideal = A && B ? geometry.idealPose(A, B, { meridians: ALL_MERIDIANS, parallels: ALL_PARALLELS, zeroX: PLOTTER.zeroX }) : null;
     const view = A && B ? routeView(A, B, ideal) : { x: 0, y: 0, w: 200, h: 200 };
@@ -65,14 +65,20 @@ export default {
     };
     const ctl = attachPlotter(svg, g, { pose: value && value.rot !== undefined ? value : startPose(view), locked: () => locked, onChange: () => report() });
 
-    // Answer boxes and small controls.
+    // Answer boxes and small controls. With an answerArea (the page's place
+    // beside the question) the boxes go there and only the controls stay
+    // under the chart, so three boxes never push the chart off a short window.
     const row = document.createElement('div');
+    row.className = 'plotter-boxes';
     row.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px';
+    const measuring = (options.task || 'measure') === 'measure';
+    const ctrls = measuring && answerArea ? document.createElement('div') : row;
+    if (ctrls !== row) ctrls.style.cssText = row.style.cssText;
     const box = (id, label, unit, max) => `<label style="display:inline-flex;gap:4px;align-items:center">${label}<input data-field="${id}" inputmode="decimal" autocomplete="off" maxlength="${max}" style="width:58px;font-size:17px;text-align:right;padding:3px 6px;background:#212b36;border:1px solid #2e3a47;border-radius:6px;color:inherit">${unit}</label>`;
     if ((options.task || 'measure') === 'measure') {
       row.innerHTML = box('course', 'TC', '°', 3) + box('distance', 'Dist', 'NM', 5) + (options.askMagnetic ? box('magnetic', 'MC', '°', 3) : '');
     }
-    const btn = (txt, title) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; b.style.cssText = 'padding:2px 8px'; row.append(b); return b; };
+    const btn = (txt, title) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; b.style.cssText = 'padding:2px 8px'; ctrls.append(b); return b; };
     btn('⟲', 'Turn left 1° (Shift: 10°)').addEventListener('click', (e) => ctl.set(geometry.rotateAbout(ctl.pose, e.shiftKey ? -10 : -1), 'key'));
     btn('⟳', 'Turn right 1° (Shift: 10°)').addEventListener('click', (e) => ctl.set(geometry.rotateAbout(ctl.pose, e.shiftKey ? 10 : 1), 'key'));
     let zoomed = false;
@@ -85,7 +91,8 @@ export default {
       svg.setAttribute('viewBox', `${p.x - w / 2} ${p.y - w * 0.7} ${w} ${w}`);
     };
     zoomBtn.addEventListener('click', () => setZoom(!zoomed));
-    wrap.append(row);
+    wrap.append(ctrls);
+    if (ctrls !== row) answerArea.append(row);
     container.append(wrap);
 
     // Enter / ? in an answer box go to the page as if pressed outside it.
@@ -127,7 +134,7 @@ export default {
         return true;
       },
       focus() { (row.querySelector('input') || g).focus({ preventScroll: true }); },
-      destroy() { wrap.remove(); },
+      destroy() { wrap.remove(); row.remove(); },
       // The page calls this after it checks the answer (docs/COURSE-API.md): on a miss, show the right placement.
       onResult(result) { if (!result.correct) showAnswer(); },
       showAnswer,

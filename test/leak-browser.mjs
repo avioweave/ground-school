@@ -120,9 +120,9 @@ try {
           }
           const f = await fits(page);
           if (f.h > f.ih || f.w > f.iw) {
-            // On-screen tool layouts (plotter, radio mic) have their own fit checks in
-            // their course tests; here they are reported, not failed (known: v0.9.0
-            // plotter "measure" and radio "wx-letter" at 1280x700).
+            // On-screen tool layouts are reported here, not failed: test/fit-browser.mjs
+            // owns the fit of every screen (v0.9.2 fixed plotter "measure" and radio
+            // "wx-letter" at 1280x700).
             if (q.flow === 'interactive') toolOverflow.add(`${kind} ${q.p.items[0]} ${f.h}/${f.ih}`);
             else if (!worstFit) {
               worstFit = { kind, item: q.p.items[0], ...f };
