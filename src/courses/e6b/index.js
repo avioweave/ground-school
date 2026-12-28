@@ -31,7 +31,7 @@ export const ITEMS = [
     'Turn the inner disc until the minutes flown sit under the distance flown. The speed index (60) now points at the ground speed on the outer scale. Within 2 percent counts.', 'Speed over the index'),
   I('c-fuel', 'calc', 'GAL', 'Fuel used', 'Fuel = gallons per hour × time',
     'Same as distance: put the speed index under the fuel burn in gallons per hour, then read the gallons over the minutes. Use the time at your ground speed, not your airspeed, when there is wind. Within 3 percent counts.', 'Gallons over the minutes'),
-  I('c-endur', 'calc', 'ENDR', 'Endurance', 'How long the fuel lasts',
+  I('c-endur', 'calc', 'END', 'Endurance', 'How long the fuel lasts',
     'Put the speed index under the fuel burn (gallons per hour). Find the gallons on board on the outer scale; the minutes of flying are under it. Within 2 percent counts.', 'Minutes under the gallons'),
   I('w-rule', 'wind-steps', 'R+', 'Which way to correct', 'Wind from the right: add; from the left: subtract',
     'To hold a course in a crosswind, point the nose a little into the wind. Wind from the right of your course: turn right, so the true heading is the course plus the wind correction angle. Wind from the left: subtract.', 'Turn into the wind'),
@@ -43,11 +43,11 @@ export const ITEMS = [
     'Turn the disc until your true course sits under the TRUE INDEX. The wind dot turns with the disc and moves off to the side the wind comes from.', 'True course at the top'),
   I('w-slide', 'wind-steps', 'TAS', 'Dot on the airspeed arc', 'Step 4: slide the dot onto the true airspeed arc',
     'Slide the card up or down (drag inside the disc, or Up and Down) until the dot sits on the arc for your true airspeed. Within about 1.5 knots counts.', 'Dot on the TAS arc'),
-  I('w-read', 'wind-steps', 'READ', 'Read the answer', 'Step 5: ground speed at the grommet, correction at the dot',
+  I('w-read', 'wind-steps', 'RD', 'Read the answer', 'Step 5: ground speed at the grommet, correction at the dot',
     'Now the grommet sits on your ground speed. The dot sits on a wind correction line: count the degrees from the center line. A dot right of center means correct right (R); left means correct left (L).', 'Ground speed and correction angle'),
   I('w-heading', 'wind-steps', 'TH', 'True heading', 'True heading = true course ± correction',
     'Add a right correction to the true course; subtract a left one. True course 090 with 14 degrees left makes a true heading of 076.', 'Course plus right, minus left'),
-  I('w-full', 'wind', 'WIND', 'A whole wind problem', 'The whole wind problem',
+  I('w-full', 'wind', 'ALL', 'A whole wind problem', 'The whole wind problem',
     'All the steps: wind direction under the index, dot up by the wind speed, true course under the index, dot onto the true airspeed arc, then read the ground speed and the correction and work out the true heading. Within 2 degrees and 3 knots counts.', 'True heading and ground speed')
 ];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
