@@ -1,7 +1,7 @@
 // The Course catalog (#/catalog) and one notes page per idea (#/catalog/<id>).
 // Data: data/catalog.json through src/courses/curriculum.js. The catalog may
 // scroll (it is a catalog); course views still must fit the screen.
-import { catalogSections, ideaById, STATUS_LABELS, STATUS_ORDER, IDEAS } from './courses/curriculum.js';
+import { catalogGroups, ideaById, STATUS_LABELS, STATUS_ORDER, IDEAS } from './courses/curriculum.js';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -12,8 +12,12 @@ const el = (tag, cls, text) => {
 
 export const catalogHref = (id) => '#/catalog/' + encodeURIComponent(id);
 
-/** Parse the hash: { view: 'catalog' } | { view: 'notes', id } | null. */
+export const groupHref = (slug) => '#/catalog/group/' + encodeURIComponent(slug);
+
+/** Parse the hash: { view: 'catalog' } | { view: 'group', slug } | { view: 'notes', id } | null. */
 export function catalogRoute(hash) {
+  const g = /^#\/catalog\/group\/([^/?#]+)\/?$/.exec(hash || '');
+  if (g) return { view: 'group', slug: decodeURIComponent(g[1]) };
   const m = /^#\/catalog(?:\/([^/?#]+))?\/?$/.exec(hash || '');
   if (!m) return null;
   return m[1] ? { view: 'notes', id: decodeURIComponent(m[1]) } : { view: 'catalog' };
@@ -70,51 +74,157 @@ function catalogCard(card) {
   return li;
 }
 
-/** Draw the catalog into root. filter = 'all' or a status; onFilter(status) re-renders. */
-export function renderCatalog(root, courses, filter, onFilter) {
-  root.innerHTML = '';
-  const sections = catalogSections(courses);
-  const all = sections.flatMap((s) => s.cards);
-  const nav = el('nav', 'cat-top');
-  const home = el('a', 'cat-back', '← Courses');
-  home.href = '#';
-  nav.append(home);
-  root.append(nav);
-  const head = el('div', 'landing-head');
-  const h1 = el('h1', null, 'Course catalog');
-  h1.id = 'catalog-title';
-  head.append(h1, el('p', 'landing-intro', `Every course idea for Ground School, ${all.length} in all: the ones you can open today, the ones being built, and the ones we are thinking about. Each card has a notes page.`));
-  root.append(head);
+const byStatus = (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
 
+function filterBar(cards, filter, onFilter) {
   const bar = el('div', 'cat-filter');
   bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', 'Show by status');
   bar.append(el('span', 'cat-filter-label', 'Show:'));
   for (const s of ['all', ...STATUS_ORDER]) {
-    const n = s === 'all' ? all.length : all.filter((c) => c.status === s).length;
-    const b = el('button', 'cat-filter-btn' + (s === 'all' ? '' : ' f-' + s), `${s === 'all' ? 'All' : STATUS_LABELS[s]} (${n})`);
+    const n = s === 'all' ? cards.length : cards.filter((c) => c.status === s).length;
+    if (s !== 'all' && !n) continue;
+    const b = el('button', 'cat-filter-btn', `${s === 'all' ? 'All' : STATUS_LABELS[s]} (${n})`);
     b.type = 'button';
     b.dataset.filter = s;
     b.setAttribute('aria-pressed', String(filter === s));
     b.addEventListener('click', () => onFilter(s));
     bar.append(b);
   }
-  root.append(bar);
+  return bar;
+}
 
-  for (const s of sections) {
-    const cards = s.cards.filter((c) => filter === 'all' || c.status === filter);
-    const sec = el('section', 'cat-section' + (s.fiction ? ' bonus' : ''));
-    sec.dataset.section = s.id;
-    sec.hidden = !cards.length;
-    const h2 = el('h2', 'cat-h2', s.title);
-    h2.id = 'cat-' + s.id;
+function mixLine(g) {
+  const bar = el('div', 'mix-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  for (const [s, n] of Object.entries(g.mix)) {
+    const seg = el('span', 'mix-seg mix-' + s);
+    seg.style.flexGrow = String(n);
+    bar.append(seg);
+  }
+  const text = el('p', 'mix-text', Object.entries(g.mix).map(([s, n]) => `${n} ${STATUS_LABELS[s]}`).join(' · '));
+  return [bar, text];
+}
+
+function groupArt(g) {
+  if (g.art) return artNode({ art: g.art }, CARD_SIZES);
+  if (g.collage.length) {
+    // Until the group art arrives: a collage of the group's first course images.
+    const box = el('div', 'cc-art group-collage n' + g.collage.length);
+    box.setAttribute('aria-hidden', 'true');
+    for (const a of g.collage) {
+      const img = document.createElement('img');
+      img.src = a.src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      box.append(img);
+    }
+    return box;
+  }
+  const ph = el('div', 'cc-art cat-ph');
+  ph.setAttribute('aria-hidden', 'true');
+  return ph;
+}
+
+function groupCard(g) {
+  const li = el('li');
+  const a = el('a', 'course-card group-card' + (g.fiction ? ' is-bonus' : '') + (g.released ? '' : ' none-released'));
+  a.href = groupHref(g.slug);
+  a.dataset.group = g.slug;
+  // The cover with the title over its left third (dark gradient keeps it readable).
+  const cover = el('div', 'group-cover');
+  cover.append(groupArt(g));
+  const shade = el('div', 'group-shade');
+  shade.append(el('h3', 'group-title', g.title));
+  cover.append(shade);
+  a.append(cover);
+  const body = el('div', 'cc-body');
+  body.append(el('p', 'cc-line', g.line));
+  const count = el('p', 'group-count', `${g.released} / ${g.total} released`);
+  count.setAttribute('aria-label', `${g.released} of ${g.total} courses released`);
+  body.append(count, ...mixLine(g));
+  a.append(body);
+  li.append(a);
+  return li;
+}
+
+function bonusBanner(text) {
+  const b = el('p', 'bonus-banner', text);
+  b.setAttribute('role', 'note');
+  return b;
+}
+
+const BONUS_TEXT = 'Made-up fun. Everything here is a joke, not flying advice: no saucers were harmed, and none exist.';
+
+/**
+ * Draw the catalog into root. opts: { filter: 'all' | status, group: slug | null, onFilter(status) }.
+ * No group: the group cards (or, with a status filter, matching courses from every group).
+ * A group: its courses, filtered.
+ */
+export function renderCatalog(root, courses, { filter = 'all', group = null, onFilter }) {
+  root.innerHTML = '';
+  const groups = catalogGroups(courses);
+  const all = groups.flatMap((g) => g.cards);
+  const nav = el('nav', 'cat-top');
+  const back = el('a', 'cat-back', group ? '← All groups' : '← Courses');
+  back.href = group ? '#/catalog' : '#';
+  back.id = 'catalog-back';
+  nav.append(back);
+  root.append(nav);
+  const g = group ? groups.find((x) => x.slug === group) : null;
+  const head = el('div', 'landing-head');
+  const h1 = el('h1', null, g ? g.title : group ? 'No such group' : 'Course catalog');
+  h1.id = 'catalog-title';
+  root.dataset.group = g ? g.slug : '';
+  head.append(h1, el('p', 'landing-intro', g ? g.line : group ? `There is no group called “${group}”.` :
+    `Every course idea for Ground School, ${all.length} in ${groups.length} groups: the ones you can open today, the ones being built, and the ones we are thinking about. Each course has a notes page.`));
+  root.append(head);
+  if (group && !g) return;
+  if (g?.fiction) root.append(bonusBanner(BONUS_TEXT));
+  const scope = g ? g.cards : all;
+  root.append(filterBar(scope, filter, onFilter));
+
+  if (g) {
+    const ul = el('ul', 'course-cards cat-cards');
+    ul.setAttribute('aria-label', g.title);
+    for (const c of [...g.cards].sort(byStatus)) if (filter === 'all' || c.status === filter) ul.append(catalogCard(c));
+    root.append(ul);
+    return;
+  }
+  if (filter === 'all') {
+    const real = groups.filter((x) => !x.fiction);
+    const ul = el('ul', 'course-cards group-cards');
+    ul.setAttribute('aria-label', 'Course groups');
+    for (const x of real) ul.append(groupCard(x));
+    root.append(ul);
+    for (const x of groups.filter((y) => y.fiction)) {
+      const sec = el('section', 'cat-section bonus');
+      sec.dataset.section = x.slug;
+      const h2 = el('h2', 'cat-h2', 'Bonus');
+      h2.id = 'cat-bonus-' + x.slug;
+      sec.setAttribute('aria-labelledby', h2.id);
+      const ul2 = el('ul', 'course-cards group-cards');
+      ul2.append(groupCard(x));
+      sec.append(h2, bonusBanner(BONUS_TEXT), ul2);
+      root.append(sec);
+    }
+    return;
+  }
+  // A status filter across every group: one section per group with matches.
+  for (const x of groups) {
+    const cards = x.cards.filter((c) => c.status === filter);
+    if (!cards.length) continue;
+    const sec = el('section', 'cat-section' + (x.fiction ? ' bonus' : ''));
+    sec.dataset.section = x.slug;
+    const h2 = el('h2', 'cat-h2');
+    const a = el('a', null, x.title);
+    a.href = groupHref(x.slug);
+    h2.append(a);
+    h2.id = 'cat-' + x.slug;
     sec.setAttribute('aria-labelledby', h2.id);
     sec.append(h2);
-    if (s.fiction) {
-      const banner = el('p', 'bonus-banner', 'Made-up fun. Everything below is a joke, not flying advice: no saucers were harmed, and none exist.');
-      banner.setAttribute('role', 'note');
-      sec.append(banner);
-    } else sec.append(el('p', 'cat-line', s.line));
+    if (x.fiction) sec.append(bonusBanner(BONUS_TEXT));
     const ul = el('ul', 'course-cards cat-cards');
     for (const c of cards) ul.append(catalogCard(c));
     sec.append(ul);
@@ -162,7 +272,10 @@ export function renderNotes(root, id, courses) {
   const h1 = el('h1', 'notes-title', idea.title);
   h1.id = 'notes-title';
   const meta = el('p', 'notes-meta');
-  meta.append(badge(idea.status), el('span', 'notes-section', idea.sectionTitle));
+  const gl = el('a', 'notes-group', idea.groupTitle);
+  gl.href = groupHref(idea.group);
+  gl.id = 'notes-group';
+  meta.append(badge(idea.status), gl);
   intro.append(meta, h1, el('p', 'notes-summary', idea.summary));
   if (idea.course) {
     const open = el('a', 'notes-open', 'Open the course →');

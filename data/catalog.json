@@ -54,9 +54,136 @@
    "line": "Big airplanes, odd landings, hard moments in the cabin, and flight sims at home."
   },
   {
+   "id": "build-sim",
+   "title": "Build your own sim",
+   "line": "Maps, data, code, sound and licenses for making your own flight sim."
+  },
+  {
    "id": "bonus",
    "title": "Bonus: saucer school",
    "line": "Made-up fun. Nothing in this section is real flying.",
+   "fiction": true
+  }
+ ],
+ "groups": [
+  {
+   "slug": "start",
+   "title": "Start Here",
+   "order": 1,
+   "art": "group-start",
+   "line": "Your first steps: what flying is like and which license fits."
+  },
+  {
+   "slug": "cockpit",
+   "title": "The Cockpit",
+   "order": 2,
+   "art": "group-cockpit",
+   "line": "The instruments and systems in front of you."
+  },
+  {
+   "slug": "how-planes-fly",
+   "title": "How Planes Fly",
+   "order": 3,
+   "art": "group-how-planes-fly",
+   "line": "Forces, weight, performance and the physics of flight."
+  },
+  {
+   "slug": "navigation",
+   "title": "Navigation & Charts",
+   "order": 4,
+   "art": "group-navigation",
+   "line": "Charts, airspace, radio aids and flight planning."
+  },
+  {
+   "slug": "weather",
+   "title": "Weather",
+   "order": 5,
+   "art": "group-weather",
+   "line": "Reports, hazards and the science of the sky."
+  },
+  {
+   "slug": "radio",
+   "title": "Radio & Signals",
+   "order": 6,
+   "art": "group-radio",
+   "line": "Talking, codes, lights and hand signals."
+  },
+  {
+   "slug": "airports",
+   "title": "Airports & Rules",
+   "order": 7,
+   "art": "group-airports",
+   "line": "Signs, operations and the rules of the air."
+  },
+  {
+   "slug": "fly-it",
+   "title": "Fly It: Sim Practice",
+   "order": 8,
+   "art": "group-fly-it",
+   "line": "Maneuvers, then fly them in the sim."
+  },
+  {
+   "slug": "safety",
+   "title": "Safety & Emergencies",
+   "order": 9,
+   "art": "group-safety",
+   "line": "Emergencies, risk, health and hard moments."
+  },
+  {
+   "slug": "test-prep",
+   "title": "Test Prep",
+   "order": 10,
+   "art": "group-test-prep",
+   "line": "Practice tests and the checkride oral."
+  },
+  {
+   "slug": "advanced",
+   "title": "Advanced Ratings",
+   "order": 11,
+   "art": "group-advanced",
+   "line": "Instrument flying and more ratings."
+  },
+  {
+   "slug": "aircraft",
+   "title": "Aircraft Types",
+   "order": 12,
+   "art": "group-aircraft",
+   "line": "Every kind of flying machine."
+  },
+  {
+   "slug": "jobs",
+   "title": "Aviation Jobs",
+   "order": 13,
+   "art": "group-jobs",
+   "line": "The people who make aviation work."
+  },
+  {
+   "slug": "pilot-life",
+   "title": "Pilot Life & Money",
+   "order": 14,
+   "art": "group-pilot-life",
+   "line": "Costs, renting, owning and traveling."
+  },
+  {
+   "slug": "home-sim",
+   "title": "Flight Sim at Home",
+   "order": 15,
+   "art": "group-home-sim",
+   "line": "Flying a sim at home: gear, software and learning."
+  },
+  {
+   "slug": "build-sim",
+   "title": "Build Your Own Sim",
+   "order": 16,
+   "art": "group-build-sim",
+   "line": "Maps, data, code, sound and licenses for your own sim."
+  },
+  {
+   "slug": "saucer",
+   "title": "Saucer Academy (bonus)",
+   "order": 17,
+   "art": "group-saucer",
+   "line": "Made-up fun. Nothing here is real flying.",
    "fiction": true
   }
  ],
@@ -85,6 +212,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "start",
    "art": true
   },
   {
@@ -112,6 +240,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Instrument Flying Handbook (FAA-H-8083-15)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -139,6 +268,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "start",
    "art": true
   },
   {
@@ -165,6 +295,7 @@
     "Aeronautical Information Manual (AIM)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -190,6 +321,7 @@
     "Aeronautical Chart Users' Guide",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -215,6 +347,7 @@
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -240,6 +373,7 @@
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -266,6 +400,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -292,6 +427,7 @@
     "Aeronautical Information Manual (AIM)",
     "14 CFR Part 91"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -319,6 +455,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -345,6 +482,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aircraft Weight and Balance Handbook (FAA-H-8083-1)"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -371,6 +509,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aviation Weather Handbook (FAA-H-8083-28)"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -397,6 +536,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aeronautical Chart Users' Guide"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -423,6 +563,7 @@
     "Aeronautical Information Manual (AIM)",
     "14 CFR Part 91"
    ],
+   "group": "weather",
    "art": true
   },
   {
@@ -446,6 +587,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -483,6 +625,7 @@
     "14 CFR Part 91",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -510,6 +653,7 @@
     "14 CFR Part 91",
     "14 CFR Part 61"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -537,6 +681,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -568,6 +713,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "safety",
    "art": true
   },
   {
@@ -593,6 +739,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "test-prep",
    "art": true
   },
   {
@@ -619,6 +766,7 @@
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -647,6 +795,7 @@
     "Aeronautical Information Manual (AIM)",
     "FAA Civil Aerospace Medical Institute pilot safety brochures"
    ],
+   "group": "safety",
    "art": true
   },
   {
@@ -673,6 +822,7 @@
     "Risk Management Handbook (FAA-H-8083-2)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "safety",
    "art": true
   },
   {
@@ -700,6 +850,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "safety",
    "art": true
   },
   {
@@ -726,6 +877,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Instrument Flying Handbook (FAA-H-8083-15)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -752,6 +904,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Instrument Flying Handbook (FAA-H-8083-15)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -778,6 +931,7 @@
    "sources": [
     "Aeronautical Chart Users' Guide"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -804,6 +958,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -830,6 +985,7 @@
     "Advanced Avionics Handbook (FAA-H-8083-6)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -864,6 +1020,7 @@
     "Aeronautical Information Manual (AIM)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -891,6 +1048,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -917,6 +1075,7 @@
     "Chart Supplement",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -943,6 +1102,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -969,6 +1129,7 @@
     "14 CFR Part 91",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -998,6 +1159,7 @@
    "sources": [
     "14 CFR Part 61"
    ],
+   "group": "start",
    "art": true
   },
   {
@@ -1025,6 +1187,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "weather",
    "art": true
   },
   {
@@ -1051,6 +1214,7 @@
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "test-prep",
    "art": true
   },
   {
@@ -1076,6 +1240,7 @@
    "sources": [
     "Instrument Flying Handbook (FAA-H-8083-15)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1102,6 +1267,7 @@
     "Instrument Procedures Handbook (FAA-H-8083-16)",
     "Instrument Flying Handbook (FAA-H-8083-15)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1127,6 +1293,7 @@
     "Instrument Procedures Handbook (FAA-H-8083-16)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1154,6 +1321,7 @@
     "Aeronautical Information Manual (AIM)",
     "Instrument Procedures Handbook (FAA-H-8083-16)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1179,6 +1347,7 @@
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1204,6 +1373,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "14 CFR Part 61"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1229,6 +1399,7 @@
    "sources": [
     "Seaplane, Skiplane, and Float/Ski Equipped Helicopter Operations Handbook (FAA-H-8083-23)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1254,6 +1425,7 @@
    "sources": [
     "Helicopter Flying Handbook (FAA-H-8083-21)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1292,6 +1464,7 @@
     "14 CFR Part 107",
     "Remote Pilot Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1319,6 +1492,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Aviation Weather Handbook (FAA-H-8083-28)"
    ],
+   "group": "advanced",
    "art": true
   },
   {
@@ -1344,6 +1518,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1369,6 +1544,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1394,6 +1570,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1418,6 +1595,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1443,6 +1621,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1467,6 +1646,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1492,6 +1672,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1517,6 +1698,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1541,6 +1723,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1565,6 +1748,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1590,6 +1774,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1614,6 +1799,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Private Pilot Airman Certification Standards (FAA-S-ACS-6)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -1640,6 +1826,7 @@
     "FAA Order JO 7110.65 (Air Traffic Control)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1665,6 +1852,7 @@
     "FAA Order JO 7110.65 (Air Traffic Control)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1690,6 +1878,7 @@
     "Aeronautical Information Manual (AIM)",
     "AC 00-34 (aircraft ground handling and servicing)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1718,6 +1907,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "AC 20-43 (aircraft fuel control)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1743,6 +1933,7 @@
     "Aviation Maintenance Technician Handbook – General (FAA-H-8083-30)",
     "14 CFR Part 43"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1768,6 +1959,7 @@
     "AC 90-89 (amateur-built aircraft flight testing)",
     "14 CFR Part 91"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1801,6 +1993,7 @@
     "14 CFR Part 103",
     "Weight-Shift Control Aircraft Flying Handbook (FAA-H-8083-5)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1827,6 +2020,7 @@
     "14 CFR Part 105",
     "Parachute Rigger Handbook (FAA-H-8083-17)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1851,6 +2045,7 @@
     "14 CFR Part 105",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1875,6 +2070,7 @@
    "sources": [
     "Glider Flying Handbook (FAA-H-8083-13)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1899,6 +2095,7 @@
    "sources": [
     "Balloon Flying Handbook (FAA-H-8083-11)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1924,6 +2121,7 @@
     "FAA powered-lift guidance",
     "Helicopter Flying Handbook (FAA-H-8083-21)"
    ],
+   "group": "aircraft",
    "art": true
   },
   {
@@ -1949,6 +2147,7 @@
     "Aeronautical Information Manual (AIM)",
     "National Search and Rescue Supplement"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -1977,6 +2176,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2002,6 +2202,7 @@
     "Helicopter Flying Handbook (FAA-H-8083-21)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2026,6 +2227,7 @@
     "Helicopter Flying Handbook (FAA-H-8083-21)",
     "Risk Management Handbook (FAA-H-8083-2)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2050,6 +2252,7 @@
     "14 CFR Part 91",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2078,6 +2281,7 @@
     "14 CFR Part 137",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2103,6 +2307,7 @@
     "Aeronautical Information Manual (AIM)",
     "Aeronautical Chart Users' Guide"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -2157,6 +2362,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2198,6 +2404,7 @@
     "Aeronautical Information Manual (AIM)",
     "Chart Supplement"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2238,6 +2445,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2261,6 +2469,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2297,6 +2506,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2321,6 +2531,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2344,6 +2555,7 @@
    "sources": [
     "Glider Flying Handbook (FAA-H-8083-13)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2368,6 +2580,7 @@
     "Aeronautical Information Manual (AIM)",
     "AC 90-66 (non-towered airport operations)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2397,6 +2610,7 @@
     "Aeronautical Information Manual (AIM)",
     "14 CFR Part 91"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2420,6 +2634,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "radio",
    "art": true
   },
   {
@@ -2450,6 +2665,7 @@
    "sources": [
     "Chart Supplement"
    ],
+   "group": "pilot-life",
    "art": true
   },
   {
@@ -2473,6 +2689,7 @@
    "sources": [
     "Chart Supplement"
    ],
+   "group": "pilot-life",
    "art": true
   },
   {
@@ -2499,6 +2716,7 @@
     "Aeronautical Information Manual (AIM)",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -2532,6 +2750,7 @@
     "14 CFR Part 91",
     "Aeronautical Chart Users' Guide"
    ],
+   "group": "navigation",
    "art": true
   },
   {
@@ -2556,6 +2775,7 @@
    "sources": [
     "Advanced Avionics Handbook (FAA-H-8083-6)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -2581,6 +2801,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "safety",
    "art": true
   },
   {
@@ -2618,6 +2839,7 @@
     "49 CFR Part 830 (accident notification and reporting)",
     "14 CFR 91.609 (flight recorders)"
    ],
+   "group": "cockpit",
    "art": true
   },
   {
@@ -2647,6 +2869,7 @@
    "sources": [
     "14 CFR Part 61"
    ],
+   "group": "start",
    "art": true
   },
   {
@@ -2670,6 +2893,7 @@
    "sources": [
     "14 CFR Part 61"
    ],
+   "group": "start",
    "art": true
   },
   {
@@ -2696,6 +2920,7 @@
     "14 CFR Part 105",
     "Parachute Rigger Handbook (FAA-H-8083-17)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2736,6 +2961,7 @@
     "14 CFR Part 61",
     "14 CFR Part 91"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2765,6 +2991,7 @@
     "14 CFR Part 61",
     "14 CFR Part 119"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2790,6 +3017,7 @@
     "14 CFR Part 91",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "pilot-life",
    "art": true
   },
   {
@@ -2814,6 +3042,7 @@
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
+   "group": "pilot-life",
    "art": true
   },
   {
@@ -2847,6 +3076,7 @@
    "sources": [
     "14 CFR Part 91"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2875,6 +3105,7 @@
     "14 CFR Part 91",
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "airports",
    "art": true
   },
   {
@@ -2911,6 +3142,7 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2937,6 +3169,7 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Remote Pilot Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)"
    ],
+   "group": "jobs",
    "art": true
   },
   {
@@ -2961,6 +3194,7 @@
    "sources": [
     "Aviation Weather Handbook (FAA-H-8083-28)"
    ],
+   "group": "weather",
    "art": true
   },
   {
@@ -2996,6 +3230,7 @@
    "sources": [
     "Aviation Maintenance Technician Handbook – General (FAA-H-8083-30)"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -3047,6 +3282,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "AC 61-107 (high-altitude operations)"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -3073,6 +3309,7 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "FAA Civil Aerospace Medical Institute pilot safety brochures"
    ],
+   "group": "how-planes-fly",
    "art": true
   },
   {
@@ -3115,6 +3352,7 @@
     "14 CFR Part 91",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
+   "group": "fly-it",
    "art": true
   },
   {
@@ -3143,7 +3381,8 @@
     "Airplane Flying Handbook (FAA-H-8083-3)",
     "Aeronautical Information Manual (AIM)"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "engines",
@@ -3168,7 +3407,8 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
-   "art": false
+   "group": "cockpit",
+   "art": true
   },
   {
    "id": "blimp",
@@ -3192,7 +3432,8 @@
    "sources": [
     "FAA airship guidance"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "cargo",
@@ -3215,7 +3456,8 @@
    "sources": [
     "Aircraft Weight and Balance Handbook (FAA-H-8083-1)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "bizjet",
@@ -3239,7 +3481,8 @@
     "14 CFR Part 61",
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "airliner",
@@ -3264,7 +3507,8 @@
     "Advanced Avionics Handbook (FAA-H-8083-6)",
     "Aeronautical Information Manual (AIM)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "heavy",
@@ -3290,7 +3534,8 @@
    "sources": [
     "Aeronautical Information Manual (AIM)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "fighter",
@@ -3314,7 +3559,8 @@
    "sources": [
     "Public military aviation history"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "bomber",
@@ -3337,7 +3583,8 @@
    "sources": [
     "Public military aviation history"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "biplane",
@@ -3360,7 +3607,8 @@
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "supersonic",
@@ -3389,7 +3637,8 @@
     "14 CFR Part 91",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "shuttle",
@@ -3413,7 +3662,8 @@
    "sources": [
     "Public space program history"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "snow-ice",
@@ -3441,7 +3691,8 @@
     "Seaplane, Skiplane, and Float/Ski Equipped Helicopter Operations Handbook (FAA-H-8083-23)",
     "Aviation Weather Handbook (FAA-H-8083-28)"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "runway-fit",
@@ -3466,7 +3717,8 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
     "Chart Supplement"
    ],
-   "art": false
+   "group": "how-planes-fly",
+   "art": true
   },
   {
    "id": "offfield",
@@ -3490,7 +3742,8 @@
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "aircraft-id",
@@ -3514,7 +3767,8 @@
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
-   "art": false
+   "group": "aircraft",
+   "art": true
   },
   {
    "id": "after-crash",
@@ -3541,7 +3795,8 @@
     "49 CFR Part 830 (accident notification and reporting)",
     "Aeronautical Information Manual (AIM)"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "unruly",
@@ -3568,11 +3823,12 @@
    "sources": [
     "14 CFR Part 91"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "fear",
-   "title": "Fear of flying in flight",
+   "title": "Fear of flying",
    "section": "more",
    "status": "considering",
    "summary": "Calming a nervous passenger.",
@@ -3591,7 +3847,8 @@
    "sources": [
     "Risk Management Handbook (FAA-H-8083-2)"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "medical",
@@ -3616,7 +3873,8 @@
     "Aeronautical Information Manual (AIM)",
     "FAA Civil Aerospace Medical Institute pilot safety brochures"
    ],
-   "art": false
+   "group": "safety",
+   "art": true
   },
   {
    "id": "sim-start",
@@ -3639,7 +3897,8 @@
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)"
    ],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-gear",
@@ -3661,7 +3920,8 @@
     "sim-cockpit"
    ],
    "sources": [],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-diy",
@@ -3682,7 +3942,8 @@
     "sim-start"
    ],
    "sources": [],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-cockpit",
@@ -3703,7 +3964,8 @@
     "sim-stream"
    ],
    "sources": [],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-stream",
@@ -3724,7 +3986,8 @@
     "sim-software"
    ],
    "sources": [],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-software",
@@ -3745,7 +4008,8 @@
     "sim-stream"
    ],
    "sources": [],
-   "art": false
+   "group": "home-sim",
+   "art": true
   },
   {
    "id": "sim-learning",
@@ -3771,7 +4035,289 @@
    "sources": [
     "14 CFR Part 61"
    ],
-   "art": false
+   "group": "start",
+   "art": true
+  },
+  {
+   "id": "flight-maps",
+   "title": "Where to find flight maps",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Free official charts, update cycles, and \"not for navigation\".",
+   "notes": "free official digital charts (sectional, terminal, airport diagrams, chart supplement), update cycles, why sim maps must say \"not for navigation\"",
+   "cover": [
+    {
+     "text": "Official digital charts are free to download: sectional, terminal area, airport diagrams and the airport directory",
+     "verify": true
+    },
+    {
+     "text": "Charts are updated on a fixed cycle; old ones expire",
+     "verify": true
+    },
+    "Why maps in a sim must say \"not for navigation\"",
+    "Picking the right chart for the area you want to build",
+    "Keeping your sim maps up to date"
+   ],
+   "related": [
+    "charts",
+    "area-research",
+    "map-data"
+   ],
+   "sources": [
+    "Aeronautical Chart Users' Guide",
+    "Chart Supplement"
+   ],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "area-research",
+   "title": "Researching your area",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "What to gather before you build a sim region.",
+   "notes": "what to gather for a sim region: airports and runways, elevation, roads, rivers, landmarks, towers and power lines, buildings, radio frequencies, local airspace",
+   "cover": [
+    "Airports, runways and their numbers",
+    "Elevation, rivers, roads and landmarks",
+    "Towers and power lines",
+    "Buildings worth modeling",
+    "Radio frequencies and local airspace (from current charts)",
+    "Keeping a list of where each fact came from"
+   ],
+   "related": [
+    "flight-maps",
+    "map-data",
+    "charts"
+   ],
+   "sources": [
+    "Aeronautical Chart Users' Guide",
+    "Chart Supplement"
+   ],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "map-data",
+   "title": "Terrain & map data",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Elevation, imagery, open map data and lidar.",
+   "notes": "elevation models, aerial imagery, open map data, building footprints, laser survey (lidar); formats and sizes",
+   "cover": [
+    "Elevation models and how terrain is built from them",
+    "Aerial imagery",
+    "Open map data for roads and rivers",
+    "Building footprints",
+    "Laser survey (lidar) data",
+    {
+     "text": "File formats and how big the files get",
+     "verify": true
+    }
+   ],
+   "related": [
+    "area-research",
+    "aerial-survey",
+    "licensing"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "ai-sim-build",
+   "title": "Build a flight sim with AI",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Browser 3D, a simple flight model, and small steps with an AI agent.",
+   "notes": "browser 3D, flight model basics, small steps with an AI agent, testing every step, keeping it playable",
+   "cover": [
+    "Three-dimensional scenes in the browser",
+    "Flight model basics: the four forces in code",
+    "Working in small steps with an AI coding agent",
+    "Testing every step",
+    "Keeping it playable while it grows"
+   ],
+   "related": [
+    "local-agents",
+    "aero",
+    "sim-3d-models"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "local-agents",
+   "title": "Working with local AI agents",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Run models on your own computer and check their work.",
+   "notes": "running models on your own computer, privacy, clear task writing, checking the agent's work, version control and undo",
+   "cover": [
+    "Running AI models on your own computer",
+    "Privacy: what stays on your machine",
+    "Writing clear tasks",
+    "Checking the agent's work",
+    "Version control and undo"
+   ],
+   "related": [
+    "ai-sim-build",
+    "open-source",
+    "sim-audio"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "sim-3d-models",
+   "title": "Making aircraft & scenery",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Procedural models, detail levels, liveries and small files.",
+   "notes": "procedural models, levels of detail, liveries, keeping files small",
+   "cover": [
+    "Building models from code (procedural)",
+    "Levels of detail",
+    "Paint schemes without real brands",
+    "Keeping files small"
+   ],
+   "related": [
+    "ai-sim-build",
+    "aircraft-id",
+    "licensing"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "sim-hardware-code",
+   "title": "Connecting real controls",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Gamepads and USB devices in the browser.",
+   "notes": "gamepad, WebHID and WebUSB in the browser, asking the device what it is, mapping controls (AvioWeave libraries as examples)",
+   "cover": [
+    "The gamepad interface in the browser",
+    "Talking to USB and HID devices from a web page",
+    "Asking a device what it is",
+    "Mapping buttons, axes and switches",
+    "Examples from the AvioWeave libraries"
+   ],
+   "related": [
+    "sim-diy",
+    "sim-gear",
+    "sim-cockpit"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "sim-audio",
+   "title": "Sounds & radio voices",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Engine sounds, local speech models and crediting sounds.",
+   "notes": "engine sounds, local speech models for radio voices, crediting sounds, licenses",
+   "cover": [
+    "Engine sounds that change with power",
+    "Local speech models for radio voices",
+    "Crediting sounds you use",
+    "Sound licenses"
+   ],
+   "related": [
+    "radio",
+    "licensing",
+    "local-agents"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "licensing",
+   "title": "Licensing for sim builders",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Private use, sharing and publishing, and the licenses involved.",
+   "notes": "private use vs sharing vs publishing; open data licenses (attribution, share-alike, non-commercial, no-derivatives); trademarks on aircraft and brands; public domain government data",
+   "cover": [
+    "Private use versus sharing versus publishing",
+    {
+     "text": "Open data licenses: attribution, share-alike, non-commercial, no-derivatives",
+     "verify": true
+    },
+    {
+     "text": "Aircraft makers and brands can hold trademarks on names and designs",
+     "verify": true
+    },
+    {
+     "text": "Much US government data is in the public domain",
+     "verify": true
+    },
+    "General guidance, not legal advice"
+   ],
+   "related": [
+    "publish-media",
+    "open-source",
+    "map-data"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "publish-media",
+   "title": "Sharing flight videos & screenshots",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "Credits, platform rules and privacy.",
+   "notes": "credits for map data, imagery, music and models; platform rules; privacy of homes, people and plates",
+   "cover": [
+    "Credits for map data, imagery, music and models",
+    {
+     "text": "Each video site has its own rules",
+     "verify": true
+    },
+    "Privacy: homes, people and license plates",
+    "General guidance, not legal advice"
+   ],
+   "related": [
+    "sim-stream",
+    "licensing",
+    "open-source"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
+  },
+  {
+   "id": "open-source",
+   "title": "Publishing your sim",
+   "section": "build-sim",
+   "status": "considering",
+   "summary": "A code license, a README, credits, releases and help.",
+   "notes": "choosing a code license, README, credits file, versions and releases, accepting help",
+   "cover": [
+    "Choosing a code license",
+    "Writing a README",
+    "A credits file",
+    "Versions and releases",
+    "Accepting help from others"
+   ],
+   "related": [
+    "licensing",
+    "local-agents",
+    "publish-media"
+   ],
+   "sources": [],
+   "group": "build-sim",
+   "art": true
   },
   {
    "id": "saucer",
@@ -3795,6 +4341,7 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
+   "group": "saucer",
    "art": true
   },
   {
@@ -3818,6 +4365,7 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
+   "group": "saucer",
    "art": true
   },
   {
@@ -3841,7 +4389,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "specimen-selection",
@@ -3864,7 +4413,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "boarding",
@@ -3887,7 +4437,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "saucer-lights",
@@ -3910,7 +4461,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "entry",
@@ -3933,7 +4485,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "cloak-failure",
@@ -3956,7 +4509,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "blurry-photos",
@@ -3979,7 +4533,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "leader",
@@ -4005,7 +4560,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "return-protocol",
@@ -4028,7 +4584,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "human-media",
@@ -4051,7 +4608,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "conspiracy",
@@ -4074,7 +4632,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "gestures",
@@ -4097,7 +4656,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "balloon-disguise",
@@ -4120,7 +4680,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "telepathy",
@@ -4143,7 +4704,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "swamp-gas",
@@ -4166,7 +4728,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   },
   {
    "id": "galactic-pr",
@@ -4189,7 +4752,8 @@
    "sources": [
     "The Saucer Operator's Handbook (made up)"
    ],
-   "art": false
+   "group": "saucer",
+   "art": true
   }
  ]
 }

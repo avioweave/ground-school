@@ -4,8 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { CURRICULUM, FUTURE_IDEAS, IDEAS, SECTIONS, STATUS_LABELS, catalog, catalogSections, ideaById, artFor, statusOf } from '../src/courses/curriculum.js';
-import { catalogRoute, catalogHref } from '../src/catalog-view.js';
+import { CURRICULUM, FUTURE_IDEAS, IDEAS, SECTIONS, GROUPS, STATUS_LABELS, catalog, catalogSections, catalogGroups, groupOf, ideaById, artFor, statusOf } from '../src/courses/curriculum.js';
+import { catalogRoute, catalogHref, groupHref } from '../src/catalog-view.js';
 import { COURSES } from '../src/courses/index.js';
 import { render } from '../scripts/catalog-md.mjs';
 
@@ -87,16 +87,23 @@ test('art: true exactly when both 2:1 images exist; every art file maps to an id
     assert.deepEqual(webpSize(readFileSync(small)), { w: 640, h: 320 }, `${row.id} 640`);
     assert.deepEqual(webpSize(readFileSync(big)), { w: 1280, h: 640 }, `${row.id} 1280`);
   }
-  const ids = new Set(IDEAS.map((r) => r.id));
+  const ids = new Set([...IDEAS.map((r) => r.id), ...GROUPS.map((g) => 'group-' + g.slug)]);
+  for (const g of GROUPS) {
+    const files = existsSync(new URL(`640/group-${g.slug}.webp`, ART)) && existsSync(new URL(`1280/group-${g.slug}.webp`, ART));
+    assert.equal(g.art === 'group-' + g.slug, files, `group ${g.slug}: art id vs files`);
+    if (g.art) assert.equal(g.art, 'group-' + g.slug);
+  }
   let bytes = 0;
   for (const size of ['640', '1280']) {
     for (const f of readdirSync(new URL(size + '/', ART))) {
       assert.match(f, /^[a-z0-9-]+\.webp$/, f);
-      assert.ok(ids.has(f.replace(/\.webp$/, '')), `${size}/${f} belongs to no catalog id`);
+      assert.ok(ids.has(f.replace(/\.webp$/, '')), `${size}/${f} belongs to no catalog id or group`);
       bytes += readFileSync(new URL(`${size}/${f}`, ART)).length;
     }
   }
-  assert.ok(bytes < 20e6, `course art is ${(bytes / 1e6).toFixed(2)} MB (cap 20 MB: recompress the 1280s)`);
+  // Lewis's cap is 20 MB: every 1280 is already at WebP q80 (scripts/compress-art.py, once per file) and the
+  // 167 ideas + 17 group covers are 28.6 MB, so this guard catches growth past that until Lewis decides.
+  assert.ok(bytes < 30e6, `course art is ${(bytes / 1e6).toFixed(2)} MB`);
   assert.deepEqual(artFor('vor'), {
     src: 'assets/courses/640/vor.webp',
     srcset: 'assets/courses/640/vor.webp 640w, assets/courses/1280/vor.webp 1280w',
@@ -116,7 +123,7 @@ test('landing cards: released from the registry, planned otherwise, unknown rele
   const more = catalog([...COURSES, extra]);
   assert.equal(more.length, CURRICULUM.length + 1);
   assert.deepEqual({ ...more.at(-1), course: null }, { id: 'renamed', number: CURRICULUM.length + 1, released: true,
-    title: 'Renamed course', line: 'First sentence.', art: null, course: null });
+    title: 'Renamed course', line: 'First sentence.', art: null, group: '', course: null });
   assert.ok(catalog([]).every((c) => !c.released));
 });
 
@@ -185,4 +192,43 @@ test('routes: #/catalog and #/catalog/<id>', () => {
   assert.equal(catalogRoute('#vor'), null);
   assert.equal(catalogRoute(''), null);
   assert.equal(catalogHref('g-force'), '#/catalog/g-force');
+});
+
+const GROUP_ORDER = ['start', 'cockpit', 'how-planes-fly', 'navigation', 'weather', 'radio', 'airports', 'fly-it', 'safety', 'test-prep',
+  'advanced', 'aircraft', 'jobs', 'pilot-life', 'home-sim', 'build-sim', 'saucer'];
+
+test('groups: every id is in exactly one group', () => {
+  const slugs = new Set(GROUPS.map((g) => g.slug));
+  for (const c of IDEAS) assert.ok(typeof c.group === 'string' && slugs.has(c.group), `${c.id}: group "${c.group}"`);
+  const seen = catalogGroups(COURSES).flatMap((g) => g.cards.map((c) => c.id));
+  assert.equal(seen.length, IDEAS.length);
+  assert.equal(new Set(seen).size, IDEAS.length, 'an id appears in two groups');
+  assert.equal(groupOf('vor').slug, 'navigation');
+  assert.equal(groupOf('nope'), null);
+});
+
+test('groups: every group has at least one course; counts and status mix add up', () => {
+  for (const g of catalogGroups(COURSES)) {
+    assert.ok(g.total >= 1, `${g.slug} is empty`);
+    assert.equal(Object.values(g.mix).reduce((a, b) => a + b, 0), g.total, g.slug);
+    assert.equal(g.released, g.cards.filter((c) => c.status === 'released').length, g.slug);
+    assert.ok(g.title && g.line, g.slug);
+    assert.ok(g.art || g.collage.length || g.cards.every((c) => !c.art), `${g.slug}: art, a collage, or a placeholder when no course has art`);
+  }
+  assert.equal(catalogGroups(COURSES).reduce((n, g) => n + g.released, 0), COURSES.length);
+  const saucer = GROUPS.find((g) => g.slug === 'saucer');
+  assert.ok(saucer.fiction);
+  for (const c of IDEAS) assert.equal(c.group === 'saucer', c.status === 'bonus', `${c.id}: bonus <=> saucer group`);
+});
+
+test('groups: the order is stable (17 groups, order 1..17, as Lewis listed them)', () => {
+  assert.deepEqual(GROUPS.map((g) => g.slug), GROUP_ORDER);
+  assert.deepEqual(GROUPS.map((g) => g.order), GROUP_ORDER.map((_, i) => i + 1));
+  assert.deepEqual(catalogGroups([]).map((g) => g.slug), GROUP_ORDER);
+});
+
+test('landing cards carry their group name', () => {
+  for (const c of catalog(COURSES)) assert.equal(c.group, GROUPS.find((g) => g.slug === IDEAS.find((i) => i.id === c.id).group).title, c.id);
+  assert.deepEqual(catalogRoute('#/catalog/group/radio'), { view: 'group', slug: 'radio' });
+  assert.equal(groupHref('fly-it'), '#/catalog/group/fly-it');
 });

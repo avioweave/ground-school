@@ -124,25 +124,29 @@ async function init() {
 // ---------------------------------------------------------------- course catalog
 
 let catalogFilter = 'all';
+let catalogGroup = null;
 let catalogScroll = 0;
 const PAGE_VIEWS = ['landing', 'catalog', 'notes'];
 
 function drawCatalog() {
-  renderCatalog($('catalog-view'), COURSES, catalogFilter, (f) => {
+  renderCatalog($('catalog-view'), COURSES, { filter: catalogFilter, group: catalogGroup, onFilter: (f) => {
     catalogFilter = f;
     drawCatalog();
     $('catalog-view').querySelector(`[data-filter="${f}"]`)?.focus({ preventScroll: true });
-  });
+  } });
 }
 
-// The catalog (#/catalog) or one idea's notes page (#/catalog/<id>).
+// The catalog (#/catalog), one group (#/catalog/group/<slug>) or one idea's
+// notes page (#/catalog/<id>). The status filter carries across groups.
 function showPage(page) {
-  if (state.view === 'catalog') catalogScroll = scrollY;
-  if (page.view === 'catalog') {
+  if (state.view === 'catalog' && !catalogGroup) catalogScroll = scrollY;
+  if (page.view === 'catalog' || page.view === 'group') {
+    const wasGroup = catalogGroup;
+    catalogGroup = page.view === 'group' ? page.slug : null;
     drawCatalog();
     showView('catalog');
-    scrollTo(0, catalogScroll);
-    document.title = 'Course catalog · AvioWeave Ground School';
+    scrollTo(0, catalogGroup ? (wasGroup === catalogGroup ? scrollY : 0) : catalogScroll);
+    document.title = ($('catalog-title').textContent) + ' · AvioWeave Ground School';
   } else {
     const idea = renderNotes($('notes-view'), page.id, COURSES);
     showView('notes');
@@ -203,13 +207,16 @@ function renderLanding() {
     const p = document.createElement('p');
     p.className = 'cc-line';
     p.textContent = c.line;
+    const grp = document.createElement('p');
+    grp.className = 'cc-group';
+    grp.textContent = c.group;
     const status = document.createElement('p');
     status.className = 'cc-status';
     if (c.released) {
       const n = mastered(c.course);
       status.textContent = n ? `${n} of ${c.course.items.length} mastered` : `${c.course.items.length} to learn`;
     } else status.textContent = 'Coming soon';
-    body.append(h, p, status);
+    body.append(grp, h, p, status);
     card.append(body);
     li.append(card);
     list.append(li);
@@ -219,7 +226,7 @@ function renderLanding() {
 function onHashChange() {
   const page = catalogRoute(location.hash);
   if (page) { showPage(page); return; }
-  if (state.view === 'catalog') catalogScroll = scrollY;
+  if (state.view === 'catalog' && !catalogGroup) catalogScroll = scrollY;
   document.title = 'AvioWeave Ground School';
   const course = courseFromHash();
   if (!course) { showView('landing'); return; }

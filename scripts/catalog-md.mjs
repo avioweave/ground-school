@@ -15,11 +15,17 @@ export function futureBlock() {
     'Generated from `data/catalog.json` by `node scripts/catalog-md.mjs`; edit the JSON, then rerun it. Each idea has a',
     'notes page in the site\'s Course catalog (`#/catalog/<id>`). To promote one, move it into the `curriculum` section',
     'of the JSON (and add its row to the table above).', ''];
+  const groups = [...data.groups].sort((a, b) => a.order - b.order);
+  const gTitle = Object.fromEntries(groups.map((g) => [g.slug, g.title]));
+  lines.push('### Groups', '', 'The Course catalog opens on these groups, in this order. Every idea, including the curriculum rows, is in exactly one.', '',
+    '| Group | slug | Order | Ideas |', '|---|---|---|---|');
+  for (const g of groups) lines.push(`| ${g.title} | \`${g.slug}\` | ${g.order} | ${data.courses.filter((c) => c.group === g.slug).length} |`);
+  lines.push('');
   for (const s of data.sections) {
     if (s.id === 'curriculum') continue;
     const rows = data.courses.filter((c) => c.section === s.id);
-    lines.push(`### ${s.title}`, '', s.line, '', '| Idea | id | Status | Art |', '|---|---|---|---|');
-    for (const c of rows) lines.push(`| ${c.title} | \`${c.id}\` | ${data.statuses[c.status]} | ${c.art ? 'yes' : 'not yet'} |`);
+    lines.push(`### ${s.title}`, '', s.line, '', '| Idea | id | Group | Status | Art |', '|---|---|---|---|---|');
+    for (const c of rows) lines.push(`| ${c.title} | \`${c.id}\` | ${gTitle[c.group]} | ${data.statuses[c.status]} | ${c.art ? 'yes' : 'not yet'} |`);
     lines.push('');
   }
   return lines.join('\n');

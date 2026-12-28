@@ -21,10 +21,14 @@ export const STATUS_LABELS = DATA.statuses; // released, building, planned, cons
 export const STATUS_ORDER = Object.keys(DATA.statuses);
 export const SECTIONS = DATA.sections;
 export const IDEAS = DATA.courses;
+// Display groups, in their stable order (every id is in exactly one group).
+export const GROUPS = [...DATA.groups].sort((a, b) => a.order - b.order);
+const GROUP_BY_SLUG = new Map(GROUPS.map((g) => [g.slug, g]));
+export const groupOf = (id) => GROUP_BY_SLUG.get(IDEAS.find((c) => c.id === id)?.group) || null;
 
 // The landing page rows: the "curriculum" section, in teaching order.
 export const CURRICULUM = IDEAS.filter((c) => c.section === 'curriculum')
-  .map((c) => ({ id: c.id, title: c.title, line: c.summary, art: c.art }));
+  .map((c) => ({ id: c.id, title: c.title, line: c.summary, art: c.art, group: c.group }));
 
 // Every other idea (Future ideas in docs/CURRICULUM.md); group = section id.
 export const FUTURE_IDEAS = IDEAS.filter((c) => c.section !== 'curriculum')
@@ -58,12 +62,13 @@ export function catalog(courses) {
       title: course ? course.title : row.title,
       line: row.line || (course ? firstSentence(course.summary) : ''),
       art: row.art ? artFor(row.id) : null,
+      group: GROUP_BY_SLUG.get(row.group)?.title || '',
       course: course || null
     };
   });
   for (const course of byId.values()) {
     cards.push({ id: course.id, number: cards.length + 1, released: true, title: course.title,
-      line: firstSentence(course.summary), art: null, course });
+      line: firstSentence(course.summary), art: null, group: '', course });
   }
   return cards;
 }
@@ -85,7 +90,7 @@ export function catalogSections(courses) {
     const course = byId.get(idea.id) || null;
     const status = course ? 'released' : idea.status;
     return { ...idea, title: course ? course.title : idea.title, status, label: STATUS_LABELS[status],
-      art: idea.art ? artFor(idea.id) : null, course };
+      art: idea.art ? artFor(idea.id) : null, groupTitle: GROUP_BY_SLUG.get(idea.group)?.title || '', course };
   };
   const out = [];
   for (const s of SECTIONS) {
@@ -95,7 +100,7 @@ export function catalogSections(courses) {
       // A registered course with no catalog row still shows (the unit test fails until it gets one).
       for (const c of courses) {
         if (!known.has(c.id)) cards.push(card({ id: c.id, title: c.title, section: 'curriculum', status: 'building',
-          summary: firstSentence(c.summary), notes: '', cover: [], related: [], sources: [], art: false }));
+          summary: firstSentence(c.summary), notes: '', cover: [], related: [], sources: [], art: false, group: 'start' }));
       }
       out.push({ id: 'released', title: 'Released', line: 'Open a course and start drilling.', cards: cards.filter((c) => c.status === 'released') });
       out.push({ id: 'building', title: 'Building now', line: 'Being written right now.', cards: cards.filter((c) => c.status === 'building') });
@@ -103,6 +108,22 @@ export function catalogSections(courses) {
     } else out.push({ ...s, cards });
   }
   return out;
+}
+
+/**
+ * The catalog by display group: [{slug, title, order, line, art, fiction, cards,
+ * total, released, mix: {status: count}, cover}] in group order. cover = the
+ * group art, or (until it arrives) the first course images for a collage.
+ */
+export function catalogGroups(courses) {
+  const cards = catalogSections(courses).flatMap((s) => s.cards);
+  return GROUPS.map((g) => {
+    const list = cards.filter((c) => c.group === g.slug);
+    const mix = {};
+    for (const s of STATUS_ORDER) { const n = list.filter((c) => c.status === s).length; if (n) mix[s] = n; }
+    return { ...g, fiction: !!g.fiction, cards: list, total: list.length, released: mix.released || 0, mix,
+      art: g.art ? artFor(g.art) : null, collage: list.filter((c) => c.art).slice(0, 4).map((c) => c.art) };
+  });
 }
 
 /** One idea for its notes page (null when the id is unknown). */
