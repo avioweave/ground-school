@@ -56,7 +56,7 @@ test('facts: class A, entry rules and depictions', () => {
   for (let i = 0; i < 20; i++) {
     const p = makePrompt('enter-cd', rng);
     if (/Aircraft calling/.test(p.question)) assert.match(p.text, /^No/);
-    if (/"Cessna 123AB, stand by\."/.test(p.question)) assert.match(p.text, /^Yes/);
+    if (/"November 123AB, stand by\."/.test(p.question)) assert.match(p.text, /^Yes/);
   }
   const byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
   assert.equal(byId['cls-c'].klass, 'Class C');

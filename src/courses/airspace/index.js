@@ -171,7 +171,7 @@ export const MAKERS = {
   },
   'enter-cd'(item, rng) {
     const cases = [
-      { q: 'You call Cedar Gap Tower. They answer: "Cessna 123AB, stand by." May you enter the Class D?', a: 'Yes: they used your callsign' },
+      { q: 'You call Cedar Gap Tower. They answer: "November 123AB, stand by." May you enter the Class D?', a: 'Yes: they used your callsign' },
       { q: 'You call Cedar Gap Tower. They answer: "Aircraft calling Cedar Gap Tower, stand by." May you enter the Class D?', a: 'No: they did not use your callsign' },
       { q: 'What must you have before entering Class C or Class D airspace?', a: 'Two-way radio contact with ATC' }
     ];

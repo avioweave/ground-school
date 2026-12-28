@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, and course 9 airspace on that chart (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, and course 15 radio calls and the airport weather recording (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -113,6 +113,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.7.0** Radio calls and the airport weather recording (25 items). Fact check against AIM chapter 4, AC 90-66C and FAA-H-8083-25C: the pattern-legs card called the departure leg "upwind"; they are different legs, now explained. Brand names removed: the radio callsign was a make/model name (now "November 123AB"), and one airspace question used a manufacturer name. New phone-width test (`test/phone-browser.mjs`).
 - **0.6.0** VOR needles course (8 items) with an on-screen OBS tool.
 - **0.5.0** Airspace course (12 items) on the fictional chart.
 - **0.4.0** Airport signs, markings and lights course (26 items).
@@ -128,6 +129,7 @@ npm test                                         # unit tests (scheduler, scorer
 node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
 node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # six instruments course in the page
 node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # interactive miss waits; picture-course import
+node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 
@@ -163,9 +165,13 @@ The VOR indicator drawn live with the AvioWeave Cockpit gauge: radials, the cour
 
 Airspace classes as drawn on the fictional chart (Class B, C, D, E from the surface, E from 700 ft, G, and where Class A starts), reading the altitude numbers printed on it ("51 over SFC", "51 over 23", the Class D ceiling box), and what it takes to enter: two-way radio contact for Class C and D, a clearance for Class B. 12 items, answered with 1-4, each with an intro card first. Not for navigation. Phone width and touch are not yet tested.
 
+## Course 15: radio calls and the airport weather recording
+
+Pattern calls at a fictional airport without a tower (on the CTAF: inbound about 10 miles out, downwind, base, final, clear of the runway, before takeoff), the order of a call, the pattern legs, UNICOM, reading an AWOS or ATIS recording (wind, visibility, clouds and ceiling, temperature and dew point, altimeter, runway in use), and readbacks (hold short, takeoff, landing, squawk, frequency, heading and altitude). 25 items. Calls are spoken through the browser's speech recognition or typed, and graded part by part; the rest are 1-4. The callsign is a registration (November 123AB), no make or model. Checked at phone width (390 px) with taps; touch on a real phone is not tested.
+
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): airplane parts, the flight computer, aerodynamics, weight and balance, performance, flight planning, weather, light-gun signals, VFR rules, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 

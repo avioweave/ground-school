@@ -5,8 +5,9 @@
 import dial from './dial/index.js';
 import plotter from './plotter/index.js';
 import vor from './vor/index.js';
+import radioMic from './radio-mic/index.js';
 
-export const TOOLS = { dial, plotter, vor };
+export const TOOLS = { dial, plotter, vor, 'radio-mic': radioMic };
 
 export function toolByName(name) {
   return TOOLS[name] || null;
