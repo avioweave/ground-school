@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -197,6 +197,10 @@ Airspace classes as drawn on the fictional chart (Class B, C, D, E from the surf
 
 The four forces and steady flight, P-factor and adverse yaw; the wing (chord line, relative wind, angle of attack, Bernoulli and Newton, lift with the square of airspeed, air density); parasite and induced drag, the bottom of the drag curve, wingtip vortices and ground effect; what a stall is, the critical angle of attack, stall recovery, the center of gravity and stalls, spins and spin recovery; what turns the airplane, load factor by bank angle (1 / cos bank), stall speed with load factor, limit load factors and maneuvering speed. 30 items, 1-4 answers, each with an intro card first. Schematic drawings made live in the browser; question pictures carry no names. Facts follow FAA-H-8083-25C chapters 4, 5 and 6 and FAA-H-8083-3C chapter 5. Checked at phone width with taps.
 
+## Course 11: weight and balance
+
+The terms (datum, arm, station, moment, center of gravity, CG limits), basic empty weight, useful load, ramp weight and the standard weights (avgas 6 lb per gallon, jet fuel 6.8, oil 7.5), what too much weight or a CG too far forward or aft does, fixing an out-of-limits load, fuel burn and side-to-side balance, and the arithmetic: fuel weight, a moment, the loaded CG from a table, checking limits, fuel that fits by weight, and the CG change when weight moves. 22 items, all 1-4 answers (a calculator is fine). Every problem uses a fictional airplane, November 123AB (basic empty weight 1,500 lb at 38.0 in, maximum 2,400 lb, CG limits 35.0 to 46.0 in): never use these numbers for a real airplane. Sources: FAA-H-8083-25C chapter 10 and FAA-H-8083-1B. Checked at phone width with taps.
+
 ## Course 14: weather reports, clouds and VFR minimums
 
 Decoding fictional METARs (time, wind, visibility, weather codes, cloud layers, the ceiling, temperature and dew point, altimeter, flight category) and TAFs (valid period, FM, TEMPO, PROB), recognizing clouds and front symbols, the temperature/dew point spread, and the VFR visibility and cloud-clearance minimums of 14 CFR 91.155 by airspace class, plus the 1,000 ft / 3 SM rule at a Class D airport. 35 items, 1-4 answers, each with an intro card first. Fictional reports, not for flight planning. Checked at phone width with taps.
@@ -215,7 +219,7 @@ Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbook
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): weight and balance, performance, flight planning, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): performance, flight planning, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. Its card on the landing page comes from its row in `src/courses/curriculum.js` (which mirrors `docs/CURRICULUM.md`); artwork is `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp` (2:1) with `art: true` on that row. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -234,6 +238,7 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 2 Ground Operations, chapter 3 Basic Flight Maneuvers, chapter 9 Approaches and Landings (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - 14 CFR 91.125, ATC light signals; FAA, *Aeronautical Information Manual*, 4-3-13 Traffic Control Light Signals (Table 4-3-1) and 6-4-2 Transponder Operation During Two-way Communications Failure; FAA-H-8083-25C chapter 14, Lost Communication Procedures (light-gun signals course). https://www.ecfr.gov/current/title-14/section-91.125
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 16, Navigation: Basic Calculations and Wind Triangle or Vector Analysis (manual flight computer course). https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/phak/chapter-16-navigation
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 10 Weight and Balance, and *Aircraft Weight and Balance Handbook*, FAA-H-8083-1B, chapters 1 and 2 (weight and balance course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
