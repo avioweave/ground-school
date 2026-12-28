@@ -14,9 +14,10 @@ import airport from './airport/index.js';
 import plotter from './plotter/index.js';
 import vor from './vor/index.js';
 import airspace from './airspace/index.js';
+import weather from './weather/index.js';
 import radio from './radio/index.js';
 
-export const COURSES = [phonetic, instruments, airport, plotter, vor, airspace, radio];
+export const COURSES = [phonetic, instruments, airport, plotter, vor, airspace, weather, radio];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -30,7 +31,6 @@ export const FUTURE_COURSES = [
   'Weight and balance',
   'Performance charts and density altitude',
   'Flight planning: the nav log',
-  'Weather reports and clouds',
   'Light-gun signals',
   'VFR rules',
   'Flight maneuvers visualized',
