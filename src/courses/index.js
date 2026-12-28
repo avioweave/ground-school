@@ -19,8 +19,9 @@ import radio from './radio/index.js';
 import vfr from './vfr/index.js';
 import aero from './aero/index.js';
 import parts from './parts/index.js';
+import lightgun from './lightgun/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, vor, airspace, aero, weather, radio, vfr];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, vor, airspace, aero, weather, radio, lightgun, vfr];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -32,7 +33,6 @@ export const FUTURE_COURSES = [
   'Weight and balance',
   'Performance charts and density altitude',
   'Flight planning: the nav log',
-  'Light-gun signals',
   'Flight maneuvers visualized',
   'Emergencies',
   'Practice knowledge test'

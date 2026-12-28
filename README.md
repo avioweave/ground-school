@@ -140,6 +140,7 @@ node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # si
 node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # interactive miss waits; picture-course import
 node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
 node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
+node test/lightgun-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # light-gun signals course in the page
 node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
 scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
 node test/landing-browser.mjs http://127.0.0.1:8000/ docs/screenshots    # the course catalog: cards open courses, images load, fits 390/1280/1440
@@ -197,13 +198,17 @@ Decoding fictional METARs (time, wind, visibility, weather codes, cloud layers, 
 
 Pattern calls at a fictional airport without a tower (on the CTAF: inbound about 10 miles out, downwind, base, final, clear of the runway, before takeoff), the order of a call, the pattern legs, UNICOM, reading an AWOS or ATIS recording (wind, visibility, clouds and ceiling, temperature and dew point, altimeter, runway in use), and readbacks (hold short, takeoff, landing, squawk, frequency, heading and altitude). 25 items. Calls are spoken through the browser's speech recognition or typed, and graded part by part; the rest are 1-4. The callsign is a registration (November 123AB), no make or model. Checked at phone width (390 px) with taps; touch on a real phone is not tested.
 
+## Course 16: light-gun signals
+
+What the control tower's signal lamp means when your radio is out, from the table in 14 CFR 91.125 and AIM 4-3-13: steady green, flashing green, steady red, flashing red, flashing white and alternating red and green, each with its meaning on the ground and in flight. The lamp is drawn live: flashing lights blink about once a second, alternating red and green swaps colors, and a strip of dots under every picture shows the pattern over time, so a still picture still reads right. Also: acknowledging the tower by day and at night, the radio-failure transponder code, arriving at a tower airport with no radio, and getting the tower's attention at night. 17 items, 1-4 answers (some with four lamp pictures), each with an intro card first. Not legal advice. Checked at phone width with taps.
+
 ## Course 17: VFR rules
 
 Plain-language summaries of 14 CFR parts 61 and 91 as taught in the FAA handbooks: what the pilot carries and what must be in the airplane (ARROW), student solo endorsements, right-of-way (converging, head-on, overtaking, categories, landing), minimum safe altitudes, VFR fuel reserves, VFR cruising altitudes, alcohol, supplemental oxygen and preflight information. 19 items, 1-4 answers, each with an intro card first. VFR weather minimums are in the weather course. Not legal advice. Checked at phone width with taps.
 
 ## Adding a course
 
-More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): the flight computer, weight and balance, performance, flight planning, light-gun signals, maneuvers, emergencies and a practice test.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): the flight computer, weight and balance, performance, flight planning, maneuvers, emergencies and a practice test.
 
 A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. Its card on the landing page comes from its row in `src/courses/curriculum.js` (which mirrors `docs/CURRICULUM.md`); artwork is `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp` (2:1) with `art: true` on that row. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
@@ -220,6 +225,7 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapters 4, 5 and 6, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 5 (aerodynamics course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 3 Aircraft Construction, chapter 6 Flight Controls, chapter 7 Aircraft Systems (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 2 Ground Operations, chapter 3 Basic Flight Maneuvers, chapter 9 Approaches and Landings (parts and controls course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
+- 14 CFR 91.125, ATC light signals; FAA, *Aeronautical Information Manual*, 4-3-13 Traffic Control Light Signals (Table 4-3-1) and 6-4-2 Transponder Operation During Two-way Communications Failure; FAA-H-8083-25C chapter 14, Lost Communication Procedures (light-gun signals course). https://www.ecfr.gov/current/title-14/section-91.125
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
