@@ -1,9 +1,12 @@
 // Progress storage. IndexedDB through the vendored anywhere-store library,
 // with a localStorage fallback and a plain in-memory store as a last resort.
 // Export/import uses one small JSON format no matter which store is active.
+// Each training pack names its own store id and export format in pack.json
+// ("storage": {"id", "format"}), so packs keep their progress apart; these
+// defaults are only for tests and tools that run without a pack.
 
-export const APP_ID = 'avioweave-ground-school';
-export const EXPORT_FORMAT = 'avioweave-ground-school-progress';
+export const APP_ID = 'drill-pack';
+export const EXPORT_FORMAT = 'drill-pack-progress';
 
 // anywhere-store record IDs are ULIDs. Derive a stable ULID-shaped ID from a
 // key ("phonetic:B") so each card always maps to the same record. Each of the
@@ -64,8 +67,8 @@ export function memoryStore() {
   };
 }
 
-export async function anywhereStore(open) {
-  const store = await open({ appId: APP_ID, backend: 'indexeddb' });
+export async function anywhereStore(open, appId = APP_ID) {
+  const store = await open({ appId, backend: 'indexeddb' });
   const cardsCol = store.collection('cards');
   const settingsCol = store.collection('settings');
   const safeId = keyToId;
@@ -101,28 +104,28 @@ export async function anywhereStore(open) {
 }
 
 /** Try IndexedDB, then localStorage, then memory. */
-export async function openProgressStore({ open, storage } = {}) {
+export async function openProgressStore({ open, storage, appId = APP_ID } = {}) {
   if (open) {
     try {
-      const s = await anywhereStore(open);
+      const s = await anywhereStore(open, appId);
       await s.loadAll();
       return s;
     } catch { /* fall through */ }
   }
   if (storage) {
     try {
-      const probe = APP_ID + ':probe';
+      const probe = appId + ':probe';
       storage.setItem(probe, '1');
       storage.removeItem(probe);
-      return localStore(storage);
+      return localStore(storage, appId + ':');
     } catch { /* fall through */ }
   }
   return memoryStore();
 }
 
-export function exportProgress(state, now = new Date()) {
+export function exportProgress(state, now = new Date(), format = EXPORT_FORMAT) {
   return JSON.stringify({
-    format: EXPORT_FORMAT,
+    format,
     version: 1,
     exportedAt: now.toISOString(),
     cards: state.cards,
@@ -134,10 +137,10 @@ export function exportProgress(state, now = new Date()) {
 // item ids are letters, digits, '-', '_' or '.', as picture courses use ('sign-hold', 'airspeed').
 export const PROGRESS_KEY = /^[a-z0-9_-]{1,40}:[A-Za-z0-9_.-]{1,64}$/;
 
-export function parseImport(text) {
+export function parseImport(text, format = EXPORT_FORMAT) {
   const data = JSON.parse(text);
-  if (data.format !== EXPORT_FORMAT || data.version !== 1 || typeof data.cards !== 'object') {
-    throw new Error('This file is not a Ground School progress file.');
+  if (data.format !== format || data.version !== 1 || typeof data.cards !== 'object') {
+    throw new Error('This file is not a progress file for this site.');
   }
   const cards = {};
   for (const [key, c] of Object.entries(data.cards)) {

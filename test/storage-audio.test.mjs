@@ -71,8 +71,12 @@ test('export and import round trip; bad files are refused', () => {
   const back = parseImport(text);
   assert.equal(back.cards['phonetic:B'].box, 4);
   assert.equal(back.settings.mode, 'read');
-  assert.throws(() => parseImport('{"format":"other"}'), /not a Ground School/);
-  const odd = parseImport(JSON.stringify({ format: 'avioweave-ground-school-progress', version: 1, cards: { 'phonetic:B': { box: 99 }, 'bad key': { box: 1 } } }));
+  assert.throws(() => parseImport('{"format":"other"}'), /not a progress file/);
+  // Each pack names its own format (pack.json "storage"); the aviation pack keeps its original one.
+  const AV = 'avioweave-ground-school-progress';
+  const odd = parseImport(JSON.stringify({ format: AV, version: 1, cards: { 'phonetic:B': { box: 99 }, 'bad key': { box: 1 } } }), AV);
+  assert.throws(() => parseImport(JSON.stringify({ format: AV, version: 1, cards: {} })), /not a progress file/, 'another pack\'s file is refused');
+  assert.equal(JSON.parse(exportProgress({ cards: {}, settings: {} }, new Date(), AV)).format, AV);
   assert.deepEqual(Object.keys(odd.cards), ['phonetic:B']);
   assert.equal(odd.cards['phonetic:B'].box, 5);
 });
