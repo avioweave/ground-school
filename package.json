@@ -1,0 +1,45 @@
+{
+  "name": "@lewismoten/avioweave-ground-school",
+  "version": "0.1.0",
+  "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src/",
+    "vendor/",
+    "audio/",
+    "index.html",
+    "style.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "render-voices": "python3 scripts/render_voices.py",
+    "manifest": "python3 scripts/render_voices.py --manifest",
+    "listen-check": "python3 scripts/listen_check.py"
+  },
+  "keywords": [
+    "avioweave",
+    "aviation",
+    "flight-training",
+    "phonetic-alphabet",
+    "spaced-repetition",
+    "web-audio",
+    "speech"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lewismoten/avioweave-ground-school.git"
+  },
+  "homepage": "https://lewismoten.github.io/avioweave-ground-school/",
+  "bugs": {
+    "url": "https://github.com/lewismoten/avioweave-ground-school/issues"
+  }
+}

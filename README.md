@@ -1,0 +1,143 @@
+# AvioWeave Ground School
+
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. The first course teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear.
+
+Live: https://lewismoten.github.io/avioweave-ground-school/
+
+![The drill at 1440x760: a missed answer with word-by-word feedback and the mastery grid](docs/screenshots/1440-listen-type-feedback.png)
+
+Part of the AvioWeave family of browser tools for home flight simulation. MIT licensed. A study aid, not an official training source.
+
+## What you can do
+
+- **Listen and type.** Hear a letter, number or call and type what you heard. `N123AB` and `November one two tree alfa bravo` both count, small typos in spelled words are forgiven, and a miss shows you word by word what was right, wrong or missing.
+- **Listen and choose.** Pick the call you heard from four options. The wrong options swap one letter or digit for one that sounds alike or is often confused (B, D, P and V; M and N; 5 and 9).
+- **Read only.** No sound. See the words and type the letters, or see the letters and type the words.
+- **Speak.** See a letter or call and say it out loud; the browser's speech recognition grades it. This mode only appears in browsers that offer speech recognition. Some browsers send your voice to an online service to turn it into text; the page says so next to the button.
+
+Keys: **Space** replays (when the answer box is empty), **Enter** checks your answer and then moves on, **N** moves on, **1-4** pick a choice.
+
+## Course 1: phonetic alphabet and numbers
+
+Levels build on each other:
+
+1. Single letters
+2. Numbers
+3. Short strings of letters and numbers
+4. Callsigns such as `N123AB`, "November one two tree alfa bravo" (valid US registrations: no I or O, at most two letters at the end)
+5. Frequencies such as `119.2`, "one one niner decimal two" (118.000 to 136.975 MHz in 25 kHz steps)
+6. Headings ("heading two seven zero"), altitudes ("one two thousand fife hundred", "flight level tree fife zero") and transponder squawk codes ("squawk fower two seven one")
+
+The **Auto** level follows your progress: it opens a new level when you know the letters and numbers it uses well enough, and keeps mixing in single letters and numbers for review.
+
+A few things the course teaches along the way:
+
+- The official spellings are **ALFA** (so every speaker says "al", not "alpha" with a silent *ph*) and **JULIETT** (two Ts, so French speakers don't drop the final T). Typing "alpha" or "juliet" still counts.
+- Numbers are said **tree**, **fower**, **fife** and **niner** so they survive a noisy radio. "Niner" can't be heard as "five" or as the German "nein".
+- Big round numbers use **thousand** and **hundred**; flight levels and everything else are said digit by digit.
+- US controllers say **point** in frequencies; the international (ICAO) word is **decimal**. This course says "decimal" and accepts either.
+
+## How the drilling works
+
+Every letter and number has its own place in a set of five boxes (a Leitner system, a simple form of **spaced repetition**):
+
+- A quick, correct answer moves it up a box. A correct but slow answer keeps it where it is. A miss sends it back to box 1.
+- Higher boxes wait longer before the item comes back (20 seconds in box 1, up to four days in box 5).
+- Items that are due, low in the boxes, often missed or slow to answer are picked more often, so your time goes to what you still get wrong. New items come in a few at a time.
+- In a callsign, each letter and digit is graded on its own.
+
+Each prompt makes you pull the answer from memory instead of rereading it (**active recall**). Research on study methods rates spaced practice and self-testing among the most effective ways to learn (Dunlosky et al., 2013; Roediger and Karpicke, 2006).
+
+As your mastery grows, difficulty rises: the voices speak faster, the pause between words shrinks, strings get longer and radio static gets heavier. You can also set speed and static yourself.
+
+The mastery grid shows every letter and number colored by box. Select a square to hear it.
+
+## Voices and radio static
+
+The voices are recorded ahead of time, so playback is instant and does not depend on which voices your browser has. Each word (the 26 alphabet words, the ten digits, and *decimal, thousand, hundred, heading, squawk, flight, level*) was rendered once per voice at a normal and a fast speed, then joined at play time with the Web Audio API and short, slightly varied gaps.
+
+| Voice | Description | Model voice |
+| --- | --- | --- |
+| Voice A | US English, female | `af_heart` |
+| Voice B | US English, male | `am_michael` |
+| Voice C | UK English, female | `bf_emma` |
+| Voice D | UK English, male | `bm_fable` |
+
+**Mixed** picks a different voice for each prompt. Your browser's own speech voices are offered as well (without static, since the browser plays those itself).
+
+Clips are mono Ogg Opus at 24 kbit/s with an MP3 copy for browsers that can't play Opus (some older WebKit-based browsers). All audio together is about 1.8 MB (1,803,583 bytes: 344 clips, each as Opus and as MP3; the Opus files alone are 0.76 MB).
+
+**Radio static** is made in the browser while it plays; no recorded noise is used. The voice passes through a 300-3000 Hz band (like an aircraft radio) and light distortion, with hiss, crackle, short dropouts, a key-up burst at the start and a squelch tail at the end. The level follows your difficulty or the slider.
+
+### Making the clips again
+
+`scripts/render_voices.py` renders every clip offline with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) on the CPU, trims silence, evens out loudness (each clip is scaled to the same speech level; the gain is logged in `audio/render-log.json`), encodes with ffmpeg and writes `audio/manifest.json` with each file's size and SHA-256 checksum. The words and pronunciations it uses are in `scripts/voice-tokens.json`.
+
+```sh
+python3 -m venv kokoro-venv
+kokoro-venv/bin/pip install "kokoro>=0.9.4" soundfile "torch==2.6.0" --extra-index-url https://download.pytorch.org/whl/cpu
+CUDA_VISIBLE_DEVICES= kokoro-venv/bin/python scripts/render_voices.py           # all voices
+kokoro-venv/bin/python scripts/render_voices.py --manifest                      # checksums only
+```
+
+Needs ffmpeg with libopus and libmp3lame. Newer PyTorch releases (2.16) removed a function a Kokoro dependency still uses, so pin 2.6.
+
+`scripts/listen_check.py` checks each clip's decoded length against the manifest and, with `--whisper small.en`, runs every clip through a speech recognizer to confirm the word can be understood.
+
+## Your progress
+
+Progress is saved in this browser using IndexedDB through the anywhere-store library (v0.1.0, MIT, vendored in `vendor/anywhere-store/`). If IndexedDB isn't available, the page falls back to local storage, and if that is blocked too, progress lasts until you close the tab. **Export progress** saves a small JSON file; **Import** loads it in any browser. Nothing is sent anywhere.
+
+## Run it locally
+
+It is a static page with no build step. Serve the folder with any web server (ES modules don't load from `file://`):
+
+```sh
+python3 -m http.server 8000
+# open http://127.0.0.1:8000/
+```
+
+## Tests
+
+```sh
+npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage)
+node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
+python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
+```
+
+Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.
+
+The browser test mocks audio and speech recognition, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
+
+## Adding a course
+
+A course is a module of data plus a few functions: an id and title, the items to learn, levels that each make a prompt (`{tokens, items, alternatives}`), and how tokens are spoken. See `src/courses/phonetic.js` and register it in `src/courses/index.js`. Any new spoken words need clips: add them to `scripts/voice-tokens.json` and run the render script.
+
+Ideas for later courses (**not built**):
+
+- ATC phraseology
+- Light-gun signals
+- Airspace
+- METAR decoding
+- Instruments
+
+## Credits and sources
+
+Facts about the alphabet and numbers come from these sources; all wording in this project is our own.
+
+- FAA, *Aeronautical Information Manual*, chapter 4 section 2: 4-2-7 Phonetic Alphabet, 4-2-8 Figures, 4-2-9 Altitudes and Flight Levels, 4-2-10 Directions. https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html
+- FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
+- ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
+- ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
+- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., and Willingham, D. T. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1), 4-58. https://doi.org/10.1177/1529100612453266
+- Roediger, H. L., and Karpicke, J. D. (2006). Test-enhanced learning: taking memory tests improves long-term retention. *Psychological Science*, 17(3), 249-255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
+
+Software and models:
+
+- **Kokoro-82M** by hexgrad, text-to-speech model, **Apache-2.0**. The four voices are stock voices shipped in the same Apache-2.0 repository; they are not copies of real people. The model card says it was trained on permissive and public-domain audio, including CC BY data (Koniwa `tnc`, CC BY 3.0; SIWIS, CC BY 4.0). https://huggingface.co/hexgrad/Kokoro-82M
+- **anywhere-store** v0.1.0, browser storage library, MIT. Vendored copy in `vendor/anywhere-store/` with its license.
+- Clip encoding with ffmpeg (libopus, libmp3lame). Speech check with faster-whisper. Neither ships with the site.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The generated voice clips in `audio/` are covered by the same MIT license; the model that made them is Apache-2.0.

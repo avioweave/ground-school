@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AvioWeave Ground School</title>
+<meta name="description" content="Learn the radio spelling alphabet and aviation numbers by ear, with human-sounding voices, optional radio static and spaced repetition.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>AvioWeave <span>Ground School</span></h1>
+  <label class="field">Course
+    <select id="course"></select>
+  </label>
+  <nav class="modes" role="radiogroup" aria-label="Answer mode" id="modes">
+    <button type="button" role="radio" data-mode="listen-type" aria-checked="true">Listen &amp; type</button>
+    <button type="button" role="radio" data-mode="listen-choose" aria-checked="false">Listen &amp; choose</button>
+    <button type="button" role="radio" data-mode="read" aria-checked="false">Read only</button>
+    <button type="button" role="radio" data-mode="speak" aria-checked="false" id="speak-mode">Speak</button>
+  </nav>
+</header>
+
+<section class="settings" aria-label="Settings">
+  <label class="field">Level
+    <select id="level"></select>
+  </label>
+  <label class="field">Voice
+    <select id="voice"></select>
+  </label>
+  <label class="field">Speed
+    <select id="speed">
+      <option value="auto">Auto</option>
+      <option value="normal">Normal</option>
+      <option value="fast">Fast</option>
+    </select>
+  </label>
+  <label class="field static-field">Radio static
+    <select id="static-mode">
+      <option value="auto">Auto</option>
+      <option value="manual">Set</option>
+    </select>
+    <input type="range" id="static" min="0" max="100" step="5" value="0" aria-label="Static level" disabled>
+    <output id="static-out">off</output>
+  </label>
+  <label class="field" id="read-dir-field" hidden>Show
+    <select id="read-dir">
+      <option value="word">Word, type the letter</option>
+      <option value="letter">Letter, type the word</option>
+    </select>
+  </label>
+  <button type="button" id="about-toggle" class="quiet about-btn" aria-expanded="false">How it works</button>
+</section>
+
+<main id="drill-view">
+  <section class="drill card" aria-label="Drill">
+    <div class="prompt-row">
+      <button type="button" id="play" class="play" aria-label="Play">
+        <span class="play-icon" aria-hidden="true">▶</span><span id="play-label">Play</span>
+      </button>
+      <div class="prompt">
+        <div class="prompt-kind" id="prompt-kind">Letter</div>
+        <div class="prompt-text" id="prompt-text" aria-live="polite">Press Play to hear the first one.</div>
+        <div class="prompt-hint" id="prompt-hint"></div>
+      </div>
+    </div>
+
+    <form id="answer-form" class="answer" autocomplete="off">
+      <div id="type-area">
+        <label for="answer" id="answer-label">What did you hear?</label>
+        <div class="answer-row">
+          <input id="answer" type="text" spellcheck="false" autocapitalize="characters" placeholder="N123AB or November one two tree alfa bravo">
+          <button type="submit" id="submit" class="primary">Check</button>
+        </div>
+      </div>
+      <div id="choice-area" class="choices" hidden></div>
+      <div id="speak-area" hidden>
+        <div class="answer-row">
+          <button type="button" id="listen-btn" class="primary">Say it</button>
+          <span id="heard" class="heard" aria-live="polite"></span>
+        </div>
+        <p class="note">Some browsers send your voice to an online service to turn it into text. Nothing is saved by this page.</p>
+      </div>
+      <p id="speak-unsupported" class="note warn" hidden>The Speak mode is hidden because this browser has no speech recognition. Most recent browsers built on Chromium or WebKit have it.</p>
+    </form>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="keys">Space: replay · Enter: check · N: next</div>
+  </section>
+
+  <aside class="side card" aria-label="Progress">
+    <div class="stats">
+      <div><span class="stat" id="streak">0</span><span class="stat-label">streak</span></div>
+      <div><span class="stat" id="best">0</span><span class="stat-label">best</span></div>
+      <div><span class="stat" id="mastery-pct">0%</span><span class="stat-label">mastered</span></div>
+      <div><span class="stat" id="difficulty">1</span><span class="stat-label">difficulty</span></div>
+    </div>
+    <h2>Mastery <span class="legend"><i class="b0"></i>new <span class="gap"></span>box 1 <i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i> 5, mastered</span></h2>
+    <div class="grid" id="grid" role="list"></div>
+    <p class="grid-hint">Select a square to hear it.</p>
+    <div class="data-row">
+      <button type="button" id="export" class="quiet">Export progress</button>
+      <label class="quiet file-btn">Import<input type="file" id="import" accept="application/json,.json"></label>
+      <button type="button" id="reset" class="quiet">Reset</button>
+    </div>
+    <p class="store-note" id="store-note"></p>
+  </aside>
+</main>
+
+<main id="about-view" hidden>
+  <article class="card about">
+    <h2>How it works</h2>
+    <div class="about-cols">
+      <div>
+        <h3>The drill</h3>
+        <p>You hear a letter, number or short radio call and answer it. Type what you heard (either <b>N123AB</b> or <b>November one two tree alfa bravo</b>), pick it from four look-alikes, read and answer without sound, or say it out loud.</p>
+        <p>Pilots and controllers say <b>tree</b>, <b>fower</b>, <b>fife</b> and <b>niner</b> so numbers survive a noisy radio. Letters are written ALFA and JULIETT so every speaker says them the same way.</p>
+      </div>
+      <div>
+        <h3>Spaced repetition</h3>
+        <p>Every letter and number has its own box, 1 to 5. A quick right answer moves it up a box, a slow one keeps it in place, and a miss sends it back to box 1. Higher boxes come back less often, so your time goes to the ones you still miss. Answering from memory, instead of rereading, is what makes it stick.</p>
+        <h3>Voices</h3>
+        <p>The voices are recorded ahead of time with Kokoro-82M, an open speech model (Apache-2.0), using its stock voices. No real person's voice is copied. You can also use your browser's own voices.</p>
+        <h3>Your progress</h3>
+        <p>Progress stays in this browser. Use Export to keep a copy or move it to another browser.</p>
+      </div>
+      <div>
+        <h3>Getting harder</h3>
+        <p>As your mastery grows, the voices speed up, calls get longer and the radio gets noisier.</p>
+        <h3>Sources</h3>
+        <ul id="sources"></ul>
+        <p class="note">Coming later (not built yet): <span id="future"></span>.</p>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="foot">
+  <span>AvioWeave Ground School <span id="version"></span> · MIT</span>
+  <span>A study aid, not an official training source.</span>
+</footer>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

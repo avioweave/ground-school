@@ -1,0 +1,2410 @@
+[
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "alfa",
+  "seconds": 0.62,
+  "gain_db": 1.56
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "bravo",
+  "seconds": 0.62,
+  "gain_db": 2.02
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "charlie",
+  "seconds": 0.62,
+  "gain_db": 1.23
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "delta",
+  "seconds": 0.67,
+  "gain_db": 1.1
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "echo",
+  "seconds": 0.58,
+  "gain_db": 1.28
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "foxtrot",
+  "seconds": 0.81,
+  "gain_db": 1.11
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "golf",
+  "seconds": 0.6,
+  "gain_db": 1.05
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "hotel",
+  "seconds": 0.66,
+  "gain_db": 1.61
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "india",
+  "seconds": 0.62,
+  "gain_db": 1.26
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "juliett",
+  "seconds": 0.68,
+  "gain_db": 1.24
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "kilo",
+  "seconds": 0.68,
+  "gain_db": 1.83
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "lima",
+  "seconds": 0.58,
+  "gain_db": 1.37
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "mike",
+  "seconds": 0.56,
+  "gain_db": 0.11
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "november",
+  "seconds": 0.71,
+  "gain_db": 1.19
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "oscar",
+  "seconds": 0.66,
+  "gain_db": 1.61
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "papa",
+  "seconds": 0.63,
+  "gain_db": 1.86
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "quebec",
+  "seconds": 0.61,
+  "gain_db": 0.47
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "romeo",
+  "seconds": 0.67,
+  "gain_db": 0.97
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "sierra",
+  "seconds": 0.64,
+  "gain_db": 1.76
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "tango",
+  "seconds": 0.61,
+  "gain_db": 1.53
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "uniform",
+  "seconds": 0.75,
+  "gain_db": 1.49
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "victor",
+  "seconds": 0.66,
+  "gain_db": 0.78
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "whiskey",
+  "seconds": 0.66,
+  "gain_db": 0.67
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "xray",
+  "seconds": 0.65,
+  "gain_db": 1.07
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "yankee",
+  "seconds": 0.66,
+  "gain_db": 0.7
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "zulu",
+  "seconds": 0.59,
+  "gain_db": 1.94
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "0",
+  "seconds": 0.54,
+  "gain_db": 1.56
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "1",
+  "seconds": 0.53,
+  "gain_db": 0.51
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "2",
+  "seconds": 0.49,
+  "gain_db": 1.78
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "3",
+  "seconds": 0.54,
+  "gain_db": 1.65
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "4",
+  "seconds": 0.57,
+  "gain_db": 1.44
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "5",
+  "seconds": 0.56,
+  "gain_db": 0.31
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "6",
+  "seconds": 0.61,
+  "gain_db": 1.28
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "7",
+  "seconds": 0.61,
+  "gain_db": 1.82
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "8",
+  "seconds": 0.52,
+  "gain_db": 0.34
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "9",
+  "seconds": 0.59,
+  "gain_db": 1.46
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "decimal",
+  "seconds": 0.66,
+  "gain_db": 1.39
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "thousand",
+  "seconds": 0.69,
+  "gain_db": 2.04
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "hundred",
+  "seconds": 0.66,
+  "gain_db": 1.01
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "heading",
+  "seconds": 0.6,
+  "gain_db": 1.79
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "squawk",
+  "seconds": 0.66,
+  "gain_db": 0.05
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "flight",
+  "seconds": 0.6,
+  "gain_db": 0.48
+ },
+ {
+  "voice": "af_heart",
+  "speed": "normal",
+  "token": "level",
+  "seconds": 0.58,
+  "gain_db": 1.71
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "alfa",
+  "seconds": 0.49,
+  "gain_db": 1.2
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "bravo",
+  "seconds": 0.5,
+  "gain_db": 1.96
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "charlie",
+  "seconds": 0.52,
+  "gain_db": 1.43
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "delta",
+  "seconds": 0.54,
+  "gain_db": 1.53
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "echo",
+  "seconds": 0.49,
+  "gain_db": 2.2
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "foxtrot",
+  "seconds": 0.67,
+  "gain_db": 1.16
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "golf",
+  "seconds": 0.49,
+  "gain_db": 1.54
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "hotel",
+  "seconds": 0.51,
+  "gain_db": 2.1
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "india",
+  "seconds": 0.49,
+  "gain_db": 1.5
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "juliett",
+  "seconds": 0.56,
+  "gain_db": 1.24
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "kilo",
+  "seconds": 0.56,
+  "gain_db": 2.02
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "lima",
+  "seconds": 0.46,
+  "gain_db": 1.13
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "mike",
+  "seconds": 0.47,
+  "gain_db": 0.3
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "november",
+  "seconds": 0.59,
+  "gain_db": 1.49
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "oscar",
+  "seconds": 0.53,
+  "gain_db": 1.37
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "papa",
+  "seconds": 0.51,
+  "gain_db": 1.58
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "quebec",
+  "seconds": 0.54,
+  "gain_db": 0.68
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "romeo",
+  "seconds": 0.52,
+  "gain_db": 1.07
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "sierra",
+  "seconds": 0.51,
+  "gain_db": 1.8
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "tango",
+  "seconds": 0.53,
+  "gain_db": 2.12
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "uniform",
+  "seconds": 0.59,
+  "gain_db": 1.24
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "victor",
+  "seconds": 0.54,
+  "gain_db": 0.68
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "whiskey",
+  "seconds": 0.51,
+  "gain_db": 1.45
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "xray",
+  "seconds": 0.54,
+  "gain_db": 1.77
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "yankee",
+  "seconds": 0.54,
+  "gain_db": 0.81
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "zulu",
+  "seconds": 0.46,
+  "gain_db": 1.53
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "0",
+  "seconds": 0.47,
+  "gain_db": 1.6
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "1",
+  "seconds": 0.42,
+  "gain_db": 0.87
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "2",
+  "seconds": 0.42,
+  "gain_db": 1.72
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "3",
+  "seconds": 0.46,
+  "gain_db": 1.71
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "4",
+  "seconds": 0.48,
+  "gain_db": 1.34
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "5",
+  "seconds": 0.47,
+  "gain_db": 0.38
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "6",
+  "seconds": 0.48,
+  "gain_db": 1.72
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "7",
+  "seconds": 0.51,
+  "gain_db": 1.83
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "8",
+  "seconds": 0.42,
+  "gain_db": 1.77
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "9",
+  "seconds": 0.48,
+  "gain_db": 1.89
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "decimal",
+  "seconds": 0.54,
+  "gain_db": 1.82
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "thousand",
+  "seconds": 0.55,
+  "gain_db": 1.99
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "hundred",
+  "seconds": 0.56,
+  "gain_db": 1.08
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "heading",
+  "seconds": 0.51,
+  "gain_db": 1.58
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "squawk",
+  "seconds": 0.56,
+  "gain_db": 0.07
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "flight",
+  "seconds": 0.51,
+  "gain_db": 0.27
+ },
+ {
+  "voice": "af_heart",
+  "speed": "fast",
+  "token": "level",
+  "seconds": 0.49,
+  "gain_db": 1.67
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "alfa",
+  "seconds": 0.69,
+  "gain_db": 1.81
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "bravo",
+  "seconds": 0.67,
+  "gain_db": 1.75
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "charlie",
+  "seconds": 0.69,
+  "gain_db": 1.14
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "delta",
+  "seconds": 0.76,
+  "gain_db": 1.21
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "echo",
+  "seconds": 0.61,
+  "gain_db": 1.35
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "foxtrot",
+  "seconds": 0.89,
+  "gain_db": -0.31
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "golf",
+  "seconds": 0.67,
+  "gain_db": -0.28
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "hotel",
+  "seconds": 0.74,
+  "gain_db": 0.91
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "india",
+  "seconds": 0.66,
+  "gain_db": 2.29
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "juliett",
+  "seconds": 0.8,
+  "gain_db": 0.68
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "kilo",
+  "seconds": 0.68,
+  "gain_db": 3.26
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "lima",
+  "seconds": 0.66,
+  "gain_db": 2.56
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "mike",
+  "seconds": 0.62,
+  "gain_db": -0.37
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "november",
+  "seconds": 0.85,
+  "gain_db": 2.38
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "oscar",
+  "seconds": 0.75,
+  "gain_db": 1.32
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "papa",
+  "seconds": 0.67,
+  "gain_db": 1.35
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "quebec",
+  "seconds": 0.71,
+  "gain_db": 0.2
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "romeo",
+  "seconds": 0.7,
+  "gain_db": 1.74
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "sierra",
+  "seconds": 0.71,
+  "gain_db": 1.94
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "tango",
+  "seconds": 0.72,
+  "gain_db": 2.77
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "uniform",
+  "seconds": 0.85,
+  "gain_db": 2.2
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "victor",
+  "seconds": 0.73,
+  "gain_db": 0.74
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "whiskey",
+  "seconds": 0.72,
+  "gain_db": -0.62
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "xray",
+  "seconds": 0.71,
+  "gain_db": 1.34
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "yankee",
+  "seconds": 0.71,
+  "gain_db": 0.88
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "zulu",
+  "seconds": 0.68,
+  "gain_db": 2.51
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "0",
+  "seconds": 0.64,
+  "gain_db": 2.29
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "1",
+  "seconds": 0.59,
+  "gain_db": -0.6
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "2",
+  "seconds": 0.52,
+  "gain_db": 1.32
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "3",
+  "seconds": 0.6,
+  "gain_db": 0.9
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "4",
+  "seconds": 0.65,
+  "gain_db": 0.96
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "5",
+  "seconds": 0.63,
+  "gain_db": -1.67
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "6",
+  "seconds": 0.66,
+  "gain_db": 0.1
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "7",
+  "seconds": 0.69,
+  "gain_db": -0.23
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "8",
+  "seconds": 0.58,
+  "gain_db": -0.43
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "9",
+  "seconds": 0.7,
+  "gain_db": 2.16
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "decimal",
+  "seconds": 0.77,
+  "gain_db": 1.39
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "thousand",
+  "seconds": 0.75,
+  "gain_db": 2.5
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "hundred",
+  "seconds": 0.76,
+  "gain_db": 1.22
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "heading",
+  "seconds": 0.66,
+  "gain_db": -0.03
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "squawk",
+  "seconds": 0.72,
+  "gain_db": -1.19
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "flight",
+  "seconds": 0.63,
+  "gain_db": -1.31
+ },
+ {
+  "voice": "am_michael",
+  "speed": "normal",
+  "token": "level",
+  "seconds": 0.62,
+  "gain_db": 0.59
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "alfa",
+  "seconds": 0.54,
+  "gain_db": 1.77
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "bravo",
+  "seconds": 0.54,
+  "gain_db": 1.85
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "charlie",
+  "seconds": 0.56,
+  "gain_db": 1.77
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "delta",
+  "seconds": 0.6,
+  "gain_db": 1.04
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "echo",
+  "seconds": 0.5,
+  "gain_db": 2.96
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "foxtrot",
+  "seconds": 0.73,
+  "gain_db": 0.9
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "golf",
+  "seconds": 0.54,
+  "gain_db": 0.18
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "hotel",
+  "seconds": 0.59,
+  "gain_db": 1.19
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "india",
+  "seconds": 0.53,
+  "gain_db": 2.9
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "juliett",
+  "seconds": 0.67,
+  "gain_db": 1.08
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "kilo",
+  "seconds": 0.54,
+  "gain_db": 4.0
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "lima",
+  "seconds": 0.53,
+  "gain_db": 2.7
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "mike",
+  "seconds": 0.53,
+  "gain_db": -0.03
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "november",
+  "seconds": 0.63,
+  "gain_db": 2.25
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "oscar",
+  "seconds": 0.58,
+  "gain_db": 1.48
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "papa",
+  "seconds": 0.53,
+  "gain_db": 1.7
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "quebec",
+  "seconds": 0.57,
+  "gain_db": 0.73
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "romeo",
+  "seconds": 0.54,
+  "gain_db": 1.69
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "sierra",
+  "seconds": 0.57,
+  "gain_db": 2.34
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "tango",
+  "seconds": 0.53,
+  "gain_db": 2.99
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "uniform",
+  "seconds": 0.66,
+  "gain_db": 2.08
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "victor",
+  "seconds": 0.57,
+  "gain_db": 0.4
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "whiskey",
+  "seconds": 0.6,
+  "gain_db": 0.97
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "xray",
+  "seconds": 0.61,
+  "gain_db": 2.5
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "yankee",
+  "seconds": 0.57,
+  "gain_db": 1.48
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "zulu",
+  "seconds": 0.55,
+  "gain_db": 2.45
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "0",
+  "seconds": 0.51,
+  "gain_db": 2.39
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "1",
+  "seconds": 0.45,
+  "gain_db": 0.29
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "2",
+  "seconds": 0.46,
+  "gain_db": 2.95
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "3",
+  "seconds": 0.51,
+  "gain_db": 2.22
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "4",
+  "seconds": 0.53,
+  "gain_db": 1.58
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "5",
+  "seconds": 0.51,
+  "gain_db": -1.2
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "6",
+  "seconds": 0.55,
+  "gain_db": 0.39
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "7",
+  "seconds": 0.55,
+  "gain_db": 0.03
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "8",
+  "seconds": 0.47,
+  "gain_db": 1.03
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "9",
+  "seconds": 0.5,
+  "gain_db": 2.56
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "decimal",
+  "seconds": 0.61,
+  "gain_db": 1.78
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "thousand",
+  "seconds": 0.58,
+  "gain_db": 2.05
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "hundred",
+  "seconds": 0.58,
+  "gain_db": 1.02
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "heading",
+  "seconds": 0.54,
+  "gain_db": 0.92
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "squawk",
+  "seconds": 0.62,
+  "gain_db": -1.05
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "flight",
+  "seconds": 0.55,
+  "gain_db": -1.12
+ },
+ {
+  "voice": "am_michael",
+  "speed": "fast",
+  "token": "level",
+  "seconds": 0.5,
+  "gain_db": 1.49
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "alfa",
+  "seconds": 0.83,
+  "gain_db": 0.45
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "bravo",
+  "seconds": 1.03,
+  "gain_db": 0.15
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "charlie",
+  "seconds": 0.94,
+  "gain_db": -0.44
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "delta",
+  "seconds": 0.98,
+  "gain_db": 0.1
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "echo",
+  "seconds": 0.76,
+  "gain_db": 0.86
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "foxtrot",
+  "seconds": 0.84,
+  "gain_db": -0.51
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "golf",
+  "seconds": 0.82,
+  "gain_db": -0.83
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "hotel",
+  "seconds": 1.03,
+  "gain_db": 0.6
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "india",
+  "seconds": 0.95,
+  "gain_db": -0.11
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "juliett",
+  "seconds": 1.15,
+  "gain_db": -0.05
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "kilo",
+  "seconds": 0.8,
+  "gain_db": 0.5
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "lima",
+  "seconds": 0.99,
+  "gain_db": 0.56
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "mike",
+  "seconds": 0.82,
+  "gain_db": -1.18
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "november",
+  "seconds": 1.18,
+  "gain_db": 0.28
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "oscar",
+  "seconds": 0.67,
+  "gain_db": 0.2
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "papa",
+  "seconds": 0.87,
+  "gain_db": 0.17
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "quebec",
+  "seconds": 0.87,
+  "gain_db": -0.6
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "romeo",
+  "seconds": 1.12,
+  "gain_db": -0.14
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "sierra",
+  "seconds": 0.69,
+  "gain_db": 0.71
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "tango",
+  "seconds": 0.99,
+  "gain_db": 0.18
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "uniform",
+  "seconds": 0.99,
+  "gain_db": 0.39
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "victor",
+  "seconds": 0.69,
+  "gain_db": -0.86
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "whiskey",
+  "seconds": 0.94,
+  "gain_db": -0.11
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "xray",
+  "seconds": 0.92,
+  "gain_db": 0.25
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "yankee",
+  "seconds": 1.06,
+  "gain_db": -0.46
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "zulu",
+  "seconds": 0.88,
+  "gain_db": -0.0
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "0",
+  "seconds": 0.93,
+  "gain_db": -0.23
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "1",
+  "seconds": 0.76,
+  "gain_db": -0.49
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "2",
+  "seconds": 0.72,
+  "gain_db": 0.31
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "3",
+  "seconds": 0.82,
+  "gain_db": -0.15
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "4",
+  "seconds": 0.72,
+  "gain_db": 0.28
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "5",
+  "seconds": 0.72,
+  "gain_db": -0.98
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "6",
+  "seconds": 0.73,
+  "gain_db": -0.04
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "7",
+  "seconds": 0.94,
+  "gain_db": -0.76
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "8",
+  "seconds": 0.62,
+  "gain_db": -0.39
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "9",
+  "seconds": 1.01,
+  "gain_db": 0.21
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "decimal",
+  "seconds": 1.2,
+  "gain_db": -0.49
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "thousand",
+  "seconds": 0.89,
+  "gain_db": 0.4
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "hundred",
+  "seconds": 1.14,
+  "gain_db": -0.68
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "heading",
+  "seconds": 1.0,
+  "gain_db": -0.63
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "squawk",
+  "seconds": 0.7,
+  "gain_db": -0.25
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "flight",
+  "seconds": 0.58,
+  "gain_db": -0.63
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "normal",
+  "token": "level",
+  "seconds": 0.94,
+  "gain_db": -0.35
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "alfa",
+  "seconds": 0.605,
+  "gain_db": 1.32
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "bravo",
+  "seconds": 0.77,
+  "gain_db": 0.79
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "charlie",
+  "seconds": 0.79,
+  "gain_db": 0.37
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "delta",
+  "seconds": 0.57,
+  "gain_db": 0.44
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "echo",
+  "seconds": 0.57,
+  "gain_db": 1.51
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "foxtrot",
+  "seconds": 0.74,
+  "gain_db": -0.4
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "golf",
+  "seconds": 0.595,
+  "gain_db": -0.37
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "hotel",
+  "seconds": 0.78,
+  "gain_db": 0.25
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "india",
+  "seconds": 0.71,
+  "gain_db": 0.48
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "juliett",
+  "seconds": 0.67,
+  "gain_db": -0.05
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "kilo",
+  "seconds": 0.61,
+  "gain_db": 1.08
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "lima",
+  "seconds": 0.785,
+  "gain_db": 0.54
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "mike",
+  "seconds": 0.59,
+  "gain_db": -0.31
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "november",
+  "seconds": 0.91,
+  "gain_db": 0.44
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "oscar",
+  "seconds": 0.55,
+  "gain_db": 0.94
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "papa",
+  "seconds": 0.64,
+  "gain_db": 0.55
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "quebec",
+  "seconds": 0.63,
+  "gain_db": -0.34
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "romeo",
+  "seconds": 0.86,
+  "gain_db": 0.12
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "sierra",
+  "seconds": 0.7,
+  "gain_db": 0.52
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "tango",
+  "seconds": 0.75,
+  "gain_db": 0.63
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "uniform",
+  "seconds": 1.095,
+  "gain_db": -0.14
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "victor",
+  "seconds": 0.74,
+  "gain_db": 0.33
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "whiskey",
+  "seconds": 0.67,
+  "gain_db": 0.93
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "xray",
+  "seconds": 0.67,
+  "gain_db": 0.62
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "yankee",
+  "seconds": 0.59,
+  "gain_db": 0.04
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "zulu",
+  "seconds": 0.67,
+  "gain_db": -0.18
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "0",
+  "seconds": 0.74,
+  "gain_db": 0.34
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "1",
+  "seconds": 0.57,
+  "gain_db": -0.18
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "2",
+  "seconds": 0.515,
+  "gain_db": 1.84
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "3",
+  "seconds": 0.6,
+  "gain_db": 0.35
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "4",
+  "seconds": 0.58,
+  "gain_db": 0.83
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "5",
+  "seconds": 0.55,
+  "gain_db": -0.01
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "6",
+  "seconds": 0.515,
+  "gain_db": 2.3
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "7",
+  "seconds": 0.74,
+  "gain_db": -0.02
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "8",
+  "seconds": 0.43,
+  "gain_db": 2.46
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "9",
+  "seconds": 0.74,
+  "gain_db": 0.57
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "decimal",
+  "seconds": 0.92,
+  "gain_db": -0.13
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "thousand",
+  "seconds": 0.96,
+  "gain_db": 0.42
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "hundred",
+  "seconds": 0.875,
+  "gain_db": -0.22
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "heading",
+  "seconds": 0.82,
+  "gain_db": -0.27
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "squawk",
+  "seconds": 0.645,
+  "gain_db": -0.31
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "flight",
+  "seconds": 0.585,
+  "gain_db": -0.18
+ },
+ {
+  "voice": "bf_emma",
+  "speed": "fast",
+  "token": "level",
+  "seconds": 0.74,
+  "gain_db": 0.06
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "alfa",
+  "seconds": 0.9,
+  "gain_db": 2.62
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "bravo",
+  "seconds": 0.93,
+  "gain_db": 3.68
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "charlie",
+  "seconds": 0.89,
+  "gain_db": 2.72
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "delta",
+  "seconds": 0.89,
+  "gain_db": 0.97
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "echo",
+  "seconds": 0.74,
+  "gain_db": 3.6
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "foxtrot",
+  "seconds": 1.08,
+  "gain_db": 0.9
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "golf",
+  "seconds": 0.87,
+  "gain_db": 1.22
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "hotel",
+  "seconds": 1.02,
+  "gain_db": 0.79
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "india",
+  "seconds": 0.865,
+  "gain_db": 3.89
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "juliett",
+  "seconds": 1.08,
+  "gain_db": 2.57
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "kilo",
+  "seconds": 0.89,
+  "gain_db": 3.97
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "lima",
+  "seconds": 0.9,
+  "gain_db": 4.54
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "mike",
+  "seconds": 0.905,
+  "gain_db": 0.07
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "november",
+  "seconds": 1.1,
+  "gain_db": 2.81
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "oscar",
+  "seconds": 0.9,
+  "gain_db": 1.79
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "papa",
+  "seconds": 0.87,
+  "gain_db": 3.84
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "quebec",
+  "seconds": 0.915,
+  "gain_db": 1.58
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "romeo",
+  "seconds": 0.96,
+  "gain_db": 1.78
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "sierra",
+  "seconds": 0.92,
+  "gain_db": 3.77
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "tango",
+  "seconds": 0.93,
+  "gain_db": 1.72
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "uniform",
+  "seconds": 1.28,
+  "gain_db": 2.09
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "victor",
+  "seconds": 0.915,
+  "gain_db": 0.7
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "whiskey",
+  "seconds": 0.915,
+  "gain_db": 1.35
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "xray",
+  "seconds": 0.9,
+  "gain_db": 2.25
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "yankee",
+  "seconds": 1.0,
+  "gain_db": 1.08
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "zulu",
+  "seconds": 0.94,
+  "gain_db": 3.28
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "0",
+  "seconds": 1.01,
+  "gain_db": 3.76
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "1",
+  "seconds": 0.79,
+  "gain_db": 0.54
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "2",
+  "seconds": 0.77,
+  "gain_db": 3.47
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "3",
+  "seconds": 0.8,
+  "gain_db": 2.69
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "4",
+  "seconds": 0.75,
+  "gain_db": 2.91
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "5",
+  "seconds": 0.8,
+  "gain_db": 1.36
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "6",
+  "seconds": 0.805,
+  "gain_db": 0.34
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "7",
+  "seconds": 0.93,
+  "gain_db": 1.19
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "8",
+  "seconds": 0.65,
+  "gain_db": 2.24
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "9",
+  "seconds": 0.91,
+  "gain_db": 2.58
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "decimal",
+  "seconds": 0.99,
+  "gain_db": 0.84
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "thousand",
+  "seconds": 1.06,
+  "gain_db": 1.65
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "hundred",
+  "seconds": 1.02,
+  "gain_db": 0.85
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "heading",
+  "seconds": 0.84,
+  "gain_db": 1.6
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "squawk",
+  "seconds": 0.96,
+  "gain_db": 1.45
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "flight",
+  "seconds": 0.79,
+  "gain_db": 0.71
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "normal",
+  "token": "level",
+  "seconds": 0.85,
+  "gain_db": 0.7
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "alfa",
+  "seconds": 0.685,
+  "gain_db": 4.07
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "bravo",
+  "seconds": 0.735,
+  "gain_db": 4.86
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "charlie",
+  "seconds": 0.685,
+  "gain_db": 3.63
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "delta",
+  "seconds": 0.685,
+  "gain_db": 3.47
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "echo",
+  "seconds": 0.535,
+  "gain_db": 4.74
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "foxtrot",
+  "seconds": 0.81,
+  "gain_db": 3.05
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "golf",
+  "seconds": 0.66,
+  "gain_db": 3.0
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "hotel",
+  "seconds": 0.79,
+  "gain_db": 1.26
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "india",
+  "seconds": 0.66,
+  "gain_db": 4.8
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "juliett",
+  "seconds": 0.825,
+  "gain_db": 2.01
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "kilo",
+  "seconds": 0.66,
+  "gain_db": 4.0
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "lima",
+  "seconds": 0.685,
+  "gain_db": 4.83
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "mike",
+  "seconds": 0.685,
+  "gain_db": 1.86
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "november",
+  "seconds": 0.79,
+  "gain_db": 2.54
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "oscar",
+  "seconds": 0.7,
+  "gain_db": 4.12
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "papa",
+  "seconds": 0.69,
+  "gain_db": 4.29
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "quebec",
+  "seconds": 0.685,
+  "gain_db": 1.66
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "romeo",
+  "seconds": 0.74,
+  "gain_db": 3.03
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "sierra",
+  "seconds": 0.71,
+  "gain_db": 3.39
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "tango",
+  "seconds": 0.71,
+  "gain_db": 3.61
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "uniform",
+  "seconds": 0.965,
+  "gain_db": 1.96
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "victor",
+  "seconds": 0.685,
+  "gain_db": 1.72
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "whiskey",
+  "seconds": 0.71,
+  "gain_db": 3.9
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "xray",
+  "seconds": 0.71,
+  "gain_db": 4.77
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "yankee",
+  "seconds": 0.775,
+  "gain_db": 2.01
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "zulu",
+  "seconds": 0.71,
+  "gain_db": 4.98
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "0",
+  "seconds": 0.725,
+  "gain_db": 4.13
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "1",
+  "seconds": 0.585,
+  "gain_db": 2.42
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "2",
+  "seconds": 0.585,
+  "gain_db": 3.91
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "3",
+  "seconds": 0.63,
+  "gain_db": 3.98
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "4",
+  "seconds": 0.57,
+  "gain_db": 3.9
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "5",
+  "seconds": 0.61,
+  "gain_db": 2.27
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "6",
+  "seconds": 0.635,
+  "gain_db": 3.1
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "7",
+  "seconds": 0.66,
+  "gain_db": 1.18
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "8",
+  "seconds": 0.485,
+  "gain_db": 4.62
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "9",
+  "seconds": 0.66,
+  "gain_db": 3.76
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "decimal",
+  "seconds": 0.775,
+  "gain_db": 2.41
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "thousand",
+  "seconds": 0.785,
+  "gain_db": 2.19
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "hundred",
+  "seconds": 0.735,
+  "gain_db": 2.67
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "heading",
+  "seconds": 0.635,
+  "gain_db": 2.51
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "squawk",
+  "seconds": 0.735,
+  "gain_db": 2.42
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "flight",
+  "seconds": 0.595,
+  "gain_db": 1.31
+ },
+ {
+  "voice": "bm_fable",
+  "speed": "fast",
+  "token": "level",
+  "seconds": 0.675,
+  "gain_db": 1.95
+ }
+]

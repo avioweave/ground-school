@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  newCard, review, mastery, poolMastery, weight, pick, INTERVALS, BOXES, MAX_NEW_IN_PLAY,
+  difficultyFrom, settingsForDifficulty
+} from '../src/scheduler.js';
+import { makeRng } from '../src/drill.js';
+
+const T0 = 1_800_000_000_000;
+
+test('a quick right answer moves a card up one box and sets the next due time', () => {
+  let c = newCard('B');
+  c = review(c, { correct: true, ms: 1500, tokens: 1, now: T0 });
+  assert.equal(c.box, 1);
+  assert.equal(c.due, T0 + INTERVALS[1]);
+  c = review(c, { correct: true, ms: 1500, tokens: 1, now: T0 + 1 });
+  assert.equal(c.box, 2);
+  assert.equal(c.right, 2);
+  assert.equal(c.streak, 2);
+});
+
+test('a slow right answer keeps the box; a miss goes back to box 1 and counts a lapse', () => {
+  let c = { ...newCard('B'), box: 3 };
+  c = review(c, { correct: true, ms: 20000, tokens: 1, now: T0 });
+  assert.equal(c.box, 3, 'slow answers do not promote');
+  c = review(c, { correct: false, ms: 1000, tokens: 1, now: T0 });
+  assert.equal(c.box, 1);
+  assert.equal(c.lapses, 1);
+  assert.equal(c.streak, 0);
+});
+
+test('longer prompts allow more time before an answer counts as slow', () => {
+  const c = { ...newCard('B'), box: 2 };
+  assert.equal(review(c, { correct: true, ms: 9000, tokens: 1, now: T0 }).box, 2);
+  assert.equal(review(c, { correct: true, ms: 9000, tokens: 6, now: T0 }).box, 3);
+});
+
+test('boxes stop at the top', () => {
+  let c = { ...newCard('B'), box: BOXES - 1 };
+  c = review(c, { correct: true, ms: 100, now: T0 });
+  assert.equal(c.box, BOXES - 1);
+  assert.equal(mastery(c), 1);
+});
+
+test('review does not change its input', () => {
+  const c = newCard('B');
+  review(c, { correct: true, now: T0 });
+  assert.equal(c.box, 0);
+});
+
+test('weak and overdue cards weigh more than strong or waiting ones', () => {
+  const weak = { ...newCard('A'), box: 1, due: T0 - 1, seen: 4, wrong: 2, lapses: 1 };
+  const strong = { ...newCard('B'), box: 5, due: T0 + 1e9, seen: 9, right: 9 };
+  assert.ok(weight(weak, T0) > 50 * weight(strong, T0));
+});
+
+test('pick favors weak items over many draws', () => {
+  const cards = {
+    A: { ...newCard('A'), box: 1, due: T0 - 1, seen: 3, wrong: 2, lapses: 1 },
+    B: { ...newCard('B'), box: 5, due: T0 + 1e9, seen: 9, right: 9 },
+    C: { ...newCard('C'), box: 5, due: T0 + 1e9, seen: 9, right: 9 }
+  };
+  const rng = makeRng(1);
+  const counts = { A: 0, B: 0, C: 0 };
+  for (let i = 0; i < 2000; i++) counts[pick(cards, ['A', 'B', 'C'], rng, T0)]++;
+  assert.ok(counts.A > 1800, JSON.stringify(counts));
+});
+
+test('pick lets new items in a few at a time', () => {
+  const ids = 'ABCDEFGH'.split('');
+  const cards = {};
+  for (const id of ids.slice(0, MAX_NEW_IN_PLAY)) cards[id] = { ...newCard(id), box: 1, due: T0 - 1 };
+  const rng = makeRng(2);
+  for (let i = 0; i < 300; i++) {
+    const id = pick(cards, ids, rng, T0);
+    assert.ok(ids.slice(0, MAX_NEW_IN_PLAY).includes(id), `new item ${id} let in while ${MAX_NEW_IN_PLAY} are learning`);
+  }
+  cards.A.box = 3;
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) seen.add(pick(cards, ids, rng, T0));
+  assert.ok(seen.has('E'), 'the next new item is offered once a slot opens');
+  assert.ok(!seen.has('F'), 'only one new item at a time');
+});
+
+test('pick avoids repeating the last item when it can', () => {
+  const cards = { A: { ...newCard('A'), box: 1, due: 0 }, B: { ...newCard('B'), box: 5, due: T0 + 1e9 } };
+  const rng = makeRng(3);
+  for (let i = 0; i < 50; i++) assert.equal(pick(cards, ['A', 'B'], rng, T0, 'A'), 'B');
+});
+
+test('pool mastery averages boxes', () => {
+  const cards = { A: { ...newCard('A'), box: 5 }, B: { ...newCard('B'), box: 0 } };
+  assert.equal(poolMastery(cards, ['A', 'B']), 0.5);
+});
+
+test('difficulty raises speed, shortens gaps and adds static', () => {
+  assert.equal(difficultyFrom(0), 0);
+  assert.equal(difficultyFrom(1), 1);
+  const easy = settingsForDifficulty(0), hard = settingsForDifficulty(1);
+  assert.equal(easy.speed, 'normal');
+  assert.equal(easy.staticLevel, 0);
+  assert.equal(hard.speed, 'fast');
+  assert.ok(hard.gapMs < easy.gapMs);
+  assert.ok(hard.staticLevel > 0.5);
+});

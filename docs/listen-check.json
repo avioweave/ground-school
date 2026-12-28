@@ -1,0 +1,147 @@
+{
+ "durations": {
+  "checked": 344,
+  "out_of_range": [],
+  "mean_seconds": {
+   "normal": 0.78,
+   "fast": 0.613
+  },
+  "fast_shorter": true
+ },
+ "whisper": {
+  "model": "small.en",
+  "clips": 172,
+  "recognized": 150,
+  "accuracy": 0.8721,
+  "per_voice": {
+   "af_heart": "40/43",
+   "am_michael": "40/43",
+   "bf_emma": "33/43",
+   "bm_fable": "37/43"
+  },
+  "misses": [
+   {
+    "clip": "af_heart/normal/foxtrot",
+    "heard": "voxtrot",
+    "ok": false
+   },
+   {
+    "clip": "af_heart/normal/zulu",
+    "heard": "zulo",
+    "ok": false
+   },
+   {
+    "clip": "af_heart/normal/5",
+    "heard": "vives",
+    "ok": false,
+    "aviation_form": false
+   },
+   {
+    "clip": "am_michael/normal/echo",
+    "heard": "yeah cool",
+    "ok": false
+   },
+   {
+    "clip": "am_michael/normal/quebec",
+    "heard": "kabek",
+    "ok": false
+   },
+   {
+    "clip": "am_michael/normal/5",
+    "heard": "vive",
+    "ok": false,
+    "aviation_form": false
+   },
+   {
+    "clip": "bf_emma/normal/echo",
+    "heard": "eku",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/oscar",
+    "heard": "laska",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/papa",
+    "heard": "ta-ta",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/quebec",
+    "heard": "kabek",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/yankee",
+    "heard": "yankie",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/5",
+    "heard": "5th",
+    "ok": false,
+    "aviation_form": false
+   },
+   {
+    "clip": "bf_emma/normal/6",
+    "heard": "the 6th",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/8",
+    "heard": "late",
+    "ok": false
+   },
+   {
+    "clip": "bf_emma/normal/9",
+    "heard": "nineth",
+    "ok": false,
+    "aviation_form": false
+   },
+   {
+    "clip": "bf_emma/normal/level",
+    "heard": "leveled",
+    "ok": false
+   },
+   {
+    "clip": "bm_fable/normal/bravo",
+    "heard": "brava",
+    "ok": false
+   },
+   {
+    "clip": "bm_fable/normal/echo",
+    "heard": "echoes",
+    "ok": false
+   },
+   {
+    "clip": "bm_fable/normal/quebec",
+    "heard": "tabek",
+    "ok": false
+   },
+   {
+    "clip": "bm_fable/normal/yankee",
+    "heard": "yangtze",
+    "ok": false
+   },
+   {
+    "clip": "bm_fable/normal/3",
+    "heard": "trey",
+    "ok": false,
+    "aviation_form": false
+   },
+   {
+    "clip": "bm_fable/normal/6",
+    "heard": "sex",
+    "ok": false
+   }
+  ],
+  "aviation_forms_heard": {
+   "3": "2/4",
+   "5": "0/4",
+   "9": "3/4",
+   "4": "0/4"
+  },
+  "seconds": 774.0
+ }
+}
