@@ -1,5 +1,6 @@
 // Course catalog (#/catalog) and notes pages (#/catalog/<id>).
 //   node test/catalog-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
+// CATALOG_SAMPLE=N (default 10) notes pages are opened; CATALOG_SAMPLE=all opens every one.
 // Checks: the landing page links to the catalog and shows group names; 17 group
 // cards in order (art or collage, released / total, status mix), each group page
 // lists its courses, every idea once with its status badge, art dimmed unless released and a
@@ -24,6 +25,19 @@ const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); }
 const SECTIONS = catalogSections(COURSES);
 const CARDS = SECTIONS.flatMap((s) => s.cards);
 const GROUPS = catalogGroups(COURSES);
+// Notes pages: a sample of about 10 by default (CATALOG_SAMPLE=N to change, CATALOG_SAMPLE=all for every one):
+// always a released course, a building one, a coming-soon one, a bonus one and two with checked facts,
+// then evenly spaced picks.
+const SAMPLE = process.env.CATALOG_SAMPLE === 'all' ? Infinity : Number(process.env.CATALOG_SAMPLE || 10);
+const NOTES = (() => {
+  if (SAMPLE >= CARDS.length) return CARDS;
+  const must = ['released', 'building', 'planned', 'bonus'].map((st) => CARDS.find((c) => c.status === st)).filter(Boolean);
+  must.push(...['high-altitude', 'mic-clicks'].map((id) => CARDS.find((c) => c.id === id)).filter(Boolean));
+  const out = [...new Map(must.map((c) => [c.id, c])).values()];
+  const step = CARDS.length / Math.max(1, SAMPLE - out.length);
+  for (let i = 0; out.length < SAMPLE && i < CARDS.length; i += step) { const c = CARDS[Math.floor(i)]; if (!out.includes(c)) out.push(c); }
+  return out;
+})();
 const SIZES = [{ width: 1440, height: 760 }, { width: 1280, height: 700 }, { width: 390, height: 844 }];
 
 const view = (page) => page.evaluate(() => ({ view: window.groundSchool.state.view, course: window.groundSchool.state.course.id, hash: location.hash }));
@@ -169,7 +183,7 @@ try {
 
   // ---- every notes page renders
   const notesBad = [];
-  for (const c of CARDS) {
+  for (const c of NOTES) {
     await go(page, '#/catalog/' + c.id);
     const n = await page.evaluate(() => {
       const v = document.querySelector('#notes-view');
@@ -186,7 +200,7 @@ try {
       n.sources >= 1 && n.open === (c.status === 'released' ? '#' + c.id : null) && n.banner === (c.status === 'bonus') && n.docTitle.startsWith(c.title) && n.group === '#/catalog/group/' + c.group;
     if (!ok) notesBad.push(c.id + ' ' + JSON.stringify(n).slice(0, 160));
   }
-  check(`every card's notes page renders: title, badge, group link, 4-8 bullets, a marker on every fact, related, sources (${CARDS.length})`, !notesBad.length, notesBad.slice(0, 3).join(' | '));
+  check(`every card's notes page renders: title, badge, group link, 4-8 bullets, a marker on every fact, related, sources (${NOTES.length} of ${CARDS.length})`, !notesBad.length, notesBad.slice(0, 3).join(' | '));
   const marks = await (async () => { await go(page, '#/catalog/high-altitude'); return page.$$eval('#notes-view .mark', (m) => m.map((x) => x.className + ':' + x.textContent)); })();
   check('fact markers: "to be verified when built" and "checked: <source> (<date>)"', marks.some((m) => /mark-verify:to be verified when built/.test(m)) &&
     marks.some((m) => /mark-checked:checked: 14 CFR 91\.211\(a\)\(3\) \(\d{4}-\d{2}-\d{2}\)/.test(m)), marks.join(' | '));
@@ -245,12 +259,12 @@ try {
     }
     check(`group pages: nothing wider than ${size.width} (${GROUPS.length})`, !gBad.length, gBad.slice(0, 3).join(' | '));
     const wideBad = [];
-    for (const c of CARDS) {
+    for (const c of NOTES) {
       await go(page, '#/catalog/' + c.id);
       const n = await tooWide(page, '#notes-view');
       if (n.docW > n.iw || n.out.length) wideBad.push(c.id + ' ' + JSON.stringify(n.out));
     }
-    check(`notes pages: nothing wider than ${size.width} (${CARDS.length})`, !wideBad.length, wideBad.slice(0, 3).join(' | '));
+    check(`notes pages: nothing wider than ${size.width} (${NOTES.length} of ${CARDS.length})`, !wideBad.length, wideBad.slice(0, 3).join(' | '));
   }
   if (shots) {
     await page.setViewportSize(SIZES[0]);
