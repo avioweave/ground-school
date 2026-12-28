@@ -5,7 +5,7 @@ This is how a course plugs into AvioWeave Ground School. A new course touches on
 - `src/courses/<id>/`: the course module, its data and its drawings
 - `src/tools/<tool>/`: only if the course needs a new on-screen instrument the learner turns or drags
 - **one line** in `src/courses/index.js` to register it
-- its tests, `test/<id>.test.mjs`
+- its tests: `test/<id>.test.mjs` (unit) and `src/courses/<id>/course.browser.mjs` (browser); see [TESTING.md](TESTING.md)
 
 `src/app.js` stays generic. If a course seems to need a change there, ask the integrator first; that change ships on its own.
 
@@ -83,7 +83,7 @@ Set `single: true` on levels whose prompts test one item. Only those levels brin
 }
 ```
 
-**Never give the answer away.** Before the learner answers, the page shows `topic`, `question`, `hint` and the option captions; none of them may contain the answer's label (`text`, the right option's caption, or, for picture options, the item's name). The item's name (`label`) appears only after the answer or a "?" reveal. A "which picture shows X?" question names X on purpose, so make its `text` point at the picture (`Picture 3 (Class C)`). `test/answer-leak.test.mjs` checks every course, level and prompt type; `test/leak-browser.mjs` checks the real page.
+**Never give the answer away.** Before the learner answers, the page shows `topic`, `question`, `hint` and the option captions; none of them may contain the answer's label (`text`, the right option's caption, or, for picture options, the item's name). The item's name (`label`) appears only after the answer or a "?" reveal. A "which picture shows X?" question names X on purpose, so make its `text` point at the picture (`Picture 3 (Class C)`). `test/answer-leak.test.mjs` checks every course, level and prompt type; `test/leak-browser.mjs` checks the real page (run for your course by `npm run test:course -- <id>`).
 
 `check` must be pure and lenient where a person would be ("4,500", "+500", "095" and "95" all read as numbers). `detail` is one short sentence that teaches, shown after a miss.
 
@@ -141,7 +141,7 @@ Rules for tools:
 - Use pointer events with `touch-action: none` on the drawing, so dragging never scrolls the page.
 - Put the value in `data-value` and `aria-valuenow`, with `role="slider"` and a plain `aria-label`.
 - Keep the geometry (angles, distances, scales) in `pure` and unit test it.
-- Fit 1280x700 and 1440x760 without scrolling, with the picture above the tool. `answerArea` is an empty element beside the question, next to **Check**: put text boxes there (the plotter puts its course and distance boxes there), or the whole tool when the picture is tall (the radio microphone does with `options.beside`). Anything put there is removed with the question. `test/fit-browser.mjs` checks every course, level and item at both sizes.
+- Fit 1280x700 and 1440x760 without scrolling, with the picture above the tool. `answerArea` is an empty element beside the question, next to **Check**: put text boxes there (the plotter puts its course and distance boxes there), or the whole tool when the picture is tall (the radio microphone does with `options.beside`). Anything put there is removed with the question. `test/fit-browser.mjs` checks every level at both sizes (one sampled item per level; `npm run test:course -- <id> --exhaustive` walks every item).
 
 ### `onResult(result, prompt)`: showing the right placement
 
@@ -257,7 +257,13 @@ The browser test reads page state through `window.groundSchool`:
 - `state.course`, `state.flow` (`intro`, `key`, `keys`, `choose`, `typed`, `interactive`), `state.prompt` (with `solution`), `state.answered`, `state.serial` (goes up with each new prompt), `state.tool` (the mounted tool handle)
 - `?seed=N` repeats the same drill; `?dev` shows dev courses
 
-Run tests through the shared light runner. Browser tests use one Chromium for the whole machine.
+### Testing your course
+
+1. Put your browser test in your course folder: `src/courses/<id>/course.browser.mjs` (copy another course's; it uses `test/lib/harness.mjs`, and `t.idle(page, ms)` instead of long sleeps).
+2. Run `npm run test:course -- <id>`: your unit tests, your browser test, and fit, leak, phone and export/import for your course, on a server it starts itself. About a minute.
+3. Nothing else to edit: the registry line is what makes the generic checks find your course.
+
+The full run for everything (`npm run test:all`) must stay under 5 minutes; it fails when it is over. Commands and what each runs: [TESTING.md](TESTING.md).
 
 The site is served as plain files (GitHub Pages with `.nojekyll`). Do not remove `.nojekyll`: without it, folders whose names start with `_` are not published.
 

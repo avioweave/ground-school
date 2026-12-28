@@ -6,18 +6,13 @@
 // show the right setting), "?" once (learning, not a miss), an idle question
 // is never scored, and nothing scrolls at 1440x760 or 1280x700.
 //
-//   node test/e6b-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- e6b
+//   node src/courses/e6b/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('e6b', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, nOpt: s.prompt?.answer?.options?.length, problem: s.prompt?.problem }; });
 const toolState = (page) => page.evaluate(() => window.groundSchool.state.tool.state);
 async function fits(page, label) {
@@ -61,19 +56,15 @@ async function fill(page, values) {
   await page.locator('#tool-answer input').last().press('Enter');
 }
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=31');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('e6b course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('e6b'));
-  const pickerText = await page.$eval('#course', (s) => [...s.options].find((o) => o.value === 'e6b').textContent);
-  check('the picker calls it a manual flight computer', /manual flight computer/i.test(pickerText) && !/E6B/i.test(pickerText), pickerText);
-  await page.selectOption('#course', 'e6b');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'e6b');
+  await appReady(page);
+  await selectCourse(page, 'e6b');
+  const courseTitle = await page.evaluate(() => window.groundSchool.state.course.title);
+  check('the course is called a manual flight computer (no brand name)', /manual flight computer/i.test(courseTitle) && !/E6B/i.test(courseTitle), courseTitle);
   await blur(page);
   await page.click('#play');
   const introduced = new Set();
@@ -98,7 +89,7 @@ try {
       check(`${st.item} tested only after its intro`, introduced.has(st.item));
       await sleep(350);
       if (!idleDone && st.flow === 'interactive') {
-        idleDone = true; await sleep(13000);
+        idleDone = true; await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s on the computer: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -158,13 +149,14 @@ try {
           fullDone++;
         }
       }
-      const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 4000 }).then(() => true, () => false);
-      const fb = ok ? await page.evaluate(() => document.getElementById('prompt-text').textContent + ' | ' + document.getElementById('feedback').textContent) : '';
+      const res = await answeredResult(page, 4000, st.serial);
+      const ok = res.ok;
+      const fb = ok ? res.text + ' | ' + res.feedback : '';
       const got = !ok ? 'none' : /learning/.test(fb) ? 'learning' : /✓/.test(fb) ? 'right' : 'wrong';
       check(`${level}: ${st.item} (${st.flow}) graded ${expect}`, got === expect, `${got}: ${fb}`);
       if (expect === 'wrong') {
         const s0 = await snap(page);
-        await sleep(3500);
+        await t.idle(page, 3500);
         const s1 = await snap(page);
         const ans = await page.$eval('#tool-area svg', (s) => s.dataset.answer || '');
         check('after a miss the page waits and the computer shows the right setting', s1.serial === s0.serial && !!ans, ans);
@@ -201,8 +193,6 @@ try {
   check('no brand names on the page', !/\bE-?6-?B\b/i.test(text));
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

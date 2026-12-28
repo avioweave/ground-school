@@ -3,18 +3,13 @@
 // counts as learning, an idle question is never scored, and nothing scrolls at
 // 1440x760 or 1280x700. Saves screenshots.
 //
-//   node test/weight-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- weight
+//   node src/courses/weight/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('weight', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, keys: s.prompt?.solutionKeys }; });
 async function fits(page, label) {
   const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
@@ -22,23 +17,21 @@ async function fits(page, label) {
 }
 const LEVELS = [['terms', 6], ['weights', 5], ['balance', 5], ['math', 8]];
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=29');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('weight course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('weight'));
-  await page.selectOption('#course', 'weight');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'weight');
+  await appReady(page);
+  await selectCourse(page, 'weight');
+  check('weight course opens from its route (#weight)', await page.evaluate(() => window.groundSchool.state.course.id) === 'weight');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
   let wrongDone = false, idleDone = false, revealDone = false, keysDone = 0;
   const shotTaken = new Set();
-  for (const [level, want] of LEVELS) {
+  for (const [level, wantAll] of LEVELS) {
+    const want = t.quick ? Math.min(2, wantAll) : wantAll; // test:all samples; test:course walks it all
     await page.selectOption('#level', level);
     await page.evaluate(() => document.activeElement.blur());
     if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
@@ -59,7 +52,7 @@ try {
       await sleep(300);
       if (!idleDone && st.flow === 'choose') {
         idleDone = true;
-        await sleep(13000);
+        await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -89,8 +82,7 @@ try {
         if (!wrongDone && level === 'terms') { wrongDone = true; expectRight = false; }
         await page.keyboard.press(String(k + 1));
       }
-      const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-      const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+      const { ok, right } = await answeredResult(page, 3000, st.serial);
       check(`${level}: ${st.item} (${st.flow}) graded ${expectRight ? 'right' : 'wrong'} with one key`, ok && right === expectRight);
       if (!expectRight && shots) await page.screenshot({ path: `${shots}/weight-1440-miss.png` });
       n++;
@@ -120,8 +112,6 @@ try {
   }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

@@ -6,18 +6,13 @@
 // recognition still works by typing, and nothing scrolls at 1440x760 or
 // 1280x700. Saves screenshots.
 //
-//   node test/radio-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- radio
+//   node src/courses/radio/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('radio', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const MIC = `(() => { class FakeRec { start(){ setTimeout(() => { const said = window.__speakAlts || ['']; const res = said.map((transcript) => ({ transcript, confidence: 0.9 })); res.isFinal = true; window.__listens = (window.__listens || 0) + 1; this.onresult && this.onresult({ results: [res] }); this.onend && this.onend(); }, 60); } stop(){} abort(){} }
   window.SpeechRecognition = FakeRec; window.webkitSpeechRecognition = FakeRec; })();`;
 const NO_SPEECH = `Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined, configurable: true }); Object.defineProperty(window, 'SpeechRecognition', { value: undefined, configurable: true });`;
@@ -27,31 +22,24 @@ async function fits(page, label) {
   check(`${label}: no page scrolling`, m.h <= m.ih && m.w <= m.iw, JSON.stringify(m));
 }
 const waitNext = (page, s, ms = 6000) => page.waitForFunction((n) => window.groundSchool.state.serial > n, s, { timeout: ms }).catch(() => {});
-const result = async (page) => {
-  const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-  const txt = ok ? await page.textContent('#prompt-text') : '';
-  const fb = ok ? await page.textContent('#feedback') : '';
-  return { ok, right: /✓/.test(txt), learning: /learning/.test(fb), txt, fb };
-};
+const result = async (page, serial) => { const r = await answeredResult(page, 3000, serial); return { ok: r.ok, right: r.right, learning: r.learning, txt: r.text, fb: r.feedback }; };
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(MIC);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=3');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('radio course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('radio'));
-  await page.selectOption('#course', 'radio');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'radio');
+  await appReady(page);
+  await selectCourse(page, 'radio');
+  check('radio course opens from its route (#radio)', await page.evaluate(() => window.groundSchool.state.course.id) === 'radio');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
   const shot = new Set();
   let wrongChoice = false, wrongSpeak = false, typedOnce = false, revealed = false, idle = false, spokenRight = 0;
-  for (const [level, want] of [['pattern', 9], ['wx', 6], ['readback', 7]]) {
+  for (const [level, wantAll] of [['pattern', 9], ['wx', 6], ['readback', 7]]) {
+    const want = t.quick ? Math.min(9, wantAll) : wantAll; // test:all samples; test:course walks it all
     await page.selectOption('#level', level);
     await page.evaluate(() => document.activeElement.blur());
     if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
@@ -72,7 +60,7 @@ try {
       if (st.flow === 'interactive') {
         const model = st.solution.alternatives[0];
         if (!idle) {
-          idle = true; await sleep(13000);
+          idle = true; await t.idle(page, 13000);
           const s2 = await snap(page);
           check('idle 13 s on a spoken call: not scored, same prompt', !s2.answered && s2.serial === st.serial);
         }
@@ -104,7 +92,7 @@ try {
         if (!wrongChoice && level === 'wx') { wrongChoice = true; k = (k + 1) % nOpt; expect = 'wrong'; }
         await page.keyboard.press(String(k + 1));
       }
-      const r = await result(page);
+      const r = await result(page, st.serial);
       const got = r.learning ? 'learning' : r.right ? 'right' : 'wrong';
       check(`${level}: ${st.item} (${st.flow}) graded ${expect}`, r.ok && got === expect, `${got} :: ${r.txt} :: ${r.fb}`);
       if (st.flow === 'interactive' && got === 'right') spokenRight++;
@@ -112,7 +100,7 @@ try {
         const hint = await page.textContent('#prompt-hint');
         check('a missed call names what was missing', /Missing: .*again at the end/.test(hint), hint);
         if (shots) await page.screenshot({ path: `${shots}/radio-1440-miss-call.png` });
-        await sleep(2500);
+        await t.idle(page, 2500);
         check('after a missed call the page waits for Enter', await page.evaluate((s) => window.groundSchool.state.serial === s, st.serial));
         await page.keyboard.press('Enter'); // Next is focused
       }
@@ -149,12 +137,12 @@ try {
   await ctx.close();
 
   // No speech recognition: the tool offers only typing, and it still works.
-  const c2 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  const c2 = await t.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   await c2.addInitScript(NO_SPEECH);
   const p2 = await c2.newPage();
   await p2.goto(base + '?seed=9');
-  await p2.evaluate(() => window.groundSchool.ready);
-  await p2.selectOption('#course', 'radio');
+  await appReady(p2);
+  await selectCourse(p2, 'radio');
   await p2.selectOption('#level', 'readback');
   await p2.evaluate(() => document.activeElement.blur());
   await p2.click('#play');
@@ -167,15 +155,13 @@ try {
     await p2.waitForFunction(() => document.activeElement?.classList.contains('mic-typed'));
     await p2.keyboard.type(st.solution.alternatives[0]);
     await p2.keyboard.press('Enter');
-    const r = await result(p2);
+    const r = await result(p2, st.serial);
     typedRight = r.right;
     check('no speech: typed readback graded right', r.right, r.txt);
     if (shots) await p2.screenshot({ path: `${shots}/radio-1280-no-speech.png` });
   }
   await fits(p2, '1280x700 no speech');
   await c2.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

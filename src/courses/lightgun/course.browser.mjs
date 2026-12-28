@@ -4,18 +4,13 @@
 // idle question is never scored, the lamp pictures carry the pattern strip,
 // and nothing scrolls at 1440x760 or 1280x700. Saves screenshots.
 //
-//   node test/lightgun-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- lightgun
+//   node src/courses/lightgun/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('lightgun', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, nOpt: s.prompt?.answer?.options?.length }; });
 const card = (page, id) => page.evaluate((i) => { const c = window.groundSchool.state.cards[i]; return c ? { wrong: c.wrong, right: c.right } : null; }, id);
 async function fits(page, label) {
@@ -23,23 +18,21 @@ async function fits(page, label) {
   check(`${label}: no page scrolling`, m.h <= m.ih && m.w <= m.iw, JSON.stringify(m));
 }
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=23');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('lightgun course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('lightgun'));
-  await page.selectOption('#course', 'lightgun');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'lightgun');
+  await appReady(page);
+  await selectCourse(page, 'lightgun');
+  check('lightgun course opens from its route (#lightgun)', await page.evaluate(() => window.groundSchool.state.course.id) === 'lightgun');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
   let wrongDone = false, idleDone = false, revealDone = false, sawPictures = false;
   const shotTaken = new Set();
-  for (const [level, want] of [['ground', 5], ['air', 5], ['mixed', 8], ['radio', 4]]) {
+  for (const [level, wantAll] of [['ground', 5], ['air', 5], ['mixed', 8], ['radio', 4]]) {
+    const want = t.quick ? Math.min(2, wantAll) : wantAll; // test:all samples; test:course walks it all
     await page.selectOption('#level', level);
     await page.evaluate(() => document.activeElement.blur());
     if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
@@ -64,7 +57,7 @@ try {
       if (pics) { sawPictures = true; check(`${st.item}: four lamp pictures with pattern dots`, pics === st.nOpt && await page.$$eval('#choice-area .opt-pic svg', (s) => s.every((x) => x.querySelectorAll('circle').length >= 9))); }
       if (!idleDone) {
         idleDone = true;
-        await sleep(13000);
+        await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -86,8 +79,7 @@ try {
         const k = !wrongDone && level === 'ground' ? (st.solution + 1) % st.nOpt : st.solution;
         if (!wrongDone && level === 'ground') { wrongDone = true; expect = 'wrong'; }
         await page.keyboard.press(String(k + 1));
-        const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-        const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+        const { ok, right } = await answeredResult(page, 3000, st.serial);
         check(`${level}: ${st.item} graded ${expect} with one key`, ok && right === (expect === 'right'));
         if (expect === 'wrong') {
           if (shots) await page.screenshot({ path: `${shots}/lightgun-1440-miss.png` });
@@ -122,8 +114,6 @@ try {
   }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

@@ -4,27 +4,18 @@
 // symbol drill, checks that an idle question is never scored, asserts no
 // page scrolling at 1440x760 and 1280x700, and saves screenshots.
 //
-//   node test/plotter-browser.mjs http://127.0.0.1:PORT/src/tools/plotter/ [screenshot-dir]
+//   npm run test:course -- plotter
+//   node src/courses/plotter/tool.browser.mjs [site-base-url|local] [screenshot-dir]
 //
 // Needs the playwright package (NODE_PATH may point at another checkout's node_modules).
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
-import { meridianReadings, parallelReadings, pickByDirection, scaleReading, rotForBearing, angleDiff, chartToLocal, localToChart } from '../src/tools/plotter/geometry.js';
+import { meridianReadings, parallelReadings, pickByDirection, scaleReading, rotForBearing, angleDiff, chartToLocal, localToChart } from '../../tools/plotter/geometry.js';
+import { suite, standalone } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const run = suite('plotter-tool', async (t) => {
+const { shots, check, sleep } = t;
+const base = t.base + 'src/tools/plotter/'; // the tool's own page
 
-const base = process.argv[2] || 'http://127.0.0.1:8000/src/tools/plotter/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-
-let passed = 0, failed = 0;
-function check(name, cond, extra = '') {
-  if (cond) { passed++; console.log('ok   ' + name); }
-  else { failed++; console.log('FAIL ' + name + (extra ? ' :: ' + extra : '')); }
-}
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pose = (page) => page.evaluate(() => window.plotterTool.plotter.pose);
 const toScreen = (page, p) => page.evaluate(([x, y]) => window.plotterTool.toScreen(x, y), [p.x, p.y]);
@@ -84,9 +75,7 @@ function readCourse(p, q) {
   return pickByDirection(pair, q.A, q.B);
 }
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -162,7 +151,7 @@ try {
   await page.focus('#ans-tc'); await page.keyboard.press('Enter');
   check('Enter with empty boxes does not grade', await page.evaluate(() => !window.plotterTool.state.graded && window.plotterTool.state.results.length === 0));
 
-  const plan = ['right', 'reciprocal', 'right', 'statute', 'right'];
+  const plan = t.quick ? ['reciprocal', 'right'] : ['right', 'reciprocal', 'right', 'statute', 'right'];
   for (let i = 0; i < plan.length; i++) {
     const q = await page.evaluate(() => { const q = window.plotterTool.state.q; return { serial: q.serial, tc: q.tc, nm: q.nm, mc: q.mc, askMagnetic: q.askMagnetic, nearNS: q.nearNS, A: { x: q.A.x, y: q.A.y }, B: { x: q.B.x, y: q.B.y }, ideal: q.ideal }; });
     check(`Q${i + 1}: new question shows a big ? and flashes`, await page.evaluate(() => document.querySelector('#qmark').textContent === '?' && document.querySelector('#q-card').classList.contains('q-start')));
@@ -200,7 +189,7 @@ try {
       check(`Q${i + 1}: Enter goes on after a wrong answer`, await page.evaluate((s) => window.plotterTool.state.q.serial === s + 1, q.serial));
     }
   }
-  check('five answers recorded: 3 right, 2 wrong', await page.evaluate(() => JSON.stringify(window.plotterTool.state.results) === JSON.stringify([true, false, true, false, true])));
+  check(`${plan.length} answers recorded in order (right/wrong)`, await page.evaluate((want) => JSON.stringify(window.plotterTool.state.results) === want, JSON.stringify(plan.map((p) => p === 'right'))));
 
   // Zoomed reading view.
   const qz = await page.evaluate(() => window.plotterTool.state.q.ideal.protractor);
@@ -212,7 +201,7 @@ try {
 
   // Idle: no score without a key press.
   const before = await page.evaluate(() => ({ s: window.plotterTool.state.q.serial, n: window.plotterTool.state.results.length }));
-  await sleep(20000);
+  await t.idle(page, 20000);
   const after = await page.evaluate(() => ({ s: window.plotterTool.state.q.serial, n: window.plotterTool.state.results.length, g: window.plotterTool.state.graded }));
   check('idle 20 s: same question, nothing scored', after.s === before.s && after.n === before.n && !after.g, JSON.stringify([before, after]));
 
@@ -250,7 +239,7 @@ try {
   await ctx.close();
 
   // ---------- touch drag ----------
-  const tctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, hasTouch: true, isMobile: false });
+  const tctx = await t.newContext({ viewport: { width: 1280, height: 700 }, hasTouch: true, isMobile: false });
   const tp = await tctx.newPage();
   await tp.goto(base + '?seed=3&mode=measure');
   await tp.waitForSelector('#q-card');
@@ -265,8 +254,6 @@ try {
   check('touch drag moves the plotter', Math.hypot(t1.x - t0.x, t1.y - t0.y) > 10, JSON.stringify([t0, t1]));
   check('page did not scroll during the touch drag', await tp.evaluate(() => scrollY === 0 && document.documentElement.scrollHeight <= innerHeight));
   await tctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

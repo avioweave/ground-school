@@ -142,26 +142,18 @@ python3 -m http.server 8000
 ## Tests
 
 ```sh
-npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage, course contract)
-node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
-node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # six instruments course in the page
-node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # interactive miss waits; picture-course import
-node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
-node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
-node test/lightgun-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # light-gun signals course in the page
-node test/e6b-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # manual flight computer course, worked on the on-screen computer
-node test/flightcalc-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # electronic flight computer course, worked on the on-screen computer
-node test/navlog-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # nav log course
-node test/fit-browser.mjs http://127.0.0.1:8000/ [shots] [course ...]   # no screen of any course scrolls at 1280x700 or 1440x760
-scripts/suites.sh http://127.0.0.1:8000/ out [suite ...]   # every browser suite, one at a time, one line each
-node test/landing-browser.mjs http://127.0.0.1:8000/ docs/screenshots    # the course catalog: cards open courses, images load, fits 390/1280/1440
+npm test                                  # unit tests, no browser (seconds)
+npm run test:course -- <id>               # one course: its unit + browser tests, fit, leak, phone, export/import (~1 min)
+npm run test:framework                    # the app shell on sample courses (phonetic, _example)
+npm run test:all                          # unit + framework + every course's generic checks, sampled; fails over 5 minutes
+npm run test:live -- <id>                 # after a release: the course + the drill smoke on the live site
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 
 Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.
 
-`scripts/suites.sh <url> <outdir> [suite ...]` runs `test/browser.mjs` and every `test/*-browser.mjs` against a served copy or the live site, one after another, and prints one line per suite (`parts-browser: 94 passed, 0 failed (exit 0, 0 FAIL)`); logs go to `<outdir>/<suite>.log` and screenshots to `<outdir>/shots/`. It gives the plotter tool test its own page, passes every picture course to the phone test, and exits non-zero if any suite fails. It puts `lighttest --browser --` in front of each suite when that wrapper is installed (set `SUITE_RUNNER=` to run plainly) and finds Playwright through `NODE_PATH`, falling back to a sibling `../anywhere-store/node_modules`. The fit, leak and phone suites take several minutes each.
-The landing page is a catalog and may scroll; the no-scroll rule applies inside a course. Browser tests load `?seed=N`, which starts in the course view (so `fit-browser.mjs` never measures the catalog); `landing-browser.mjs` checks the catalog's widths and that every released card opens its course.
+The runners serve the checkout themselves on a free port and need Playwright (found through `NODE_PATH` or a sibling `../anywhere-store/node_modules`). Fit and leak sample one item per level by default (the seed is printed; `--seed N` replays it, `--exhaustive` walks every item). What each command runs, where a course's tests live and the 5-minute budget: [docs/TESTING.md](docs/TESTING.md). `scripts/suites.sh <url> <outdir> [name ...]` remains as a thin wrapper for older release scripts.
+The landing page is a catalog and may scroll; the no-scroll rule applies inside a course. Browser tests load `?seed=N`, which starts in the course view (so the fit check never measures the catalog); `test/landing-browser.mjs` (part of `npm run test:framework`) checks the catalog's widths and that every released card opens its course.
 
 The browser test mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks intros wait for their key, that a fresh profile left idle for 30 seconds records no miss, the ? reveal, timed practice, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
 
