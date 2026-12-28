@@ -91,3 +91,33 @@ test('? on a waiting one-key question reveals the answer; otherwise opens the ch
   assert.equal(k('?', { canReveal: false }), 'help');
   assert.equal(k('?', { canReveal: true, helpOpen: true }), 'help');
 });
+
+test('picture courses: intro waits for Enter/Space; arrows, Enter and 1-9 answer keys prompts; 1-4 choose', () => {
+  const v = { visual: true };
+  assert.equal(k('Enter', { ...v, flow: 'intro' }), 'got-it');
+  assert.equal(k(' ', { ...v, flow: 'intro' }), 'got-it');
+  assert.equal(k('a', { ...v, flow: 'intro' }), null);
+  assert.equal(k('ArrowUp', { ...v, flow: 'keys' }), 'key:ArrowUp');
+  assert.equal(k('Enter', { ...v, flow: 'keys' }), 'key:Enter');
+  assert.equal(k('7', { ...v, flow: 'keys' }), 'key:7');
+  assert.equal(k('3', { ...v, flow: 'choose' }), 'choose:3');
+  assert.equal(k('5', { ...v, flow: 'choose' }), null);
+  assert.equal(k('5', { ...v, flow: 'number', inInput: true }), null, 'typed into the box');
+  assert.equal(k('Enter', { ...v, flow: 'number', inInput: true }), null, 'the form submits');
+  assert.equal(k('ArrowLeft', { ...v, flow: 'keys', answered: true }), null);
+  assert.equal(k('?', { ...v, flow: 'keys', canReveal: true }), 'reveal');
+  assert.equal(k(' ', { ...v, flow: 'keys' }), null);
+  assert.equal(k(' ', { ...v, flow: 'keys', started: false }), 'start');
+  assert.equal(k('Escape', { ...v, flow: 'keys' }), 'pause');
+});
+
+test('picture courses: one-key answers, interactive tools get arrows and Enter submits', () => {
+  const v = { visual: true };
+  assert.equal(k('e', { ...v, flow: 'key' }), 'key:E');
+  assert.equal(k('ArrowLeft', { ...v, flow: 'key' }), null);
+  assert.equal(k('ArrowLeft', { ...v, flow: 'interactive' }), 'tool:ArrowLeft');
+  assert.equal(k('Enter', { ...v, flow: 'interactive' }), 'submit');
+  assert.equal(k('x', { ...v, flow: 'interactive' }), null);
+  assert.equal(k('?', { ...v, flow: 'interactive', canReveal: true }), 'reveal');
+  assert.equal(k('Enter', { ...v, flow: 'interactive', answered: true }), 'next');
+});

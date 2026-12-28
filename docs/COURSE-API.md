@@ -1,0 +1,205 @@
+# Course API
+
+This is how a course plugs into AvioWeave Ground School. A new course touches only:
+
+- `src/courses/<id>/`: the course module, its data and its drawings
+- `src/tools/<tool>/`: only if the course needs a new on-screen instrument the learner turns or drags
+- **one line** in `src/courses/index.js` to register it
+- its tests, `test/<id>.test.mjs`
+
+`src/app.js` stays generic. If a course seems to need a change there, ask the integrator first; that change ships on its own.
+
+The working example is `src/courses/_example/`. It uses every answer mode in five small skills. Open the page with `?dev` in the address to try it; it never appears in the normal course picker. Copy that folder to start a course.
+
+## 1. Registering
+
+```js
+// src/courses/index.js
+import mycourse from './mycourse/index.js';
+export const COURSES = [phonetic, mycourse];   // ← the one line
+```
+
+The course list in `FUTURE_COURSES` and `docs/CURRICULUM.md` is updated on your branch when your course lands.
+
+## 2. The course module
+
+```js
+export default {
+  id: 'mycourse',              // lowercase, also the folder name and the progress-key prefix
+  kind: 'visual',              // picture courses; the phonetic course is the only audio course
+  title: 'Airport signs',      // shown in the picker
+  summary: 'One sentence for the About panel.',
+  items: [ { id, short, label, ... } ],   // one item = one thing to learn; the scheduler keeps a card per item
+  pools: { all: ['id1', 'id2'] },         // groups of item ids; drill levels pick from a pool
+  startSet: { all: 3 },                   // how many items a brand-new learner meets first
+  levels: [ { id, title, pool, single: true, make(ctx) { return prompt; } } ],
+  autoLevel(cards, rng) { return this.levels[0]; },   // which level "Auto" uses now
+  itemById(id) { ... },
+  gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square
+  intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required)
+  renderScene(container, scene, { size, thumb }) { ... },            // draws a scene
+  keysLine: 'optional one-line key help under the drill',
+  sources: [ { title, url } ]                                        // at least one
+};
+```
+
+### Items
+
+Keep items small: one fact or one skill each. "Runway holding position sign" is one item; "all signs" is not. The mastery grid shows one square per item, so 8–40 items per course reads well.
+
+### Levels and `ctx`
+
+`make(ctx)` returns one prompt. `ctx` gives:
+
+- `ctx.pick(pool)`: the item the scheduler wants next, from a pool. Always use it; do not choose items yourself, or spaced repetition stops working.
+- `ctx.rng()`: a seeded random number in [0, 1). Use it for **all** randomness, so `?seed=N` and the tests repeat exactly.
+- `ctx.difficulty`: 1–10, rising with mastery. Use it to widen ranges or add steps.
+
+Set `single: true` on levels whose prompts test one item. Only those levels bring in new items (with an intro card). Prompts that mix several items may use only items the learner has already met; the drill retries, then introduces the first unmet item.
+
+## 3. Prompts
+
+```js
+{
+  items: ['holdshort'],        // the item(s) this tests; scored on each
+  label: 'Holding position sign',   // small caps line above the question
+  question: 'What does this sign mean?',
+  hint: 'Press 1-4.',          // shown under the question; tells the learner which keys to use
+  scene: { ... },              // anything your renderScene understands; null for none
+  answer: { type: 'choose', options: [...] },   // see answer modes
+  text: 'Stop before crossing',     // the right answer, as shown after a miss or a "?" reveal
+  solution: 2,                 // an input that check() accepts (the tests answer with it)
+  check(input) { return { correct, expected, detail }; }
+}
+```
+
+`check` must be pure and lenient where a person would be ("4,500", "+500", "095" and "95" all read as numbers). `detail` is one short sentence that teaches, shown after a miss.
+
+## 4. Answer modes
+
+| `answer.type` | Learner does | `check` receives | Fields |
+|---|---|---|---|
+| `key` | presses one key (letter or digit) | the key, upper case | none; say which keys in `hint` |
+| `keys` | presses a key shown on a button, an arrow chord, or clicks | the choice `id` | `choices: [{ id, label, keys: ['ArrowUp', 'ArrowLeft+ArrowUp', '7'], hint, scene? }]`, `layout: 'grid' \| 'row'`; `null` makes an empty grid cell |
+| `choose` | presses 1–4 or clicks | the option index | `options: [{ label, scene? }]` (2–4) |
+| `typed` | types and presses Enter | the typed string | `placeholder` |
+| `interactive` | drags or turns an on-screen tool, then Enter or **Check** | the tool's value | `tool: 'dial'`, `start`, `options` |
+
+Arrow chords are written with the keys **sorted** and joined with `+` (`ArrowLeft+ArrowUp`). Keys pressed within 300 ms count as one chord.
+
+A choice or option may carry its own `scene`; it is drawn on the button at thumbnail size (`thumb: true`).
+
+### Interactive: grading with a tolerance
+
+The tool reports a value; your `check` decides what is close enough and says so:
+
+```js
+check: (value) => ({
+  correct: bearingError(value, target) <= 5,
+  expected: '240',
+  detail: `You set ${value}; within 5 degrees counts.`
+})
+```
+
+Pick a tolerance a careful person meets every time with a mouse and with the arrow keys. Say the tolerance in the intro card.
+
+## 5. Tools (`src/tools/<name>/`)
+
+A tool is an on-screen instrument: a dial, a plotter, a flight-computer wheel. Register it with one line in `src/tools/index.js`.
+
+```js
+export default {
+  name: 'dial',
+  title: 'Turn the dial',
+  pure: { ... },     // the math, exported for unit tests without a browser
+  mount(container, { value, size, options, onChange }) {
+    return {
+      get value() {}, set(v) {},
+      key(key, shift) { return handled; },  // the page forwards arrow keys here
+      focus() {}, destroy() {}
+    };
+  }
+};
+```
+
+Rules for tools:
+
+- Work with **mouse, touch and keyboard**. Arrow keys must reach every value; Shift takes bigger steps.
+- Use pointer events with `touch-action: none` on the drawing, so dragging never scrolls the page.
+- Put the value in `data-value` and `aria-valuenow`, with `role="slider"` and a plain `aria-label`.
+- Keep the geometry (angles, distances, scales) in `pure` and unit test it.
+
+`src/tools/dial/` is the reference tool.
+
+## 6. Scenes
+
+`renderScene(container, scene, { size, thumb })` draws into an empty container. Use canvas or inline SVG.
+
+- Draw at `size` CSS pixels, scaled by `devicePixelRatio` so lines stay sharp.
+- Give it `role="img"` and an `aria-label` in plain words.
+- Never put text over the picture's important parts. Keep labels in clear space.
+- Flight instruments: use `renderGauges` from `src/lib/gauges.js` (the vendored AvioWeave Cockpit gauges) instead of drawing your own.
+- Charts, airports and frequencies are **fictional** and every chart scene says **"not for navigation"**.
+
+## 7. Intro cards (required)
+
+Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, answer }`.
+
+- `text` teaches the item in one to three plain sentences, before it is ever tested.
+- `scene` shows an example; `answer` is the example's answer in words.
+- The card waits for **Got it** (Enter or Space). It is never scored.
+
+## 8. Scheduler hooks
+
+The course does not score or schedule. The page does it:
+
+- Each item has a card (Leitner boxes 0–5). A brand-new item gets its intro card first.
+- A right answer moves the card up one box; a miss sends it to box 1; a "?" reveal followed by the right answer is a **learning** result (box 1, not a miss).
+- Slow right answers count less than quick ones.
+- `ctx.pick` gives weak and due items more often; `startSet` limits how many new items are in play.
+- Progress is saved per course under `<course id>:<item id>`. **Never rename an item id after release**; learners would lose that progress.
+
+## 9. Flow rules (every course)
+
+These come from real learner testing and are not optional:
+
+1. **Untimed by default.** A question waits as long as it takes. "Timed practice" is an opt-in setting.
+2. **Teach before test.** No item is tested before its intro card.
+3. **One-key speed** where it fits. Prefer `key`, `keys` and `choose` over typing.
+4. **Never score without input.** Nothing counts until the learner presses, clicks or submits.
+5. **A visible change when a question starts.** The page slides the new question in; do not fight it.
+6. **"?" shows the answer** and counts as learning, never as wrong.
+7. No page scrolling at 1440×760 or 1280×700. It must also work at phone width.
+
+## 10. Tests and test hooks
+
+Each course adds `test/<id>.test.mjs` (Node's built-in test runner; small and quick). `test/contract.test.mjs` already checks every registered course automatically:
+
+- required fields, unique item ids, an intro card and grid label for every item
+- 400 drills from a fresh profile: never tested before its intro, a known answer mode, a registered tool, and **every prompt accepts its own `solution`**
+
+Your course test should add:
+
+- the facts: each item's right answer matches the source
+- wrong answers are rejected
+- generated values stay in real ranges (headings 001–360, and so on)
+
+The browser test reads page state through `window.groundSchool`:
+
+- `state.course`, `state.flow` (`intro`, `key`, `keys`, `choose`, `typed`, `interactive`), `state.prompt` (with `solution`), `state.answered`, `state.serial` (goes up with each new prompt), `state.tool` (the mounted tool handle)
+- `?seed=N` repeats the same drill; `?dev` shows dev courses
+
+Run tests through the shared light runner. Browser tests use one Chromium for the whole machine.
+
+## 11. Content rules
+
+- **Sources:** FAA public-domain handbooks only: the Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25; name the revision you used and the current one), the Airplane Flying Handbook (FAA-H-8083-3), the Aeronautical Chart Users' Guide and the Aeronautical Information Manual. List them in `sources`.
+- **Write everything in your own words** and draw your own pictures. Do not copy text or art from commercial study books.
+- Fictional charts, airports and frequencies, labeled "not for navigation".
+- US spelling, plain language for a newcomer, no brand names.
+
+## 12. Branches and releases
+
+- Work in your own worktree on a branch `course/<id>`. Never tag and never push `main`.
+- Mark your row in `docs/CURRICULUM.md` on your branch when you start.
+- When ready, say so. The integrator merges one branch at a time, runs the full unit and browser suites on the merged result, then tags, pushes and checks the live site. Each course is its own minor release.

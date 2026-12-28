@@ -124,8 +124,10 @@ test('levels unlock with mastery and nextPrompt returns graded items', () => {
 test('course framework: registry and future course list', () => {
   assert.equal(COURSES.length, 1);
   for (const c of COURSES) {
-    for (const key of ['id', 'title', 'items', 'levels', 'tokens', 'sources']) assert.ok(c[key], key);
+    for (const key of ['id', 'title', 'items', 'levels', 'sources']) assert.ok(c[key], key);
     for (const lv of c.levels) assert.equal(typeof lv.make, 'function');
   }
-  assert.deepEqual(FUTURE_COURSES, ['ATC phraseology', 'Light-gun signals', 'Airspace', 'METAR decoding', 'Instruments']);
+  assert.equal(FUTURE_COURSES.length, 19);
+  assert.equal(FUTURE_COURSES[0], 'Six instruments');
+  assert.equal(FUTURE_COURSES.at(-1), 'Practice knowledge test');
 });

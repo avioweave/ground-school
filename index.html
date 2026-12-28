@@ -14,7 +14,7 @@
   <label class="field">Course
     <select id="course"></select>
   </label>
-  <nav class="modes" role="radiogroup" aria-label="Answer mode" id="modes">
+  <nav class="modes audio-only" role="radiogroup" aria-label="Answer mode" id="modes">
     <button type="button" role="radio" data-mode="listen-type" aria-checked="true">Listen &amp; type</button>
     <button type="button" role="radio" data-mode="listen-choose" aria-checked="false">Listen &amp; choose</button>
     <button type="button" role="radio" data-mode="read" aria-checked="false">Read only</button>
@@ -26,17 +26,17 @@
   <label class="field">Level
     <select id="level"></select>
   </label>
-  <label class="field">Voice
+  <label class="field audio-only">Voice
     <select id="voice"></select>
   </label>
-  <label class="field">Speed
+  <label class="field audio-only">Speed
     <select id="speed">
       <option value="auto">Auto</option>
       <option value="normal">Normal</option>
       <option value="fast">Fast</option>
     </select>
   </label>
-  <label class="field static-field" title="Radio static">Static
+  <label class="field static-field audio-only" title="Radio static">Static
     <select id="static-mode">
       <option value="auto">Auto</option>
       <option value="manual">Set</option>
@@ -67,6 +67,10 @@
         <div class="prompt-hint" id="prompt-hint"></div>
       </div>
     </div>
+    <div id="scene-col" class="scene-col">
+      <div id="gauge-area" class="gauge-area" hidden></div>
+      <div id="tool-area" class="tool-area" hidden></div>
+    </div>
 
     <form id="answer-form" class="answer" autocomplete="off">
       <div id="type-area">
@@ -81,6 +85,7 @@
         <input id="quick-key" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Answer key">
       </div>
       <div id="choice-area" class="choices" hidden></div>
+      <button type="button" id="tool-check" class="primary tool-check" hidden>Check (Enter)</button>
       <div id="speak-area" hidden>
         <div class="answer-row">
           <button type="button" id="listen-btn" class="primary">Say it</button>
@@ -95,7 +100,7 @@
       <div class="feedback" id="feedback" aria-live="polite"></div>
       <button type="button" id="next" class="next" hidden>Next now →</button>
     </div>
-    <div class="keys">Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers</div>
+    <div class="keys" id="keys-line">Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers</div>
   </section>
 
   <aside class="side card" aria-label="Progress">

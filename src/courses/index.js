@@ -2,19 +2,42 @@
 //   { id, title, summary, items: [{id, kind, token, word, say, note}],
 //     levels: [{id, title, pool, unlock, make(ctx)}], tokens, confusable,
 //     spokenWord(token), spokenText(tokens), itemForToken(token), sources }
-// To add a course, write a module like ./phonetic.js and add it below.
+// Picture courses set kind: 'visual' and give each prompt
+//   { items:[id], label, question, scene:{gauges:[{type,state}], six?, map?},
+//     answer:{type:'number'|'keys'|'choose', ...}, text, check(input) -> {correct, expected, detail} }
+// plus intro(itemId) -> {title, text, scene, answer}, gridLabel(item), pools and startSet.
+// To add a course, write a module like ./phonetic.js or ./instruments.js and add it below.
 import phonetic from './phonetic.js';
+import example from './_example/index.js';
 
 export const COURSES = [phonetic];
 
+// Shown only with ?dev in the address: the example from docs/COURSE-API.md.
+export const DEV_COURSES = [example];
+
+// Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
-  'ATC phraseology',
+  'Six instruments',
+  'Airplane parts and what each control does',
+  'Airport signs, markings, lighting and runway numbers',
+  'Plotter and sectional chart',
+  'Manual flight computer',
+  'Electronic flight computer',
+  'Radio navigation needles (VOR/CDI)',
+  'Airspace on the chart',
+  'Aerodynamics basics',
+  'Weight and balance',
+  'Performance charts and density altitude',
+  'Flight planning: the nav log',
+  'Weather reports and clouds',
+  'Radio calls and the airport weather recording',
   'Light-gun signals',
-  'Airspace',
-  'METAR decoding',
-  'Instruments'
+  'VFR rules',
+  'Flight maneuvers visualized',
+  'Emergencies',
+  'Practice knowledge test'
 ];
 
 export function courseById(id) {
-  return COURSES.find((c) => c.id === id) || COURSES[0];
+  return COURSES.find((c) => c.id === id) || DEV_COURSES.find((c) => c.id === id) || COURSES[0];
 }

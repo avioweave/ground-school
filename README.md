@@ -112,7 +112,7 @@ python3 -m http.server 8000
 ## Tests
 
 ```sh
-npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage)
+npm test                                         # unit tests (scheduler, scorer, generators, clip manifest, storage, course contract)
 node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (needs Playwright)
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
@@ -123,15 +123,13 @@ The browser test mocks audio and speech recognition, checks that a new profile i
 
 ## Adding a course
 
-A course is a module of data plus a few functions: an id and title, the items to learn, levels that each make a prompt (`{tokens, items, alternatives}`), and how tokens are spoken. See `src/courses/phonetic.js` and register it in `src/courses/index.js`. Any new spoken words need clips: add them to `scripts/voice-tokens.json` and run the render script.
+More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): six instruments, airplane parts, airport signs, the plotter and chart, the flight computer, radio navigation, airspace, aerodynamics, weight and balance, performance, flight planning, weather, radio calls, light-gun signals, VFR rules, maneuvers, emergencies and a practice test. None of these is built yet.
 
-Ideas for later courses (**not built**):
+A course is a folder, `src/courses/<id>/`, plus one line in `src/courses/index.js`. It lists the items to learn, teaches each one with an intro card, makes prompts, checks answers and draws its pictures. The page does the rest: scheduling, scoring, saving, keys and layout. Answers can be one key, a pick from up to four, typed, or **interactive**: the learner turns or drags an on-screen tool (such as a dial) and the answer is graded with a tolerance. Tools live in `src/tools/<tool>/`.
 
-- ATC phraseology
-- Light-gun signals
-- Airspace
-- METAR decoding
-- Instruments
+The full contract, with the rules every course follows, is in [docs/COURSE-API.md](docs/COURSE-API.md). A small working example that uses every answer mode is in `src/courses/_example/`; open the page with `?dev` in the address to try it.
+
+The phonetic course is the audio course: any new spoken words need clips. Add them to `scripts/voice-tokens.json` and run the render script.
 
 ## Credits and sources
 
@@ -148,6 +146,7 @@ Software and models:
 
 - **Kokoro-82M** by hexgrad, text-to-speech model, **Apache-2.0**. The four voices are stock voices shipped in the same Apache-2.0 repository; they are not copies of real people. The model card says it was trained on permissive and public-domain audio, including CC BY data (Koniwa `tnc`, CC BY 3.0; SIWIS, CC BY 4.0). https://huggingface.co/hexgrad/Kokoro-82M
 - **anywhere-store** v0.1.0, browser storage library, MIT. Vendored copy in `vendor/anywhere-store/` with its license.
+- **AvioWeave Cockpit** v0.2.1, flight instrument gauges, MIT. Vendored copy in `vendor/avioweave-cockpit/` (`npm run sync-cockpit`), for courses that show instruments. https://github.com/lewismoten/avioweave-cockpit
 - Clip encoding with ffmpeg (libopus, libmp3lame). Speech check with faster-whisper. Neither ships with the site.
 
 ## License

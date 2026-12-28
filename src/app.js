@@ -1,11 +1,12 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 import { VERSION } from './index.js';
-import { COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
+import { COURSES, DEV_COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
 import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction } from './keys.js';
+import { toolByName } from './tools/index.js';
 import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText } from './drill.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
@@ -58,18 +59,30 @@ export const NUDGE_HINT_MS = 12000;   // silence this long: "Press ? for the ans
 // Timed practice (a setting, off by default):
 export const HINT_AFTER_MS = 6000;    // silence this long after the audio: show the answer
 export const GIVE_UP_MS = 4000;       // this long after the answer is shown: time's up (never on a first test)
+// Picture courses: reading a gauge takes longer than hearing a letter. Used
+// only with Timed practice; untimed questions wait (with nudges).
+export const VISUAL_TIMES = {
+  key: { hint: 6000, giveUp: 10000, ok: 300, bad: 1800 },
+  keys: { hint: 6000, giveUp: 10000, ok: 450, bad: 2400 },
+  choose: { hint: 8000, giveUp: 12000, ok: 500, bad: 2800 },
+  typed: { hint: 9000, giveUp: 14000, ok: 500, bad: 2600 },
+  interactive: { hint: 15000, giveUp: 25000, ok: 700, bad: 3000 }
+};
+const CHORD_MS = 300; // arrow keys pressed within this time count as one answer (up + left)
 
 const player = new ClipPlayer({ base: './audio/' });
 const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 // Touch screens have no keys to press: quick answers go through a one-letter box.
 const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+const isVisual = () => state.course.kind === 'visual';
 
 // ---------------------------------------------------------------- setup
 
 async function init() {
   $('version').textContent = 'v' + VERSION;
   for (const c of COURSES) $('course').add(new Option(c.title, c.id));
-  $('future').textContent = FUTURE_COURSES.join(', ');
+  if (params.has('dev')) for (const c of DEV_COURSES) $('course').add(new Option(c.title, c.id));
+  $('future').textContent = `${FUTURE_COURSES.length} more courses, from ${FUTURE_COURSES[0].toLowerCase()} to a ${FUTURE_COURSES.at(-1).toLowerCase()}`;
 
   state.store = await openProgressStore({ open: openAnywhere, storage: safeLocalStorage() });
   const saved = await state.store.loadAll();
@@ -92,7 +105,6 @@ async function init() {
   fillVoices();
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener?.('voiceschanged', fillVoices);
   selectCourse(state.settings.course);
-  renderHelp();
   applySettingsToControls();
   wire();
   newPrompt();
@@ -110,6 +122,7 @@ function storeNote(kind) {
 
 function selectCourse(id) {
   state.course = courseById(id);
+  if (DEV_COURSES.includes(state.course) && !params.has('dev')) state.course = COURSES[0];
   state.settings.course = state.course.id;
   $('course').value = state.course.id;
   state.cards = {};
@@ -127,7 +140,14 @@ function selectCourse(id) {
     li.append(a);
     $('sources').append(li);
   }
+  document.body.classList.toggle('visual', isVisual());
+  $('gauge-area').hidden = !isVisual();
+  $('keys-line').textContent = state.course.keysLine || (isVisual()
+    ? 'Answer with the keys shown · Enter: check typed answers and tools · ?: show the answer · Esc: pause'
+    : 'Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers');
+  document.querySelector('.grid-hint').hidden = isVisual();
   renderGrid();
+  renderHelp();
 }
 
 function fillVoices() {
@@ -181,7 +201,11 @@ function wire() {
   $('static').addEventListener('change', saveSettings);
   $('read-dir').addEventListener('change', (e) => { state.settings.readDir = e.target.value; saveSettings(); newPrompt(); });
   $('timed').addEventListener('change', (e) => { state.settings.timed = e.target.checked; saveSettings(); if (state.started && !state.paused && !state.answered) beginPrompt(); });
-  $('next').addEventListener('click', () => { if (state.answered) newPrompt(); });
+  $('next').addEventListener('click', () => {
+    if (state.flow === 'intro' && isVisual()) completeIntro();
+    else if (state.answered) newPrompt();
+  });
+  $('tool-check').addEventListener('click', submitTool);
   $('quick-key').addEventListener('input', (e) => {
     const ch = e.target.value.slice(-1);
     e.target.value = '';
@@ -217,7 +241,8 @@ function onKey(e) {
     started: state.started,
     paused: state.paused,
     helpOpen: state.view === 'help',
-    canReveal: state.view === 'drill' && state.flow === 'quick' && !state.revealed,
+    canReveal: state.view === 'drill' && !state.revealed && (state.flow === 'quick' || (isVisual() && ['key', 'keys', 'choose', 'interactive'].includes(state.flow))),
+    visual: isVisual(),
     inputEmpty: $('answer').value.trim() === ''
   });
   if (!action) return;
@@ -227,8 +252,12 @@ function onKey(e) {
   else if (action === 'pause') pause();
   else if (action === 'resume') resume();
   else if (action === 'replay') replay();
+  else if (action === 'got-it') completeIntro();
+  else if (action.startsWith('key:')) onAnswerKey(action.slice(4));
+  else if (action === 'submit') submitTool();
+  else if (action.startsWith('tool:')) state.tool?.key(action.slice(5), e.shiftKey);
   else if (action === 'next') newPrompt();
-  else if (action === 'reveal') revealAnswer();
+  else if (action === 'reveal') (isVisual() ? revealVisual() : revealAnswer());
   else if (action.startsWith('intro:')) introKey(action.slice(6));
   else if (action.startsWith('answer:')) quickAnswer(action.slice(7));
   else if (action.startsWith('choose:')) {
@@ -259,6 +288,23 @@ function showView(view) {
 function renderHelp() {
   const grid = $('help-grid');
   grid.innerHTML = '';
+  grid.classList.toggle('visual', isVisual());
+  if (isVisual()) {
+    for (const item of state.course.items) {
+      const intro = state.course.intro(item.id);
+      const div = document.createElement('div');
+      div.className = 'help-card';
+      const pic = document.createElement('div');
+      pic.className = 'help-pic';
+      if (intro.scene) state.course.renderScene(pic, intro.scene, { size: 92, thumb: true });
+      div.append(pic);
+      const body = document.createElement('div');
+      body.innerHTML = `<b>${escapeHtml(intro.title)}</b><p>${escapeHtml(intro.text)}</p>`;
+      div.append(body);
+      grid.append(div);
+    }
+    return;
+  }
   for (const item of state.course.items) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -285,12 +331,19 @@ function later(ms, fn) {
 }
 
 function answerLine(item) {
+  if (isVisual()) return state.prompt.text;
   return `${capitalize(state.course.spokenWord(item.token))} = ${item.id}`;
 }
 
 // Intro card = practice: show the answer, say it, and wait for its key.
 // No timer and no score; Space skips.
 function runIntro() {
+  if (isVisual()) {
+    // Reading takes time: the card stays until the learner presses Enter or Got it.
+    $('next').hidden = false;
+    $('next').textContent = 'Got it →';
+    return;
+  }
   playTokens(state.prompt.tokens, true);
 }
 
@@ -322,12 +375,23 @@ function introKey(ch) {
   }
   state.introDone = true;
   if (ch !== 'skip') playTick(player.context());
-  const card = introduce(state.cards[item.id] || newCard(item.id), Date.now());
-  state.cards[item.id] = card;
-  state.allCards[`${state.course.id}:${item.id}`] = card;
-  persist(state.store.saveCards(state.course.id, [card]));
+  markIntroduced(item.id);
   flashCells([item.id], 'ok-flash', 200);
   later(ch === 'skip' ? 0 : 250, () => newPrompt());
+}
+
+function markIntroduced(id) {
+  const card = introduce(state.cards[id] || newCard(id), Date.now());
+  state.cards[id] = card;
+  state.allCards[`${state.course.id}:${id}`] = card;
+  persist(state.store.saveCards(state.course.id, [card]));
+}
+
+// Picture-course intro: done when the learner says so.
+function completeIntro() {
+  if (state.flow !== 'intro' || !state.started || state.paused) return;
+  markIntroduced(state.prompt.items[0]);
+  newPrompt();
 }
 
 // Single letter or digit with no key pressed: show the answer after a
@@ -401,11 +465,12 @@ function resume() {
 
 // Show the hint for this prompt and play it when that makes sense.
 function beginPrompt() {
-  setPlayLabel(state.started ? 'Replay' : 'Start');
+  setPlayLabel(!state.started ? 'Start' : isVisual() ? 'Pause' : 'Replay');
   $('prompt-hint').textContent = hintFor();
   if (!state.started || state.paused) return;
   clearTimers();
   if (state.flow === 'intro') { runIntro(); return; }
+  if (isVisual()) { armVisualTimers(); return; }
   if (state.revealed) {
     $('prompt-text').textContent = answerLine(state.course.itemById(state.prompt.items[0]));
   }
@@ -420,6 +485,16 @@ function beginPrompt() {
 }
 
 function hintFor() {
+  if (isVisual()) {
+    if (!state.started) return 'Press Start (or Space). It runs by itself after that.';
+    if (state.flow === 'intro') return state.course.intro(state.prompt.items[0]).text;
+    if (state.prompt.hint) return state.prompt.hint;
+    if (state.flow === 'typed') return 'Type it and press Enter.';
+    if (state.flow === 'key') return 'Press its key.';
+    if (state.flow === 'keys') return state.prompt.answer.layout === 'grid' ? 'Arrow keys (two at once for a diagonal) or 1-9.' : 'Use the keys shown, or pick one.';
+    if (state.flow === 'interactive') return 'Drag or use the arrow keys, then press Enter.';
+    return 'Press 1-4 or pick one.';
+  }
   if (state.flow === 'intro') {
     const item = state.course.itemById(state.prompt.items[0]);
     return state.started ? `Press ${item.id}. (Space skips.)` : `Press Start (or Space), then press ${item.id}.`;
@@ -436,6 +511,7 @@ function hintFor() {
 
 function flowFor(prompt) {
   if (prompt.intro) return 'intro';
+  if (isVisual()) return prompt.answer.type;
   const mode = state.settings.mode;
   if (mode === 'listen-choose') return 'choose';
   if (mode === 'speak') return 'speak';
@@ -510,7 +586,18 @@ function newPrompt() {
   $('heard').textContent = '';
   $('type-area').hidden = state.flow !== 'typed';
   $('choice-area').hidden = state.flow !== 'choose';
-  $('quick-area').hidden = !(TOUCH && (state.flow === 'quick' || state.flow === 'intro'));
+  $('quick-area').hidden = isVisual() || !(TOUCH && (state.flow === 'quick' || state.flow === 'intro'));
+  $('next').textContent = 'Next now →';
+  state.chord = null;
+  if (isVisual()) {
+    $('type-area').hidden = state.flow !== 'typed';
+    $('choice-area').hidden = state.flow !== 'keys' && state.flow !== 'choose';
+    $('speak-area').hidden = true;
+    renderVisualPrompt();
+    renderStats();
+    if (!state.paused) beginPrompt();
+    return;
+  }
   $('speak-area').hidden = state.flow !== 'speak';
   const text = $('prompt-text');
   text.classList.remove('small', 'miss', 'hit', 'intro', 'reveal', 'question', 'enter', 'nudge');
@@ -559,6 +646,7 @@ function capitalize(s) {
 
 function setPlayLabel(label) {
   $('play-label').textContent = label;
+  document.querySelector('.play-icon').textContent = label === 'Pause' ? '❚❚' : '▶';
   $('play').setAttribute('aria-label', label);
 }
 
@@ -577,10 +665,12 @@ function voiceFor() {
 async function onPlayButton() {
   if (!state.started) return start();
   if (state.paused) return resume();
+  if (isVisual()) return pause();
   await replay();
 }
 
 async function replay() {
+  if (isVisual()) return;
   if (!state.prompt || state.playing || !state.started || state.paused) return;
   if (!isListenMode() && !state.answered) return;
   const p = state.prompt;
@@ -640,6 +730,16 @@ function elapsedMs() {
 function onSubmit() {
   if (state.answered) { newPrompt(); return; }
   if (!state.started) { start(); return; }
+  if (isVisual()) {
+    if (state.flow !== 'typed' || state.paused) return;
+    const value = $('answer').value;
+    if (!value.trim()) return;
+    if (value.trim() === '?') { revealVisual(); return; }
+    const result = state.prompt.check(value);
+    if (state.revealed && !result.correct) { $('prompt-hint').textContent = `Not that. Type ${state.prompt.text}.`; return; }
+    finish(result, value);
+    return;
+  }
   const value = $('answer').value;
   if (!value.trim()) {
     if (isListenMode()) replay();
@@ -696,6 +796,7 @@ function finish(result, given, { timedOut = false } = {}) {
   // Right key, but only after the answer was shown: a learning result
   // (back to box 1, not counted as wrong).
   const learning = state.revealed && result.correct;
+  result.wrongTokens ||= [];
   result.timedOut = timedOut;
   result.learning = learning;
   state.answered = true;
@@ -709,13 +810,13 @@ function finish(result, given, { timedOut = false } = {}) {
   p.items.forEach((id) => {
     const tok = state.course.itemById(id).token;
     let correct = result.correct;
-    if (!correct) {
+    if (!correct && !isVisual()) {
       const n = misses.get(tok) || 0;
       if (n > 0) misses.set(tok, n - 1);
       correct = n === 0 && result.rows.length > 0 && !result.wordsMissing;
     }
     const card = learning ? learn(state.cards[id] || newCard(id), now)
-      : review(state.cards[id] || newCard(id), { correct, ms, tokens: p.tokens.length, now });
+      : review(state.cards[id] || newCard(id), { correct, ms, tokens: p.tokens ? p.tokens.length : 2, now });
     state.cards[id] = card;
     state.allCards[`${state.course.id}:${id}`] = card;
     updated.push(card);
@@ -725,7 +826,8 @@ function finish(result, given, { timedOut = false } = {}) {
   renderStats();
   persist(state.store.saveCards(state.course.id, updated));
   saveSettings();
-  if (state.flow === 'quick') quickFeedback(result, ms);
+  if (isVisual()) visualFeedback(result, ms);
+  else if (state.flow === 'quick') quickFeedback(result, ms);
   else fullFeedback(result, given, ms);
 }
 
@@ -798,6 +900,213 @@ function fullFeedback(result, given, ms) {
   scheduleNext(ms2);
 }
 
+// ---------------------------------------------------------------- picture courses
+
+function sceneSize(scene) {
+  const phone = innerWidth < 700;
+  const six = scene && scene.six;
+  if (phone) return six ? Math.floor((innerWidth - 80) / 3) : Math.min(280, innerWidth - 80);
+  if (six) return innerWidth >= 1400 ? 168 : 146;
+  return innerWidth >= 1400 ? 320 : 280;
+}
+
+function drawScene(container, scene) {
+  container.innerHTML = '';
+  container.classList.toggle('six', !!(scene && scene.six));
+  if (scene && state.course.renderScene) state.course.renderScene(container, scene, { size: sceneSize(scene) });
+}
+
+function renderVisualPrompt() {
+  const p = state.prompt;
+  const text = $('prompt-text');
+  text.className = 'prompt-text small';
+  void text.offsetWidth; // restart the slide-in: a new question is visibly new
+  text.classList.add('enter');
+  state.tool?.destroy();
+  state.tool = null;
+  $('tool-area').hidden = true;
+  $('tool-check').hidden = true;
+  if (state.flow === 'intro') {
+    const intro = state.course.intro(p.items[0]);
+    $('prompt-kind').textContent = 'New: ' + state.course.itemById(p.items[0]).label;
+    text.textContent = intro.title;
+    drawScene($('gauge-area'), intro.scene);
+    $('feedback').innerHTML = intro.answer ? `<div class="last">Example: <b>${escapeHtml(intro.answer)}</b></div>` : '';
+    return;
+  }
+  text.textContent = p.question;
+  drawScene($('gauge-area'), p.scene);
+  if (state.flow === 'typed') {
+    $('answer-label').textContent = 'Your answer';
+    $('answer').placeholder = p.placeholder || '';
+    if (state.started) setTimeout(() => $('answer').focus(), 0);
+  } else if (state.flow === 'interactive') {
+    const tool = toolByName(p.answer.tool);
+    $('tool-area').hidden = false;
+    $('tool-area').innerHTML = '';
+    $('tool-check').hidden = false;
+    if (tool) state.tool = tool.mount($('tool-area'), { value: p.answer.start ?? 0, size: sceneSize(p.scene || {}) - 20, options: p.answer.options || {} });
+  } else if (state.flow === 'keys' || state.flow === 'choose') {
+    renderVisualChoices();
+  }
+}
+
+function renderVisualChoices() {
+  const p = state.prompt;
+  const area = $('choice-area');
+  area.innerHTML = '';
+  area.className = 'choices ' + (state.flow === 'keys' ? `keys-${p.answer.layout}` : 'options');
+  const list = state.flow === 'keys' ? p.answer.choices : p.answer.options;
+  list.forEach((c, i) => {
+    if (!c) { area.append(document.createElement('span')); return; }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.choice = state.flow === 'keys' ? c.id : String(i);
+    const hint = state.flow === 'keys' ? c.hint : String(i + 1);
+    b.innerHTML = `<span class="opt-label">${escapeHtml(c.label)}</span><kbd>${escapeHtml(hint)}</kbd>`;
+    if (c.scene) {
+      const pic = document.createElement('div');
+      pic.className = 'opt-pic';
+      state.course.renderScene(pic, c.scene, { size: c.size || 110, thumb: true });
+      b.prepend(pic);
+    }
+    b.addEventListener('click', () => chooseVisual(b.dataset.choice));
+    area.append(b);
+  });
+}
+
+function chooseVisual(choice) {
+  if (state.answered || !state.started || state.paused || state.flow === 'intro') return;
+  const p = state.prompt;
+  const result = state.flow === 'keys' ? p.check(choice) : p.check(Number(choice));
+  if (state.revealed && !result.correct) { $('prompt-hint').textContent = 'That one is not it. Pick the highlighted answer.'; return; }
+  for (const b of $('choice-area').querySelectorAll('button')) {
+    const c = b.dataset.choice;
+    if (isRightChoice(c)) b.classList.add('right');
+    else if (c === choice && !result.correct) b.classList.add('wrong');
+  }
+  finish(result, choice);
+}
+
+// A key during a picture prompt. 'key' flow: the key is the answer.
+// 'keys' flow: each choice lists its keys; arrow keys pressed together
+// within CHORD_MS make a chord ('ArrowRight+ArrowUp', sorted).
+function onAnswerKey(key) {
+  if (state.answered || !state.started || state.paused) return;
+  const p = state.prompt;
+  if (state.flow === 'key') {
+    const result = p.check(key);
+    if (state.revealed && !result.correct) { $('prompt-hint').textContent = `Not that one. Press the key shown.`; return; }
+    finish(result, key);
+    return;
+  }
+  if (state.flow !== 'keys') return;
+  const choices = p.answer.choices.filter(Boolean);
+  const usesChords = choices.some((c) => (c.keys || []).some((k) => k.includes('+')));
+  if (usesChords && key.startsWith('Arrow')) {
+    state.chord ||= new Set();
+    state.chord.add(key);
+    clearTimeout(state.chordTimer);
+    state.chordTimer = setTimeout(() => commitChord(), CHORD_MS);
+    return;
+  }
+  if (key === 'Enter' && state.chord) return commitChord();
+  const hit = choices.find((c) => (c.keys || [c.key]).includes(key));
+  if (hit) chooseVisual(hit.id);
+}
+
+function commitChord() {
+  clearTimeout(state.chordTimer);
+  const combo = state.chord ? [...state.chord].sort().join('+') : 'Enter';
+  state.chord = null;
+  const hit = state.prompt.answer.choices.filter(Boolean).find((c) => (c.keys || [c.key]).includes(combo));
+  if (hit) chooseVisual(hit.id);
+  else $('prompt-hint').textContent = 'That key combination is not one of the answers. Try again.';
+}
+
+function submitTool() {
+  if (state.flow !== 'interactive' || !state.tool || state.answered || !state.started || state.paused) return;
+  const value = state.tool.value;
+  const result = state.prompt.check(value);
+  if (state.revealed && !result.correct) { $('prompt-hint').textContent = `Not there yet: set ${state.prompt.text}.`; return; }
+  finish(result, value);
+}
+
+function armVisualTimers() {
+  const t = VISUAL_TIMES[state.flow];
+  if (!t) return;
+  const typing = () => state.flow === 'typed' && $('answer').value.trim() !== '';
+  if (!state.settings.timed) {
+    // Untimed: one nudge, never a score.
+    later(NUDGE_HINT_MS, () => {
+      if (state.answered || state.revealed || typing()) return;
+      $('prompt-hint').textContent = state.flow === 'typed' ? 'Type ? and press Enter for the answer.' : 'Press ? for the answer.';
+    });
+    return;
+  }
+  later(t.hint, () => {
+    if (state.answered || typing()) return;
+    revealVisual();
+  });
+  later(t.giveUp, () => {
+    if (state.answered) return;
+    if (typing()) { later(4000, () => { if (!state.answered) finish({ correct: false, expected: state.prompt.text, detail: '' }, '', { timedOut: true }); }); return; }
+    finish({ correct: false, expected: state.prompt.text, detail: '' }, '', { timedOut: true });
+  });
+}
+
+// Show the answer to a picture question ("?" or the Timed practice timer).
+// Answering it afterwards is a learning result, not a miss.
+function revealVisual() {
+  if (state.answered || state.revealed || !isVisual() || state.flow === 'intro') return;
+  state.revealed = true;
+  const text = $('prompt-text');
+  text.textContent = 'Answer: ' + state.prompt.text;
+  text.classList.add('reveal');
+  $('prompt-hint').textContent = { typed: 'Now type it and press Enter.', key: 'Now press its key.', interactive: 'Now set it and press Enter.' }[state.flow] || 'Now pick it.';
+  if (state.flow !== 'typed') {
+    for (const b of $('choice-area').querySelectorAll('button')) if (isRightChoice(b.dataset.choice)) b.classList.add('hint');
+  }
+  if (state.flow === 'typed') { $('answer').value = ''; $('answer').focus(); }
+}
+
+function isRightChoice(c) {
+  const p = state.prompt;
+  if (p.solution !== undefined) return String(c) === String(p.solution);
+  return state.flow === 'keys' ? p.answer.choices.find((x) => x && x.id === c)?.label === p.text
+    : p.answer.options[Number(c)]?.label === p.text;
+}
+
+function visualFeedback(result, ms) {
+  const p = state.prompt;
+  const t = VISUAL_TIMES[state.flow] || VISUAL_TIMES.choose;
+  const text = $('prompt-text');
+  text.classList.remove('reveal');
+  const secs = (ms / 1000).toFixed(1);
+  if (result.learning) {
+    text.textContent = p.text;
+    text.classList.add('hit');
+    $('prompt-hint').textContent = 'Got it. It comes back again soon.';
+    $('feedback').innerHTML = `<div class="last">${escapeHtml(p.label)}: ${escapeHtml(p.text)} (learning)</div>`;
+    flashCells(p.items, 'ok-flash', t.ok);
+    scheduleNext(t.ok + 300);
+  } else if (result.correct) {
+    text.textContent = '✓ ' + p.text;
+    text.classList.add('hit');
+    $('feedback').innerHTML = `<div class="last ok">${escapeHtml(p.label)}: ${escapeHtml(p.text)} ✓ ${secs} s</div>`;
+    flashCells(p.items, 'ok-flash', t.ok);
+    scheduleNext(t.ok);
+  } else {
+    text.textContent = p.text;
+    text.classList.add('miss');
+    $('prompt-hint').textContent = result.timedOut ? `Time's up — it was ${p.text}.` : ('Not quite. ' + (result.detail || ''));
+    $('feedback').innerHTML = `<div class="last bad">${escapeHtml(p.label)}: ${escapeHtml(p.text)} ✗</div>`;
+    flashCells(p.items, 'bad-flash', t.bad);
+    $('next').hidden = false;
+    scheduleNext(t.bad);
+  }
+}
+
 function renderFeedback(result, given, ms) {
   const fb = $('feedback');
   fb.innerHTML = '';
@@ -862,10 +1171,12 @@ function renderGrid(flash = []) {
     b.dataset.id = item.id;
     b.dataset.box = box;
     const stats = card ? `box ${box} of ${BOXES - 1}, ${card.right} right, ${card.wrong} missed` : 'not seen yet';
-    b.title = `${item.id}, ${item.word} (${item.say}): ${stats}`;
-    b.setAttribute('aria-label', `${item.id}, ${item.word}: ${stats}`);
-    b.innerHTML = `<b>${item.id}</b><small>${escapeHtml(capitalize(state.course.spokenWord(item.token)))}</small>`;
-    b.addEventListener('click', () => { if (!state.playing) playTokens([item.token], false); });
+    const lab = state.course.gridLabel ? state.course.gridLabel(item)
+      : { big: item.id, small: capitalize(state.course.spokenWord(item.token)), name: `${item.id}, ${item.word} (${item.say})` };
+    b.title = `${lab.name || lab.small}: ${stats}`;
+    b.setAttribute('aria-label', `${lab.name || lab.small}: ${stats}`);
+    b.innerHTML = `<b>${escapeHtml(lab.big)}</b><small>${escapeHtml(lab.small)}</small>`;
+    if (!isVisual()) b.addEventListener('click', () => { if (!state.playing) playTokens([item.token], false); });
     grid.append(b);
   }
 }

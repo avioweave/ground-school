@@ -188,3 +188,43 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap:
 @media (max-width: 1100px) and (min-width: 701px) {
   .about-cols { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---- picture courses (instruments, radio navigation) ---- */
+body.visual .audio-only, body.visual #read-dir-field { display: none !important; }
+body.visual .drill { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto;
+  column-gap: 22px; row-gap: 12px; align-content: start; }
+body.visual .prompt-row { grid-column: 2; grid-row: 1; }
+body.visual #scene-col { grid-column: 1; grid-row: 1 / span 4; align-self: start; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+body.visual #gauge-area:empty { display: none; }
+.tool-area { display: flex; justify-content: center; }
+.tool { touch-action: none; border-radius: 50%; cursor: grab; }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tool-check { margin-top: 8px; }
+.prompt-text.question-in { animation: enter 0.28s ease-out; }
+body.visual .answer { grid-column: 2; grid-row: 2; }
+body.visual .result-row { grid-column: 2; grid-row: 3; min-height: 0; }
+body.visual .keys { grid-column: 1 / -1; grid-row: 5; }
+body.visual .play { width: 84px; height: 84px; font-size: 14px; }
+body.visual .play .play-icon { font-size: 26px; }
+body.visual .prompt-text.small { font-size: 22px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+body.visual .prompt-text.miss, body.visual .prompt-text.hit, body.visual .prompt-text.reveal { font-size: 28px; }
+.gauge-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gauge-area.six { display: grid; grid-template-columns: repeat(3, auto); }
+.gauge-area canvas { display: block; background: #0c1015; border-radius: 12px; }
+.choices.keys-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.choices.keys-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.choices.options { grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices.keys-grid button, .choices.keys-row button, .choices.options button { font-size: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.choices kbd { font: 11px/1.2 ui-monospace, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.choices button.hint { border-color: var(--warn); }
+.opt-pic { display: flex; gap: 4px; }
+.help-grid.visual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.help-card { display: flex; gap: 12px; align-items: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.help-card p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.help-card b { font-size: 14px; }
+.help-pic canvas { display: block; border-radius: 8px; background: #0c1015; }
+@media (max-width: 700px) {
+  body.visual .drill { grid-template-columns: 1fr; }
+  body.visual .prompt-row, body.visual #scene-col, body.visual .answer, body.visual .result-row, body.visual .keys { grid-column: 1; grid-row: auto; }
+  .help-grid.visual { grid-template-columns: 1fr; }
+}

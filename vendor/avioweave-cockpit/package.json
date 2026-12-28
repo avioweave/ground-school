@@ -1,0 +1,80 @@
+{
+  "name": "@lewismoten/avioweave-cockpit",
+  "version": "0.2.1",
+  "description": "AvioWeave Cockpit. Part of the AvioWeave family of browser-based flight simulator peripherals.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./gauges/all": "./src/gauges/all.js",
+    "./gauges/registry": "./src/gauges/registry.js",
+    "./gauges/airspeed": "./src/gauges/airspeed.js",
+    "./gauges/attitude": "./src/gauges/attitude.js",
+    "./gauges/altimeter": "./src/gauges/altimeter.js",
+    "./gauges/turn-coordinator": "./src/gauges/turn-coordinator.js",
+    "./gauges/heading": "./src/gauges/heading.js",
+    "./gauges/vertical-speed": "./src/gauges/vertical-speed.js",
+    "./gauges/tachometer": "./src/gauges/tachometer.js",
+    "./gauges/fuel": "./src/gauges/fuel.js",
+    "./gauges/oil": "./src/gauges/oil.js",
+    "./gauges/flaps": "./src/gauges/flaps.js",
+    "./gauges/clock": "./src/gauges/clock.js",
+    "./gauges/compass": "./src/gauges/compass.js",
+    "./gauges/hsi": "./src/gauges/hsi.js",
+    "./gauges/vor": "./src/gauges/vor.js",
+    "./gauges/adf": "./src/gauges/adf.js",
+    "./gauges/ammeter": "./src/gauges/ammeter.js",
+    "./gauges/suction": "./src/gauges/suction.js",
+    "./gauges/egt-cht": "./src/gauges/egt-cht.js",
+    "./gauges/manifold-pressure": "./src/gauges/manifold-pressure.js",
+    "./gauges/fuel-flow": "./src/gauges/fuel-flow.js",
+    "./gauges/trim": "./src/gauges/trim.js",
+    "./gauges/annunciator": "./src/gauges/annunciator.js",
+    "./gauges/gear-lights": "./src/gauges/gear-lights.js",
+    "./gauges/autopilot": "./src/gauges/autopilot.js",
+    "./gauges/switches": "./src/gauges/switches.js",
+    "./gauges/magnetos": "./src/gauges/magnetos.js",
+    "./gauges/pfd": "./src/gauges/pfd.js",
+    "./gauges/mfd": "./src/gauges/mfd.js",
+    "./gauges/engine-strip": "./src/gauges/engine-strip.js",
+    "./presets": "./src/presets.js",
+    "./nav": "./src/nav.js",
+    "./dial": "./src/draw/dial.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "sync-hangar": "node scripts/sync-hangar.mjs"
+  },
+  "keywords": [
+    "avioweave",
+    "flight-simulator",
+    "cockpit",
+    "gauges",
+    "dashboard",
+    "canvas",
+    "glass-cockpit",
+    "autopilot",
+    "moving-map"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lewismoten/avioweave-cockpit.git"
+  },
+  "homepage": "https://lewismoten.github.io/avioweave-cockpit/",
+  "bugs": {
+    "url": "https://github.com/lewismoten/avioweave-cockpit/issues"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.6.5"
+  }
+}

@@ -560,6 +560,78 @@ try {
   check('then moves on by itself', await waitSerial(page5, s.serial, 3000));
   await ctx5.close();
 
+  // ---- The example course (?dev): every answer mode of the course contract
+  const ctx6 = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  await ctx6.addInitScript(MOCKS);
+  const page6 = await ctx6.newPage();
+  page6.on('pageerror', (e) => errors.push(e.message));
+  await page6.goto(base + '?seed=2');
+  await page6.evaluate(() => window.groundSchool.ready);
+  check('example course is hidden without ?dev', !(await page6.$$eval('#course option', (o) => o.map((x) => x.value))).includes('_example'));
+  await page6.goto(base + '?seed=2&dev');
+  await page6.evaluate(() => window.groundSchool.ready);
+  await page6.selectOption('#course', '_example');
+  await page6.waitForFunction(() => window.groundSchool.state.course.id === '_example');
+  await page6.evaluate(() => document.activeElement.blur());
+  check('example: picture layout, audio settings hidden', await page6.evaluate(() => document.body.classList.contains('visual')) && !(await page6.isVisible('#voice')));
+  await page6.click('#play');
+  const modesDone = new Set();
+  let exIntros = 0, exStuck = '';
+  for (let i = 0; i < 40 && modesDone.size < 5; i++) {
+    const st = await page6.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt.items[0], solution: s.prompt.solution, keys: s.prompt.solutionKeys, target: s.prompt.target, start: s.prompt.answer?.start }; });
+    if (st.flow === 'intro') {
+      exIntros++;
+      if (shots && exIntros === 1) await page6.screenshot({ path: `${shots}/1440-example-intro.png` });
+      await page6.waitForTimeout(150);
+      await page6.keyboard.press('Enter');
+    } else {
+      const q = await page6.textContent('#prompt-text');
+      await page6.waitForTimeout(350);
+      if (!modesDone.has(st.flow) && shots) await page6.screenshot({ path: `${shots}/1440-example-${st.flow}.png` });
+      if (st.flow === 'key') await page6.keyboard.press(String(st.solution).toLowerCase());
+      else if (st.flow === 'choose') await page6.keyboard.press(String(st.solution + 1));
+      else if (st.flow === 'typed') { await page6.waitForFunction(() => document.activeElement.id === 'answer'); await page6.keyboard.type(String(st.solution)); await page6.keyboard.press('Enter'); }
+      else if (st.flow === 'keys') {
+        const combo = st.keys[0].split('+');
+        for (const k of combo) await page6.keyboard.press(k);
+      } else if (st.flow === 'interactive') {
+        // One real drag (the value must change), then arrow keys to the target.
+        const box = await page6.$eval('#tool-area canvas', (c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; });
+        const before = await page6.evaluate(() => window.groundSchool.state.tool.value);
+        await page6.mouse.move(box.x, box.y - box.r * 0.7);
+        await page6.mouse.down();
+        await page6.mouse.move(box.x + box.r * 0.7, box.y, { steps: 6 });
+        await page6.mouse.up();
+        const afterDrag = await page6.evaluate(() => window.groundSchool.state.tool.value);
+        check('example dial: a drag turns the card (about 90 degrees)', Math.abs(((before - afterDrag + 540) % 360) - 180) > 60, `${before} -> ${afterDrag}`);
+        await page6.evaluate(() => document.activeElement.blur());
+        for (let n = 0; n < 400; n++) {
+          const v = await page6.evaluate(() => window.groundSchool.state.tool.value);
+          const d = ((st.target - v + 540) % 360) - 180;
+          if (Math.abs(d) <= 2) break;
+          if (Math.abs(d) >= 10) { await page6.keyboard.down('Shift'); await page6.keyboard.press(d > 0 ? 'ArrowRight' : 'ArrowLeft'); await page6.keyboard.up('Shift'); }
+          else await page6.keyboard.press(d > 0 ? 'ArrowRight' : 'ArrowLeft');
+        }
+        await page6.keyboard.press('Enter');
+      }
+      const ok = await page6.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
+      const right = ok && await page6.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+      if (right) modesDone.add(st.flow); else exStuck += ` ${st.flow}:${st.item}(${q})`;
+    }
+    await page6.waitForFunction((n) => window.groundSchool.state.serial > n, st.serial, { timeout: 4000 }).catch(() => { exStuck += ` stuck ${st.flow}`; });
+  }
+  check('example: all five answer modes answered correctly with keys (plus one drag)', modesDone.size === 5, [...modesDone].join() + exStuck);
+  check('example: intro cards came first (Enter = Got it)', exIntros >= 5, String(exIntros));
+  check('example: no miss recorded', (await noMisses(page6)).length === 0);
+  f = await fits(page6);
+  check('1440x760 example course: no page scrolling', f.h <= f.ih && f.w <= f.iw, JSON.stringify(f));
+  await page6.setViewportSize({ width: 1280, height: 700 });
+  await page6.waitForTimeout(200);
+  f = await fits(page6);
+  check('1280x700 example course: no page scrolling', f.h <= f.ih && f.w <= f.iw, JSON.stringify(f));
+  if (shots) await page6.screenshot({ path: `${shots}/1280-example.png` });
+  await ctx6.close();
+
   // ---- No speech recognition: mode hidden with an explanation
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   await ctx3.addInitScript(NO_SPEECH);

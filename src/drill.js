@@ -110,6 +110,7 @@ export function courseMastery(course, cards) {
 }
 
 export function poolIds(course, pool) {
+  if (course.pools && course.pools[pool]) return course.pools[pool].slice();
   if (pool === 'letter') return course.items.filter((i) => i.kind === 'letter').map((i) => i.id);
   if (pool === 'digit') return course.items.filter((i) => i.kind === 'digit').map((i) => i.id);
   return course.items.map((i) => i.id);
@@ -133,7 +134,9 @@ export function unlockedLevels(course, cards) {
 export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random, now = Date.now(), last = null } = {}) {
   const difficulty = difficultyFrom(courseMastery(course, cards));
   let level;
-  if (levelId === 'auto') {
+  if (levelId === 'auto' && course.autoLevel) {
+    level = course.autoLevel(cards, rng);
+  } else if (levelId === 'auto') {
     const open = unlockedLevels(course, cards);
     const newest = open[open.length - 1];
     const roll = rng();
@@ -150,13 +153,14 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
   let lastPick = last;
   // Only single letter/digit levels bring in new items (with an intro card);
   // longer prompts draw from items already met.
-  const single = level.id === 'letters' || level.id === 'digits';
+  const single = level.single ?? (level.id === 'letters' || level.id === 'digits');
   const ctx = {
     rng,
     difficulty,
     pick(pool = 'any') {
       const ids = poolIds(course, pool === 'any' ? 'any' : pool);
-      const maxNew = single ? (START_SET[pool] || START_SET.letter) : 0;
+      const startSet = course.startSet || START_SET;
+      const maxNew = single ? (startSet[pool] || startSet.any || START_SET.letter) : 0;
       const id = schedPick(cards, ids, rng, now, lastPick, { maxNew });
       lastPick = id;
       return course.itemById(id);
@@ -170,13 +174,16 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
   if (!single && unmet(prompt)) {
     const id = unmet(prompt);
     const item = course.itemById(id);
-    const lv = course.levels.find((l) => l.id === (item.kind === 'digit' ? 'digits' : 'letters'));
-    level = lv;
-    prompt = { kind: item.kind, label: item.kind === 'digit' ? 'Number' : 'Letter', display: id, tokens: [item.token], items: [id] };
+    if (course.introPrompt) {
+      prompt = course.introPrompt(id, ctx);
+    } else {
+      level = course.levels.find((l) => l.id === (item.kind === 'digit' ? 'digits' : 'letters'));
+      prompt = { kind: item.kind, label: item.kind === 'digit' ? 'Number' : 'Letter', display: id, tokens: [item.token], items: [id] };
+    }
   }
   prompt.intro = prompt.items.length === 1 && needsIntro(cards[prompt.items[0]]);
   prompt.level = level.id;
   prompt.difficulty = difficulty;
-  prompt.text = tokensToText(prompt.tokens, course);
+  if (prompt.text === undefined) prompt.text = tokensToText(prompt.tokens, course);
   return prompt;
 }
