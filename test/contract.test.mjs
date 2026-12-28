@@ -104,3 +104,7 @@ test('docs: the course contract and curriculum are present and list 20 courses',
   const rows = cur.split('\n').filter((l) => /^\| \d+ \|/.test(l));
   assert.equal(rows.length, 20);
 });
+
+test('static hosting: .nojekyll is present, so folders starting with _ (like _example) are served', () => {
+  assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)), 'GitHub Pages drops _folders without .nojekyll');
+});

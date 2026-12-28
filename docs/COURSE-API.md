@@ -191,6 +191,8 @@ The browser test reads page state through `window.groundSchool`:
 
 Run tests through the shared light runner. Browser tests use one Chromium for the whole machine.
 
+The site is served as plain files (GitHub Pages with `.nojekyll`). Do not remove `.nojekyll`: without it, folders whose names start with `_` are not published.
+
 ## 11. Content rules
 
 - **Sources:** FAA public-domain handbooks only: the Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25; name the revision you used and the current one), the Airplane Flying Handbook (FAA-H-8083-3), the Aeronautical Chart Users' Guide and the Aeronautical Information Manual. List them in `sources`.
