@@ -21,8 +21,9 @@ import aero from './aero/index.js';
 import parts from './parts/index.js';
 import lightgun from './lightgun/index.js';
 import e6b from './e6b/index.js';
+import weight from './weight/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, vor, airspace, aero, weather, radio, lightgun, vfr];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, vor, airspace, aero, weight, weather, radio, lightgun, vfr];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -30,7 +31,6 @@ export const DEV_COURSES = [example];
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
   'Electronic flight computer',
-  'Weight and balance',
   'Performance charts and density altitude',
   'Flight planning: the nav log',
   'Flight maneuvers visualized',
