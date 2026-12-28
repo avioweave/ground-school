@@ -24,7 +24,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 14 | Weather reports: METAR/TAF, clouds | `weather` | open | |
 | 15 | Radio calls & the airport weather recording | `radio` | open | |
 | 16 | Light-gun signals | `lightgun` | open | |
-| 17 | VFR rules: minimums, fuel reserves | `vfr` | open | |
+| 17 | VFR rules: documents, right-of-way, minimum altitudes, fuel reserves (weather minimums are in `weather`) | `vfr` | Builder A | ready on `course/vfr` |
 | 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | open | |
 | 19 | Emergencies | `emergencies` | open | |
 | 20 | Practice knowledge test across everything | `practice` | open | |
