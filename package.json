@@ -11,6 +11,7 @@
     "src/",
     "vendor/",
     "audio/",
+    "assets/",
     "index.html",
     "style.css",
     "README.md",

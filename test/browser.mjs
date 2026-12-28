@@ -662,7 +662,7 @@ try {
   await ctx3.addInitScript(NO_SPEECH);
   await ctx3.addInitScript(MOCKS);
   const page3 = await ctx3.newPage();
-  await page3.goto(base);
+  await page3.goto(base + '?seed=1'); // ?seed opens the course view, not the landing page
   await page3.evaluate(() => window.groundSchool.ready);
   check('no recognition: Speak mode hidden, explanation shown', !(await page3.isVisible('#speak-mode')) && await page3.isVisible('#speak-unsupported'));
   if (shots) await page3.screenshot({ path: `${shots}/1280-no-speech.png` });

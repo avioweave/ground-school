@@ -6,6 +6,10 @@
 // and at 1440x760; the page fails if it can scroll either way. The audio
 // course is walked in every answer mode.
 //
+// The landing page (the course catalog at the bare URL) is exempt: it may
+// scroll. This test loads ?seed=N, which starts in the course view;
+// test/landing-browser.mjs checks the landing page's widths instead.
+//
 //   node test/fit-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir] [course ...]
 //   FIT_SEED=5 node test/fit-browser.mjs ...   (other routes and recordings; default 11)
 import { createRequire } from 'node:module';
@@ -141,7 +145,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 try {
   // Every course in the picker, so a new course is checked without editing this file.
   const first = await browser.newPage();
-  await first.goto(base);
+  await first.goto(base + '?seed=' + SEED); // course view; the landing page is exempt
   await first.evaluate(() => window.groundSchool.ready);
   const courseIds = await first.$$eval('#course option', (o) => o.map((x) => x.value));
   await first.close();

@@ -1,0 +1,201 @@
+// Landing page: the course catalog shown first at the bare URL.
+//   node test/landing-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
+// Checks: one card per curriculum row in order; every released card opens its
+// course (mouse and keyboard) and "Courses" / Back returns; planned cards are
+// aria-disabled and do nothing; images load at their 2:1 size; nothing is wider
+// than the screen at 390, 1280 and 1440; the course view still fits 1280x700
+// and 1440x760 with the Courses link in the header; drill keys do nothing on the
+// landing page; the mastered count shows. The landing page itself may scroll.
+import { createRequire } from 'node:module';
+import { mkdirSync, readdirSync } from 'node:fs';
+import { CURRICULUM, FUTURE_IDEAS, catalog } from '../src/courses/curriculum.js';
+import { COURSES } from '../src/courses/index.js';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const [base = 'http://127.0.0.1:8000/', shots = ''] = process.argv.slice(2);
+if (shots) mkdirSync(shots, { recursive: true });
+let passed = 0, failed = 0;
+const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
+
+const expected = catalog(COURSES).map((c) => ({ id: c.id, released: c.released, art: !!c.art }));
+const SIZES = [{ width: 1440, height: 760 }, { width: 1280, height: 700 }, { width: 390, height: 844 }];
+
+const view = (page) => page.evaluate(() => ({ view: window.groundSchool.state.view, course: window.groundSchool.state.course.id, hash: location.hash }));
+const tooWide = (page) => page.evaluate(() => {
+  const out = [];
+  for (const el of document.querySelectorAll('#landing-view, #landing-view *, .foot, .foot *')) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height && (r.right > innerWidth + 1 || r.left < -1)) out.push(`${el.tagName.toLowerCase()}.${el.className}`.slice(0, 50));
+  }
+  return { docW: document.documentElement.scrollWidth, iw: innerWidth, out: out.slice(0, 5) };
+});
+const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
+
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: SIZES[0], deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(base);
+  await page.evaluate(() => window.groundSchool.ready);
+
+  // ---- first view
+  check('bare URL opens the landing page', (await view(page)).view === 'landing' && await page.isVisible('#landing-view'));
+  check('course header, settings and drill hidden on the landing page',
+    !(await page.isVisible('header.top')) && !(await page.isVisible('.settings')) && !(await page.isVisible('#drill-view')));
+  check('landing title and intro', (await page.textContent('#landing-title')).trim() === 'AvioWeave Ground School' &&
+    (await page.textContent('.landing-intro')).trim().length > 20);
+  const meta = await page.evaluate(() => ({ title: document.title, og: document.querySelector('meta[property="og:image"]')?.content,
+    tw: document.querySelector('meta[name="twitter:image"]')?.content }));
+  check('page title and og:image / twitter:image kept', meta.title === 'AvioWeave Ground School' &&
+    /docs\/social-preview\.jpg$/.test(meta.og) && /docs\/social-preview\.jpg$/.test(meta.tw), JSON.stringify(meta));
+
+  // ---- cards match the curriculum
+  const cards = await page.$$eval('#course-cards .course-card', (els) => els.map((e) => ({
+    id: e.dataset.course, tag: e.tagName.toLowerCase(), href: e.getAttribute('href'), disabled: e.getAttribute('aria-disabled'),
+    title: e.querySelector('h2')?.textContent, status: e.querySelector('.cc-status')?.textContent, img: !!e.querySelector('img'),
+    placeholder: !!e.querySelector('.cc-placeholder'), tab: e.tabIndex })));
+  check(`one card per curriculum row, in order (${cards.length})`, cards.length === expected.length && cards.length >= CURRICULUM.length &&
+    cards.every((c, i) => c.id === expected[i].id), cards.map((c) => c.id).join());
+  const released = cards.filter((c) => c.tag === 'a');
+  const planned = cards.filter((c) => c.tag !== 'a');
+  check(`released cards are the registered courses (${released.length})`,
+    released.map((c) => c.id).sort().join() === COURSES.map((c) => c.id).sort().join());
+  check('released cards are links with an href, title, progress line', released.every((c) => c.href === '#' + c.id && c.title && c.disabled === null && /to learn|mastered/.test(c.status)));
+  check(`planned cards: aria-disabled, no href, not focusable, "Coming soon" (${planned.length})`,
+    planned.length > 0 && planned.every((c) => c.disabled === 'true' && c.href === null && c.tab < 0 && /coming soon/i.test(c.status)));
+  check('art or a placeholder on every card, as the curriculum says',
+    cards.every((c, i) => (expected[i].art ? c.img && !c.placeholder : c.placeholder && !c.img)));
+
+  // ---- images
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('#course-cards img')].map((i) => i.decode().catch(() => {}))));
+  const imgs = await page.$$eval('#course-cards img', (els) => els.map((i) => {
+    const r = i.getBoundingClientRect();
+    return { id: i.closest('.course-card').dataset.course, nw: i.naturalWidth, w: i.getAttribute('width'), h: i.getAttribute('height'),
+      srcset: i.getAttribute('srcset'), ratio: r.width / r.height, filter: getComputedStyle(i).filter, planned: !!i.closest('.planned') };
+  }));
+  const bad = imgs.filter((i) => !(i.nw > 0));
+  check(`every course image loads (naturalWidth > 0, ${imgs.length})`, imgs.length > 0 && !bad.length, bad.map((i) => i.id).join());
+  check('images set width, height and srcset (no layout shift) and render 2:1',
+    imgs.every((i) => i.w === '1280' && i.h === '640' && /640w/.test(i.srcset) && /1280w/.test(i.srcset) && Math.abs(i.ratio - 2) < 0.02),
+    JSON.stringify(imgs.find((i) => !(Math.abs(i.ratio - 2) < 0.02)) || ''));
+  check('planned art is gray (grayscale filter)', imgs.filter((i) => i.planned).every((i) => /grayscale/.test(i.filter)));
+  check(`one loaded image per card with art (${imgs.length} of ${cards.length} cards)`, imgs.length === expected.filter((c) => c.art).length);
+  const known = new Set([...CURRICULUM, ...FUTURE_IDEAS].map((r) => r.id));
+  const files = ['640', '1280'].flatMap((d) => readdirSync(new URL(`../assets/courses/${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
+  const stray = files.filter((f) => !known.has(f.split('/')[1].replace(/\.webp$/, '')));
+  check(`every image file belongs to a known course id (${files.length} files)`, files.length > 0 && !stray.length, stray.join());
+  check('future ideas have no card', !cards.some((c) => FUTURE_IDEAS.some((f) => f.id === c.id)));
+  const ph = await page.$$eval('.cc-placeholder', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }));
+  check('placeholders are 2:1', ph.every((r) => Math.abs(r - 2) < 0.02), ph.join());
+
+  // ---- widths
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(150);
+    const w = await tooWide(page);
+    check(`${size.width}x${size.height} landing: nothing wider than the screen`, w.docW <= w.iw && !w.out.length, JSON.stringify(w));
+    const cols = await page.$$eval('#course-cards li', (li) => new Set(li.map((l) => Math.round(l.getBoundingClientRect().left))).size);
+    const want = size.width <= 580 ? 1 : size.width <= 920 ? 2 : 3;
+    check(`${size.width} wide: ${want} column(s)`, cols === want, String(cols));
+    if (shots) await page.screenshot({ path: `${shots}/landing-${size.width}x${size.height}.png`, fullPage: size.width < 600 });
+  }
+  await page.setViewportSize(SIZES[0]);
+
+  // ---- drill keys do nothing here
+  await page.keyboard.press('Space');
+  await page.keyboard.press('a');
+  check('Space and letter keys do not start the drill on the landing page', !(await page.evaluate(() => window.groundSchool.state.started)) && (await view(page)).view === 'landing');
+
+  // ---- planned cards do nothing
+  // Playwright refuses to click aria-disabled elements; force the click to prove it does nothing.
+  for (const c of planned) await page.click(`.course-card[data-course="${c.id}"]`, { force: true });
+  const after = await view(page);
+  check('clicking planned cards keeps the landing page', after.view === 'landing' && after.hash === '', JSON.stringify(after));
+
+  // ---- every released card opens its course
+  const opened = [];
+  for (const c of released) {
+    await page.click(`.course-card[data-course="${c.id}"]`);
+    await page.waitForFunction((id) => window.groundSchool.state.view === 'drill' && window.groundSchool.state.course.id === id, c.id, { timeout: 4000 }).catch(() => {});
+    const v = await view(page);
+    const picker = await page.inputValue('#course');
+    const vis = await page.isVisible('#drill-view') && await page.isVisible('header.top') && !(await page.isVisible('#landing-view'));
+    if (v.view === 'drill' && v.course === c.id && picker === c.id && v.hash === '#' + c.id && vis) opened.push(c.id);
+    if (c.id === released[0].id || c.id === released.at(-1).id) {
+      for (const size of SIZES.slice(0, 2)) {
+        await page.setViewportSize(size);
+        await page.waitForTimeout(120);
+        const f = await fits(page);
+        const top = await page.$eval('header.top', (h) => h.getBoundingClientRect().height);
+        check(`${c.id} ${size.width}x${size.height}: course view does not scroll, header on one line`, f.h <= f.ih && f.w <= f.iw && top < 64, JSON.stringify({ ...f, top }));
+        if (shots && c.id === released[0].id) await page.screenshot({ path: `${shots}/landing-course-${size.width}x${size.height}.png` });
+      }
+      await page.setViewportSize(SIZES[0]);
+    }
+    await page.click('#courses-link');
+    await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
+  }
+  check(`each released card opens its course (${opened.length}/${released.length})`, opened.length === released.length,
+    released.map((c) => c.id).filter((id) => !opened.includes(id)).join());
+  check('"← Courses" returns to the landing page', (await view(page)).view === 'landing');
+
+  // ---- the picker still switches courses, the logo goes home, Back works
+  await page.click(`.course-card[data-course="${released[0].id}"]`);
+  await page.waitForFunction(() => window.groundSchool.state.view === 'drill');
+  await page.selectOption('#course', released[1].id);
+  await page.waitForFunction((id) => window.groundSchool.state.course.id === id, released[1].id);
+  check('course picker still switches courses (and the address follows)', (await view(page)).hash === '#' + released[1].id);
+  await page.click('#home-link');
+  await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
+  check('the logo returns to the landing page', (await view(page)).view === 'landing');
+  await page.goBack();
+  await page.waitForFunction(() => window.groundSchool.state.view === 'drill', null, { timeout: 3000 }).catch(() => {});
+  check('browser Back from the landing page reopens the course', (await view(page)).view === 'drill');
+  await page.goBack();
+  await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
+  check('browser Back again shows the landing page', (await view(page)).view === 'landing');
+
+  // ---- keyboard: Tab reaches the first card with a visible focus ring, Enter opens it
+  await page.evaluate(() => document.activeElement?.blur());
+  let focused = null;
+  for (let i = 0; i < 6 && focused !== released[0].id; i++) {
+    await page.keyboard.press('Tab');
+    focused = await page.evaluate(() => document.activeElement?.dataset?.course || null);
+  }
+  const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; });
+  check('Tab reaches the first course card with a visible focus ring', focused === released[0].id && ring, String(focused));
+  const tabbable = await page.evaluate(() => [...document.querySelectorAll('.course-card.planned')].every((e) => e.tabIndex < 0 && !e.querySelector('a, button, [tabindex]')));
+  check('planned cards contain nothing focusable', tabbable);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((id) => window.groundSchool.state.view === 'drill' && window.groundSchool.state.course.id === id, released[0].id, { timeout: 3000 }).catch(() => {});
+  check('Enter on a focused card opens the course', (await view(page)).view === 'drill');
+
+  // ---- progress: one mastered item shows on the card
+  await page.evaluate(() => {
+    const s = window.groundSchool.state;
+    const item = s.course.items[0];
+    s.allCards[`${s.course.id}:${item.id}`] = { id: item.id, box: 5, due: 0, seen: 9, right: 9, wrong: 0, lapses: 0, streak: 9, avgMs: 800, last: 0, introducedAt: 1 };
+  });
+  await page.click('#courses-link');
+  await page.waitForFunction(() => window.groundSchool.state.view === 'landing');
+  const status = await page.textContent(`.course-card[data-course="${released[0].id}"] .cc-status`);
+  check('mastered count shows on the card', /^1 of \d+ mastered$/.test(status.trim()), status);
+
+  // ---- a direct course link skips the landing page
+  const p2 = await ctx.newPage();
+  await p2.goto(base + '#' + released.at(-1).id);
+  await p2.evaluate(() => window.groundSchool.ready);
+  const v2 = await view(p2);
+  check('a course link (#id) opens that course directly', v2.view === 'drill' && v2.course === released.at(-1).id, JSON.stringify(v2));
+  await p2.close();
+
+  check('no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+} finally {
+  await browser.close();
+}
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

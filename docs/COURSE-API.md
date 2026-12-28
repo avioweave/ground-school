@@ -21,6 +21,15 @@ export const COURSES = [phonetic, mycourse];   // ← the one line
 
 The course list in `FUTURE_COURSES` and `docs/CURRICULUM.md` is updated on your branch when your course lands.
 
+### The landing page card
+
+The site opens on a landing page with one card per row of `docs/CURRICULUM.md`, built from `src/courses/curriculum.js` (same ids, same order; `test/curriculum.test.mjs` compares them). A course whose `id` is in `COURSES` gets a live card (its `title`, the row's one-line `line`, the mastered count) that opens it at `#<id>`; every other row is a gray "Coming soon" card. So:
+
+- Keep your course `id` equal to its curriculum row. If you change the id before release, change it in both `docs/CURRICULUM.md` and `src/courses/curriculum.js`.
+- Artwork is 2:1 WebP in two sizes: `assets/courses/640/<id>.webp` (640x320) and `assets/courses/1280/<id>.webp` (1280x640). Add both, run `python3 scripts/compress-art.py <id>` once (1280 version to WebP quality 80) and set `art: true` on the row. Without art the card shows a plain CSS placeholder (gray while planned).
+- Ideas with art that are not shown yet sit in `FUTURE_IDEAS` (and the "Future ideas" table). To show one, move its row into `CURRICULUM` and the numbered table.
+- Browser tests that load `?seed=N` start in the course view, as before. A link to `#<id>` also opens the course directly.
+
 ## 2. The course module
 
 ```js
