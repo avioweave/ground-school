@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 12 performance charts and density altitude, course 14 weather reports, course 15 radio calls and the airport weather recording, course 17 VFR rules, and course 19 emergencies, course 22 aeromedical factors and course 23 decision making and risk, course 24 night flying, course 27 pilot certificates and privileges (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 12 performance charts and density altitude, course 14 weather reports, course 15 radio calls and the airport weather recording, course 17 VFR rules, and course 19 emergencies, course 22 aeromedical factors and course 23 decision making and risk, course 24 night flying, course 27 pilot certificates and privileges, course 28 airworthiness and documents (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -269,6 +269,10 @@ Airplane light rules (position, anti-collision and landing lights, lights on the
 
 Student, sport, recreational, private, commercial, airline transport pilot and flight instructor certificates (what each allows, minimum age and hours), category, class and type ratings, the instrument rating and the tailwheel, complex and high-performance endorsements, the three medical classes, how long a medical lasts, BasicMed, the flight review, passenger and night currency, and what a discovery flight is. 18 items, all 1-4 answers. Checked against 14 CFR part 61 as published in the eCFR on 2026-12-11 (including the 2025 sport pilot changes). Not legal advice.
 
+## Course 28: airworthiness and documents
+
+What must be in the airplane (ARROW: airworthiness certificate, registration, radio license for flights abroad, operating limitations, weight and balance), who is responsible, airworthiness directives, the instruments and equipment required for day and night VFR, the annual, 100-hour, ELT, transponder and altimeter checks, and flying with inoperative equipment (14 CFR 91.213, placards, a minimum equipment list, special flight permits), with go/no-go practice. 21 items, all 1-4 answers. Checked against 14 CFR part 91 as published in the eCFR on 2026-12-11. Not legal advice.
+
 ## Adding a course
 ## Course 19: emergencies
 
@@ -300,6 +304,7 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 11; *Aviation Weather Handbook*, FAA-H-8083-28B, Table 4-2 and section 8.4; *Density Altitude*, FAA-P-8740-2 (performance course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapters 9 and 18; AIM 6-2 and 6-3; 14 CFR 91.207; *Aviation Maintenance Technician Handbook - General*, FAA-H-8083-30B (emergencies course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - 14 CFR part 61 (eCFR, 2026-12-11), sections listed in the course's sources (pilot certificates course). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-61
+- 14 CFR part 91 (eCFR, 2026-12-11): 91.7, 91.9, 91.203, 91.205, 91.207, 91.213, 91.403, 91.409, 91.411, 91.413; 14 CFR 21.181 and 21.197 (airworthiness course). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm
