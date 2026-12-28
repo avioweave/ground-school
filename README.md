@@ -113,6 +113,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.9.1** No question gives its answer away. The heading above a question now shows the topic (the level), and the item's name appears only after you answer. Before, the airport "Which one means…" picture questions showed the sign or marking name above the pictures, the cloud and front questions showed the cloud or front name, and the airspace "Which airspace is where the arrow points?" questions showed the class. Also fixed: the airport marking questions no longer repeat the marking's name in the question, the VOR "which radial" hint and question no longer hand over the FROM answer, the VOR dots hint no longer gives the one-dot answer, and the airport marking picture questions fit 1280x700 without scrolling. A new test checks every course, level and prompt type.
 - **0.9.0** VFR rules (19 items). Fact check against the current 14 CFR 61.3, 61.87, 91.17, 91.103, 91.113, 91.119, 91.151, 91.159, 91.203 and 91.211: the solo card said endorsements also go on the student pilot certificate (no longer; logbook only, within 90 days, for the make and model); the right-of-way category order now follows the current 91.113(d) (towing or refueling aircraft over airships and other powered aircraft); oxygen above 15,000 ft must be provided to everyone aboard (the card said "offered" to passengers); giving way now uses the rule's words (not over, under or ahead unless well clear).
 - **0.8.0** Weather reports, clouds and VFR minimums (35 items). Fact check against AC 00-45H, AIM chapter 7, FAA-H-8083-25C and 14 CFR 91.155: the thunderstorm card said "20 miles" (now 20 nautical miles from a severe thunderstorm), and the METAR card said an instrument rating alone allows landing below VFR minimums (now: a special VFR clearance, or an IFR clearance, which takes an instrument rating). 91.155 added to the sources.
 - **0.7.0** Radio calls and the airport weather recording (25 items). Fact check against AIM chapter 4, AC 90-66C and FAA-H-8083-25C: the pattern-legs card called the departure leg "upwind"; they are different legs, now explained. Brand names removed: the radio callsign was a make/model name (now "November 123AB"), and one airspace question used a manufacturer name. New phone-width test (`test/phone-browser.mjs`).
@@ -132,6 +133,7 @@ node test/browser.mjs http://127.0.0.1:8000/ docs/screenshots   # browser test (
 node test/instruments-browser.mjs http://127.0.0.1:8000/ docs/screenshots   # six instruments course in the page
 node test/platform-browser.mjs http://127.0.0.1:8000/ docs/screenshots      # interactive miss waits; picture-course import
 node test/phone-browser.mjs http://127.0.0.1:8000/ docs/screenshots radio weather   # 390 px wide, taps
+node test/leak-browser.mjs http://127.0.0.1:8000/ docs/screenshots [course ...]   # no question shows its answer before you answer
 python3 scripts/listen_check.py --whisper small.en               # needs faster-whisper
 ```
 

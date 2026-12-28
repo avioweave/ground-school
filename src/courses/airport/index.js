@@ -71,30 +71,37 @@ export const RECOG = [
   // Markings (AIM 2-3)
   { id: 'mk-hold', group: 'marking', short: '‖┆', label: 'Hold line',
     title: 'Runway holding position marking', meaning: 'Hold line: stop on the solid-line side',
+    ask: 'stop on the solid-line side; cross only with a clearance',
     text: 'Four yellow lines across the taxiway, two solid and two dashed. Coming from the taxiway you meet the solid lines first: stop before them unless cleared onto the runway. From the runway side (dashed first) you may cross to leave the runway.',
     scene: { marking: 'hold' } },
   { id: 'mk-threshold', group: 'marking', short: '||||', label: 'Threshold',
     title: 'Threshold markings', meaning: 'The start of the runway for landing (threshold)',
+    ask: 'the start of the part of the runway you land on',
     text: 'A row of white stripes across the runway near its end marks the threshold, the beginning of the part you land on. The runway number is painted just beyond it.',
     scene: { marking: 'threshold' } },
   { id: 'mk-aiming', group: 'marking', short: '▮ ▮', label: 'Aiming point',
     title: 'Aiming point marking', meaning: 'Aiming point, about 1,000 feet past the threshold',
+    ask: 'two broad bars to aim for, about 1,000 feet down the runway',
     text: 'Two broad white bars, one each side of the centerline, about 1,000 feet past the threshold: a visual aiming point for landing.',
     scene: { marking: 'aiming' } },
   { id: 'mk-tdz', group: 'marking', short: '≡ =', label: 'Touchdown zone',
     title: 'Touchdown zone markings', meaning: 'Touchdown zone: groups of bars every 500 feet',
+    ask: 'groups of bars every 500 feet that help you judge distance',
     text: 'Groups of three, two and one white bars in pairs along the runway, every 500 feet: they mark the touchdown zone and help you judge distance.',
     scene: { marking: 'tdz' } },
   { id: 'mk-displaced', group: 'marking', short: '↑↑|', label: 'Displaced threshold',
     title: 'Displaced threshold', meaning: 'Displaced threshold: taxi and take off here, but do not land before the bar',
+    ask: 'taxi and take off here, but do not land before the bar',
     text: 'White arrows leading to a white bar across the runway. The arrowed part may be used for taxi, takeoff and rolling out, but not for touching down when landing this way.',
     scene: { marking: 'displaced' } },
   { id: 'mk-closed', group: 'marking', short: 'X', label: 'Closed',
     title: 'Closed runway or taxiway', meaning: 'Closed: do not use',
+    ask: 'do not use this runway or taxiway',
     text: 'A large X on a runway or taxiway means it is closed.',
     scene: { marking: 'closed' } },
   { id: 'mk-twy', group: 'marking', short: '│', label: 'Taxiway lines',
     title: 'Taxiway centerline and edge markings', meaning: 'Taxiway: follow the yellow centerline; double yellow lines are the edge',
+    ask: 'follow the yellow centerline; double yellow lines are the edge',
     text: 'Taxiway markings are yellow; runway markings are white. Keep the nose wheel on the single yellow centerline. Solid double yellow lines mark the taxiway edge: the pavement beyond is not for taxiing.',
     scene: { marking: 'twy-edge' } },
   // Lights (AIM 2-1, 2-2)
@@ -179,8 +186,8 @@ function recogPrompt(item, rng) {
   const ans = all.indexOf(item);
   if (reverse) {
     return {
-      label: item.label, items: [item.id], question: `Which one means: ${item.meaning.toLowerCase()}?`, hint: 'Press 1-4.', scene: null,
-      answer: { type: 'choose', options: all.map((o, k) => ({ label: `Picture ${k + 1}`, scene: o.scene, size: 150 })) }, text: item.title, solution: ans,
+      label: item.label, items: [item.id], question: `Which one means: ${(item.ask || item.meaning).toLowerCase()}?`, hint: 'Press 1-4.', scene: null,
+      answer: { type: 'choose', options: all.map((o, k) => ({ label: `Picture ${k + 1}`, scene: o.scene, size: item.group === 'marking' ? 124 : 150 })) }, text: item.title, solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: item.title, detail: item.text })
     };
   }
@@ -220,7 +227,7 @@ export const MAKERS = {
     const sh = shuffle(rng, opts);
     const ans = sh.indexOf(o);
     return {
-      label: item.label, items: [item.id], question: `You are on runway ${n}. What number is at the other end?`, hint: 'Opposite direction: plus or minus 18. Press 1-4.',
+      label: item.label, items: [item.id], question: `You are on runway ${n}. What number is at the other end?`, hint: 'The other end points the opposite way (180° around). Press 1-4.',
       scene: { runway: { heading: (n * 10) % 360, numbers: [String(n), '?'], show: true } }, answer: { type: 'choose', options: sh.map((x) => ({ label: String(x) })) },
       text: String(o), solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: String(o), detail: `${n} ${n > 18 ? '- 18' : '+ 18'} = ${o}: the same runway seen from the other end.` })
@@ -277,9 +284,9 @@ export function makePrompt(itemId, rng) {
 
 // ---------------- scenes ----------------
 
-export function sceneSvg(scene, size) {
+export function sceneSvg(scene, size, opts = {}) {
   if (scene.sign) return signSvg(scene.sign, size, 'An airport sign (illustration)');
-  if (scene.marking) return markingSvg(scene.marking, size);
+  if (scene.marking) return markingSvg(scene.marking, size, { thumb: !!opts.thumb });
   if (scene.lights) return lightsSvg(scene.lights, size);
   if (scene.beacon) return beaconSvg(scene.beacon, size);
   if (scene.vasi) return vasiSvg(scene.vasi, size);
@@ -325,7 +332,7 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
-    container.innerHTML = sceneSvg(scene, thumb ? Math.min(size, 160) : size);
+    container.innerHTML = sceneSvg(scene, thumb ? Math.min(size, 160) : size, { thumb });
   },
   sources: [
     { title: 'Aeronautical Information Manual (FAA), Chapter 2: Aeronautical Lighting and Other Airport Visual Aids (rotating beacons, VASI, PAPI, runway and taxiway lights, markings and signs)', url: 'https://www.faa.gov/air_traffic/publications/atpubs/aim_html/' },

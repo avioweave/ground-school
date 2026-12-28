@@ -101,8 +101,11 @@ export function markingSvg(kind, size, opts = {}) {
       // holding position marking: solid lines on the taxiway (holding) side, dashed toward the runway
       s += [76, 72].map((y) => `<rect x="80" y="${y}" width="40" height="2" fill="${C.yellow}"/>`).join('');
       s += [66, 62].map((y) => [80, 90, 100, 110].map((x) => `<rect x="${x + 1}" y="${y}" width="6" height="2" fill="${C.yellow}"/>`).join('')).join('');
-      s += `<text x="135" y="74" font-size="9" fill="#fff">runway</text><text x="135" y="84" font-size="9" fill="#fff">this way ↑</text>`;
-      s += `<path d="M100 132 l-5 8 h10z" fill="#fff"/><text x="106" y="142" font-size="8" fill="#fff">you</text>`;
+      // Teaching notes stay off answer thumbnails (too small to read, and words are clues).
+      if (!opts.thumb) {
+        s += `<text x="135" y="74" font-size="9" fill="#fff">runway</text><text x="135" y="84" font-size="9" fill="#fff">this way ↑</text>`;
+        s += `<path d="M100 132 l-5 8 h10z" fill="#fff"/><text x="106" y="142" font-size="8" fill="#fff">you</text>`;
+      }
       break;
     }
     case 'threshold': case 'aiming': case 'tdz': case 'number': case 'displaced': {
@@ -112,7 +115,7 @@ export function markingSvg(kind, size, opts = {}) {
         s += `<rect x="60" y="88" width="80" height="4" fill="#fff"/>`;
         for (const y of [104, 126]) for (const x of [76, 100, 124]) s += `<path d="M${x} ${y} l0 12" stroke="#fff" stroke-width="3"/><path d="M${x - 5} ${y - 2} l5 -7 l5 7z" fill="#fff"/>`;
         s += stripes(62) + `<text x="85" y="46" font-size="20" font-weight="700" fill="#fff">27</text>`;
-        s += `<text x="4" y="120" font-size="8" fill="#fff">arrows lead</text><text x="4" y="130" font-size="8" fill="#fff">to the bar</text>`;
+        if (!opts.thumb) s += `<text x="4" y="120" font-size="8" fill="#fff">arrows lead</text><text x="4" y="130" font-size="8" fill="#fff">to the bar</text>`;
       } else {
         s += stripes(118) + `<text x="85" y="106" font-size="20" font-weight="700" fill="#fff">27</text>`;
         if (kind !== 'number') s += `<rect x="98" y="0" width="4" height="12" fill="#fff"/><rect x="98" y="24" width="4" height="12" fill="#fff"/>`;

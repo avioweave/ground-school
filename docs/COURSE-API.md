@@ -62,7 +62,8 @@ Set `single: true` on levels whose prompts test one item. Only those levels brin
 ```js
 {
   items: ['holdshort'],        // the item(s) this tests; scored on each
-  label: 'Holding position sign',   // small caps line above the question
+  label: 'Holding position sign',   // the item's name: shown above the question only AFTER it is answered
+  topic: 'Signs',              // optional: the heading BEFORE the answer (default: the level's title)
   question: 'What does this sign mean?',
   hint: 'Press 1-4.',          // shown under the question; tells the learner which keys to use
   scene: { ... },              // anything your renderScene understands; null for none
@@ -72,6 +73,8 @@ Set `single: true` on levels whose prompts test one item. Only those levels brin
   check(input) { return { correct, expected, detail }; }
 }
 ```
+
+**Never give the answer away.** Before the learner answers, the page shows `topic`, `question`, `hint` and the option captions; none of them may contain the answer's label (`text`, the right option's caption, or, for picture options, the item's name). The item's name (`label`) appears only after the answer or a "?" reveal. A "which picture shows X?" question names X on purpose, so make its `text` point at the picture (`Picture 3 (Class C)`). `test/answer-leak.test.mjs` checks every course, level and prompt type; `test/leak-browser.mjs` checks the real page.
 
 `check` must be pure and lenient where a person would be ("4,500", "+500", "095" and "95" all read as numbers). `detail` is one short sentence that teaches, shown after a miss.
 

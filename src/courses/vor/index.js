@@ -96,7 +96,7 @@ export const MAKERS = {
     while (opts.length < 4) opts.push(`${deg + 10 + opts.length}°`);
     const ans = opts.indexOf(`${deg}°`);
     return {
-      label: item.label, items: [item.id], question: `The needle is ${dots} dot${dots > 1 ? 's' : ''} ${side > 0 ? 'right' : 'left'}. How far off course are you?`, hint: 'Each dot is 2°. Press 1-4.',
+      label: item.label, items: [item.id], question: `The needle is ${dots} dot${dots > 1 ? 's' : ''} ${side > 0 ? 'right' : 'left'}. How far off course are you?`, hint: 'Press 1-4.',
       scene: { gauge: { course, radial: r } }, answer: { type: 'choose', options: opts.map((o) => ({ label: o })) },
       text: `${deg}°`, solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: `${deg}°`, detail: `${dots} × 2° = ${deg}°.` })
@@ -126,7 +126,7 @@ export const MAKERS = {
     const opts = shuffle(rng, [on, on + 180, on + 90, on + 270].map(fmt));
     const ans = opts.indexOf(fmt(on));
     return {
-      label: item.label, items: [item.id], question: `Needle centered, OBS ${fmt(course)}, flag ${flag}. Which radial are you on?`, hint: 'FROM: the OBS number. TO: the opposite. Press 1-4.',
+      label: item.label, items: [item.id], question: 'The needle is centered. Read the OBS and the flag: which radial are you on?', hint: 'Press 1-4.',
       scene: { gauge: { course, radial: r } }, answer: { type: 'choose', options: opts.map((o) => ({ label: o })) },
       text: fmt(on), solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: fmt(on), detail: flag === 'FROM' ? `FROM: you are on the ${fmt(course)} radial.` : `TO: ${fmt(course)} goes to the station, so you are on the opposite radial, ${fmt(on)}.` })

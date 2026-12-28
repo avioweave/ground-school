@@ -956,6 +956,9 @@ function renderVisualPrompt() {
     $('feedback').innerHTML = intro.answer ? `<div class="last">Example: <b>${escapeHtml(intro.answer)}</b></div>` : '';
     return;
   }
+  // Before the answer the heading is the topic, never the item's name: a name
+  // like "ILS critical area sign" above "Which one means..." answers it.
+  $('prompt-kind').textContent = p.topic || 'Question';
   text.textContent = p.question;
   drawScene($('gauge-area'), p.scene);
   if (state.flow === 'typed') {
@@ -1083,6 +1086,7 @@ function revealVisual() {
   if (state.answered || state.revealed || !isVisual() || state.flow === 'intro') return;
   state.revealed = true;
   const text = $('prompt-text');
+  $('prompt-kind').textContent = state.prompt.label;
   text.textContent = 'Answer: ' + state.prompt.text;
   text.classList.add('reveal');
   $('prompt-hint').textContent = { typed: 'Now type it and press Enter.', key: 'Now press its key.', interactive: 'Now set it and press Enter.' }[state.flow] || 'Now pick it.';
@@ -1104,6 +1108,7 @@ function visualFeedback(result, ms) {
   const t = VISUAL_TIMES[state.flow] || VISUAL_TIMES.choose;
   const text = $('prompt-text');
   text.classList.remove('reveal');
+  $('prompt-kind').textContent = p.label; // the name, now that it is answered
   const secs = (ms / 1000).toFixed(1);
   if (result.learning) {
     text.textContent = p.text;

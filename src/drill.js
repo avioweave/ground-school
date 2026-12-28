@@ -183,6 +183,9 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
   }
   prompt.intro = prompt.items.length === 1 && needsIntro(cards[prompt.items[0]]);
   prompt.level = level.id;
+  // The heading shown BEFORE the answer: never the item's name (prompt.label),
+  // which the page shows only once the question is answered.
+  if (prompt.topic === undefined) prompt.topic = level.title;
   prompt.difficulty = difficulty;
   if (prompt.text === undefined) prompt.text = tokensToText(prompt.tokens, course);
   return prompt;

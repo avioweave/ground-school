@@ -91,8 +91,8 @@ function classPrompt(item, rng) {
     const ans = all.indexOf(item);
     return {
       label: item.label, items: [item.id], question: `Which picture shows ${item.klass}?`, hint: 'Look at the arrows. Press 1-4.', scene: null,
-      answer: { type: 'choose', options: all.map((o, k) => ({ label: `Picture ${k + 1}`, scene: o.scene, size: 108 })) }, text: item.klass, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: item.klass, detail: item.text.split('. ')[0] + '.' })
+      answer: { type: 'choose', options: all.map((o, k) => ({ label: `Picture ${k + 1}`, scene: o.scene, size: 108 })) }, text: `Picture ${ans + 1} (${item.klass})`, solution: ans,
+      check: (i) => ({ correct: Number(i) === ans, expected: `Picture ${ans + 1} (${item.klass})`, detail: item.text.split('. ')[0] + '.' })
     };
   }
   const opts = shuffle(rng, [item.klass, ...shuffle(rng, CLASS_OPTS.filter((c) => c !== item.klass)).slice(0, 3)]);
