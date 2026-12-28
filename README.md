@@ -26,7 +26,7 @@ Press **Start** once (browsers only allow sound after a click or key press). Fro
 - **Listen and type** (default). Single letters and numbers use the one-key flow above. Longer calls (callsigns, frequencies, headings, altitudes, squawks) are typed: `N123AB` and `November one two tree alfa bravo` both count, small typos in spelled words are forgiven, and a miss shows word by word what was right, wrong or missing. Press Enter to check; the next one plays by itself a moment later (**Next now** skips the wait).
 - **Listen and choose.** Press 1 to 4 (or click) to pick the call you heard. The wrong options swap one letter or digit for one that sounds alike or is often confused (B, D, P and V; M and N; 5 and 9).
 - **Read only.** No sound. See the word and press the letter, or see the letters and type the words.
-- **Speak.** See a letter or call and say it out loud; the browser's speech recognition grades it. This mode only appears in browsers that offer speech recognition. Some browsers send your voice to an online service to turn it into text; the page says so next to the button.
+- **Speak.** See a letter or call and say it out loud; the browser's speech recognition grades it. Say the radio word (fower) or the plain word (four); either counts. Recognizers only write dictionary words, so the made-up radio words come back as sound-alikes ("fower" as "for", "flower" or "power"; "tree" as "free"; "niner" as "nina" or "minor"); these count for the spoken answer only, and the page shows what each word counted as, for example `Heard: "flower" → counted as fower (4)`. The table is `SPOKEN_SOUNDALIKES` in `src/scorer.js`. Typed answers stay strict. This mode only appears in browsers that offer speech recognition. Some browsers send your voice to an online service to turn it into text; the page says so next to the button.
 
 ## Course 1: phonetic alphabet and numbers
 
@@ -108,6 +108,10 @@ It is a static page with no build step. Serve the folder with any web server (ES
 python3 -m http.server 8000
 # open http://127.0.0.1:8000/
 ```
+
+## Changes
+
+- **0.1.5** Speak mode: recognizer sound-alikes of the radio words (fower, tree, fife, niner, wun, ait) count; digit runs such as "42" are split; up to 10 recognizer guesses are checked; the page shows what each word counted as.
 
 ## Tests
 

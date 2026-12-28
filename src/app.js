@@ -760,13 +760,30 @@ function onChoose(opt, btn) {
   finish(result, opt);
 }
 
+// Heard: "flower" -> counted as fower (4)
+function heardText(transcript, result) {
+  const shown = `Heard: "${transcript}"`;
+  if (!result.tokens.length) return shown;
+  const course = state.course;
+  const say = (t) => (course.spokenWord ? course.spokenWord(t) : t);
+  const charOf = (t) => {
+    if (/^[0-9]$/.test(t)) return t;
+    if (t === 'decimal') return '.';
+    const item = course.itemForToken ? course.itemForToken(t) : null;
+    return item ? item.id : t;
+  };
+  const chars = result.tokens.map(charOf);
+  const compact = chars.every((c) => c.length === 1) ? chars.join('') : chars.join(' ');
+  return `${shown} → counted as ${result.tokens.map(say).join(' ')} (${compact})`;
+}
+
 function onListen() {
   if (state.answered || !SpeechRec) return;
   if (!state.started) start();
   const rec = new SpeechRec();
   rec.lang = 'en-US';
   rec.interimResults = false;
-  rec.maxAlternatives = 5;
+  rec.maxAlternatives = 10;
   $('listen-btn').disabled = true;
   $('heard').textContent = 'Listening…';
   rec.onresult = (e) => {
@@ -774,11 +791,11 @@ function onListen() {
     // Take the first alternative that scores as correct, else the top one.
     let best = null;
     for (const t of alts) {
-      const r = score(state.prompt, t);
+      const r = score(state.prompt, t, { spoken: true });
       if (!best || r.correct || r.accuracy > best.r.accuracy) best = { t, r };
       if (r.correct) break;
     }
-    $('heard').textContent = `Heard: "${best.t}"`;
+    $('heard').textContent = heardText(best.t, best.r);
     finish(best.r, best.t);
   };
   rec.onerror = (e) => {

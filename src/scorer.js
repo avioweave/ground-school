@@ -17,6 +17,51 @@ const ALIASES = {
   hundred: 'hundred', heading: 'heading', squawk: 'squawk', flight: 'flight', level: 'level', fl: null
 };
 
+// Spoken path only. Speech recognizers return dictionary words, never the
+// radio forms, so "fower" arrives as "for", "flower" or "power". Each group
+// lists what the recognizer writes when someone says the token, plus the
+// radio and plain words themselves. Typed answers never use this table, so
+// a typed "for" is still ignored. Multi-word entries match whole phrases.
+export const SPOKEN_SOUNDALIKES = {
+  // "fower" is heard as for/fore, or as flower/power/tower; "four" is the plain word.
+  4: ['fower', 'four', 'for', 'fore', 'flower', 'power', 'tower'],
+  // "tree" is heard as free or tea; "three" is the plain word.
+  3: ['tree', 'three', 'free', 'tea'],
+  // "fife" is heard as fight, fifth or life; "five" is the plain word.
+  5: ['fife', 'five', 'fight', 'fifth', 'life'],
+  // "niner" is heard as nina, minor or liner; "nine" is the plain word.
+  9: ['niner', 'nine', 'nina', 'minor', 'liner'],
+  // "wun" is heard as won; "one" is the plain word.
+  1: ['wun', 'won', 'one'],
+  // "ait" is heard as ate; "eight" is the plain word.
+  8: ['ait', 'ate', 'eight'],
+  // "two" is heard as to or too.
+  2: ['two', 'to', 'too'],
+  // "zero" is often said (and written back) as "oh".
+  0: ['zero', 'oh'],
+  // Letters: common spellings and mishearings of the radio words.
+  alfa: ['alfa', 'alpha'],            // ALFA is written "alpha" by recognizers
+  charlie: ['charlie', 'charly'],
+  golf: ['golf', 'gulf'],             // golf heard as gulf
+  juliett: ['juliett', 'juliet'],     // JULIETT is written "juliet"
+  kilo: ['kilo', 'keylo', 'keelo'],   // KEY-loh spelled as heard
+  mike: ['mike', 'mic'],              // mike written as mic
+  papa: ['papa', 'pop a'],            // pa-PAH split into "pop a"
+  quebec: ['quebec', 'kebeck', 'kebec', 'kay beck'], // keh-BECK spelled as heard
+  whiskey: ['whiskey', 'whisky'],
+  xray: ['xray', 'x ray', 'x-ray', 'exray']
+};
+
+const SPOKEN_WORDS = new Map();
+const SPOKEN_PHRASES = [];
+for (const [token, words] of Object.entries(SPOKEN_SOUNDALIKES)) {
+  for (const w of words) {
+    if (/[\s-]/.test(w)) SPOKEN_PHRASES.push([w.split(/[\s-]+/), token]);
+    else SPOKEN_WORDS.set(w, token);
+  }
+}
+SPOKEN_PHRASES.sort((a, b) => b[0].length - a[0].length);
+
 const LETTER_TOKENS = {
   A: 'alfa', B: 'bravo', C: 'charlie', D: 'delta', E: 'echo', F: 'foxtrot', G: 'golf', H: 'hotel', I: 'india',
   J: 'juliett', K: 'kilo', L: 'lima', M: 'mike', N: 'november', O: 'oscar', P: 'papa', Q: 'quebec', R: 'romeo',
@@ -70,48 +115,71 @@ function closestWord(word) {
 /**
  * normalize("N123AB") -> ['november','1','2','3','alfa','bravo']
  * normalize("november one two tree alpha bravo") -> same
- * Returns {tokens, words}: words=true when the answer used spelled words.
+ * Returns {tokens, words, heard}: words=true when the answer used spelled
+ * words. With {spoken: true} (speech recognition) sound-alike words count
+ * (SPOKEN_SOUNDALIKES) and digit runs are split ("42" -> 4 2, "9er" -> 9);
+ * heard lists [{word, tokens}] so the page can show what counted.
  */
-export function normalize(input) {
+export function normalize(input, { spoken = false } = {}) {
   const text = String(input || '')
     .toLowerCase()
     .replace(/(\d),(\d{3})/g, '$1$2')       // 12,500 -> 12500
-    .replace(/[‐-―]/g, '-')
-    .replace(/x-ray/g, 'xray');
-  const parts = text.split(/[\s,;:!?/]+|-(?![a-z])/).filter(Boolean);
+    .replace(/[‐-―]/g, '-');
+  const parts = (spoken ? text : text.replace(/x-ray/g, 'xray'))
+    .split(spoken ? /[\s,;:!?/-]+/ : /[\s,;:!?/]+|-(?![a-z])/).filter(Boolean);
   const tokens = [];
+  const heard = [];
   let words = false;
-  for (let raw of parts) {
-    raw = raw.replace(/^[^a-z0-9.]+|[^a-z0-9.]+$/g, '');
-    if (!raw) continue;
+  const clean = (raw) => raw.replace(/^[^a-z0-9.]+|[^a-z0-9.]+$/g, '');
+  const cleaned = parts.map(clean).filter(Boolean);
+  for (let k = 0; k < cleaned.length; k++) {
+    const raw = cleaned[k];
+    const start = tokens.length;
+    let word = raw;
     const bare = raw.replace(/\.+$/, '');
-    if (Object.hasOwn(ALIASES, bare)) {
-      if (ALIASES[bare]) {
-        tokens.push(ALIASES[bare]);
+    const add = (...ts) => { tokens.push(...ts); };
+    if (spoken) {
+      const phrase = SPOKEN_PHRASES.find(([ws]) => ws.every((w, i) => (cleaned[k + i] || '').replace(/\.+$/, '') === w));
+      if (phrase) {
+        add(phrase[1]);
         words = true;
+        word = cleaned.slice(k, k + phrase[0].length).join(' ');
+        k += phrase[0].length - 1;
+      } else if (SPOKEN_WORDS.has(bare)) {
+        add(SPOKEN_WORDS.get(bare));
+        words = true;
+      } else if (/^\d+(st|nd|rd|th|er|ers|s)$/.test(bare)) {
+        add(...charsToTokens(bare.replace(/\D+$/, '')));     // "9er" -> 9, "5th" -> 5
+      } else if (/^\d+$/.test(bare)) {
+        add(...charsToTokens(bare));                         // "42" -> 4 2
       }
-      continue;
-    }
-    if (Object.hasOwn(NUMBER_WORDS, bare)) {
-      tokens.push(...charsToTokens(NUMBER_WORDS[bare]));
-      words = true;
-      continue;
-    }
-    if (/^fl\d+$/.test(bare)) {
-      tokens.push('flight', 'level', ...charsToTokens(bare.slice(2)));
-      continue;
-    }
-    if (/^[a-z]{4,}$/.test(bare)) {
-      const near = closestWord(bare);
-      if (near) {
-        tokens.push(near);
-        words = true;
+      if (tokens.length > start) {
+        heard.push({ word, tokens: tokens.slice(start) });
         continue;
       }
     }
-    tokens.push(...charsToTokens(raw.endsWith('.') ? bare : raw));
+    if (Object.hasOwn(ALIASES, bare)) {
+      if (ALIASES[bare]) {
+        add(ALIASES[bare]);
+        words = true;
+      }
+    } else if (Object.hasOwn(NUMBER_WORDS, bare)) {
+      add(...charsToTokens(NUMBER_WORDS[bare]));
+      words = true;
+    } else if (/^fl\d+$/.test(bare)) {
+      add('flight', 'level', ...charsToTokens(bare.slice(2)));
+    } else {
+      const near = /^[a-z]{4,}$/.test(bare) ? closestWord(bare) : null;
+      if (near) {
+        add(near);
+        words = true;
+      } else {
+        add(...charsToTokens(raw.endsWith('.') ? bare : raw));
+      }
+    }
+    if (tokens.length > start) heard.push({ word, tokens: tokens.slice(start) });
   }
-  return { tokens, words };
+  return { tokens, words, heard };
 }
 
 // Edit-distance alignment. Returns one row per position:
@@ -147,14 +215,15 @@ export function align(expected, got) {
 const OPTIONAL_PREFIXES = [['heading'], ['squawk'], ['flight', 'level']];
 
 /**
- * score(prompt, input, {requireWords}) ->
- *   {correct, rows, tokens, accuracy, wrongTokens}
+ * score(prompt, input, {requireWords, spoken}) ->
+ *   {correct, rows, tokens, heard, accuracy, wrongTokens}
+ * spoken: true for speech recognition transcripts (see normalize).
  * prompt.tokens is the expected spoken sequence; prompt.alternatives holds
  * other sequences that also count. Prefix words such as "heading" may be
  * left out.
  */
-export function score(prompt, input, { requireWords = false } = {}) {
-  const { tokens, words } = normalize(input);
+export function score(prompt, input, { requireWords = false, spoken = false } = {}) {
+  const { tokens, words, heard } = normalize(input, { spoken });
   const candidates = [prompt.tokens, ...(prompt.alternatives || [])];
   const withoutPrefix = [];
   for (const c of candidates) {
@@ -181,6 +250,7 @@ export function score(prompt, input, { requireWords = false } = {}) {
     correct,
     rows: best.rows,
     tokens,
+    heard,
     accuracy: correct ? 1 : okCount / Math.max(expectedLen, tokens.length || 1),
     wrongTokens,
     wordsMissing

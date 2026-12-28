@@ -50,8 +50,8 @@ const MOCKS = `
   if (!window.__noSpeech) {
     class FakeRec {
       start(){ setTimeout(() => {
-        const alt = { transcript: window.__speakAnswer || '', confidence: 0.9 };
-        const res = [alt]; res.isFinal = true;
+        const said = window.__speakAlts || [window.__speakAnswer || ''];
+        const res = said.map((transcript) => ({ transcript, confidence: 0.9 })); res.isFinal = true;
         this.onresult && this.onresult({ results: [res] });
         this.onend && this.onend();
       }, 30); }
@@ -423,6 +423,30 @@ try {
   await page.click('#listen-btn');
   v = await verdict(page);
   check('speak: wrong speech rejected, heard text shown', !v.ok && /Heard:/.test(await page.textContent('#heard')), v.text);
+  check('speak: intro says radio or plain word counts', await page.isVisible('text=Say the radio word (fower) or the plain word (four); either counts.'));
+  // The recognizer writes "fower" as a dictionary word: "flower" must count for 4.
+  const askFour = async () => {
+    const before = (await snap(page)).serial;
+    await waitSerial(page, before, 5000);
+    await page.waitForFunction(() => window.groundSchool.state.flow === 'speak' && !window.groundSchool.state.answered);
+    await page.evaluate(() => {
+      const st = window.groundSchool.state;
+      st.prompt = { ...st.prompt, kind: 'digit', label: 'Number', display: '4', tokens: ['4'], items: ['4'], alternatives: [] };
+    });
+  };
+  await askFour();
+  await page.evaluate(() => { window.__speakAlts = ['flower']; });
+  await page.click('#listen-btn');
+  v = await verdict(page);
+  let heard = await page.textContent('#heard');
+  check('speak: "flower" counts as fower (4)', v.ok && heard.includes('Heard: "flower" → counted as fower (4)'), `${v.text} | ${heard}`);
+  await askFour();
+  await page.evaluate(() => { window.__speakAlts = ['hotel', 'for', 'four']; });
+  await page.click('#listen-btn');
+  v = await verdict(page);
+  heard = await page.textContent('#heard');
+  check('speak: first alternative that scores correct is used', v.ok && heard.includes('Heard: "for"'), `${v.text} | ${heard}`);
+  await page.evaluate(() => { window.__speakAlts = null; });
   f = await fits(page);
   check('1440x760: no page scrolling', f.h <= f.ih && f.w <= f.iw, JSON.stringify(f));
 

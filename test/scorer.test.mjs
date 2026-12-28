@@ -90,3 +90,44 @@ test('score: empty answer is wrong with every token missing', () => {
   assert.equal(r.correct, false);
   assert.deepEqual(r.wrongTokens, ['alfa', 'bravo']);
 });
+
+test('spoken: recognizer sound-alikes count as the radio words', () => {
+  const sp = (x) => normalize(x, { spoken: true }).tokens;
+  assert.deepEqual(sp('for'), ['4']);
+  assert.deepEqual(sp('flower'), ['4']);
+  assert.deepEqual(sp('power'), ['4']);
+  assert.deepEqual(sp('four'), ['4']);
+  assert.deepEqual(sp('free'), ['3']);
+  assert.deepEqual(sp('three'), ['3']);
+  assert.deepEqual(sp('fight'), ['5']);
+  assert.deepEqual(sp('nina'), ['9']);
+  assert.deepEqual(sp('nine'), ['9']);
+  assert.deepEqual(sp('oh'), ['0']);
+  assert.deepEqual(sp('ate'), ['8']);
+  assert.deepEqual(sp('gulf mic kay beck pop a x ray'), ['golf', 'mike', 'quebec', 'papa', 'xray']);
+  assert.deepEqual(sp('november won to tree alpha bravo'), ['november', '1', '2', '3', 'alfa', 'bravo']);
+});
+
+test('spoken: digit runs are split', () => {
+  const sp = (x) => normalize(x, { spoken: true }).tokens;
+  assert.deepEqual(sp('42'), ['4', '2']);
+  assert.deepEqual(sp('9er'), ['9']);
+  assert.deepEqual(sp('November 123 alpha'), ['november', '1', '2', '3', 'alfa']);
+});
+
+test('spoken: heard lists what each word counted as', () => {
+  assert.deepEqual(normalize('flower', { spoken: true }).heard, [{ word: 'flower', tokens: ['4'] }]);
+  assert.deepEqual(normalize('kay beck 42', { spoken: true }).heard,
+    [{ word: 'kay beck', tokens: ['quebec'] }, { word: '42', tokens: ['4', '2'] }]);
+});
+
+test('score: spoken flag accepts sound-alikes, typed stays strict', () => {
+  assert.equal(score(p('4'), 'flower', { spoken: true }).correct, true);
+  assert.equal(score(p('4'), 'for', { spoken: true }).correct, true);
+  assert.equal(score(p('3'), 'free', { spoken: true }).correct, true);
+  assert.equal(score(p('9'), 'nina', { spoken: true }).correct, true);
+  assert.equal(score(p('N123AB'), 'november won to tree alpha bravo', { spoken: true }).correct, true);
+  assert.equal(score(p('42'), '42', { spoken: true }).correct, true);
+  assert.deepEqual(normalize('for').tokens, []);
+  assert.equal(score(p('4'), 'for').correct, false);
+});
