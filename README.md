@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules, course 22 aeromedical factors and course 23 decision making and risk (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 14 weather reports, course 15 radio calls and the airport weather recording, and course 17 VFR rules, course 22 aeromedical factors and course 23 decision making and risk, course 24 night flying (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -235,6 +235,10 @@ How the body copes with flying: the four kinds of hypoxia, symptoms and altitude
 
 Aeronautical decision-making in plain words: the PAVE, IMSAFE, DECIDE, 3P (with CARE and TEAM) and 5 Ps memory aids, the five hazardous attitudes with their antidotes, hazard versus risk, likelihood and severity, the risk matrix, the four principles of risk management, personal minimums, external pressures, and the operational pitfalls (get-there-itis, scud running, VFR into clouds, peer pressure, getting behind the aircraft, skipping checklists). 25 items, 1-4 answers, each with an intro card first. Drawings are made live. Sources: FAA-H-8083-25C chapter 2 and the Risk Management Handbook FAA-H-8083-2A. Checked at phone width with taps.
 
+## Course 24: night flying
+
+Airplane light rules (position, anti-collision and landing lights, lights on the runway), airport beacons, runway, taxiway and obstruction lights, turning runway lights on by radio, night vision (dark adaptation, off-center viewing, red light), night illusions (autokinesis, false horizon, black-hole approach, bright runway lights, road lights) and the night rules (the definition of night, passenger currency, night VFR fuel). 25 items, 1-4 answers, each with an intro card first. The pictures are drawn live as SVG (no airplanes; a level on reading another airplane's lights will use the shared 3D airplane model); the beacon drawings are shared with the airport course. Sources: 14 CFR 1.1, 61.57(b), 91.151 and 91.209; AIM 2-1-4, 2-1-8, 2-1-9, 4-3-24, 8-1-5 and 8-1-6; FAA-H-8083-25C chapter 17; FAA-H-8083-3C chapter 11. Not legal advice. Checked at phone width with taps.
+
 ## Adding a course
 
 More courses are on the way, in the order listed in [docs/CURRICULUM.md](docs/CURRICULUM.md): performance, maneuvers, emergencies and a practice test.
@@ -259,6 +263,8 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 10 Weight and Balance, and *Aircraft Weight and Balance Handbook*, FAA-H-8083-1B, chapters 1 and 2 (weight and balance course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 17 Aeromedical Factors, and *Aeronautical Information Manual*, chapter 8 section 1, Fitness for Flight (aeromedical course). https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 2 Aeronautical Decision-Making, and *Risk Management Handbook*, FAA-H-8083-2A, chapters 2 to 4 (decision-making course). https://www.faa.gov/regulationspolicies/handbooksmanuals/risk-management-handbook-faa-h-8083-2a
+- eCFR, 14 CFR 1.1 (night), 61.57(b) (night takeoff and landing experience), 91.151 (VFR fuel), 91.209 (aircraft lights), and the *Aeronautical Information Manual* 2-1-4, 2-1-8, 2-1-9, 4-3-24, 8-1-5, 8-1-6 (night flying course). https://www.ecfr.gov/current/title-14
+- FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 17 Aeromedical Factors, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 11 Night Operations (night flying course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm

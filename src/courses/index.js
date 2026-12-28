@@ -26,8 +26,9 @@ import adm from './adm/index.js';
 import flightcalc from './flightcalc/index.js';
 import navlog from './navlog/index.js';
 import aeromed from './aeromed/index.js';
+import night from './night/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, weight, navlog, weather, radio, lightgun, vfr, aeromed, adm];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, weight, navlog, weather, radio, lightgun, vfr, aeromed, adm, night];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -38,7 +39,6 @@ export const FUTURE_COURSES = [
   'Flight maneuvers visualized',
   'Emergencies',
   'Engine and aircraft systems',
-  'Night flying',
   'Practice knowledge test'
 ];
 
