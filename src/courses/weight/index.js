@@ -79,7 +79,7 @@ export const ITEMS = [
     { view: 'cards', cards: STD_CARDS }),
   I('overweight', 'HEVY', 'Too heavy', 'weights', 'What extra weight costs',
     'An overloaded airplane may not leave the ground. If it does: higher takeoff speed, longer takeoff run, less climb, lower ceiling, shorter range, higher stall and landing speeds, longer landing roll. The first sign is usually on takeoff.', 'Longer takeoff, weaker climb, higher stall speed',
-    { view: 'beam', loads: [{ at: 40, w: 200, label: 'too much' }, { at: 75, w: 160, label: 'load', row: 1 }], note: 'over the maximum weight' }),
+    { view: 'beam', loads: [{ at: 40, w: 200, label: 'too much' }, { at: 75, w: 160, label: 'load', row: 1 }], note: 'over the maximum weight', figure: 'weight-loading' }),
   // balance
   I('fwd', 'FWD', 'CG too far forward', 'balance', 'Nose heavy: CG ahead of the limit',
     'A CG ahead of the forward limit makes the airplane nose heavy: the nose is hard to raise for takeoff and the landing flare, control forces are high, stall speed rises, and the nosewheel carries extra load.', 'Hard to raise the nose; higher stall speed',
