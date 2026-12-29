@@ -65,7 +65,7 @@ export const ITEMS = [
     [['What does the “W” in ARROW stand for?', 'Weight and balance data', ['Weather report', 'Wing inspection', 'Wheel chocks']]]),
   I('ads', 'AD', 'Airworthiness directives', 'docs', 'Airworthiness directives (ADs)',
     'An airworthiness directive is an FAA rule that fixes an unsafe condition found in a type of aircraft, engine, propeller or appliance. ADs are regulatory: they must be complied with, some once and some again and again.', 'FAA rules that fix unsafe conditions; mandatory',
-    { view: 'cards', cards: [{ big: 'AD', small: 'airworthiness\ndirective' }, { big: 'MUST', small: 'comply' }, { big: 'LOG', small: 'record it' }] }, 'An AD is a mandatory FAA rule to fix an unsafe condition; comply and record it.',
+    { view: 'cards', cards: [{ big: 'AD', small: 'airworthiness\ndirective' }, { big: 'MUST', small: 'comply' }, { big: 'LOG', small: 'record it' }], figure: 'airworthy-logbooks' }, 'An AD is a mandatory FAA rule to fix an unsafe condition; comply and record it.',
     [['An airworthiness directive is:', 'A mandatory FAA rule to fix an unsafe condition', ['A suggestion from the manufacturer', 'A weather warning', 'A pilot\'s logbook entry']],
       ['Who is primarily responsible for complying with ADs?', 'The owner or operator', ['The airport', 'The last passenger', 'The FAA inspector']]]),
   I('who', 'PIC', 'Who decides it is safe', 'docs', 'Who is responsible',
