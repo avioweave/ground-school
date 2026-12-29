@@ -21,12 +21,27 @@ dependency: you bring your own copy).
 | Id | Name (working name) | What it is | Status |
 | --- | --- | --- | --- |
 | `needle` | **Needle** | A generic low-wing single-engine trainer with retractable tricycle landing gear, a one-piece bubble canopy that slides back over a two-seat side-by-side cockpit, wheel fairings, flaps, ailerons, elevator with a trim tab, rudder, cowl flaps, a nose bowl that curves into an ogive spinner with two air intakes set into it, wheel wells with doors, a sculpted two-blade propeller, every outside light, a lit cabin with seats, pitot heat, inflating de-ice boots and propeller heat. Realistic and Show systems looks. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 25, 70, 200 and 800 m. | Ready (0.6.1) |
+| `spindle` | **Spindle** | A generic four-seat high-wing trainer: a wing over the cabin (NACA 2412, 11.0 m span, about 16.2 m²) braced by a streamlined lift strut and a jury strut each side, fixed tricycle landing gear (spring-steel main legs, a steerable nose wheel on an oleo, wheel fairings), a cabin door on each side hinged at its front edge with a window in it, windshield and rear windows cut flush from one lofted skin, slotted flaps, ailerons, elevator with a trim tab, rudder, a two-blade propeller that blurs into a disc, real lens units for every outside light (nav, strobes, beacon, tail, landing and taxi in the left wing), seats and a lit panel inside, and seat anchors for your own characters. Wears the same body patterns and color sets as Needle. Realistic and Show systems looks. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 25, 70, 200 and 800 m. | Ready (0.10.0) |
 | `whorl` | **Whorl** | A generic light single-engine helicopter: a three-blade main rotor and a two-blade tail rotor that turn at the rate you ask (`rotor`), blades that droop at rest and cone up at speed, a disc you tilt with the cyclic, skids, a cabin with hinged pilot doors and sliding cabin doors, seats and a panel inside, nav lights, two beacons, strobes, a landing light and a steerable searchlight that lights a spot on the ground. Rescue, medical, police, news and Charcoal & Gold paint schemes (generic). Realistic and Show systems looks. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 25, 70, 200 and 800 m. | Ready (0.4.0) |
 | `bobbin` | **Bobbin** | A generic paraglider: an arched ram-air canopy with 48 cells (puffed between the ribs, open cell mouths at the front), suspension lines cascading in A, B, C and D rows down to four risers, brake lines to the pilot's hands, a speed bar, a pilot seated in a harness (a pod harness in free flight) and an optional paramotor: back-mounted engine, fuel tank, two-blade propeller and a round cage with a net. Brakes bend the trailing edge and bank the glider; the speed bar shortens the front risers. Canopy patterns: alternating cells, colored tips, sunburst, chevrons and more. Realistic and Show systems looks. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 40, 110, 260 and 900 m. | Ready (0.5.0) |
-| `tatting` | **Tatting** | A generic weight-shift ultralight: a one-seat three-wheel trike (foot-steered nose wheel, mast, front strut, seat, tank, a two-cylinder pusher engine with a 1.64 m propeller) hung under a stiff triangular flexwing (9.6 m span, 15.6 m², 127-degree nose) flown with a control bar. Two more variants: the same wing as a hang glider with a prone pilot who launches and lands on foot, and the cart alone. A seated or prone pilot (optional), one white strobe, wingtip LEDs. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 40, 110, 260 and 900 m. | Ready (0.6.9) |
-| `skein` | **Skein** | A generic hot-air balloon of about 2,550 m³ (90,000 cubic feet; 19.8 m tall, 16.6 m across): sixteen gores with load tapes, a crown with a parachute vent, two turning vents, a skirt, cables to a double burner with flames and blue pilot lights, a wicker basket with a padded rim, fuel tanks, a pilot and up to three passengers (standing or seated). The envelope glows from inside when the burner fires. A small flight model with a sightseeing autopilot. Wears AvioWeave Fleet balloon liveries. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 70, 180, 420 and 1400 m. | Ready (0.7.0) |
-| `darner` | **Darner** | A generic small passenger blimp: an envelope 52 m long and 12.8 m across (about 4,050 m³ of helium) with nose battens and a mooring cone, four fins in a + with rudders and elevators, two five-blade ducted propellers on outriggers, a landing wheel, nav lights, beacons and strobes, and a gondola for a pilot, a copilot and six passengers with windows, a door that swings out and a folding step. You can walk around inside the gondola: first-person walking with box collision, the door, seats you can sit in, several people aboard and a ride-along view, all from the shared walk system. A small flight model with a cruise autopilot. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 110, 280, 650 and 1400 m. | Ready (0.8.0) |
-| `spindle` | **Spindle** | A generic high-wing single-engine trainer with fixed landing gear. | Next; not in the package yet ([plan](docs/spindle-plan.md)) |
+| `tatting` | **Tatting** | A generic weight-shift ultralight: a one-seat three-wheel trike (foot-steered nose wheel, mast, front strut, seat, tank, a two-cylinder pusher engine with a 1.64 m propeller) hung under a stiff triangular flexwing (9.6 m span, 15.6 m², 127-degree nose) flown with a control bar. Three more variants: the same wing as a hang glider with a prone pilot who launches and lands on foot, the cart alone, and a powered parachute (the cart under a rectangular ram-air canopy, foot steering bars, caged propeller). An optional propeller cage on the trike. A seated or prone pilot (optional), one white strobe, wingtip LEDs. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 40, 110, 260 and 900 m. | Ready (0.6.9) |
+| `skein` | **Skein** | A generic hot-air balloon of about 2,550 m³ (90,000 cubic feet; 19.8 m tall, 16.6 m across): sixteen gores of satin rip-stop nylon with vertical and horizontal load tapes, a crown with a parachute vent that drops open when pulled, two turning vents with flaps, a dark fire-resistant skirt, cables to a stainless double burner (coils, blast valves, gauges, flames and blue pilot lights) fed by hoses from four padded 20 US gallon propane cylinders, a woven basket on skids with toe holes, a suede padded rim, rope handles and an optional door, a pilot and up to three passengers (standing or seated). The envelope glows from inside when the burner fires. A small flight model with a sightseeing autopilot. Wears AvioWeave Fleet balloon liveries. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 70, 180, 420 and 1400 m. | Ready (0.7.0; look 0.9.1) |
+| `darner` | **Darner** | A generic light passenger blimp built as smooth lofted meshes with PBR materials: a streamlined envelope 52 m long and 12.8 m across (about 4,200 m³ of helium; coated fabric with seam lines) with nose battens and a mooring cone, load patches, suspension cables and ballonet valves, four airfoil fins in a + with hinged rudders and elevators, bracing wires and a tail bumper, two five-blade ducted propellers on outriggers that swivel for vectored thrust, a landing wheel, the ground crew's nose lines (optional), nav lights, beacons and strobes, and a lofted gondola for a pilot, a copilot and six passengers with a wraparound windscreen, side windows in rubber gaskets, skin panels, a door that swings out and a folding step. You can walk around inside the gondola: first-person walking with box collision, the door, seats you can sit in, several people aboard and a ride-along view, all from the shared walk system. A small flight model with a cruise autopilot. Wears AvioWeave Fleet blimp liveries. Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 110, 280, 650 and 1400 m. | Ready (0.8.0; rebuilt 0.9.2) |
+| `doily` | **Doily** | **Made-up fun:** a pretend flying saucer for the bonus saucer courses, 11 m across: a lens hull with soft metallic panels and seams, a clear dome on a gasket, a spinning rim band with sixteen light pods that show six patterns (chase, pulse, all on, greeting, we come in peace, distress), a marquee of invented glyphs, three telescoping landing legs, a boarding ramp into a round cabin you can walk around in (four guest seats, and the pilot up on a flight deck in the dome at the glyph console, head and antennae showing through the glass), a tractor beam with drifting motes, anti-gravity trim, a cloak (and a cloak that fails), entry heat with a plasma trail and a weather-balloon disguise. A placeholder alien pilot, or your own character at `seatMount` (the demo can seat the rigged Saucer Academy alien from AvioWeave People). Five stages of detail: high, medium and low built, then a far silhouette and a dot; they switch at 45, 120, 320 and 900 m. | Ready (0.9.0) |
+
+### Model pictures
+
+Each picture is drawn from the real model in the demo (default paint, Realistic look) by `scripts/model-images.mjs`;
+click one to open it in the demo.
+
+[![Needle](docs/models/needle.png)](https://lewismoten.github.io/avioweave-hangar/)
+[![Spindle](docs/models/spindle.png)](https://lewismoten.github.io/avioweave-hangar/#spindle)
+[![Whorl](docs/models/whorl.png)](https://lewismoten.github.io/avioweave-hangar/#whorl)
+[![Bobbin](docs/models/bobbin.png)](https://lewismoten.github.io/avioweave-hangar/#bobbin)
+[![Tatting](docs/models/tatting.png)](https://lewismoten.github.io/avioweave-hangar/#tatting)
+[![Skein](docs/models/skein.png)](https://lewismoten.github.io/avioweave-hangar/#skein)
+[![Darner](docs/models/darner.png)](https://lewismoten.github.io/avioweave-hangar/#darner)
+[![Doily, made-up fun](docs/models/doily.png)](https://lewismoten.github.io/avioweave-hangar/#doily)
 
 ### Planned models
 
@@ -40,8 +55,6 @@ Not built yet; all working names and generic designs. Each name comes from sewin
 - **Pincushion**: a target-practice drone. The cushion you stick pins into.
 - **Twine**: a two-wing (biplane) trainer of the kind flown in the 1940s. Twine is two strands twisted together.
 - **Silk**: a sailplane (a glider with long, thin wings and no engine). Silk is the lightest, smoothest thread.
-- **Doily**: a flying saucer, just for fun. A doily is a round piece of lace.
-- **Spindle** (low priority): a high-wing trainer with fixed gear (see the table above).
 
 Every model goes into the same `MODELS` registry (`{ name, kind, description, modes, paint, build }`, where `kind` is
 `'airplane'`, `'helicopter'`, `'glider'` and so on) and takes the same paint (`{ registration, pattern, second,
@@ -52,6 +65,45 @@ no gear), so a game can drive any of them with the same code.
 
 The models are original designs built from code. They are not copies of any real aircraft and carry no maker's
 names, logos or paint schemes.
+
+## Spindle, the high-wing trainer
+
+Spindle is a generic four-seat, single-engine, high-wing trainer with fixed tricycle gear: the most common kind of
+airplane people learn to fly in. Needle is its low-wing, retractable-gear counterpart, so the two together show the
+classic differences: high wing vs low wing, lift struts vs a cantilever wing, fixed vs retractable gear, cabin doors
+vs a sliding canopy. Open it in the demo with `#spindle`.
+
+```js
+import { buildSpindle } from '@lewismoten/avioweave-hangar';
+const trainer = buildSpindle({ registration: false });   // false / null / '' = no tail number (default: NAVIO, like Needle)
+scene.add(trainer.group);
+trainer.update({ controls: { aileron: 0.5 }, flaps: 1, trim: 0.3, doors: { left: 1 }, rpm: 2300, lights: { nav: true, beacon: true } }, dt);
+```
+
+- **State**: the same `update(state, dt)` as Needle (`controls`, `flaps`, `trim`, `rpm`, `lights`, `blink`); `doors` is
+  a number or `{ left, right }` for the two cabin doors. `gear` and `cowlOpen` are accepted and ignored (fixed gear, no
+  cowl flaps). The nose wheel steers with the rudder. `view` reports `doors`, `flapDeg`, `tabDeg`, `surfaceDeg`,
+  `steerDeg`, `propDisc`, `lit` and `lightSeen`.
+- **Sizes** (`spindleDimensions()`, from the shape constants): span 11.0 m, length 8.23 m, height 2.74 m, wheelbase
+  1.65 m, main-wheel track 2.55 m, propeller 1.9 m with 0.35 m of ground clearance; wing area 16.2 m².
+- **Mass and balance** (`spindleBalance()`, generic estimates, not any real airplane's data): about 690 to 1,045 kg;
+  the center of gravity sits 37 to 46 inches aft of the firewall (20 to 36 % of the mean aerodynamic chord) from one
+  occupant with minimum fuel to four with full tanks, 6 to 8 inches ahead of the main wheels. The high wing puts the
+  center of gravity high (about 1.7 m), so the tip-back angle is 10 to 19 degrees.
+- **Seats**: `seatMount` (the pilot's, left front) and `seatMounts` `{ pilot, copilot, rearLeft, rearRight }`: origin at
+  the hip point on the cushion, +y up the reclined back, -z forward. Spindle draws no pilot; pass your own character as
+  `pilot: <Object3D>` (or `setPilot(obj)`) and it is seated at `seatMount`.
+- **Paint**: the shared side patterns on the body (Needle's 1024 x 256 layout) and a second pattern for the wings and
+  tail (`classic`, `tips`, `plain`); schemes AvioWeave, classic red and navy, trainer blue and gold, plain white and
+  Charcoal & Gold. AvioWeave Liveries' airplane designs are laid out on Needle's UV islands, so Spindle does not wear
+  them yet (`setDesign` says so).
+- **Demo keys**: Space engine, D cabin doors, F / Shift+F flaps, arrows ailerons and elevator, Z X rudder and nose
+  wheel, [ ] T trim, 1-6 lights, Shift+1-6 views (nose, tail, wing, cabin, quarter, top).
+- **Where it came from**: ported from the same author's county simulator (`web/js/models/plane-v2.js`, `kit.js` and
+  `prop-disc.js` at county-sim commit 7f18db6, MIT). The hangar version adds PBR materials, the shared paint and
+  surface-detail layers, named parts, the trim tab, lens-unit lights with real coverage, the five-stage LOD and seat
+  anchors. Its proportions follow the published size class of four-seat high-wing trainers; no maker's name, logo,
+  paint scheme or documents were used.
 
 ## Whorl, the helicopter
 
@@ -93,6 +145,28 @@ Whorl 0.6.2 (Lewis's review, each item measured in test/whorl-062.test.mjs and t
   twice as far and shows the searchlight's aim line instead.
 - **Tail number** on the boom's flat sides (6 mm off the skin), text color and backing by the liveries' contrast rule.
 - **Charcoal & Gold** (#2E3135 / #B9BEC4 / #C9A227, belly band) is one of the named schemes.
+
+Whorl 0.8.3 surface detail (Lewis's review: 'could benefit from PBR with seams, rivets, metal bits, gas cap, exhaust
+areas'), on the shared layer (`src/models/whorl/surface-detail.js` over `src/common/surface-detail.js`), switched by
+the demo's Surface detail box (`buildWhorl({ surfaceDetail })`, `heli.setSurfaceDetail(bool)`, default on):
+
+- **Seams and panels.** Skin joints at 1.24 m ahead of the doors, the aft cabin bulkhead, the tail cone, the boom's
+  attach ring and joints; a lower and a side lap joint; a baggage door with a flush latch and an avionics panel under
+  the nose; an access door each side of the engine cowling held by bare-metal quarter-turn fasteners. No seam crosses
+  a door (the doors' own edges are real gaps). A joint reads 8 % darker than skin 8 cm away at high, 3 % at medium.
+- **Rivets.** Flush rows along the cabin's aft joints and the side lap (barely visible, as on the real thing); raised
+  rows each side of the boom splices; longitudinal rows down the boom every 4 cm.
+- **Fuel filler caps.** One each side (main and auxiliary tanks) on the upper aft fuselage: a raised cap with a bare
+  metal rim and a placard plate beside it (no text).
+- **Exhaust.** The stack is heat-tinted (blue-violet at the root, bronze and straw up the wall, steel at the lip) with
+  a sooty inside, and a faint, well-kept stain streaks aft of it on the cowling's right side only (5 % darker on a
+  real GPU, the left side unchanged; `heli.setStain(false)` shows a fresh cowling).
+- **Metal and paint.** Rotor head, grips, mast, pitch links and tail hub are machined steel; the swashplate and its
+  sleeve steel; door hinges (two barrels on each pilot door's turning axis, so the door turns round them) steel;
+  door handles polished; skids lacquered aluminum; the intake mesh dull metal; blades satin; the paint is gloss with
+  a clear coat.
+- **Levels.** High gets every map; medium a faint cavity only (no normal, roughness or soot maps); low the flat
+  finish values. Tests: test/whorl-082.test.mjs, test/browser-whorl-082.mjs (real GPU).
 
 `view` adds `rotor`, `mainRpm`, `tailRpm`, `mainAngle`, `tailAngle`, `mainDisc` and `tailDisc` (0..1 blur),
 `coneDeg`, `discTiltDeg`, `pedalDeg`, `shownTiltDeg`, `doors`, `pilotDoors`, `doorsOpen`, `pilotDoorsOpen` and
@@ -161,6 +235,33 @@ so it opens away from the back instead of reading as leaning in), and in front o
 12 cm further back (it was 2.5 cm from the shoulders, so the 0.6.6 pad passed through it). Tested from the side at
 every pose: test/bobbin-068.test.mjs.
 
+**Pilot, parts and cloth (0.8.4, Lewis's review: 'looks good except for the pilot now'; 'a pole is floating in front
+of the pilot's feet'; the parachute and parts need PBR, and cloth that is not see-through; the seat and gas tanks
+looked like simple blocks).** Shared body parts in `src/common/ultralight/figure.js` (the trike can use them too):
+
+- **Pilot.** A shaped jacket over the torso (shoulders 0.41 m across, a waist, a collar), a short neck, a face under
+  an open helmet with ear cups (a headset against the engine noise), arms by two-bone IK with real lengths (upper arm
+  0.29 m, forearm 0.27 m) and the elbows hanging down by the sides, a closed fist round each brake toggle (the toggle
+  sits inside the fist), boots with a heel, sole and toe.
+- **The floating pole** was the speed bar: it had no lines. It now hangs on two speed lines a side, from each end
+  through a pulley on the harness side up to the front riser, and is 0.5 m wide so the lines run outside the legs.
+  A connectivity test joins every drawn part of the high level to the parts or lines it touches (1 cm) and finds one
+  connected glider with the paramotor and without, flying and on full speed bar. It also caught and fixed: engine
+  cooling fins floating over the crankcase (they now sit on a cylinder), a chest strap 6 cm in front of the chest.
+- **Seat and harness.** A padded seat board, a rounded back protector and side pockets with zip seams, the fabric
+  rolled over the seat's back edge, a chest strap and leg straps with steel buckles, steel carabiners on the hang
+  points.
+- **Fuel tank.** Molded translucent-white HDPE with rounded corners across the frame's foot, the two-stroke mix showing
+  faintly inside at 60 % full, a screw cap with a vent and a fuel line up to the carburetor.
+- **Canopy cloth.** Opaque rip-stop nylon: a reinforcing thread grid every 2 cm in the normal map, rib seams with
+  stitching, line tabs, a trailing-edge hem, dark cell openings on the lower leading edge, the cells' billow between
+  ribs, and a satin sheen (a cloth twin of the material while Surface detail is on). From below against a magenta
+  sky no pixel inside the canopy shows the sky.
+- **Finishes** while Surface detail is on (`buildBobbin({ surfaceDetail })`, `setSurfaceDetail`): fabric harness and
+  suit, matte webbing, gloss helmet, aluminum frame, powder-coated cage, steel buckles, carabiners, sleeves and hub,
+  cast engine, carbon-fiber propeller, plastic tank. High gets the cloth maps, medium a faint cavity, low flat values.
+- Tests: test/bobbin-polish.test.mjs, test/browser-bobbin-polish.mjs (real GPU).
+
 `view` adds `brakes`, `speedbar`, `bankDeg`, `pitchDeg`, `shownBankDeg`, `shownPitchDeg`, `trailingEdgeDrop`
 (`{ left, right }` meters), `rpm`, `propAngle`, `propDisc` and `paramotor`. Demo mode colors the line groups (A red,
 B yellow, C cyan, D green, brakes orange), rings the propeller's arc while it turns and banks and pitches 1.5 times
@@ -187,7 +288,8 @@ number: paragliders and paramotors carry none.
 
 ```js
 import { buildTatting } from '@lewismoten/avioweave-hangar';
-const trike = buildTatting({ variant: 'trike' });   // or 'hangglider', or 'cart'; sits on its wheels, floor y = 0
+const trike = buildTatting({ variant: 'trike' });   // or 'hangglider', 'cart', 'ppc'; sits on its wheels, floor y = 0
+// options: propCage (true / false; default on for 'ppc' only), surfaceDetail (default true)
 scene.add(trike.group);
 trike.update({ bar: { pitch: 0.5, roll: 0 }, steer: 0, rpm: 5600, onGround: false, lights: { strobe: true }, blink: true }, dt);
 ```
@@ -199,9 +301,9 @@ faster); move it to one side = roll the other way** (the pilot's weight goes tow
 | Field | Range | Default | Notes |
 | --- | --- | --- | --- |
 | `bar` | `{ pitch, roll }` -1..1 | 0 | The control bar. pitch +1 pushed out (the wing 8 degrees nose up on the trike, 12 on the hang glider), roll +1 = roll right (the bar moves left). The pilot's hands stay on the grips; on the trike he leans forward to reach a bar pushed out, on the hang glider he swings under it. |
-| `steer` | -1..1 | 0 | The trike's nose wheel, turned by the feet on the foot bar (25 degrees). |
+| `steer` | -1..1 | 0 | The trike's nose wheel, turned by the feet on the foot bar (25 degrees). On the powered parachute: the foot steering bars, +1 pushes the right bar and pulls the right steering line (it banks up to 18 degrees flying). |
 | `rpm` | 0..6500 | 0 | The engine; the propeller turns 2.62 times slower (reduction drive) and blurs into a disc. |
-| `variant` | `'trike'`, `'hangglider'`, `'cart'` | the build option | Also `setVariant(v)`. Each variant's levels are built the first time it is shown. |
+| `variant` | `'trike'`, `'hangglider'`, `'cart'`, `'ppc'` | the build option | Also `setVariant(v)`. Each variant's levels are built the first time it is shown. `ppc` is the powered parachute (below). |
 | `onGround` | true/false | trike: true, hang glider: false | Trike: false climbs 2 m away in 4 s and lets it bank with the bar (25 degrees at full roll); true settles it back on its wheels. Hang glider: the foot launch (below). |
 | `lights` | `{ strobe, nav }` | off | One white strobe on the keel's tail (the anti-collision light 14 CFR 103 asks for at twilight) and small red / green LEDs at the wingtips. No airplane-style landing lights. |
 | `blink`, `instant` | | | As for Needle. |
@@ -220,13 +322,13 @@ seat, control bar, foot bar and harness. `crewAnchors`: `seatMount` (the hips; +
 `handleRight` (the base bar grips; they move with the wing) and, on the trike, `footBar` (it turns with the nose
 wheel).
 
-| Level | Trike | Hang glider | Cart |
-| --- | --- | --- | --- |
-| `high` | 12464/73 | 7884/23 | 8056/64 |
-| `medium` | 4494/37 | 2154/20 | 3574/31 |
-| `low` | 1732/31 | 1004/19 | 1548/29 |
-| `far` | 1367/21 | 827/14 | 1208/19 |
-| `dot` | 48/1 | 36/1 | 24/1 |
+| Level | Trike | Hang glider | Cart | Powered parachute |
+| --- | --- | --- | --- | --- |
+| `high` | 17628/87 | 8812/25 | 12244/75 | 19772/95 |
+| `medium` | 6480/48 | 2538/22 | 5128/39 | 7636/48 |
+| `low` | 1740/32 | 1004/19 | 1548/29 | 2176/36 |
+| `far` | 1383/22 | 827/14 | 1208/19 | 1792/26 |
+| `dot` | 48/1 | 36/1 | 24/1 | 60/1 |
 
 (triangles / draw calls; the wires are one `LineSegments` not counted. Medium from 40 m, low 110 m, far 260 m, dot
 900 m: the wing is big. The far stage clusters on 45 cm, about two pixels at 260 m; the dot is an outline of the two
@@ -251,11 +353,42 @@ Bobbin's (planted feet still to 2 cm/s and on the ground to 1 cm, nothing below 
 the pilot, no joint turning more than 15 degrees in a frame, end poses equal to standing and flying). Tatting is the
 knotted lace made with a small shuttle.
 
+**Propeller cage, powered parachute and trike detail (0.8.5, Lewis's review: 'the propeller should have a cage'; 'we
+should be able to choose between a parachute or a paraglider on it (or be a separate vehicle)'; 'the detail feels
+very simple and needs work for the trike itself').**
+
+- **Propeller cage** (`propCage`, `setPropCage(on)`; `null` = the variant's default). Real weight-shift trikes mostly
+  fly without one; powered-parachute carts always have one, so it is off on the trike and cart and on for the
+  powered parachute. The hoop rings the propeller plane 8 cm outside the tips, a rear ring 16 cm behind carries the
+  net, struts join them, and four arms run straight forward 20 cm before turning to the mast and the axle braces (so
+  none closes in on the tips). Measured on every level at 36 blade angles: 6.8 cm from the nearest blade point to the
+  nearest cage part (5 cm asked); the net ends on the rear ring, 16 cm behind the disc; 10.4 cm over the ground. The
+  demo takes `?cage=on` / `?cage=off`.
+- **Powered parachute** (`variant: 'ppc'`, the demo's E key: Trike, Hang glider, Cart only, Powered parachute). The cart
+  under a rectangular ram-air canopy: 42.4 m² flat (456 sq ft), 10.1 m flat span (8.0 m projected), aspect 2.4, 22
+  cells, tips 87 % of the root chord; 7 m lines from four rows to two risers a side, clipped to steel loops on a T bar
+  over a shorter mast. No control bar: two foot steering bars on a cross tube over the base tube; each pulls its
+  steering line, which runs from the trailing edge through a pulley on the rear riser and a second low on the frame.
+  The nose wheel is fixed. Every line clears the propeller disc by more than 10 cm and the pilot by 2 cm or more at
+  full left, center and full right. The canopy geometry and lines are common code (`common/ultralight/canopy-shape.js`,
+  `common/ultralight/ram-air.js`: any planform, A-D cascades, steering-line runs through pulleys); a separate vehicle
+  could reuse them under its own thread name if it ever needs one.
+- **Trike detail.** An open fiberglass pod round the foot bar and the pilot's legs (it clears his legs at every
+  steering angle), wheel spats, coil-over shocks on the axle braces, a padded seat and seat back (rounded), a seat
+  harness (shoulder straps, lap belt, steel buckle), a molded tank with screw cap and a fuel line up to the
+  carburetor, an instrument pod with two gauges on the front strut, battens in their pockets on the sail, steel joint
+  collars at the apex, hang bracket and base bar corners.
+- **Surface layer** (`surfaceDetail`, `setSurfaceDetail`, the demo's Surface detail box): a Dacron sail map (weave,
+  chordwise panel seams, batten pockets, leading-edge and hem seams), the parachute's rip-stop (thread grid every 2 cm,
+  rib seams, line tabs, dark cell openings) with a satin sheen, anodized aluminum tubes, gel-coat fiberglass pod and
+  spats with a clear coat, steel fittings, cast engine, carbon propeller, plastic tank, fabric seat, rubber tires.
+- Tests: test/tatting-polish.test.mjs (6).
+
 ## Skein, the hot-air balloon
 
 ```js
 import { buildSkein, stepFlight, restFlight, sightseeing } from '@lewismoten/avioweave-hangar';
-const balloon = buildSkein({ registration: 'N47AW', crew: 2, pose: 'standing' });   // basket floor on y = 0
+const balloon = buildSkein({ registration: 'N47AW', crew: 2, pose: 'standing' });   // skids on y = 0 (basketDoor: true adds a door)
 scene.add(balloon.group);
 let sim = restFlight();                                   // your own flight model, or this small one
 function frame(dt, t) {
@@ -270,11 +403,11 @@ function frame(dt, t) {
 | --- | --- | --- | --- |
 | `burner` | true/false or 0..1 | 0 | The main burner blast: two flames up to about 2.6 m, the envelope lit from inside in its own colors, a warm light on the basket. |
 | `pilotLight` | true/false | true | The small blue pilot flames that light the burner. |
-| `vent` | 0..1 | 0 | The parachute vent in the crown pulled open: the cap lifts 0.7 m and hot air spills out (descend). |
-| `turn` | -1..1 | 0 | The turning vents on the envelope's sides: one opens and the balloon yaws slowly that way. |
+| `vent` | 0..1 | 0 | The parachute vent pulled open: the parachute inside the crown drops 1.1 m and gathers in, opening a ring round it that spills hot air (descend). |
+| `turn` | -1..1 | 0 | The turning vents on the envelope's sides: one flap opens over its slot and the balloon yaws slowly that way. |
 | `yaw` | degrees | 0 | The heading it is drawn at (a balloon drifts with the wind; your flight model owns this). |
 | `crew`, `pose` | 0..3, `'standing'` / `'seated'` | 2, standing | Passengers besides the pilot (also `setCrew`, `setPose` and build options). |
-| `lights` | `{ strobe, panel }` | off | A white strobe on the burner frame and the instrument light. |
+| `lights` | `{ strobe, panel }` | off | A small white LED strobe on the burner frame (4 cm, no halo: balloons fly by day, a strobe is an option for twilight) and the instrument pack's backlight. |
 | `blink`, `instant` | | | As for Needle. |
 
 **Flight model and sightseeing (state.js).** `stepFlight(sim, { burner, vent, turn }, dt)` heats the envelope air
@@ -283,7 +416,9 @@ with the burner, lets it cool on its own and faster with the vent open, turns he
 it. `sightseeing(sim, target, t)` returns the inputs for a slow sightseeing flight: short burner blasts by the
 envelope's heat to climb at about 1 m/s and hold within a few meters of `target`, a very slow turn so the view goes
 round, and a gentle 0.3 m/s descent to touchdown when `target` is 0. `flightPhase(sim, target, wasAirborne)` names it
-(`ground`, `climbing`, `cruising`, `descending`, `landed`). In the demo: **Take off / Land** (or G) flies it up to
+from the real vertical speed (`ground`, `climbing`, `cruising`, `level`, `descending`, `landed`).
+`pilotBalloon(sim, { auto, target, t }, keys)` decides who flies: the autopilot until a burner or vent input, then the
+keys (it returns `{ input, auto, manual }`). In the demo: **Take off / Land** (or G) flies it up to
 60 m and back, and the camera rises with it.
 
 **Liveries.** Skein wears AvioWeave Fleet balloon designs (`type: 'balloon'`): the gore picture once on every gore
@@ -294,17 +429,32 @@ sides at the widest part.
 **Your own people.** `pilot: false` (or `setPilot(false)`, the demo's **Show pilot** box) hides the pilot; `crew: 0`
 hides the passengers. `seatMount` is the pilot's spot on the basket floor; `crewAnchors.spots` are all four.
 
+**How it is built (0.9.1).** The envelope is satin rip-stop nylon (roughness about 0.55, no metal, a soft sheen) with
+5 cm load tapes on every gore seam, 3 cm tapes at the twelve panel joins and the fabric puffed out a little between
+them (a normal map, one tile per panel); the parachute is a disc wider than the vent hole held up against it by the
+hot air, and pulling the vent line draws it down and in. The skirt is heavier fire-resistant cloth. The burner frame
+and coils are stainless steel, the propane cylinders aluminum under padded covers with a valve, a contents gauge and a
+carry ring, the flex poles in leather sleeves, the basket woven (wicker color, normal and roughness maps) with a suede
+rim, leather corner guards, two toe holes on each long side (that is how most baskets are boarded; `basketDoor: true`
+adds the door big passenger baskets have), rope handles inside and out, a plywood floor inside the walls and two
+hardwood skids. Modern hot-air balloons carry no sand ballast, so there are no sandbags. `setSurfaceDetail(false)`
+takes the close-up maps off (the demo's Surface detail box).
+
 | Level | Triangles | Draw calls | What it has |
 | --- | --- | --- | --- |
-| `high` | 16,928 | 61 | Six columns across every gore, load tape ribbons, the parachute, people, fuel tanks, burner coils. |
-| `medium` | 5,108 | 39 | Three columns a gore, tapes as lines, still parts merged. From 70 m. |
-| `low` | 1,112 | 23 | One column a gore, no tapes, people or tanks. From 180 m. |
-| `far` | 884 | 17 | The low level clustered on 60 cm. From 420 m. |
+| `high` | 25,848 | 54 | Five columns across every gore, tape ribbons, the parachute with its shroud lines, people, cylinders with valves, hoses, coiled burners, toe holes, rope handles, close-up maps. |
+| `medium` | 10,388 | 43 | Three columns a gore, tapes as lines, ringed burners, plain cylinders, still parts merged, close-up maps. From 70 m. |
+| `low` | 1,352 | 20 | One column a gore, no tapes, people, cylinders or maps. From 180 m. |
+| `far` | 972 | 12 | The low level clustered on 60 cm. From 420 m. |
 | `dot` | 60 | 1 | Two six-sided drums and the basket, in the balloon's colors. From 1,400 m. |
 
 **How it was checked (test/skein.test.mjs, test/browser-skein.mjs).** The envelope's volume from its profile is
-2,548 m³ (a 90,000 cubic-foot envelope is 2,550); basket 1.4 x 1.1 x 1.12 m; the burner 1.3 m over the basket rim
-and 3 m under the mouth. Every gore carries the same livery uv; every cable runs from the mouth ring to a burner frame
+2,548 m³ (a 90,000 cubic-foot envelope is 2,550); basket 1.5 x 1.2 m, 1.12 m deep inside (baskets for a pilot and
+three are about 1.35-1.55 x 1.16 m, 1.12 m deep, from basket makers' published sizes); the blast valve grips 2.0 m over
+the floor and the burner 3.3 m under the mouth; propane cylinders 30.5 cm across and 78 cm tall (the 20 US gallon,
+75 L class). The floor sits inside the walls with a 3 mm gap and 0 of its triangles touch a wall triangle (exact
+triangle tests, every level, with and without the door); rays straight up under the basket all hit its bottom; each
+hose runs from a cylinder valve to a burner; no glow sprites anywhere, the strobe lens 2.8 cm. Every gore carries the same livery uv; every cable runs from the mouth ring to a burner frame
 corner; people stay inside the basket walls and under the burner at every crew size and pose, and don't overlap;
 sightseeing to 60 m never climbs faster than 1.6 m/s and holds within 8 m. A skein is a loosely coiled length of yarn,
 as round and soft as an envelope.
@@ -313,7 +463,7 @@ as round and soft as an envelope.
 
 ```js
 import { buildDarner, stepBlimpFlight, restBlimpFlight, cruise } from '@lewismoten/avioweave-hangar';
-const blimp = buildDarner({ registration: 'N47AW', passengers: 2 });   // the landing wheel on y = 0
+const blimp = buildDarner({ registration: 'N47AW', passengers: 2, noseLines: true });   // the landing wheel on y = 0
 scene.add(blimp.group);
 let sim = restBlimpFlight();                               // your own flight model, or this small one
 function frame(dt) {
@@ -329,15 +479,17 @@ function frame(dt) {
 | `rpm` | 0..1 or true/false | 0 | The two ducted propellers (0 stopped, 1 full power); they blur into a disc at speed. |
 | `rudder` | -1..1 | 0 | The rudders on the top and bottom fins (+ right), up to 25 degrees. |
 | `elevator` | -1..1 | 0 | The elevators on the side fins (+ trailing edge up: nose up), up to 25 degrees. |
+| `vector` | -30..90 degrees | 0 | The ducted propellers swivel on their outriggers (vectored thrust): 0 pushes forward, 90 blows straight down to lift the blimp with no airspeed, -30 pushes the nose down. The cruise autopilot swivels them 45 degrees for the takeoff and 20 for the end of a landing. |
 | `door` | 0..1 | 0 | The gondola door on the right, hinged at its front edge; it swings out 100 degrees and a step folds down. |
+| `noseLines` | true/false | true | The two nose lines the ground crew hold, hanging from the mooring cone (also the build option and `setNoseLines(on)`). |
 | `yaw` | degrees | 0 | The heading it is drawn at (your flight model owns this). |
 | `onGround` | true/false | true | Parked: the ground round the blimp is walkable and people can step out of the open door. |
 | `lights` | `{ nav, beacon, strobe, cabin }` | off | Red and green nav lights on the outer sides of the ducts and a white one on the tail; red beacons on top of the envelope and under the gondola; white strobes on the side fin tips; the cabin light. |
 | `blink`, `instant` | | | As for Needle. |
 
-**Flight model (state.js).** `stepBlimpFlight(sim, { rpm, elevator, rudder }, dt)` turns propeller power into
-airspeed (up to 15 m/s, about 30 knots; small blimps cruise at 25 to 35 knots), the elevators into a climb or descent
-(at most 4 m/s) and the rudders into a turn that is faster at speed. `cruise(sim, target)` climbs to `target` meters,
+**Flight model (state.js).** `stepBlimpFlight(sim, { rpm, elevator, rudder, vector }, dt)` turns propeller power into
+airspeed (up to 15 m/s, about 30 knots; small blimps cruise at 25 to 35 knots; swiveled props give part of it as lift
+instead, up to 2 m/s straight down), the elevators into a climb or descent (at most 4 m/s) and the rudders into a turn that is faster at speed. `cruise(sim, target)` climbs to `target` meters,
 holds it and flies a slow circle; with `target` 0 it descends at about 1 m/s, lands and stops the propellers.
 `blimpPhase(sim, target, wasAirborne)` names it (`ground`, `climbing`, `cruising`, `descending`, `landed`).
 
@@ -370,28 +522,166 @@ built.
 
 **In the demo:** **Walk inside** (or I) puts the camera at your eyes in the aisle; ↑ ↓ walk, ← → turn, Z X step
 sideways, drag to look round, E sits down in the nearest seat or stands up, D opens the door (on the ground you can
-walk out, down the step and back in), C changes the number of passengers. **Take off** with you seated is the ride-along
+walk out, down the step and back in), C changes the number of passengers, [ ] swivel the propellers (G hands them back
+to the autopilot) and H stows the nose lines. **Take off** with you seated is the ride-along
 view. **Show systems** draws the walk space in the gondola: green where feet can go, orange boxes you bump into.
 
 | Level | Triangles | Draw calls | What it has |
 | --- | --- | --- | --- |
-| `high` | 11,016 | 81 | The inside of the gondola and the people aboard, 40 x 56 envelope, nose battens, duct stators, five-blade propellers. |
-| `medium` | 4,866 | 44 | A dark cabin behind tinted glass, 24 x 30 envelope, still parts merged. From 110 m. |
-| `low` | 2,006 | 31 | Opaque tinted windows, 12 x 14 envelope, three-blade propellers, no battens. From 280 m. |
-| `far` | 1,534 | 28 | The low level clustered on 50 cm. From 650 m. |
+| `high` | 25,874 | 98 | The inside of the gondola and the people aboard, 48 x 64 envelope with seam and skin-panel maps, load patches, valves, nose battens, airfoil fins with hinges and bracing wires, duct stators, five-blade propellers, the full suspension. |
+| `medium` | 11,350 | 63 | A dark cabin behind tinted glass, 28 x 34 envelope, the main cables, still parts merged. From 110 m. |
+| `low` | 2,514 | 32 | Opaque tinted windows (no cut-outs), 14 x 16 envelope, three-blade propellers, no battens, patches or lines. From 280 m. |
+| `far` | 2,020 | 28 | The low level clustered on 50 cm. From 650 m. |
 | `dot` | 60 | 1 | Two six-sided drums and the gondola, in the blimp's colors. From 1,400 m. |
 
+**How it is built (0.9.2).** Every part is a smooth mesh: the envelope is a body of revolution (a superellipse nose,
+widest 40 % back, a long taper to the tail) in a coated fabric (a light clear coat and sheen, no metal) with 24 welded
+gore seams and the panel joins in a normal map; load patches and the scalloped curtain line on its underside take
+the suspension cables down to hard points on the gondola roof. The fins are lofted symmetric airfoils (NACA 00xx,
+about 3.5 % thick) split at the hinge line into the fixed fin and the rudder or elevator. The gondola is lofted from
+rounded-rectangle sections that taper into a rounded bow and stern; its wall is an outer and an inner skin 6 cm
+apart, joined round every window by a rubber gasket reveal, with the glass at mid-wall and a clear-coated painted
+skin with panel seams and rivet rows in a normal map. The ducted propellers sit on streamlined outriggers and swivel
+from -30 to 90 degrees. The size is that of the real light passenger blimp class of 130,000 to 150,000 cubic feet
+(about 50 m long, 12 to 14 m across, a pilot and six to eight passengers in a gondola of about 7 x 2.3 m); the
+numbers come from public descriptions of that class.
+
 **How it was checked (test/darner.test.mjs, test/walk.test.mjs, test/browser-darner.mjs).** The envelope's volume
-from its profile is 4,052 m³ with a length-to-width ratio of 4.1 (real blimps are about 4); the gondola has 2.0 m
-headroom and its roof sits 15 to 60 cm under the envelope along its whole length; the bottom fin is more than 1.5 m
-over the ground; the propeller tips are 8 cm inside the ducts and the open door clears the right duct. The rudders
-and elevators are checked to move their trailing edges the right way. Walls are at least 7 cm thick with a separate
-inside face, every window pane sits in its opening, every seat and the walk floor are inside the walls, and the walk
-door matches the door opening. The walk tests walk into walls, tables, doors and other people, sit in every seat,
+from its profile is 4,197 m³ with a length-to-width ratio of 4.1 (real blimps are about 4 to 4.5), widest 40 % back,
+with a blunt nose (56 % of the radius 5 % back) and no kinks in the profile; the mesh lies on the profile; the
+gondola (7.4 x 2.3 m) has 2.0 m headroom and its roof sits 15 to 60 cm under the envelope along its whole length;
+the bottom fin is more than 1.5 m over the ground and the tail bumper is the lowest point of the tail; the fins are at
+most 5 % thick; the propeller tips are 8 cm inside the ducts and, at every swivel angle (-30, 0, 45, 90 degrees), the
+thrust axis turns by that angle, the ducts stay off the gondola wall and the ground and the open door clears the
+right engine. The rudders and elevators are checked to move their trailing edges the right way. The lofted gondola
+wall is at least 5 cm thick at every station, every pane sits inside the wall in a window band, the cabin floor
+crosses no outer-skin triangle (0 of them), every seat and the walk floor are inside the inner skin, and the walk door
+matches the door opening. The Fleet blimp livery uv is checked side by side (U nose to tail, V top to bottom) and the
+gondola and fins inside their atlas rects; the nose lines end above the ground and stow. The walk tests walk into walls, tables, doors and other people, sit in every seat,
 leave by the door only when parked with it open, and round-trip walkers through JSON. In the browser: walking stops at
 the walls, the door lets you out and back in, the shell has no holes (no background pixels with the glass made
 opaque), sitting in a passenger seat rides along at 80 m, and nothing scrolls or covers the view. A darner is a
 darning egg, the smooth egg-shaped form you stretch a sock over to mend it.
+
+## Doily, the flying saucer (made-up fun)
+
+> **Made-up fun.** Doily is a pretend flying saucer for the bonus saucer courses in AvioWeave Ground School. Nothing
+> about it is a real aircraft: the glyphs, the light meanings, the anti-gravity and the cover stories are invented,
+> friendly and just for fun. A doily is a round piece of lace (the Lace scheme and the petal digits nod to it).
+
+```js
+import { buildDoily, stepSaucerFlight, restSaucerFlight, tiltOf } from '@lewismoten/avioweave-hangar';
+const saucer = buildDoily({ pattern: 'classic' });             // foot pads on y = 0
+scene.add(saucer.group);
+let sim = restSaucerFlight();
+function frame(dt, keys) {
+  sim = stepSaucerFlight(sim, { x: keys.x, z: keys.z }, dt, true);   // slides about while it hovers
+  saucer.group.position.set(sim.x, 0, sim.z);
+  saucer.update({ hover: 1, legs: 0, move: tiltOf(sim), beam: keys.beam, lights: 'greeting', glyphText: 'HELLO' }, dt);
+}
+```
+
+| Field | Range | Default | What it shows (and the course that uses it) |
+| --- | --- | --- | --- |
+| `hover` | 0..1 or true/false | 0 | Lifts off on anti-gravity to 2.2 m with a gentle bob and wobble; 0 lands on its legs (saucer: landing on the pad). |
+| `legs` | 0..1 | 1 | Three telescoping legs with level rubber pads; folding them on the ground floats it up so the pads clear. |
+| `ramp` | 0..1 | 0 | The boarding ramp swings down from the floor, then its extension slides to the ground under the middle (boarding). |
+| `beam` | 0..1 | 0 | The tractor beam: a soft green cone from the underside emitter to the ground, drifting motes, a glow pool; the emitter and the cabin's floor viewport light up (boarding, specimen-selection). |
+| `trim` | -1..1 | 0 | Anti-gravity trim: floats up to 1 m higher (+) or lower (-) while hovering; the trim ring under the hull glows green (+) or orange (-). |
+| `ringSpin` | 0..1 | 0.25 | How fast the rim band with its light pods spins (1: a turn about every 3 s). |
+| `move` | `{ x, z }` -1..1 | 0 | The way it travels: the hull leans up to 12 degrees into it (saucer: tilt to move). |
+| `lights` | `{ pattern, colors? }` or a pattern id | `'chase'` | The rim pods: `chase`, `pulse`, `all-on`, `greeting`, `peace` (we come in peace), `distress`, `off`. `colors` replaces the pattern's own (saucer-lights). |
+| `glyphText` | text | `'HELLO'` | Written in saucer glyphs on the cockpit screen and round the rim marquee (glyphs). |
+| `cloak` | 0..1 | 0 | Fades the saucer to a faint refractive shimmer; at 1 under 25 % of its pixels show. |
+| `cloakFailure` | true/false | false | The cloak flickers in bursts and glitches sideways with colored stripes (cloak-failure, blurry-photos). |
+| `entryHeat` | 0..1 | 0 | A glowing heat front and bow glow on the leading edge (-z) and a plasma trail streaming back and up (entry). |
+| `disguise` | `'none'`, `'balloon'` | `'none'` | Turns into a milky weather balloon that floats it 7.5 m up, with a small parachute and an instrument box swinging below (balloon-disguise, swamp-gas). |
+| `yaw`, `instant` | | | The heading it is drawn at; jump straight to the state. |
+
+**For Ground School (the courses import these, so course and model always agree):**
+
+- `buildDoily(options)`: `{ pattern, second, colors, finish, pilot, guests, mode, level, levels, lodDistances, surfaceDetail }`.
+  `pilot: false` leaves the seat empty, `pilot: myCharacter` (any `Object3D`, such as the rigged alien from
+  AvioWeave People) sits it at `seatMount`; `saucer.seatMount` and `saucer.seatMounts` (`pilot`, `g1`..`g4`) are
+  anchors on the body, so they hover and tilt with it. The default pilot is a simple placeholder in the course alien's
+  colors (green head, two antennae, navy suit with orange trim), exported as `SAUCER_ALIEN_COLORS`.
+- The pilot sits up in the dome (0.9.4): a raised flight deck (`DECK`, 4.33 m over the pads) on a pedestal in the
+  middle of the cabin, a ladder at its back, the glyph console on it and a low pilot seat sized for the Saucer Academy
+  alien (a 0.91 m chibi). `seatMount` is on that cushion (4.45 m), facing -z. From the usual 3/4 view the pilot's head
+  and antennae show through the glass. **The rigged alien:** AvioWeave People characters face +Z, so turn yours round
+  inside a holder and pass the holder (Doily sets the holder's position and yaw from the seat):
+
+  ```js
+  import { loadAcademyAlien } from '@lewismoten/avioweave-people';   // optional: github:lewismoten/avioweave-people#v0.1.0
+  const alien = await loadAcademyAlien({ lod: 'medium' });
+  const holder = new THREE.Group(); alien.root.rotation.y = Math.PI; holder.add(alien.root);
+  const saucer = buildDoily({ pilot: holder });
+  alien.play('sit');                                                // the seat contact lands on seatMount
+  // every frame: alien.update(dt)  (clips, blinking, antenna springs)
+  ```
+
+  The hangar never imports AvioWeave People: the alien stays optional, and the API is the same as before.
+- Glyphs: `GLYPHS` (every glyph), `GLYPH_LETTERS` (26, each a frame, a mark and dots, with a made-up spoken `name`),
+  `GLYPH_DIGITS` (base 8: a ring with 0..7 petals), `GLYPH_MARKS`, `GLYPH_MAP`, `glyphFor(ch)`, `glyphsFor(text)`,
+  `cleanGlyphText(text)`, `toSaucerNumber(12)` -> `'14'`, `fromSaucerNumber('14')` -> 12, `glyphPath(glyph)` (an SVG
+  path in a 100 box), `glyphSvg(text)`, `drawGlyph(ctx, ...)`, `drawGlyphText(ctx, ...)`, `GLYPH_PHRASES`.
+- Rim lights: `LIGHT_PATTERNS` (`{ id, name, colors, meaning }` for each of the six), `lightFrame(id, t, n, colors)`
+  (one `{ color, level }` per pod), `distressOn(t)`, `DISTRESS` (three short, three long, three short, then a pause).
+- The cow: `buildCow()` returns `{ group, setFloat(0..1, t) }`, a friendly cartoon cow with a bell who floats up
+  calmly in the beam, has a look round and is set back down exactly where she was (return-protocol).
+- Crop circles: `CROP_PATTERNS` (rings, doily, triplet, galaxy), `cropAt(spec, x, z)`, `cropReveal(spec, x, z,
+  progress)` (the sweep), `cropArea(spec)`, `cropNight(spec, { crew, rate, nightHours })` (minutes, and whether it is
+  done by dawn), `buildCropCircle(spec, { progress })` (a flat decal; `mesh.userData.setProgress(p)`).
+- Blurry photos: `blurryPhoto(canvas, opts)` returns a canvas (defocus, a shake streak, warm fade, grain, vignette);
+  `blurPixels(rgba, w, h, opts)` is the pure version. Render first, or use `preserveDrawingBuffer`.
+- Also: `buildLandingPad()`, `stepSaucerFlight` / `tiltOf` / `hoverPhase`, `bodyPose`, `cloakLevel(cloak, failure,
+  t)`, `rampPose`, `doilyWalkSpace`, and the walk API every walkable model has (`walkSpace()`, `seats()`,
+  `addWalker`, `walk`, `sit`, `stand`, `setViewer`, `eyeMatrix`).
+
+**Walking inside.** The round cabin (3.6 m radius, 2 m head room) uses the shared walk system: floors that follow
+the round wall, the seats, the flight deck's pedestal and ladder as solids (the deck's edge is 1.93 m over the floor;
+E at the foot of the ladder climbs into the pilot seat), a hatch over the ramp that is floor only while the ramp is shut, and
+six ramp steps (each under 45 cm) from under the saucer's middle (2 m clear, so you walk under it standing up) into
+the cabin. The inside is built at high detail only; medium and low show a dark floor under the dome.
+
+**In the demo:** H hovers or lands (also **Take off / Land**), the arrows fly it, B the beam, C the cow, D the ramp,
+1-6 the light patterns, Q the cloak, F (or **Blurry photo**) the blurry photo; every key is in [The demo](#the-demo).
+A landing pad sits under it. **Show systems** draws the cabin's walk space. **Academy alien pilot** (beside Show
+pilot) seats the rigged Saucer Academy alien from [AvioWeave People](https://github.com/lewismoten/avioweave-people)
+in place of the placeholder: a pinned copy (0.1.0, MIT, its LICENSE and ASSETS beside it) in
+`demo/vendor/avioweave-people@0.1.0/`, loaded only when you tick it (medium detail, 3.3 MB; `?alien=low` for the 2.5 MB
+low one, and `?alien=medium` opens the demo with it aboard). It plays `sit` with the `idle` clip's breathing and head
+moves added on top of the upper body, blinks, and its antenna springs bounce when the saucer moves. If it can't load
+(offline, a missing file) the box unticks, says 'not available' and the placeholder keeps flying. Shift+4 (dome) is a
+close-up of the seated pilot through the glass; Shift+2 looks over the pilot's shoulder at the console.
+
+| Level | Triangles | Draw calls | What it has |
+| --- | --- | --- | --- |
+| `high` | 27,935 | 88 | The cabin (floor with the hatch, wall, ceiling, four guest seats, light), the raised flight deck in the dome (pedestal, ladder, pilot seat, console with the glyph screen), the pilot and guests, a 96 x 38 hull with seams and fasteners. |
+| `medium` | 7,526 | 45 | A dark floor under tinted glass, 48 x 19 hull, a fainter seam layer, still parts merged. From 45 m. |
+| `low` | 3,232 | 35 | Opaque tinted dome, 24 x 9 hull, plain finishes; lights, legs, ramp and every effect still work. From 120 m. |
+| `far` | 2,606 | 31 | The low level clustered on 30 cm. From 320 m. |
+| `dot` | 56 | 1 | An eight-sided lens and the dome, in the saucer's colors. From 900 m. |
+
+**How it was checked (test/doily.test.mjs, test/browser-doily.mjs).** The cabin's ceiling is under the hull all round
+and its floor above the underside; a person walks under the middle with 25 cm to spare and up the ramp with their
+head under the hull until it is through the hatch (checked every 5 cm); the pads stand on the ground with the legs
+down and tuck more than 1.4 m up when folded; the open ramp's tip reaches the ground (within 6 cm) clear of the legs
+and the shut panel is flush with the floor. The 26 letters all look different, the digits have 0..7 petals, numbers
+convert both ways, and every light pattern looks different on the rim; distress flashes three short, three long,
+three short. In the browser every state field changes the picture, cloak at 1 leaves under 25 % of the saucer's
+pixels and a failure flickers, the cow floats up in the beam and comes back down, a paint change keeps the camera,
+and walking inside stops at the flight deck's pedestal.
+
+**The pilot in the dome (0.9.4, test/doily-pilot.test.mjs and browser-doily.mjs).** In 0.9.3 the pilot sat on the
+cabin floor, 1.9 m under the dome's rim, so from outside the dome looked empty. The fix raised the pilot onto the
+flight deck and widened the dome (4.9 m across, 1.5 m tall; it was 4.5 x 1.45 m) so its rim sits farther in front of
+the pilot. Rays from the demo's 3/4 camera to 35 points on the alien's head (its measured sit pose) and both antenna
+balls now all arrive with nothing opaque in the way: 35/35 and 2/2 (0/35 on 0.9.3); the same for the placeholder's
+head and antenna balls, and from the dome view. The antenna balls stay more than 0.3 m under the glass. In the
+browser the Academy alien is sampled through its sit + idle loop (8 poses, every second vertex): no point in the
+console, the deck, the seat back or the seat sides, nothing sinks more than 3 cm into the cushion, and its hips rest
+on the cushion top (within 3 cm); the head moves with the idle breathing and a boing makes the antenna tips lag.
 
 ## Needle: how believable it is
 
@@ -836,8 +1126,8 @@ files.
   - Seams are 9-32 levels darker than skin 6 cm away (vs at most 10 without the layer).
   - The gloss highlight peak rises from 191 to 255.
   - No extra draw calls; about 0.2 ms a frame on the GPU (see the release notes).
-- Whorl and Bobbin get the same layer when they are next touched (their own panel layout in their own uv space);
-  until then the switch is Needle's only (the demo box does nothing on them).
+- Whorl has its own layout on the same layer since 0.8.3, Bobbin since 0.8.4 and Tatting since 0.8.5 (see their sections). The other models
+  get theirs when they are next touched; until then the demo box does nothing on them.
 
 ### Bobbin fixes (0.6.3)
 
@@ -979,15 +1269,46 @@ stops the paramotor, E takes it off or puts it back, 1 nav lights, 3 strobe; the
 shows the brakes. P / W / K L / Y paint the canopy (pattern, underside, color sets back and forth, scheme).
 
 Tatting's groups: Look; Paint; View and camera; Engine and type; Control bar and feet; Lights. **E switches trike ->
-hang glider -> cart**, **G (or the Take off / Land button) takes off or lands** (the trike climbs away or settles; the
+hang glider -> cart -> powered parachute**, **G (or the Take off / Land button) takes off or lands** (the trike climbs away or settles; the
 hang glider runs and launches or flares and lands), ↑ pushes the bar out (climb), ↓ pulls it in (dive), ← → roll
 (the bar moves the other way), Z X steer the nose wheel, Space starts the engine (trike), 1 wingtip lights, 3 strobe;
 the ROLL L .. ROLL R bar shows the bar's roll. #tatting in the address opens it.
 
-Skein's groups: Look; Paint; View and camera; Burner and flight; Basket; Lights. **Space blasts the burner while held**,
-H the pilot lights, **G (or Take off / Land) flies the sightseeing autopilot up to 60 m or down to land** (the readout
-shows the phase and height), ↓ opens the parachute vent, ← → the turning vents (the TURN L .. TURN R bar), C the
-number of passengers, D standing or seated, 3 strobe, 6 instrument light. #skein opens it.
+Skein's groups: Look; Paint; View and camera; Burner and flight; Basket; Lights. #skein opens it.
+
+| Group | Key | What it does |
+|---|---|---|
+| **Burner and flight** | Space (hold) | Burner: heats the envelope air, so the balloon climbs (or stops sinking) |
+| | ↓ (hold) | Parachute vent: the crown vent opens and spills hot air, so the balloon sinks faster |
+| | G | Sightseeing autopilot: take off and cruise at 60 m, or land (also the Take off / Land button) |
+| | H | Pilot lights |
+| | ← → | Turning vents: the balloon turns slowly (the TURN L .. TURN R bar) |
+| **Basket** | C, D | Number of passengers; standing or seated |
+| | B | Basket door on or off (most baskets have toe holes only) |
+| **Lights** | 3, 6 | Strobe; instrument light |
+
+Space or ↓ while the autopilot flies hands control back to you at once, as a real pilot simply takes over (the
+autopilot no longer fights your vent with the burner). The readout shows who flies (`auto` or `manual`), the phase,
+the height and the vertical speed in m/s (`manual · climbing 46 m ↑5.0`); press G again to give it back to the autopilot.
+
+Doily's groups (made-up fun): Look; Paint; View and camera; Flight; Beam and boarding; Lights and glyphs; Cover
+stories; Walk inside. #doily opens it.
+
+| Group | Key | What it does |
+|---|---|---|
+| **Flight** | H | Hover or land on the pad (also the Take off / Land button) |
+| | ← → ↑ ↓ | Fly while hovering; the hull leans into its travel |
+| | [ ] T | Anti-gravity trim: sink, float higher, center (the SINK .. FLOAT bar) |
+| | Space, G | Rim band spin; landing legs |
+| **Beam and boarding** | B, C | Tractor beam; the friendly cow (she floats up in the beam and is set back down) |
+| | J | Next crop-circle pattern (the beam sweeping the ground lays it) |
+| | D | Boarding ramp |
+| **Lights and glyphs** | 1-6, 7 | Rim light patterns (chase, pulse, all on, greeting, we come in peace, distress); lights off |
+| | 8 | Next glyph phrase on the screen and marquee |
+| **Cover stories** | Q, ⇧Q | Cloak; cloak failure (flickers) |
+| | A, U | Entry heat; weather-balloon disguise |
+| | F | The blurry photo (also the Blurry photo button; Escape closes it) |
+| **Walk inside** | I, E, Z X | Walk inside (the arrows walk); sit or stand; step sideways |
 
 With the mouse: drag to turn, right-drag or Shift-drag to pan, scroll to zoom (zoom out to watch the level of
 detail switch). Three color pickers set the base, primary and accent colors by hand. The side panel shows each
@@ -1015,7 +1336,12 @@ NODE_PATH=/path/to/node_modules node test/browser-livery.mjs http://127.0.0.1:18
 NODE_PATH=/path/to/node_modules node test/browser-liveries.mjs [liveries folder] shots/       # picker + gallery link
 NODE_PATH=/path/to/node_modules node test/browser-needle.mjs http://127.0.0.1:8080/ shots/    # Needle 0.6.1 review checks
 NODE_PATH=/path/to/node_modules node test/browser-darner.mjs http://127.0.0.1:18761/ shots/   # Darner: walking inside, the door, riding along
+NODE_PATH=/path/to/node_modules node test/browser-doily.mjs http://127.0.0.1:18761/ shots/    # Doily: every state field, cloak, beam and cow, walking inside
+NODE_PATH=/path/to/node_modules node test/browser-spindle.mjs http://127.0.0.1:18761/ shots/  # Spindle: doors, flaps, trim, engine, lights, LOD stages, fit at 1280 x 700
+NODE_PATH=/path/to/node_modules node scripts/model-images.mjs http://127.0.0.1:18761/        # the README's model pictures (docs/models)
 NODE_PATH=/path/to/node_modules node test/browser-needle-081.mjs http://127.0.0.1:18761/ shots/   # Needle exhaust stain and stacks (real GPU: Vulkan)
+NODE_PATH=/path/to/node_modules node test/browser-whorl-082.mjs http://127.0.0.1:18761/ shots/    # Whorl surface detail (real GPU: Vulkan)
+NODE_PATH=/path/to/node_modules node test/browser-bobbin-polish.mjs http://127.0.0.1:18761/ shots/ # Bobbin cloth, pilot, parts (real GPU: Vulkan)
 ```
 
 test/browser-liveries.mjs runs its own server that mimics `lewismoten.github.io`: this repo at `/avioweave-hangar/`
@@ -1059,6 +1385,13 @@ runs in node with three.js (`npm install` brings it in as a development dependen
 
 - [three.js](https://threejs.org/) (MIT License, three.js authors): the 3D engine. The demo carries a copy of r170
   (`demo/vendor/three.module.min.js`, with its license in `demo/vendor/three-LICENSE`).
+  Since 0.9.4 the demo also carries r170's `GLTFLoader.js` and `BufferGeometryUtils.js` (same license) in
+  `demo/vendor/addons/`, for the import map's `three/addons/`.
+- The Academy alien pilot in the demo: [AvioWeave People](https://github.com/lewismoten/avioweave-people) 0.1.0 (MIT
+  License, Lewis Moten), the Saucer Academy alien, a pinned copy of its module, medium and low GLBs, LICENSE and
+  ASSETS.md in `demo/vendor/avioweave-people@0.1.0/` (see VERSION.md there). The library itself never imports it.
+- Spindle's geometry: ported from the county simulator's `plane-v2.js` / `kit.js` / `prop-disc.js` (county-sim
+  7f18db6, MIT License, Lewis Moten), the same author's original code.
 - Wing and tail sections use the published NACA four-digit airfoil equations (thickness and camber formulas from US
   government research reports, public domain).
 - Anticollision light flash rates: 14 CFR 25.1401(c) and the pre-2017 14 CFR 23.1401(c) ("an effective flash

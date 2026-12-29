@@ -136,7 +136,7 @@ export function runwaySvg(kind, size = 280) {
 
 // The 3D trainer on its takeoff roll: seen from its right side (nose toward the takeoff arrow), gear down, propeller
 // turning, pitched with the runway, its main wheels on the runway line.
-const MAIN_WHEEL = [0, 0.08, -0.74];   // where the main tires touch (model metres)
+const MAIN_WHEEL = [0, 0.0, -1.15];   // where Spindle's main tires touch (model metres)
 export function runwayPlane(kind) {
   const deg = (Math.atan2(-slopeOf(kind), 220) * 180) / Math.PI;   // + = nose up (uphill toward the right)
   return { view: 'left', attitude: { yaw: 180, pitch: +deg.toFixed(2) }, pose: { rpm: 2400 }, transparent: true, alt: 'The trainer on its takeoff roll' };

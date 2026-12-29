@@ -1,10 +1,11 @@
-// plane3d: the part table resolves on the real vendored Needle model, scene specs are valid, and every caption in
-// the parts course is true of Needle as rendered (low wing, retractable tricycle gear, sliding canopy, no struts).
+// plane3d: the part tables resolve on the real vendored Spindle (default) and Needle (second airplane) models, scene
+// specs are valid, and every caption in the parts course is true of the airplane it shows: Spindle (high wing with
+// struts, fixed tricycle gear, cabin doors) unless the scene asks for Needle (low wing, retractable gear, canopy).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { PART_MESHES, NOT_ON_NEEDLE, NEEDLE_FACTS, resolvePart } from '../src/lib/plane3d-parts.js';
-import { PRESETS, SURFACES, COCKPIT_PARTS } from '../src/lib/plane3d.js';
+import { PART_MESHES, PART_MESHES_BY_MODEL, NOT_ON_NEEDLE, NOT_ON_SPINDLE, NEEDLE_FACTS, SPINDLE_FACTS, resolvePart } from '../src/lib/plane3d-parts.js';
+import { PRESETS, SURFACES, COCKPIT_PARTS, modelOf } from '../src/lib/plane3d.js';
 import course, { ITEMS, MISS, makePrompt } from '../src/courses/parts/index.js';
 import { makeRng } from '../src/drill.js';
 
@@ -15,10 +16,12 @@ registerHooks({ resolve: (spec, ctx, next) => (spec === 'three' ? { url: THREE_U
 const noop = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => noop, toDataURL: () => '' }) };
 
-async function needleRecords() {
+async function needleRecords() { return modelRecords('needle'); }
+async function modelRecords(model) {
   const THREE = await import('three');
-  const { buildNeedle } = await import('../vendor/avioweave-hangar/src/models/needle/needle.js');
-  const p = buildNeedle({ level: 'high', levels: ['high'], jacks: false });
+  const p = model === 'needle'
+    ? (await import('../vendor/avioweave-hangar/src/models/needle/needle.js')).buildNeedle({ level: 'high', levels: ['high'], jacks: false })
+    : (await import('../vendor/avioweave-hangar/src/models/spindle/spindle.js')).buildSpindle({ level: 'high', levels: ['high'], registration: false });
   const level = p.levels.high.group; p.group.updateMatrixWorld(true);
   const records = [];
   level.traverse((m) => {
@@ -30,10 +33,28 @@ async function needleRecords() {
   return { records, p };
 }
 
-test('every course part id resolves to at least one Needle mesh, in the right place', async () => {
+test('every Spindle part id resolves to at least one Spindle mesh, in the right place', async () => {
+  const { records } = await modelRecords('spindle');
+  const at = (id) => resolvePart(id, records, 'spindle').map(({ index }) => records[index]);
+  assert.equal(PART_MESHES, PART_MESHES_BY_MODEL.spindle, 'the default part table is Spindle\'s');
+  for (const id of Object.keys(PART_MESHES_BY_MODEL.spindle)) assert.ok(at(id).length >= 1, `${id} resolves to no mesh`);
+  assert.ok(at('aileron').every((r) => Math.abs(r.center.x) > 2.5), 'ailerons are outboard');
+  assert.ok(at('flaps').every((r) => Math.abs(r.center.x) < 2.8), 'flaps are inboard');
+  assert.equal(at('aileron').length, 2); assert.equal(at('flaps').length, 2);
+  assert.ok(at('hstab').length >= 1 && at('vstab').every((r) => Math.abs(r.center.x) < 0.1 && r.center.z > 2), 'fin on the centerline at the tail');
+  assert.ok(at('rudder').every((r) => r.center.z > 3.5), 'rudder at the back of the fin');
+  assert.ok(at('trimtab').length === 1 && at('trimtab')[0].center.z > 3.5, 'one trim tab on the elevator');
+  assert.ok(at('gear').filter((r) => r.names.includes('wheel-left') || r.names.includes('wheel-right') || r.names.includes('wheel-nose')).length >= 3, 'three wheels');
+  assert.ok(at('struts').filter((r) => r.size.y > 1).length === 2, 'a lift strut each side');
+  assert.ok(at('wing').every((r) => r.center.y > 2), 'the wing is on top');
+  assert.ok(at('doors').length >= 2, 'a door each side');
+  assert.ok(at('control-wheel').length >= 2, 'the cabin\'s control wheels');
+});
+
+test('every Needle part id resolves to at least one Needle mesh, in the right place', async () => {
   const { records } = await needleRecords();
-  const at = (id) => resolvePart(id, records).map(({ index }) => records[index]);
-  for (const id of Object.keys(PART_MESHES)) assert.ok(at(id).length >= 1, `${id} resolves to no mesh`);
+  const at = (id) => resolvePart(id, records, 'needle').map(({ index }) => records[index]);
+  for (const id of Object.keys(PART_MESHES_BY_MODEL.needle)) assert.ok(at(id).length >= 1, `${id} resolves to no mesh`);
   // spot checks of geometry, so a renamed mesh cannot silently point at the wrong part
   assert.ok(at('aileron').every((r) => Math.abs(r.center.x) > 2.5), 'ailerons are outboard');
   assert.ok(at('flaps').every((r) => Math.abs(r.center.x) < 2.6), 'flaps are inboard');
@@ -45,6 +66,26 @@ test('every course part id resolves to at least one Needle mesh, in the right pl
   assert.ok(at('gear').filter((r) => r.names.includes('wheel-left') || r.names.includes('wheel-right') || r.names.includes('wheel-nose')).length >= 3, 'three wheels');
   assert.ok(at('wing').some((r) => r.names.includes('deice-boot')) && !at('wing').some((r) => r.names.includes('deice-boot') && r.center.z > 1), 'only the wing boots');
   assert.ok(at('control-wheel').length >= 2, 'the cabin\'s control wheels');
+});
+
+test('Spindle facts the captions rely on match the model', async () => {
+  const { records, p } = await modelRecords('spindle');
+  const has = (n) => records.some((r) => r.names.includes(n));
+  assert.equal(SPINDLE_FACTS.wing, 'high'); assert.equal(SPINDLE_FACTS.struts, true); assert.equal(SPINDLE_FACTS.gear, 'fixed tricycle');
+  const wing = records.find((r) => r.names[0] === 'wing-left'), fus = records.find((r) => r.names[0] === 'fuselage');
+  assert.ok(wing.center.y > fus.center.y + 0.5, 'wing above the fuselage center: a high wing');
+  assert.ok(has('wing-strut-left') && has('wing-strut-right') && has('jury-strut-left'), 'lift struts and jury struts');
+  assert.ok(has('nose-steer') && has('wheel-left') && has('wheel-right') && has('wheel-nose'), 'tricycle gear');
+  assert.ok(!has('wheel-well') && !has('main-door') && !has('canopy-hood'), 'fixed gear: no wells or gear doors; no canopy');
+  assert.ok(has('fairing-left') && has('fairing-nose'), 'wheel fairings');
+  assert.ok(has('door-left') && has('door-right') && has('door-window'), 'a cabin door each side, with a window');
+  const { SEATS } = await import('../vendor/avioweave-hangar/src/models/spindle/shape.js');
+  assert.ok(SEATS.pilot.at[2] === SEATS.copilot.at[2] && SEATS.pilot.at[0] === -SEATS.copilot.at[0], 'two front seats side by side');
+  assert.ok(has('trim-tab') && has('fuel-cap'), 'trim tab; fuel caps on the wing');
+  assert.ok(!has('throttle') && !has('mixture') && !has('rudder-pedal'), 'no engine knobs or pedals modeled (NOT_ON_SPINDLE)');
+  assert.equal(p.model, 'spindle');
+  const v = p.update({ flight: true, gear: { nose: 0, left: 0, right: 0 }, instant: true }, 0);
+  assert.equal(v.gear, 'fixed', 'asking for gear up does nothing: the gear stays down');
 });
 
 test('Needle facts the captions rely on match the model', async () => {
@@ -75,17 +116,19 @@ test('scene specs: known presets, part ids and surfaces', () => {
     assert.ok(s.plane, 'every picture is the 3D model (no SVG airplanes)');
     const sp = s.plane;
     assert.ok(PRESETS[sp.view], sp.view);
-    for (const id of sp.hl || []) assert.ok(PART_MESHES[id], id);
+    const tables = sp.compare ? [PART_MESHES_BY_MODEL.spindle, PART_MESHES_BY_MODEL.needle] : [PART_MESHES_BY_MODEL[modelOf(sp)]];
+    for (const id of sp.hl || []) assert.ok(tables.some((t) => t[id]), id);
     if (sp.loop) assert.ok(SURFACES.includes(sp.loop.surface), sp.loop.surface);
     if (sp.cockpit) assert.ok(COCKPIT_PARTS.includes(sp.cockpit.part), sp.cockpit.part);
     assert.ok(!('labels' in sp) && !('label' in sp), 'no labels on the model');
   }
 });
 
-// ---- captions must be true of Needle as rendered
+// ---- captions must be true of the airplane shown (Spindle by default)
 const KNOWN_FALSE = [
-  /as drawn here/i, /drawn here/i, /shown here/i, /high wing,? as (drawn|shown)/i, /\bthe strut\b/i, /this (trainer|airplane) has fixed/i,
-  /this (trainer|airplane) has (a )?(high|mid) wing/i, /\b(two|both|cabin|side) doors?\b/i, /\bthe yoke\b/i, /bright (rudder )?pedal/i,
+  /as drawn here/i, /drawn here/i, /shown here/i, /low wing,? (as (drawn|shown)|like this)/i, /this (trainer|airplane) has retractable/i,
+  /this (trainer|airplane) has (a )?(low|mid) wing/i, /this (trainer|airplane) has (a )?(sliding )?canopy/i, /this low wing/i,
+  /this (trainer|airplane)'s (gear|wheels) (fold|retract)/i, /\bthe yoke\b/i, /bright (rudder )?pedal/i,
   /the dot marks/i, /as the arrow shows/i, /highlighted control\b(?! surface)/i, /schematic/i,
 ];
 function allText() {
@@ -105,22 +148,36 @@ function allText() {
   return out;
 }
 
-test('no caption claims something Needle does not show', () => {
+test('no caption claims something Spindle does not show', () => {
   for (const [where, text] of allText()) for (const re of KNOWN_FALSE) assert.ok(!re.test(text), `${where}: ${re} in "${text}"`);
 });
 
-test('captions say how Needle differs from common trainers, in words', () => {
+test('captions say what this trainer is, and the types level compares it with Needle', () => {
   const by = Object.fromEntries(ITEMS.map((i) => [i.id, course.intro(i.id).text]));
-  assert.match(by.wing, /low wing, like this trainer/);
-  assert.match(by.wing, /high wing/); assert.match(by.wing, /strut/);
-  assert.match(by.gear, /retractable/); assert.match(by.gear, /fixed gear/);
-  // Needle's cabin has no engine knobs or pedals: the cockpit library's parts are drawn beside it, and the intro says so
+  assert.match(by.wing, /This trainer has a high wing, braced by a strut/); assert.match(by.wing, /low wing/);
+  assert.match(by.gear, /This trainer has fixed tricycle gear/); assert.match(by.gear, /retractable/);
+  for (const id of ['wingpos', 'gearkind', 'bracing', 'entry']) {
+    const sc = course.intro(id).scene.plane;
+    assert.equal(sc.compare, true, `${id}: both trainers side by side`);
+    assert.match(by[id], /this trainer.*\(left/i); assert.match(by[id], /second trainer.*\(right\)/i);
+    const rng = makeRng(9);
+    const seen = new Set();
+    for (let i = 0; i < 40; i++) { const pr = makePrompt(id, rng), m = modelOf(pr.scene.plane); seen.add(m); assert.equal(pr.text, BY_TYPE[id][m], `${id} ${m}`); }
+    assert.deepEqual([...seen].sort(), ['needle', 'spindle'], `${id}: questions show either trainer`);
+  }
+  // Spindle's cabin has no engine knobs or pedals: the cockpit library's parts are drawn beside it, and the intro says so
   for (const id of ['throttle', 'mixture', 'carb', 'pedals', 'trim']) {
     assert.ok(course.intro(id).scene.plane.cockpit, `${id}: the cockpit part, not a fake on the model`);
     assert.match(by[id], /no (engine knobs|rudder pedals|trim wheel) modeled; .*shown as a cockpit part/);
   }
-  for (const s of Object.values(NOT_ON_NEEDLE)) assert.ok(s.length < 140 && /this trainer/i.test(s), s);
+  for (const s of [...Object.values(NOT_ON_NEEDLE), ...Object.values(NOT_ON_SPINDLE)]) assert.ok(s.length < 140 && /this trainer/i.test(s), s);
 });
+const BY_TYPE = {
+  wingpos: { spindle: 'On top of the fuselage (high wing)', needle: 'Below the fuselage (low wing)' },
+  gearkind: { spindle: 'Fixed gear (always down)', needle: 'Retractable gear (folds up)' },
+  bracing: { spindle: 'A strut under each wing', needle: 'No outside braces (cantilever)' },
+  entry: { spindle: 'Through a door on each side', needle: 'Under a canopy that slides back' },
+};
 
 // ---- the cockpit library's 0.4.0 parts drawn beside Needle (spec.cockpit): built in node, captions true of them
 test('cockpit parts: the vendored builders make the parts the course uses, and their state matches the course', async () => {

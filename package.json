@@ -1,6 +1,6 @@
 {
   "name": "@lewismoten/avioweave-ground-school",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
@@ -51,7 +51,7 @@
     "url": "https://github.com/lewismoten/avioweave-ground-school/issues"
   },
   "devDependencies": {
-    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.8.1",
+    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.10.0",
     "three": "0.170.0"
   }
 }

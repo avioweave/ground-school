@@ -10,12 +10,13 @@ const wrap = (inner, label, size) =>
   `<svg xmlns="${SVGNS}" viewBox="0 0 240 170" width="${size}" height="${Math.round(size * 0.7)}" role="img" aria-label="${esc(label)}" font-family="Arial, Helvetica, sans-serif" style="display:block;border-radius:10px">${inner}</svg>`;
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-// The side view is the real 3D trainer (src/lib/plane3d.js, Needle, 'left' camera: nose on the left) with this
+// The side view is the real 3D trainer (src/lib/plane3d.js, Spindle, 'left' camera: nose on the left) with this
 // course's labels drawn on top of it at the projected positions of the seats, bench, baggage and fuel. Without WebGL
 // the same labels sit over a plain floor strip. The arms are EXAMPLE numbers for this trainer, not real figures.
 export const PROFILE_VIEW = { view: 'left', zoom: 0.82, alt: 'Side view of the trainer, nose on the left, with stations marked' };
-/** The datum of the example numbers: the firewall (the engine cowling's aft edge on the model, z -2.735 m). */
-export const DATUM_Z = -2.735;
+/** The datum of the example numbers: a line through Spindle's engine cowling, 10 in (0.254 m) ahead of its firewall
+ * (z -2.62 m), so the example arms land on its seats (front 66 in at z -1.20, rear bench 98-99 in at z -0.36). */
+export const DATUM_Z = -2.62 - 10 * 0.0254;
 const IN = 0.0254;
 /** Model point for an arm (inches aft of the datum) at a height y (metres above the model's origin). */
 export const pointAt = (arm, y = 1.35) => [0, y, DATUM_Z + arm * IN];

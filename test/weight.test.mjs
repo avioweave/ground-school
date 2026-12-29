@@ -117,19 +117,21 @@ test('intro cards with live drawings; short miss lines; no brand names', () => {
   assert.match(course.summary, /example numbers for this trainer, not real figures/);
 });
 
-test('example arms sit at the 3D trainer\'s real seats, bench and tanks (inches aft of the firewall)', async () => {
+test('example arms sit at the 3D trainer\'s real seats, bench and wing (inches aft of the datum, 10 in ahead of the firewall)', async () => {
   const { registerHooks } = await import('node:module');
   const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
   registerHooks({ resolve: (spec, ctx, next) => (spec === 'three' ? { url: THREE_URL, shortCircuit: true } : next(spec, ctx)) });
-  const { SEATS } = await import('../vendor/avioweave-hangar/src/models/needle/cabin.js');
-  const { CABIN, wingLE, wingChord } = await import('../vendor/avioweave-hangar/src/models/needle/shape.js');
+  const { SEATS, mac, Z_WB } = await import('../vendor/avioweave-hangar/src/models/spindle/shape.js');
   const { DATUM_Z } = await import('../src/courses/weight/draw.js');
   const arm = (z) => (z - DATUM_Z) / 0.0254;
   const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b.toFixed(1)}`);
-  near(PLANE.stations.front, arm(SEATS[0][2]), 1.5, 'front seats');
-  near(PLANE.stations.rear, arm(SEATS[2][2]), 1.5, 'rear bench');
-  near(PLANE.stations.fuel, arm(wingLE(1.5) + 0.3 * wingChord(1.5)), 4, 'wing tanks');
-  assert.ok(PLANE.stations.baggage > arm(SEATS[2][2]) + 10 && PLANE.stations.baggage < arm(CABIN.zb) + 8, 'baggage behind the bench');
+  near(arm(Z_WB), 10, 0.01, 'the datum is 10 in ahead of the firewall');
+  near(PLANE.stations.front, arm(SEATS.pilot.at[2]), 1.5, 'front seats');
+  near(PLANE.stations.rear, arm(SEATS.rearLeft.at[2]), 1.5, 'rear bench');
+  const m = mac(), le = arm(m.le), te = arm(m.le + m.len);
+  assert.ok(PLANE.stations.fuel > le + 5 && PLANE.stations.fuel < te - 5, `fuel inside the wing chord (${le.toFixed(1)}..${te.toFixed(1)})`);
+  assert.ok(PLANE.cgFwd > le && PLANE.cgAft < te, 'CG range under the wing');
+  assert.ok(PLANE.stations.baggage > arm(SEATS.rearLeft.at[2]) + 10 && PLANE.stations.baggage < arm(1.15), 'baggage behind the bench, ahead of the cabin\'s back wall');
   assert.ok(PLANE.cgFwd < PLANE.stations.front && PLANE.cgAft > PLANE.stations.fuel, 'CG range around the wing');
   const svg = sceneHtml({ view: 'profile', items: [{ arm: 66, label: 'front seats' }], cg: 60, cgTo: 62, range: [56, 64] }, 322);
   assert.match(svg, /Example arms for this trainer, not real figures/);

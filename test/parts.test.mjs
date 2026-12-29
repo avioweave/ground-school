@@ -81,7 +81,7 @@ test('a highlighted group never has one of its own pieces as a wrong option', ()
   }
 });
 
-test('intro cards: the 3D model, with the cockpit library\'s parts beside it where Needle has none; no brand names, no emoji', () => {
+test('intro cards: the 3D model, with the cockpit library\'s parts beside it where Spindle has none; no brand names, no emoji', () => {
   const PART = { throttle: 'engine', mixture: 'engine', carb: 'engine', pedals: 'pedals', steer: 'pedals', trim: 'trim', flaps: 'flaps' };
   for (const item of ITEMS) {
     const intro = course.intro(item.id);
@@ -90,7 +90,7 @@ test('intro cards: the 3D model, with the cockpit library\'s parts beside it whe
     if (PART[item.id]) {
       const c = intro.scene.plane.cockpit;
       assert.equal(c?.part, PART[item.id], item.id);
-      assert.ok(c.move, `${item.id}: the intro moves the part (Needle follows)`);
+      assert.ok(c.move, `${item.id}: the intro moves the part (Spindle follows)`);
       assert.ok(!intro.scene.plane.cockpitOnly, `${item.id}: shown beside the airplane`);
       assert.ok(!intro.scene.plane.loop, `${item.id}: the part drives the surface, no separate loop`);
     }

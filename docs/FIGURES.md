@@ -24,7 +24,7 @@ Courses can ask for pictures before they exist. A course publishes with a neutra
 AI pictures get exact details wrong in ways Lewis would have to audit while learning. So figures are **only** for scene-setting and real-world look:
 
 - Yes: cloud types, fog, haze, a thunderstorm on the horizon, icing on a wing seen from the cabin, an FBO lobby, a fuel truck, a ramp at night, farmland from 2,000 ft, a hot mountain airport.
-- No (stays code-drawn, or the 3D Needle model via `src/lib/plane3d.js`): light-gun colors, signals, signs and markings, chart symbols, instrument readings, marshaling poses, airplane parts and lights, anything where the exact detail **is** the lesson.
+- No (stays code-drawn, or the 3D trainer models via `src/lib/plane3d.js`): light-gun colors, signals, signs and markings, chart symbols, instrument readings, marshaling poses, airplane parts and lights, anything where the exact detail **is** the lesson.
 
 Be selective: a few slots per course where a real picture truly helps, not one per item.
 

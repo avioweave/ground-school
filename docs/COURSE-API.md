@@ -174,12 +174,18 @@ A scene may carry `figure: '<slot-id>'` for a 4:3 picture (master 1200x900; the 
 
 ### Airplanes: use the 3D model, never cartoon airplanes
 
-Every picture of an airplane is the AvioWeave Hangar's **Needle** trainer rendered by `src/lib/plane3d.js` (three.js +
-the hangar, vendored, loaded lazily on the first airplane scene). Do not draw airplanes in SVG or canvas. Needle is a
-low-wing trainer with retractable tricycle gear, a sliding canopy, two side-by-side front seats and no wing struts
-(`NEEDLE_FACTS` in `src/lib/plane3d-parts.js`): captions must be true of it. Where common trainers differ (high wing,
-struts, fixed gear, cabin doors), say so in words (`NOT_ON_NEEDLE` has ready sentences); never draw a fake part. A part
-the model lacks in its cabin (engine knobs, rudder pedals, trim wheel, flap switch) comes from the AvioWeave Cockpit library (v0.4.0) as a separate 3D cockpit part beside the airplane (`cockpit` below), never drawn onto Needle; say "shown as a cockpit part" (`NOT_ON_NEEDLE`).
+Every picture of an airplane is an AvioWeave Hangar trainer rendered by `src/lib/plane3d.js` (three.js + the hangar,
+vendored, loaded lazily on the first airplane scene). Do not draw airplanes in SVG or canvas. The default is
+**Spindle**: a high-wing trainer with a lift strut under each wing, fixed tricycle gear with wheel fairings, a cabin door
+on each side and two side-by-side front seats (`SPINDLE_FACTS` in `src/lib/plane3d-parts.js`); captions must be true
+of it. **Needle** is the second airplane (`model: 'needle'`): a low cantilever wing, retractable tricycle gear and a
+sliding canopy (`NEEDLE_FACTS`). Use Needle only where retractable gear is taught or to compare airplane types (high vs
+low wing, fixed vs retractable gear, struts vs cantilever, doors vs canopy); `compare: true` draws Spindle on the left
+half and Needle on the right half with the same camera preset. Where other airplanes differ, say so in words
+(`NOT_ON_SPINDLE` / `NOT_ON_NEEDLE` have ready sentences); never draw a fake part. A part the model lacks in its cabin
+(engine knobs, rudder pedals, trim wheel, flap switch) comes from the AvioWeave Cockpit library (v0.4.0) as a separate
+3D cockpit part beside the airplane (`cockpit` below), never drawn onto the airplane; say "shown as a cockpit part".
+Both airplanes are drawn in plain paint with no tail number.
 
 ```js
 import { mountPlane, planeThumb } from '../../lib/plane3d.js';
@@ -197,12 +203,13 @@ Scene spec (plain JSON):
 |---|---|
 | `view` | camera preset: `q-front`, `q-rear`, `left`, `top`, `front`, `rear`, `cockpit` (pilot's eye), `tail`, `tail-rear`, `tail-above`, `wing-rear`, `nose`, `gear` |
 | `hl` | part ids from `PART_MESHES` (fuselage, wing, empennage, hstab, vstab, gear, nosewheel, powerplant, propeller, aileron, elevator, rudder, flaps, trimtab, canopy, cabin, control-wheel): tinted + outlined in the accent #20def2, the rest dimmed |
-| `pose` | Needle state: `{ controls: { aileron, elevator, rudder } (-1..1), flaps (0..1), trim (-1..1), gear, rpm, lights }` |
+| `model` | `'spindle'` (default) or `'needle'` (the second airplane: retractable gear, type comparisons); `compare: true` = both side by side (Spindle left) |
+| `pose` | airplane state (hangar needle/state.js; Spindle ignores `gear`): `{ controls: { aileron, elevator, rudder } (-1..1), flaps (0..1), trim (-1..1), gear, rpm, lights }` |
 | `loop` | `{ surface: 'aileron' \| 'elevator' \| 'rudder' \| 'flaps' \| 'trim', amp, period }`: the surface moves back and forth |
 | `attitude` | `{ bank, pitch, yaw }` degrees (bank + = right wing down) |
 | `axis` + `swing` | `'longitudinal' \| 'lateral' \| 'vertical'`: a line through the CG with a curved arrow; `swing: { deg, period }` rocks the airplane about it |
 | `flight` | in the air: gear up, propeller turning |
-| `night` | `true` = a dark night sky with the airframe drawn in the sky's color (it still hides lights behind it): only Needle's own lights show, position lights + beacon by default, each only into its real sector (red left / green right forward through 110°, white tail 140° aft). `'moon'` = the same with a faint moonlit airframe (intro cards) |
+| `night` | `true` = a dark night sky with the airframe drawn in the sky's color (it still hides lights behind it): only the airplane's own lights show, position lights + beacon by default, each only into its real sector (red left / green right forward through 110°, white tail 140° aft). `'moon'` = the same with a faint moonlit airframe (intro cards) |
 | `blink` | with `night`: the beacon flashes at its real rate in live scenes (still frames show it lit) |
 | `from` | `{ az, el, dist }`: the viewer's place around the airplane (az degrees clockwise from its nose: 0 ahead of it, 90 off its right wingtip, 180 behind, 270 off its left wingtip; el above; dist metres from the CG). Overrides `view`; the camera zooms so the airplane fills the picture (`fit` = half-width in metres, default 7.5). `eyeFrom(from, cg)` is exported for tests |
 | `yoke` | the cockpit library's 3D control wheel beside the airplane, driving its elevator and ailerons: `'pitch'`, `'roll'` or `{ pitch, roll }`; `yokeOnly: true` = the wheel alone |
