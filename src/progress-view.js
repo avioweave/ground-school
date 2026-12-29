@@ -1,7 +1,7 @@
 // The Progress view (#/progress) and the slim progress bars on course cards.
 // Numbers come from src/progress.js; titles, order and paths from the pack's
 // catalog (src/catalog-data.js). Nothing here leaves the browser.
-import { progressOf, overallProgress, pathProgress, nextUp, STAGE_LABELS } from './progress.js';
+import { progressOf, overallProgress, pathProgress, nextUp, refreshText, STAGE_LABELS } from './progress.js';
 import { PATHS, teachingOrder, titleOf, requiresOf } from './catalog-data.js';
 
 const el = (tag, cls, text) => {
@@ -39,6 +39,14 @@ export function progressBar(p, { slim = false, label = 'Progress' } = {}) {
   const stage = el('span', 'pbar-stage', (p.stage === 'mastered' ? '✓ ' : '') + STAGE_LABELS[p.stage]);
   line.append(stage, ' ', el('span', 'pbar-pct', p.percent + '%'));
   if (p.stage === 'mastered' && p.completedAt) line.append(' ', el('span', 'pbar-done', 'Completed ' + formatDate(p.completedAt)));
+  // A mastered course still comes back for a "still remember?" refresh (2 and 6 weeks apart).
+  const fresh = refreshText(p);
+  if (fresh) {
+    const r = el('span', 'pbar-refresh' + (p.refreshDue > 0 ? ' due' : ''), fresh);
+    r.title = 'Mastered items come back after 4 days, then 2 weeks, then 6 weeks, to check you still remember them.';
+    wrap.dataset.refresh = String(p.refreshDue || 0);
+    line.append(' ', r);
+  }
   wrap.append(bar, line);
   return wrap;
 }

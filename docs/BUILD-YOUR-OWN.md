@@ -153,10 +153,12 @@ anywhere-store library, falling back to local storage, then memory) under your p
 sent anywhere.
 
 - Each course shows a stage worked out from the spaced-repetition boxes: Not started, Learning (some items met),
-  Learned (every item met), Practiced (every item in box 3 or higher) and Mastered (every item in box 5), with a
+  Learned (every item met), Practiced (every item in box 3 or higher) and Mastered (every item in box 5 or higher; boxes 6 and 7 are 2-week and 6-week refreshes), with a
   percentage.
 - Landing and catalog cards show a slim progress bar. A mastered course shows a checkmark and **Completed** with
-  the date.
+  the date, plus when its next "still remember?" refresh is due.
+- Review gaps: `INTERVALS` in `src/scheduler.js` (20 s, 2 min, 10 min, 1 day, 4 days, 2 weeks, 6 weeks). A school
+  that wants different gaps edits that one array; keep `MASTERED_BOX` (5) so saved progress keeps its meaning.
 - **Progress** (`#/progress`, in the header): overall progress, **Next up**, every course, and your `paths`.
 - **Export progress** saves a JSON file (tagged with your `storage.format`); **Import** loads it in any browser.
 

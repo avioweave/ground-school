@@ -5,6 +5,8 @@
 // ("storage": {"id", "format"}), so packs keep their progress apart; these
 // defaults are only for tests and tools that run without a pack.
 
+import { migrateCard } from './scheduler.js';
+
 export const APP_ID = 'drill-pack';
 export const EXPORT_FORMAT = 'drill-pack-progress';
 
@@ -145,7 +147,7 @@ export function parseImport(text, format = EXPORT_FORMAT) {
   const cards = {};
   for (const [key, c] of Object.entries(data.cards)) {
     if (!c || typeof c !== 'object' || typeof c.box !== 'number' || !PROGRESS_KEY.test(key)) continue;
-    cards[key] = { ...c, box: Math.max(0, Math.min(5, Math.round(c.box))) };
+    cards[key] = migrateCard(c);
   }
   return { cards, settings: data.settings && typeof data.settings === 'object' ? data.settings : {} };
 }

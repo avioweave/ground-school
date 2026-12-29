@@ -44,7 +44,7 @@ export default {
   levels: [ { id, title, pool, single: true, make(ctx) { return prompt; } } ],
   autoLevel(cards, rng) { return this.levels[0]; },   // which level "Auto" uses now
   itemById(id) { ... },
-  gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square
+  gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square (hidden while a question is open)
   intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required)
   renderScene(container, scene, { size, thumb }) { ... },            // draws a scene
   keysLine: 'optional one-line key help under the drill',
@@ -271,7 +271,7 @@ Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, ans
 
 The course does not score or schedule. The page does it:
 
-- Each item has a card (Leitner boxes 0–5). A brand-new item gets its intro card first.
+- Each item has a card (Leitner boxes 0–7: 0–5 learning, 5 = mastered, 6–7 = 2-week and 6-week refreshes; `src/scheduler.js` `INTERVALS`). A brand-new item gets its intro card first.
 - A right answer moves the card up one box; a miss sends it to box 1; a "?" reveal followed by the right answer is a **learning** result (box 1, not a miss).
 - Slow right answers count less than quick ones.
 - `ctx.pick` gives weak and due items more often; `startSet` limits how many new items are in play.

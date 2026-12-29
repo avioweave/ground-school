@@ -78,7 +78,7 @@ test('export and import round trip; bad files are refused', () => {
   assert.throws(() => parseImport(JSON.stringify({ format: AV, version: 1, cards: {} })), /not a progress file/, 'another pack\'s file is refused');
   assert.equal(JSON.parse(exportProgress({ cards: {}, settings: {} }, new Date(), AV)).format, AV);
   assert.deepEqual(Object.keys(odd.cards), ['phonetic:B']);
-  assert.equal(odd.cards['phonetic:B'].box, 5);
+  assert.equal(odd.cards['phonetic:B'].box, 7, 'clamped to the top keep-it-fresh box');
 });
 
 test('static plan: none at level 0, more crackle and dropouts as the level rises', () => {
