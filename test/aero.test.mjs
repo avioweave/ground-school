@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import course, { ITEMS, makePrompt, sceneHtml, loadFactor, liftRatio, stallSpeedAt, LIMITS } from '../src/courses/aero/index.js';
+import { planeScene, PLANE_DRAWINGS, forcesPlane, turnPlane, groundPlane, AMBER } from '../src/courses/aero/plane-scenes.js';
 import { COURSES } from '../src/courses/index.js';
 import { makeRng } from '../src/drill.js';
 
@@ -71,20 +72,50 @@ test('intro cards with pictures; question pictures carry no names', () => {
   for (const item of ITEMS) {
     const intro = course.intro(item.id);
     assert.ok(intro.title && intro.text && intro.scene && intro.answer, item.id);
+    if (PLANE_DRAWINGS.includes(intro.scene.d)) { assert.ok(planeScene(intro.scene).alt, item.id); continue; }
     const svg = sceneHtml(intro.scene, 200);
     assert.ok(svg.startsWith('<svg') && /role="img"/.test(svg), item.id);
     assert.ok(!/NaN|undefined/.test(svg), item.id + ': clean numbers');
     assert.ok(!/[\u{1F000}-\u{1FFFF}]/u.test(svg), item.id + ': no emoji');
   }
   const rng = makeRng(5);
-  const words = /\b(lift|weight|thrust|drag|chord|relative wind|parasite|induced|L\/D|stall|wingspan|faster air)\b/i;
+  const words = /\b(lift|weight|thrust|drag|chord|relative wind|parasite|induced|L\/D|stall|wingspan|faster air|vertical|horizontal)\b/i;
   for (let r = 0; r < 30; r++) for (const item of ITEMS) {
     const p = makePrompt(item.id, rng);
     if (!p.scene) continue;
-    const svg = sceneHtml(p.scene, 200);
-    const shown = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).filter((t) => t !== 'drag →').join(' | '); // the axis title is not a name
+    let shown;
+    if (PLANE_DRAWINGS.includes(p.scene.d)) {
+      const sp = planeScene(p.scene);
+      shown = [...sp.labels.map((l) => l.text), sp.note, sp.alt].join(' | ').replace(/its lift arrow/, '');   // alt: generic, no answer
+      assert.equal(sp.labels.length, 0, `${item.id}: questions carry no labels`);
+    } else {
+      const svg = sceneHtml(p.scene, 200);
+      shown = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).filter((t) => t !== 'drag →').join(' | '); // the axis title is not a name
+    }
     assert.ok(!words.test(shown), `${item.id} question picture names something: ${shown}`);
   }
+});
+
+test('airplane pictures are the 3D trainer with force arrows pointing the right way', () => {
+  const f = forcesPlane({ hl: 'thrust' });
+  const by = (a) => [a.to[0] - a.from[0], a.to[1] - a.from[1], a.to[2] - a.from[2]];
+  const [lift, weight, thrust, drag] = f.arrows.map(by);
+  assert.ok(lift[1] > 0 && weight[1] < 0, 'lift up, weight down');
+  assert.ok(thrust[2] < 0 && drag[2] > 0, 'thrust toward the nose (-z), drag toward the tail');
+  assert.equal(f.arrows[2].color, AMBER); assert.ok(f.arrows.filter((a) => a.color === AMBER).length === 1, 'one highlighted arrow');
+  assert.ok(f.flight && f.from.az === 270, 'seen from the left side, in flight');
+  for (const bank of [20, 30, 40, 60]) {
+    const t = turnPlane({ bank }), [L, W, V, H] = t.arrows;
+    assert.equal(t.attitude.bank, bank);
+    assert.ok(L.frame !== 'world' && by(L)[1] > 0, 'total lift: up through the wings (body frame), tilts with the bank');
+    assert.ok(W.frame === 'world' && by(W)[1] < 0, 'weight: straight down');
+    // vertical part = total lift x cos(bank), horizontal part = x sin(bank), toward the low (right) wing
+    const len = Math.hypot(...by(L));
+    assert.ok(Math.abs(by(V)[1] - len * Math.cos(bank * Math.PI / 180)) < 1e-9 && Math.abs(by(H)[0] - len * Math.sin(bank * Math.PI / 180)) < 1e-9 && by(H)[0] > 0);
+    assert.ok(Math.abs(by(V)[1] - Math.hypot(...by(W))) < 1e-9 || len === 5.6, 'vertical part balances weight');
+  }
+  const g = groundPlane({ labels: true });
+  assert.ok(g.ground && g.flight && g.labels[0].text === 'less than a wingspan up');
 });
 
 test('no brand or model names in the course text', () => {

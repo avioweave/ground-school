@@ -32,6 +32,14 @@
 //   caption true = a one-line caption of what the controls do (cockpit explainControls / the part's own caption);
 //           intros only, never questions
 //   alt     text for screen readers (never the answer in a question)
+//   arrows  [{ from: [x, y, z], to: [x, y, z], color, width, frame }]: 3D force arrows in metres from the center of
+//           gravity (x right, y up, z toward the tail); frame 'body' (default) turns with the airplane's attitude,
+//           'world' stays level (a weight arrow, the parts of a tilted lift). Drawn over the airplane.
+//   labels  [{ at: [x, y, z], text, frame, align }]: words beside points (live scenes only; stills leave them out).
+//           Questions must not label the answer.
+//   note    a small corner caption (live scenes only), e.g. '30° bank'
+//   ground  { y }: a runway under the airplane, its surface at world height y metres (the wheels touch at 0)
+//   transparent  true = no background (stills to lay over a drawing)
 //   night   true = a dark night sky, the airframe unlit: only Needle's own lights show (default lights: position lights
 //           and the anti-collision beacon; strobes off). 'moon' = the same with a faint moonlit airframe (intros).
 //           Each light shines only into its real coverage (the hangar's visibility.js): red left wingtip and green right
@@ -40,7 +48,8 @@
 //   from    { az, el, dist } where the viewer is, seen from the airplane: az degrees clockwise from its nose (0 = dead
 //           ahead of it, 90 = off its right wingtip, 180 = behind it, 270 = off its left wingtip), el degrees above
 //           (negative = below), dist metres from its center of gravity. Overrides `view`; the camera zooms so the
-//           airplane fills the picture at any distance (`fit` = half-width in metres, default 7.5).
+//           airplane fills the picture at any distance (`fit` = half-width in metres, default 7.5; `look` = [x, y, z]
+//           metres from the center of gravity to aim at instead of it).
 //
 // Three.js and the model load lazily on the first mount (the landing page and other courses never fetch them). One
 // WebGL renderer and one canvas for the whole page: it moves into whichever container shows a scene; thumbnails are
@@ -122,7 +131,9 @@ export const getPlane3d = () => engine;
 function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   const canvas = document.createElement('canvas');
   canvas.className = 'plane3d-canvas';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // alpha: so a `transparent` still can sit on a course drawing (every other scene paints its own background)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -282,6 +293,43 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     for (const m of [lon, lat, ver]) m.children.forEach((c) => (c.renderOrder = 8));
     Object.assign(AXES, { longitudinal: lon, lateral: lat, vertical: ver });
     for (const g of Object.values(AXES)) { g.visible = false; axisGroup.add(g); }
+  }
+
+  // force arrows (spec.arrows): a shaft and a cone head, drawn over the airplane; body arrows ride on the pivot
+  const arrowBody = new THREE.Group(), arrowWorld = new THREE.Group();
+  pivot.add(arrowBody); arrowWorld.position.copy(CG); scene.add(arrowWorld);
+  let arrowKey = '', arrowJunk = [];
+  function setArrows(list = []) {
+    const key = JSON.stringify(list);
+    if (key === arrowKey) return;
+    arrowKey = key;
+    for (const o of arrowJunk) { o.parent?.remove(o); o.geometry?.dispose(); o.material?.dispose(); }
+    arrowJunk = [];
+    for (const a of list) {
+      const from = new THREE.Vector3(...a.from), to = new THREE.Vector3(...a.to), d = to.clone().sub(from), len = d.length();
+      if (len < 1e-3) continue;
+      const w = a.width || 0.12, head = Math.min(len * 0.45, w * 5);
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(a.color || '#4aa3ff'), toneMapped: false, depthTest: false, transparent: true });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(w, w, len - head, 12), mat);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(w * 2.6, head, 16), mat.clone());
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      shaft.quaternion.copy(q); cone.quaternion.copy(q);
+      shaft.position.copy(from).addScaledVector(d, (len - head) / 2 / len);
+      cone.position.copy(from).addScaledVector(d, (len - head / 2) / len);
+      for (const m of [shaft, cone]) { m.renderOrder = 9; m.raycast = () => {}; (a.frame === 'world' ? arrowWorld : arrowBody).add(m); arrowJunk.push(m); }
+    }
+  }
+  // a runway under the airplane (spec.ground): dark pavement with a dashed white centerline, along the airplane
+  let runway = null;
+  function ensureRunway() {
+    if (runway) return runway;
+    runway = new THREE.Group();
+    const pave = new THREE.Mesh(geo(new THREE.PlaneGeometry(70, 120)), new THREE.MeshStandardMaterial({ color: 0x4a4e54, roughness: 0.95 }));
+    pave.rotation.x = -Math.PI / 2; runway.add(pave); own.push(pave.material);
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e8 }); own.push(dashMat);
+    for (let z = -57; z < 60; z += 9) { const d = new THREE.Mesh(geo(new THREE.PlaneGeometry(0.45, 4.5)), dashMat); d.rotation.x = -Math.PI / 2; d.position.set(0, 0.01, z); runway.add(d); }
+    runway.visible = false; scene.add(runway);
+    return runway;
   }
 
   // optional second objects (e.g. the cockpit library's yoke) in an inset, driven by the same pose loop
@@ -485,7 +533,10 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     pivot.rotation.set(att.pitch * DEG, -att.yaw * DEG, -att.bank * DEG, 'YXZ');
     ground.visible = false;   // a ground disc read as a dark half-moon behind the model; the plain background is cleaner
     // night: a dark sky and an unlit airframe (only its own lights show); 'moon' leaves a faint silhouette
-    scene.background = spec.night ? nightBg : dayBg;
+    scene.background = spec.transparent ? null : spec.night ? nightBg : dayBg;
+    setArrows(spec.arrows || []);
+    if (spec.ground) { const r = ensureRunway(); r.visible = true; r.position.set(0, spec.ground.y ?? -1, 0.2); }
+    else if (runway) runway.visible = false;
     setDark(spec.night === true);
     nightDim = spec.night === 'moon' ? 0.09 : spec.night ? 0 : 1;
     for (const [l, v] of LIGHT) l.intensity = v * hlDim * nightDim;
@@ -502,8 +553,9 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     const p = PRESETS[spec.view] || PRESETS['q-front'];
     camera.fov = p.fov || 28; camera.aspect = aspect; camera.near = 0.1; camera.far = 200;
     if (spec.from) {   // a viewer somewhere around the airplane (any distance): zoom so it fills the picture
-      const dist = spec.from.dist || 250, e = eyeFrom(spec.from, CG), fit = spec.from.fit || 7.5;
-      camera.position.set(e.x, e.y, e.z); camera.up.set(0, 1, 0); camera.lookAt(CG);
+      const look = spec.from.look || [0, 0, 0], tgt = new THREE.Vector3(CG.x + look[0], CG.y + look[1], CG.z + look[2]);
+      const dist = spec.from.dist || 250, e = eyeFrom(spec.from, tgt), fit = spec.from.fit || 7.5;
+      camera.position.set(e.x, e.y, e.z); camera.up.set(0, 1, 0); camera.lookAt(tgt);
       camera.fov = 2 * Math.atan(fit / (dist * Math.min(aspect, 1.43))) * 180 / Math.PI;
       camera.near = Math.max(0.1, dist - 40); camera.far = dist + 40;
       outlineW.value = Math.max(0.012, dist * 0.0028);
@@ -590,7 +642,26 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     apply(spec, 0, 0, still);
     aim(spec, w / h);
     draw(w, h);
+    placeLabels(holder, spec, w, h);
     if (animated(spec) && !still) raf = requestAnimationFrame(frame);
+  }
+  /** Words beside 3D points and a corner note, as page text over the canvas (projected with the current camera). */
+  function placeLabels(holder, spec, w, h) {
+    for (const el of holder.querySelectorAll('.plane3d-label, .plane3d-note')) el.remove();
+    pivot.updateMatrixWorld(true);
+    for (const l of spec.labels || []) {
+      const v = new THREE.Vector3(...l.at);
+      if (l.frame === 'world') v.add(CG); else v.applyMatrix4(pivot.matrixWorld);
+      v.project(camera);
+      const el = document.createElement('span');
+      el.className = 'plane3d-label';
+      el.textContent = l.text;
+      const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+      const tx = l.align === 'right' ? '-100%' : l.align === 'center' ? '-50%' : '0';
+      Object.assign(el.style, { position: 'absolute', left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, transform: `translate(${tx}, -50%)` });
+      holder.append(el);
+    }
+    if (spec.note) { const n = document.createElement('span'); n.className = 'plane3d-note'; n.textContent = spec.note; holder.append(n); }
   }
   /** A still of `spec` at w x h CSS px as a data URL; the live scene is put back afterwards. */
   function still(spec, w, h) {
@@ -606,6 +677,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
       setSize(keep.w || w, keep.h || h);
       highlight(live.hl || []);
       apply(live, lastT, 0, stillOnly());
+      setArrows(live.arrows || []);
       aim(live, (keep.w || w) / (keep.h || h));
       draw(keep.w || w, keep.h || h);
     }
@@ -614,7 +686,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   function dispose() {
     if (raf) cancelAnimationFrame(raf);
     highlight([]);
-    setDark(false);
+    setDark(false); setArrows([]);
     for (const m of [...fillMats.values(), ...lineMats.values(), axisMat, arcMat, ground.material, nightMat]) m.dispose();
     for (const g of own) g.dispose();
     yoke?.dispose();
@@ -663,7 +735,7 @@ let mountSerial = 0;
 function holderFor(container, spec, width, height, cls) {
   const box = document.createElement('div');
   box.className = cls;
-  box.style.width = width + 'px'; box.style.height = height + 'px';
+  box.style.width = width + 'px'; box.style.height = height + 'px'; box.style.position = 'relative';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', spec.alt || '3D airplane');
   container.append(box);
@@ -722,3 +794,17 @@ export function planeThumb(container, spec, { width = 120, height = 84 } = {}) {
   return box;
 }
 export const thumbCacheSize = () => thumbs.size;
+
+/** A cached still of `spec` as a data URL (resolves; rejects with no WebGL). For pictures a course lays inside its own
+ * drawing (with `transparent: true` the drawing shows around the airplane). */
+export function planeStillUrl(spec, { width = 160, height = 112 } = {}) {
+  if (!webglAvailable()) return Promise.reject(new Error('no WebGL'));
+  const key = JSON.stringify(spec) + `@${width}x${height}`;
+  if (thumbs.has(key)) return Promise.resolve(thumbs.get(key));
+  const job = thumbQueue.then(() => loadPlane3d()).then((e) => {
+    if (!thumbs.has(key)) thumbs.set(key, e.still(spec, width, height));
+    return thumbs.get(key);
+  });
+  thumbQueue = job.catch(() => {});
+  return job;
+}

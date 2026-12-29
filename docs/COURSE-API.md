@@ -206,6 +206,11 @@ Scene spec (plain JSON):
 | `yoke` | the cockpit library's 3D control wheel beside the airplane, driving its elevator and ailerons: `'pitch'`, `'roll'` or `{ pitch, roll }`; `yokeOnly: true` = the wheel alone |
 | `cockpit` | a cockpit part beside the airplane (drawn with `addInset()`), driving it the way the cockpit demo does: `{ part: 'engine' \| 'pedals' \| 'trim' \| 'flaps', set, move, still, placards }`. engine `set { throttle, mixture, carbHeat }` (1 = in; carb heat, throttle, mixture: no propeller knob), `move: '<knob>'` runs that knob's loop, `placards: false` hides the engraved names; pedals `set { yaw, brakeLeft, brakeRight }`, `move: 'yaw' \| 'steer' \| 'to'`; trim `set { trim }` (+ = nose up), `move: true`; flaps `set { deg, command }` (switch -1 UP / 0 / +1 DN), `move: true`. `still` = the still frame of a moving scene. `cockpitOnly: true` = the part alone |
 | `caption` | intros only: one line of what the control does (the yoke's or the part's own caption) |
+| `arrows` | `[{ from, to, color, width, frame }]`: 3D force arrows in metres from the CG (x right, y up, z toward the tail), drawn over the airplane; `frame: 'body'` (default) turns with `attitude`, `'world'` stays level (weight, the parts of a tilted lift) |
+| `labels` | `[{ at, text, frame, align }]`: words beside 3D points (live scenes only, not stills); intro cards only, never the answer in a question |
+| `note` | a small corner caption (live scenes only), e.g. `'not to scale'`, `'30° bank'` |
+| `ground` | `{ y }`: a runway under the airplane at world height y (the wheels touch at 0; flying low: negative) |
+| `transparent` | no background, for a still laid inside a course drawing (`planeStillUrl(spec, { width, height })` resolves to a cached data URL) |
 | `alt` | screen-reader text; in questions it must not name the answer |
 
 Rules: a cockpit part in a question is still (or alone, easing out, when its motion is what the question describes): it must never answer by moving the airplane or by its placard. Questions show the highlighted part with **no label** (the alt text never names it); a moving surface may
