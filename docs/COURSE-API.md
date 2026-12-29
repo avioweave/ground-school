@@ -45,7 +45,7 @@ export default {
   autoLevel(cards, rng) { return this.levels[0]; },   // which level "Auto" uses now
   itemById(id) { ... },
   gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square (hidden while a question is open)
-  intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required)
+  intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required; optional pretest, section 7)
   renderScene(container, scene, { size, thumb }) { ... },            // draws a scene
   keysLine: 'optional one-line key help under the drill',
   speakNote: 'optional: the note under Speak mode (audio courses)',
@@ -340,6 +340,31 @@ Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, ans
 - `text` teaches the item in one to three plain sentences, before it is ever tested.
 - `scene` shows an example; `answer` is the example's answer in words.
 - The card waits for **Got it** (Enter or Space). It is never scored.
+
+### `pretest`: guess before the lesson (optional)
+
+A picture course can put one ungraded guess in front of an intro card. Add `pretest` to what `intro(itemId)` returns:
+
+```js
+intro(itemId) {
+  return { title, text, scene, answer,
+    pretest: { question: 'Take a guess: which control swings the nose left and right?',
+      options: ['The ailerons', 'The elevator', 'The rudder', 'The flaps'], answer: 2 } };
+}
+```
+
+- The page shows **Guess first**, the question and the options (keys 1-N, or click; Enter or Space = "no idea"),
+  with no picture (add `scene` to the pretest to show one that does not give the answer) and the mastery grid hidden.
+- Any answer shows the intro card at once, with one line: "Good guess: …" or "You guessed … The answer: …", then
+  "Not scored". A guess never counts as a miss, never touches the item's box and is not saved; the item becomes
+  introduced only when the learner presses **Got it**, as usual.
+- Rules (`test/pretest.test.mjs`): picture courses only; question 11-140 characters and never containing its
+  right option; 2-4 distinct options of at most 60 characters; `answer` is the right option's index. Use it where a
+  guess is natural (a direction, a cloud, a cause), a few cards per course, not every card: the guess works because
+  being curious about the answer makes the lesson stick (pretesting; Richland, Kornell and Kao, 2009).
+- Off under `?seed=` unless `&pretest` is added, like round breaks, so course tests that walk intros are unchanged.
+- Examples: `parts` (yaw, pedals, adverse yaw), `weather` (cumulonimbus, cirrus, lenticular), `aero` (stall,
+  critical angle, lift and speed, 60° bank). Each keeps its guesses in an exported `PRETESTS` map by item id.
 
 ## 8. Scheduler hooks
 

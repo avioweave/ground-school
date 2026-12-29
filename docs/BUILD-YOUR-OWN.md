@@ -12,8 +12,9 @@ The site ships two packs:
 
 There is no build step and no server code: plain files that any static web host can serve.
 
-**What the engine gives every pack:** intro cards before testing, spaced repetition (boxes 1-5), untimed
-questions, "?" to reveal, rounds with a break card, "All caught up" when nothing is due, completion stages, the
+**What the engine gives every pack:** intro cards before testing (with an optional ungraded "guess first"
+question: `pretest`, see COURSE-API.md section 7), spaced repetition (boxes 1-5 to master, then 2-week and 6-week
+refreshes), untimed questions, "?" to reveal, mixed review (daily, per group, per course), rounds with a break card, "All caught up" when nothing is due, completion stages, the
 Progress view with learning paths, export and import of progress, the course catalog with groups and notes pages,
 and layouts for desktop and phone. **What you write:** `pack.json`, `catalog.json`, the courses and the art.
 
