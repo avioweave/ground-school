@@ -141,7 +141,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     await page.click(`.course-card[data-course="${c.id}"]`);
     await page.waitForFunction((id) => window.groundSchool.state.view === 'drill' && window.groundSchool.state.course.id === id, c.id, { timeout: 4000 }).catch(() => {});
     const v = await view(page);
-    const picker = (await page.$('#course')) ? await page.inputValue('#course') : c.id; // the picker may be gone: the home page picks courses
+    const picker = await page.evaluate(() => window.groundSchool.state.course.id);
     const vis = await page.isVisible('#drill-view') && await page.isVisible('header.top') && !(await page.isVisible('#landing-view'));
     if (v.view === 'drill' && v.course === c.id && picker === c.id && v.hash === '#' + c.id && vis) opened.push(c.id);
     if (c.id === released[0].id || c.id === released.at(-1).id) {
@@ -162,14 +162,23 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     released.map((c) => c.id).filter((id) => !opened.includes(id)).join());
   check('"← Courses" returns to the landing page', (await view(page)).view === 'landing');
 
-  // ---- the picker still switches courses, the logo goes home, Back works
+  // ---- selectCourse switches courses, the logo goes home, Back works
   await page.click(`.course-card[data-course="${released[0].id}"]`);
   await page.waitForFunction(() => window.groundSchool.state.view === 'drill');
-  if (await page.$('#course')) {
-    await page.selectOption('#course', released[1].id);
-    await page.waitForFunction((id) => window.groundSchool.state.course.id === id, released[1].id);
-    check('course picker still switches courses (and the address follows)', (await view(page)).hash === '#' + released[1].id);
-  }
+  await page.evaluate((id) => window.groundSchool.selectCourse(id), released[1].id);
+  await page.waitForFunction((id) => window.groundSchool.state.course.id === id, released[1].id);
+  check('selectCourse switches courses (and the address follows)', (await view(page)).hash === '#' + released[1].id);
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await sleep(150);
+  const head = await page.evaluate(() => {
+    const top = document.querySelector('header.top'), img = document.querySelector('#course-art img');
+    const rows = new Set([...top.children].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2) >> 3));
+    return { picker: !!document.querySelector('#course'), src: img?.getAttribute('src') || '', title: document.querySelector('#course-title').textContent,
+      course: window.groundSchool.state.course.title, rows: rows.size, sh: document.documentElement.scrollHeight, ih: innerHeight };
+  });
+  check('header: no course drop-down; the course art (640) and title on one line at 1280x700, no scroll',
+    !head.picker && head.src.endsWith(`640/${released[1].id}.webp`) && head.title === head.course && head.rows === 1 && head.sh <= head.ih, JSON.stringify(head));
+  await page.setViewportSize(SIZES[0]);
   await page.click('#home-link');
   await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
   check('the logo returns to the landing page', (await view(page)).view === 'landing');
@@ -214,6 +223,12 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   check('a course link (#id) opens that course directly', v2.view === 'drill' && v2.course === released.at(-1).id, JSON.stringify(v2));
   await p2.close();
 
+  const pDev = await ctx.newPage();
+  await pDev.goto(base + '?dev&seed=3#_example');
+  await appReady(pDev);
+  check('header: a placeholder when the course has no art', await pDev.evaluate(() => window.groundSchool.state.course.id === '_example' &&
+    document.querySelector('#course-art').classList.contains('placeholder') && !document.querySelector('#course-art img')));
+  await pDev.close();
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 });

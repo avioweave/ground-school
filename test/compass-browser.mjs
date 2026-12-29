@@ -31,8 +31,8 @@ try {
   await page.goto(base + '?seed=23');
   await page.waitForFunction(() => window.groundSchool);
   await page.evaluate(() => window.groundSchool.ready);
-  check('compass course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('compass'));
-  await page.selectOption('#course', 'compass');
+  check('compass course is registered', (await page.evaluate(() => window.groundSchool.courseIds)).includes('compass'));
+  await page.evaluate((id) => window.groundSchool.selectCourse(id), 'compass');
   await page.waitForFunction(() => window.groundSchool.state.course.id === 'compass');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
