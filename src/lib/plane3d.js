@@ -50,6 +50,12 @@
 //           (negative = below), dist metres from its center of gravity. Overrides `view`; the camera zooms so the
 //           airplane fills the picture at any distance (`fit` = half-width in metres, default 7.5; `look` = [x, y, z]
 //           metres from the center of gravity to aim at instead of it).
+//   zoom    > 1 moves the camera back (the airplane looks smaller), < 1 closer
+//
+// Placing a course's drawing on the airplane: projectPoint(spec, width, height, [x, y, z]) gives the pixel where a
+// model point (metres; nose toward -z, up +y, right wing +x) appears in a picture of `spec` at that size, with the
+// same camera and attitude math as the renderer (pure: no three.js). planeComposite() layers a course's SVG, one or
+// more airplane stills and an SVG on top, so labels and arrows can point at real parts of the model.
 //
 // Three.js and the model load lazily on the first mount (the landing page and other courses never fetch them). One
 // WebGL renderer and one canvas for the whole page: it moves into whichever container shows a scene; thumbnails are
@@ -93,6 +99,40 @@ export const PRESETS = {
 };
 export const SURFACES = ['aileron', 'elevator', 'rudder', 'flaps', 'trim'];
 const AXIS_SURFACE = { longitudinal: 'aileron', lateral: 'elevator', vertical: 'rudder' };
+/** Needle's center of gravity (hangar balance.js, one occupant, full fuel): the pivot for `attitude`. */
+export const NEEDLE_CG = { x: 0, y: 1.1557, z: -1.2216 };
+
+// ------------------------------------------------------------------ projection (pure, unit-tested)
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+/** The camera for `spec` at an aspect ratio: { eye, target, up, fov } (same numbers the renderer uses; preset views only, not `from`). */
+export function cameraFor(spec, aspect) {
+  const p = PRESETS[spec.view] || PRESETS['q-front'];
+  if (p.eye) return { eye: p.eye, target: p.target, up: [0, 1, 0], fov: p.fov || 28 };
+  const d = norm(p.dir), dist = p.dist * Math.max(1, 1.43 / aspect) * (spec.zoom || 1);
+  return { eye: [p.target[0] + d[0] * dist, p.target[1] + d[1] * dist, p.target[2] + d[2] * dist], target: p.target, up: p.up || [0, 1, 0], fov: p.fov || 28 };
+}
+/** A model point turned by spec.attitude about the CG (three.js Euler 'YXZ', as the renderer's pivot). */
+export function attitudePoint(spec, pt) {
+  const a = { bank: 0, pitch: 0, yaw: 0, ...(spec.attitude || {}) }, r = Math.PI / 180;
+  const ax = a.pitch * r, ay = -a.yaw * r, az = -a.bank * r;
+  let [x, y, z] = sub(pt, [NEEDLE_CG.x, NEEDLE_CG.y, NEEDLE_CG.z]);
+  [x, y] = [x * Math.cos(az) - y * Math.sin(az), x * Math.sin(az) + y * Math.cos(az)];   // Rz first
+  [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)];   // then Rx
+  [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)];  // then Ry
+  return [x + NEEDLE_CG.x, y + NEEDLE_CG.y, z + NEEDLE_CG.z];
+}
+/** Where model point `pt` ([x, y, z] metres) appears in a width x height picture of `spec`: { x, y } pixels. */
+export function projectPoint(spec, width, height, pt) {
+  const cam = cameraFor(spec, width / height);
+  const f = norm(sub(cam.target, cam.eye)), r = norm(cross(f, cam.up)), u = cross(r, f);
+  const v = sub(attitudePoint(spec, pt), cam.eye);
+  const t = Math.tan((cam.fov * Math.PI) / 360), depth = dot(v, f);
+  const nx = dot(v, r) / (depth * t * (width / height)), ny = dot(v, u) / (depth * t);
+  return { x: ((nx + 1) / 2) * width, y: ((1 - ny) / 2) * height };
+}
 
 let webglOk = null;
 /** Can this browser make a WebGL context? (cached) */
@@ -657,9 +697,11 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
       el.className = 'plane3d-label';
       el.textContent = l.text;
       const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
-      const tx = l.align === 'right' ? '-100%' : l.align === 'center' ? '-50%' : '0';
-      Object.assign(el.style, { position: 'absolute', left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, transform: `translate(${tx}, -50%)` });
+      Object.assign(el.style, { position: 'absolute', left: '0px', top: '0px' });
       holder.append(el);
+      // keep the words inside the picture: measure, then clamp the box (align = which side of the point it sits on)
+      const { left, top } = labelBox(x, y, el.offsetWidth || l.text.length * 7, el.offsetHeight || 16, w, h, l.align);
+      Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
     }
     if (spec.note) { const n = document.createElement('span'); n.className = 'plane3d-note'; n.textContent = spec.note; holder.append(n); }
   }
@@ -727,6 +769,17 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   };
 }
 
+/**
+ * Where a label box of bw x bh px goes for a point (x, y) in a w x h picture: left / top in px. align 'left' (default)
+ * starts the words at the point, 'right' ends them there, 'center' centers them; then the box is clamped `pad` px
+ * inside the picture so no letter is cut off at an edge (pure, unit-tested).
+ */
+export function labelBox(x, y, bw, bh, w, h, align = 'left', pad = 4) {
+  const f = align === 'right' ? 1 : align === 'center' ? 0.5 : 0;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  return { left: Math.round(clamp(x - f * bw, pad, Math.max(pad, w - pad - bw))), top: Math.round(clamp(y - bh / 2, pad, Math.max(pad, h - pad - bh))) };
+}
+
 /** Free the renderer, the model and every texture (tests; a page never needs it). */
 export function disposePlane3d() { engine?.dispose(); engine = null; enginePromise = null; }
 
@@ -734,7 +787,7 @@ export function disposePlane3d() { engine?.dispose(); engine = null; enginePromi
 let mountSerial = 0;
 function holderFor(container, spec, width, height, cls) {
   const box = document.createElement('div');
-  box.className = cls;
+  box.className = cls + (spec.transparent ? ' plane3d-clear' : '');
   box.style.width = width + 'px'; box.style.height = height + 'px'; box.style.position = 'relative';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', spec.alt || '3D airplane');
@@ -807,4 +860,29 @@ export function planeStillUrl(spec, { width = 160, height = 112 } = {}) {
   });
   thumbQueue = job.catch(() => {});
   return job;
+}
+
+/**
+ * A course picture with the airplane in it: `bg` (an SVG string drawn first), `planes` ([{ spec, rect: [x, y, w, h] }]
+ * in pixels: cached stills, use `transparent: true` to see the drawing around the airplane) and `fg` (an SVG string
+ * drawn on top: labels, arrows, smoke). Returns the box, or null when this browser has no WebGL (the course then
+ * draws its plain picture instead).
+ */
+export function planeComposite(container, { width, height, bg = '', fg = '', planes = [], label = '' }) {
+  if (!webglAvailable()) return null;
+  const box = document.createElement('div');
+  box.className = 'plane3d-composite';
+  box.style.cssText = `position:relative;width:${width}px;height:${height}px;flex:none`;
+  box.setAttribute('role', 'img');
+  if (label) box.setAttribute('aria-label', label);
+  const layer = (html) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = html; box.append(d); return d; };
+  if (bg) layer(bg);
+  for (const { spec, rect: [x, y, w, h] } of planes) {
+    const d = layer('');
+    d.style.inset = 'auto'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.width = w + 'px'; d.style.height = h + 'px';
+    planeThumb(d, spec, { width: Math.round(w), height: Math.round(h) });
+  }
+  if (fg) layer(fg);
+  container.append(box);
+  return box;
 }

@@ -1,6 +1,8 @@
-// Drawings for the weight and balance course: a side outline of a fictional
-// four-seat trainer over an inch scale (datum, stations, CG and the CG
+// Drawings for the weight and balance course: the 3D trainer seen from the
+// left with its stations over an inch scale (datum, stations, CG and the CG
 // range), a loading table, and a balance beam. Own drawings, schematic.
+
+import { projectPoint } from '../../lib/plane3d.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -8,48 +10,93 @@ const wrap = (inner, label, size) =>
   `<svg xmlns="${SVGNS}" viewBox="0 0 240 170" width="${size}" height="${Math.round(size * 0.7)}" role="img" aria-label="${esc(label)}" font-family="Arial, Helvetica, sans-serif" style="display:block;border-radius:10px">${inner}</svg>`;
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-// Inches aft of the datum -> x. The datum (station 0) is at the firewall.
-const X0 = 46, PX = 1.45;
-const sx = (inch) => X0 + inch * PX;
+// The side view is the real 3D trainer (src/lib/plane3d.js, Needle, 'left' camera: nose on the left) with this
+// course's labels drawn on top of it at the projected positions of the seats, bench, baggage and fuel. Without WebGL
+// the same labels sit over a plain floor strip. The arms are EXAMPLE numbers for this trainer, not real figures.
+export const PROFILE_VIEW = { view: 'left', zoom: 0.82, alt: 'Side view of the trainer, nose on the left, with stations marked' };
+/** The datum of the example numbers: the firewall (the engine cowling's aft edge on the model, z -2.735 m). */
+export const DATUM_Z = -2.735;
+const IN = 0.0254;
+/** Model point for an arm (inches aft of the datum) at a height y (metres above the model's origin). */
+export const pointAt = (arm, y = 1.35) => [0, y, DATUM_Z + arm * IN];
+const SCALE = [-40, 260];
 
+let animSerial = 0;
 /**
- * Side outline with an inch scale.
- * opts: { datum, items: [{ arm, label, hl }], cg, range: [fwd, aft], arrow: { from, to } }
+ * Side view labels (and, unless overlay, the plain background) for a W x H picture.
+ * opts: { datum, items: [{ arm, label, hl, y }], cg, cgTo, range: [fwd, aft], arrow: { from, to }, note }
  */
-export function profileSvg({ datum = true, items = [], cg = null, range = null, arrow = null, note = null } = {}, size = 280) {
-  let s = `<rect width="240" height="170" fill="#e9f1f8"/>`;
-  // No airplane drawing here (Lewis: no cartoon airplanes; the real 3D model is a follow-up).
-  // A cabin-floor strip from the nose to the tail cone stands in for the airplane's length.
-  s += `<rect x="${sx(-22)}" y="96" width="${sx(128) - sx(-22)}" height="8" rx="4" fill="#c9d6e3" stroke="#24364a" stroke-width="0.6"/>`;
-  s += `<text x="${sx(-22)}" y="114" font-size="7.5" fill="#24364a">nose</text><text x="${sx(128)}" y="114" font-size="7.5" text-anchor="end" fill="#24364a">tail</text>`;
-  // scale
-  s += `<line x1="${sx(-30)}" y1="130" x2="${sx(130)}" y2="130" stroke="#24364a" stroke-width="1"/>`;
-  for (let i = -20; i <= 120; i += 20) {
-    s += `<line x1="${sx(i)}" y1="127" x2="${sx(i)}" y2="133" stroke="#24364a"/><text x="${sx(i)}" y="143" font-size="7.5" text-anchor="middle" fill="#24364a">${i}</text>`;
+export function profileSvg({ datum = true, items = [], cg = null, cgTo = null, range = null, arrow = null, note = null } = {}, size = 280, { overlay = false } = {}) {
+  const W = Math.round(size), H = Math.round(size * 0.7), k = W / 322, fs = (n) => (n * k).toFixed(1);
+  const P = (arm, y) => projectPoint(PROFILE_VIEW, W, H, pointAt(arm, y));
+  const x = (arm) => P(arm, 1.2).x;
+  const halo = 'paint-order="stroke" stroke="#051525" stroke-width="' + fs(3) + '" stroke-linejoin="round"';
+  const T = (tx, ty, str, { size: z = 10.5, anchor = 'middle', fill = '#f2f8fc', weight = 700 } = {}) =>
+    `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="${fs(z)}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}" ${halo}>${esc(str)}</text>`;
+  let s = '';
+  if (!overlay) {
+    s += `<rect width="${W}" height="${H}" fill="#1b3a52"/>`;
+    const n = P(-38, 1.2), t = P(270, 1.6);
+    s += `<rect x="${n.x.toFixed(1)}" y="${(0.5 * H).toFixed(1)}" width="${(t.x - n.x).toFixed(1)}" height="${fs(8)}" rx="${fs(4)}" fill="#c9d6e3" opacity="0.8"/>`;
+    s += T(n.x, 0.5 * H - 6 * k, 'nose', { size: 9, anchor: 'start', weight: 400 }) + T(t.x, 0.5 * H - 6 * k, 'tail', { size: 9, anchor: 'end', weight: 400 });
   }
-  s += `<text x="${sx(130)}" y="153" font-size="7.5" text-anchor="end" fill="#24364a">inches from the datum (+ = aft)</text>`;
+  // the inch scale along the bottom
+  const ry = 0.85 * H, x0 = Math.max(4 * k, x(SCALE[0])), x1 = Math.min(W - 4 * k, x(SCALE[1]));
+  s += `<line x1="${x0.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#f2f8fc" stroke-width="${fs(1.2)}"/>`;
   if (range) {
-    s += `<rect x="${sx(range[0])}" y="122" width="${(range[1] - range[0]) * PX}" height="16" fill="#3fb950" opacity="0.35"/>`;
-    s += `<text x="${sx((range[0] + range[1]) / 2)}" y="120" font-size="7.5" text-anchor="middle" fill="#1a6b2c">CG range</text>`;
+    s += `<rect x="${x(range[0]).toFixed(1)}" y="${(ry - 5 * k).toFixed(1)}" width="${(x(range[1]) - x(range[0])).toFixed(1)}" height="${fs(10)}" fill="#3fb950" opacity="0.6"/>`;
+    s += T(x(range[1]) + 4 * k, ry - 5 * k, 'CG range', { size: 9.5, anchor: 'start', fill: '#8ff0a4' });
   }
-  if (datum) s += `<line x1="${sx(0)}" y1="18" x2="${sx(0)}" y2="134" stroke="#c8102e" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${sx(0) + 3}" y="24" font-size="8" font-weight="700" fill="#c8102e">datum</text>`;
-  items.forEach((it, k) => {
-    const x = sx(it.arm), y = 70 - (k % 2) * 30;
-    s += `<line x1="${x}" y1="${y + 6}" x2="${x}" y2="127" stroke="${it.hl ? '#ff9f1c' : '#24364a'}" stroke-width="${it.hl ? 1.6 : 0.8}" stroke-dasharray="2 2"/>`;
-    s += `<rect x="${x - 3}" y="${y}" width="6" height="6" fill="${it.hl ? '#ff9f1c' : '#24364a'}"/>`;
-    if (it.label) { const half = it.label.length * 2.1; s += `<text x="${Math.max(4 + half, Math.min(236 - half, x))}" y="${y - 3}" font-size="7.5" text-anchor="middle" font-weight="700" fill="#10263d">${esc(it.label)}</text>`; }
+  for (let i = -40; i <= 240; i += 40) {
+    const xi = x(i);
+    if (xi < x0 - 1 || xi > x1 + 1) continue;
+    s += `<line x1="${xi.toFixed(1)}" y1="${(ry - 3 * k).toFixed(1)}" x2="${xi.toFixed(1)}" y2="${(ry + 3 * k).toFixed(1)}" stroke="#f2f8fc" stroke-width="${fs(1)}"/>`;
+    s += T(xi, ry + 13 * k, String(i), { size: 9, weight: 400 });
+  }
+  s += T(W - 6 * k, H - 4 * k, 'inches aft of the datum (example arms)', { size: 9, anchor: 'end', weight: 400 });
+  // labels in up to three lanes above the airplane, each in the first lane where it does not overlap another
+  const LANES = [0.15, 0.23, 0.31].map((f) => f * H), used = LANES.map(() => []);
+  const place = (x1, x2) => { for (let l = 0; l < LANES.length; l++) if (used[l].every(([a, b]) => x2 + 4 * k < a || x1 - 4 * k > b)) { used[l].push([x1, x2]); return LANES[l]; } used[LANES.length - 1].push([x1, x2]); return LANES[LANES.length - 1]; };
+  const width = (str) => str.length * 6 * k;
+  if (datum) {
+    const xd = x(0), ly = place(xd, xd + 4 * k + width('datum'));
+    s += `<line x1="${xd.toFixed(1)}" y1="${(ly - 10 * k).toFixed(1)}" x2="${xd.toFixed(1)}" y2="${(ry + 3 * k).toFixed(1)}" stroke="#ff6b6b" stroke-width="${fs(1.6)}" stroke-dasharray="${fs(5)} ${fs(4)}"/>`;
+    s += T(xd + 4 * k, ly, 'datum', { size: 10.5, anchor: 'start', fill: '#ff8f8f' });
+  }
+  const order = items.map((it, i) => i).sort((a, b) => items[a].arm - items[b].arm);
+  const laneOf = {};
+  for (const i of order) {
+    const it = items[i]; if (!it.label) continue;
+    const pt = P(it.arm, it.y ?? 1.35), half = width(it.label) / 2, cx = Math.max(4 * k + half, Math.min(W - 4 * k - half, pt.x));
+    laneOf[i] = { y: place(cx - half, cx + half), cx };
+  }
+  items.forEach((it, i) => {
+    const pt = P(it.arm, it.y ?? 1.35), ly = laneOf[i]?.y ?? LANES[0], col = it.hl ? '#ffb347' : '#f2f8fc';
+    s += `<line x1="${pt.x.toFixed(1)}" y1="${(ly + 3 * k).toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${col}" stroke-width="${fs(it.hl ? 1.8 : 1)}" stroke-dasharray="${fs(3)} ${fs(3)}" opacity="0.9"/>`;
+    s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${fs(4.5)}" fill="${col}" stroke="#051525" stroke-width="${fs(1.2)}"/>`;
+    if (it.hl && datum && !arrow) {   // the arm: an arrow from the datum to the station
+      const ay = 0.765 * H, xd = x(0), dir = pt.x > xd ? 1 : -1;
+      s += `<line x1="${xd.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(pt.x - dir * 6 * k).toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#ffb347" stroke-width="${fs(2)}"/>`;
+      s += `<path transform="translate(${pt.x.toFixed(1)} ${ay.toFixed(1)}) scale(${dir * k} ${k})" d="M0 0 L-8 -4.5 L-8 4.5Z" fill="#ffb347"/>`;
+    }
+    if (it.label) s += T(laneOf[i].cx, ly, it.label, { size: 10.5, fill: it.hl ? '#ffc56b' : '#f2f8fc' });
   });
-  if (cg != null) {
-    const x = sx(cg);
-    s += `<g transform="translate(${x} 100)"><circle r="6" fill="#fff" stroke="#111"/><path d="M0 -6 A6 6 0 0 1 6 0 L0 0Z M0 6 A6 6 0 0 1 -6 0 L0 0Z" fill="#111"/></g>`;
-  }
   if (arrow) {
-    const y = 160, x1 = sx(arrow.from), x2 = sx(arrow.to), dir = x2 > x1 ? 1 : -1;
-    s += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" stroke="#ff9f1c" stroke-width="2.4"/><path transform="translate(${x2} ${y}) scale(${dir} 1)" d="M0 0 L-8 -4 L-8 4Z" fill="#ff9f1c"/>`;
+    const ay = 0.765 * H, xa = x(arrow.from), xb = x(arrow.to), dir = xb > xa ? 1 : -1;
+    s += `<line x1="${xa.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(xb - dir * 7 * k).toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#ffb347" stroke-width="${fs(3)}"/>`;
+    s += `<path transform="translate(${xb.toFixed(1)} ${ay.toFixed(1)}) scale(${dir * k} ${k})" d="M0 0 L-10 -5.5 L-10 5.5Z" fill="#ffb347"/>`;
   }
-  if (note) s += `<text x="6" y="12" font-size="8" fill="#20354d">${esc(note)}</text>`;
-  else s += `<text x="6" y="12" font-size="8" fill="#20354d">loading diagram (fictional numbers)</text>`;
-  return wrap(s, 'Side outline of a trainer over an inch scale', size);
+  if (cg != null) {
+    const a = P(cg, 1.2), r = 7 * k;
+    const mark = `<circle r="${r.toFixed(1)}" fill="#fff" stroke="#111" stroke-width="${fs(1.2)}"/><path d="M0 ${-r} A${r} ${r} 0 0 1 ${r} 0 L0 0Z M0 ${r} A${r} ${r} 0 0 1 ${-r} 0 L0 0Z" fill="#111"/>`;
+    if (cgTo != null) {   // the CG marker slides from cg to cgTo and back (still at cgTo with reduced motion)
+      const b = P(cgTo, 1.2), id = 'wcg' + (++animSerial);
+      s += `<style>@keyframes ${id}{from{transform:translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)}to{transform:translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)}}.${id}{animation:${id} 1.6s ease-in-out .8s infinite alternate}@media (prefers-reduced-motion: reduce){.${id}{animation:none}}</style>`;
+      s += `<g class="${id}" style="transform:translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)">${mark}</g>`;
+    } else s += `<g transform="translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})">${mark}</g>`;
+  }
+  s += T(6 * k, 14 * k, note || 'Example arms for this trainer, not real figures', { size: 9.5, anchor: 'start', weight: 400, fill: '#cfe3f5' });
+  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(overlay ? '' : 'Side view of the trainer over an inch scale')}" font-family="Arial, Helvetica, sans-serif" style="display:block;border-radius:12px">${s}</svg>`;
 }
 
 /** A loading table. rows: [{ item, weight, arm, moment }] (null cells show "?"). */

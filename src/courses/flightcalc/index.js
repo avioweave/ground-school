@@ -195,7 +195,13 @@ export const course = {
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
-  intro(itemId) { const it = BY_ID.get(itemId); const [fn, entries, last] = INTRO[itemId]; return { title: it.title, text: it.text, scene: { device: true, fn, entries, last }, answer: it.answer }; },
+  intro(itemId) {
+    const it = BY_ID.get(itemId), [fn, entries, last] = INTRO[itemId];
+    // Scene-setting picture slot (AI art, delivered later) only on the ground-speed idea card, never where the learner
+    // reads the display or presses keys: the code-drawn computer stays the working tool.
+    const figure = itemId === 'f-gs' ? { figure: 'flightcalc-planning' } : {};
+    return { title: it.title, text: it.text, scene: { device: true, fn, entries, last, ...figure }, answer: it.answer };
+  },
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;

@@ -3,7 +3,7 @@
 // keyAction({key, ctrl, inInput, inOtherControl, onButton, answered, mode,
 //            flow, started, paused, inputEmpty})
 //   -> 'help' | 'round-continue' | 'round-done' | 'reveal' | 'got-it' | 'key:<key>' | 'submit' | 'tool:<key>' | 'start' | 'pause' | 'intro:<char>' | 'intro:skip' | 'resume' | 'replay' | 'next' | 'answer:<char>'
-//      | 'choose:1'..'choose:4' | null
+//      | 'choose:1'..'choose:9' (up to `choices`, the number of options shown; default 4) | null
 // null means "let the browser do its normal thing" (type the key, submit the
 // form, press the focused button).
 //
@@ -18,7 +18,8 @@
 // Neither ever scores.
 export function keyAction({ key, ctrl = false, inInput = false, inOtherControl = false, onButton = false,
   answered = false, mode = 'listen-type', flow = 'quick', started = true, paused = false, helpOpen = false,
-  canReveal = false, visual = false, inputEmpty = true }) {
+  canReveal = false, visual = false, inputEmpty = true, choices = 4 }) {
+  const chooseKey = (k) => /^[1-9]$/.test(k) && Number(k) <= choices;
   if (ctrl || inOtherControl) return null;
   // ? on a waiting one-key question shows its answer; otherwise the cheat sheet.
   if (key === '?' && !inInput) return canReveal && started && !paused && !answered && !helpOpen ? 'reveal' : 'help';
@@ -52,7 +53,7 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
       if (/^Arrow(Up|Down|Left|Right)$/.test(key)) return 'tool:' + key;
       return null;
     }
-    if (flow === 'choose' && /^[1-4]$/.test(key)) return 'choose:' + key;
+    if (flow === 'choose' && chooseKey(key)) return 'choose:' + key;
     return null;
   }
   if (flow === 'intro') {
@@ -75,6 +76,19 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
   }
   if (answered || inInput) return null;
   if (flow === 'quick' && /^[a-z0-9]$/i.test(key)) return 'answer:' + key.toUpperCase();
-  if (flow === 'choose' && /^[1-4]$/.test(key)) return 'choose:' + key;
+  if (flow === 'choose' && chooseKey(key)) return 'choose:' + key;
   return null;
 }
+
+/**
+ * The keys line under the drill for what is on screen now: an intro card has no choices (its picture may show any
+ * number of tiles), so it says how to go on; a choice question names the real number of options ("1-3", "1-5")
+ * wherever the course's own line says "1-4". `base` is the course's keysLine (or the page default).
+ */
+export function keysLineFor(base, { visual = false, flow = null, choices = 4 } = {}) {
+  if (visual && flow === 'intro') return 'Got it: Enter or Space · ?: help · Esc: pause';
+  if (flow === 'choose') return base.replace(/\b1\s*[-–]\s*4\b/g, `1-${choices}`);
+  return base;
+}
+/** The default hint under a choice question. */
+export const chooseHint = (choices = 4) => `Press 1-${choices} or pick one.`;

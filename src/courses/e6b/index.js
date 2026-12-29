@@ -252,7 +252,9 @@ function introScene(id) {
     case 'c-index': case 'c-time': case 'c-dist': return { calc: M.rotFor(140) };
     case 'c-speed': return { calc: M.rotFor(120) };
     case 'c-fuel': case 'c-endur': return { calc: M.rotFor(80) };
-    case 'c-decimal': return { calc: M.rotFor(150) };
+    // scene-setting picture slot (AI art, delivered later): only on this card, whose lesson is estimating, never
+    // on a card where the learner reads a scale; the code-drawn computer stays until it lands and in every question
+    case 'c-decimal': return { calc: M.rotFor(150), figure: 'e6b-planning-table' };
     case 'w-rule': return { wind: { az: 90, slide: 100, dot: null }, arrow: 135 };
     case 'w-set': return { wind: { az: EX.wd, slide: 100, dot: null } };
     case 'w-dot': return { wind: { az: EX.wd, slide: 100, dot: { angle: EX.wd, h: EX.ws } } };

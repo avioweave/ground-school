@@ -26,9 +26,9 @@ test('facts: standard weights and the PHAK worked examples', () => {
   // PHAK weight shift: 100 lb moved 120 in, 8,000 lb airplane = 1.5 in
   assert.equal(cgShift(100, 120, 8000), 1.5);
   assert.equal(limitsVerdict({ weight: 2401, cg: 40 }), 'over');
-  assert.equal(limitsVerdict({ weight: 2300, cg: 46.1 }), 'aft');
-  assert.equal(limitsVerdict({ weight: 2300, cg: 34.9 }), 'fwd');
-  assert.equal(limitsVerdict({ weight: 2400, cg: 46 }), 'within');
+  assert.equal(limitsVerdict({ weight: 2300, cg: 64.1 }), 'aft');
+  assert.equal(limitsVerdict({ weight: 2300, cg: 55.9 }), 'fwd');
+  assert.equal(limitsVerdict({ weight: 2400, cg: 64 }), 'within');
   const by = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
   assert.match(by.arm.text, /plus \(\+\) aft.*minus \(−\) forward/);
   assert.match(by.useful.text, /maximum weight minus the basic empty weight/);
@@ -114,4 +114,23 @@ test('intro cards with live drawings; short miss lines; no brand names', () => {
   const all = JSON.stringify(ITEMS) + course.summary + JSON.stringify(course.sources);
   assert.ok(!/cessna|piper|beech|cirrus|diamond|mooney|skyhawk|cherokee/i.test(all));
   assert.match(course.summary, /fictional/);
+  assert.match(course.summary, /example numbers for this trainer, not real figures/);
+});
+
+test('example arms sit at the 3D trainer\'s real seats, bench and tanks (inches aft of the firewall)', async () => {
+  const { registerHooks } = await import('node:module');
+  const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
+  registerHooks({ resolve: (spec, ctx, next) => (spec === 'three' ? { url: THREE_URL, shortCircuit: true } : next(spec, ctx)) });
+  const { SEATS } = await import('../vendor/avioweave-hangar/src/models/needle/cabin.js');
+  const { CABIN, wingLE, wingChord } = await import('../vendor/avioweave-hangar/src/models/needle/shape.js');
+  const { DATUM_Z } = await import('../src/courses/weight/draw.js');
+  const arm = (z) => (z - DATUM_Z) / 0.0254;
+  const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b.toFixed(1)}`);
+  near(PLANE.stations.front, arm(SEATS[0][2]), 1.5, 'front seats');
+  near(PLANE.stations.rear, arm(SEATS[2][2]), 1.5, 'rear bench');
+  near(PLANE.stations.fuel, arm(wingLE(1.5) + 0.3 * wingChord(1.5)), 4, 'wing tanks');
+  assert.ok(PLANE.stations.baggage > arm(SEATS[2][2]) + 10 && PLANE.stations.baggage < arm(CABIN.zb) + 8, 'baggage behind the bench');
+  assert.ok(PLANE.cgFwd < PLANE.stations.front && PLANE.cgAft > PLANE.stations.fuel, 'CG range around the wing');
+  const svg = sceneHtml({ view: 'profile', items: [{ arm: 66, label: 'front seats' }], cg: 60, cgTo: 62, range: [56, 64] }, 322);
+  assert.match(svg, /Example arms for this trainer, not real figures/);
 });

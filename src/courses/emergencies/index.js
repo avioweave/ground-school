@@ -9,7 +9,8 @@
 // checklist comes first. Transponder codes and MAYDAY / PAN-PAN wording are
 // drilled in the distress course; this course only points to them.
 
-import { fieldsSvg, takeoffSvg, smokeSvg, radioSvg, lostSvg, cardsSvg } from './draw.js';
+import { fieldsSvg, takeoffSvg, smokeSvg, radioSvg, lostSvg, cardsSvg, glideSvg, planeLayers } from './draw.js';
+import { planeComposite } from '../../lib/plane3d.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -20,7 +21,7 @@ const C = (...cards) => ({ d: 'cards', cards: cards.map(([big, small]) => ({ big
 export const ITEMS = [
   // Engine failure
   I('glide', 'GLD', 'Engine stops', 'engine', 'Engine quits: fly the airplane at best glide',
-    'If the engine stops, keep flying. Pitch for the best glide speed in the flight manual and trim for it: above that speed, let it slow; below it, lower the nose at once. Best glide gives the most distance for the altitude you have.', C(['FLY', 'the airplane\nfirst'], ['Vg', 'best glide\nspeed'], ['TRIM', 'for that\nspeed']), 'Pitch for best glide and trim'),
+    'If the engine stops, keep flying. Pitch for the best glide speed in the flight manual and trim for it: above that speed, let it slow; below it, lower the nose at once. Best glide gives the most distance for the altitude you have.', { d: 'glide', labels: true }, 'Pitch for best glide and trim'),
   I('stretch', 'STR', 'Stretching a glide', 'engine', 'Pulling the nose up does not stretch a glide',
     'If the field looks too far, raising the nose below best glide speed makes the airplane sink faster and land shorter, and risks a stall. Hold best glide; if the field is out of reach, pick another one.', C(['↑', 'nose up'], ['↓↓', 'sinks\nfaster'], ['STALL', 'risk']), 'It glides shorter and risks a stall'),
   I('field', 'FLD', 'Choosing a field', 'engine', 'Choose a field you can surely reach',
@@ -197,6 +198,7 @@ export function sceneHtml(scene, size) {
     case 'smoke': return smokeSvg(scene.kind, scene, size);
     case 'radio': return radioSvg(scene, size);
     case 'lost': return lostSvg(scene, size);
+    case 'glide': return glideSvg(scene, size);
     case 'cards': return cardsSvg(scene.cards, size);
     default: return '';
   }
@@ -222,7 +224,11 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
-    container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
+    const px = thumb ? Math.min(size, 140) : Math.round(size * 1.15);
+    // Scenes with an airplane show the 3D trainer (the plain drawing without WebGL or as a thumbnail).
+    const layers = thumb ? null : planeLayers(scene, px);
+    if (layers && planeComposite(container, layers)) return;
+    container.innerHTML = sceneHtml(scene, px);
   },
   keysLine: '1-4 answer · ? shows the answer · Enter next',
   sources: [

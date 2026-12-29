@@ -97,3 +97,20 @@ test('charts are drawn, fictional ones say so', () => {
   const all = JSON.stringify(ITEMS) + JSON.stringify(course.sources);
   assert.ok(!/cessna|piper|beech|cirrus|diamond|skyhawk|cherokee|182|172/i.test(all), 'no brand or model names');
 });
+
+test('runway pictures: the 3D trainer rolls on the runway line, nose toward the takeoff arrow, pitched with the slope', async () => {
+  const { runwayLayers, runwayPlane } = await import('../src/courses/performance/draw.js');
+  const { projectPoint } = await import('../src/lib/plane3d.js');
+  for (const kind of ['up', 'down', 'grass']) {
+    const L = runwayLayers(kind, 322), [x, y, w, h] = L.planes[0].rect, spec = L.planes[0].spec;
+    assert.equal(spec.view, 'left'); assert.equal(spec.attitude.yaw, 180); assert.ok(spec.transparent);
+    const main = projectPoint(spec, w, h, [0, 0.08, -0.74]), nose = projectPoint(spec, w, h, [0, 0.08, -3.28]);
+    assert.ok(nose.x > main.x, `${kind}: nose to the right, toward the takeoff arrow`);
+    const slope = (nose.y - main.y) / (nose.x - main.x), want = { up: -22 / 220, down: 22 / 220, grass: 0 }[kind];
+    assert.ok(Math.abs(slope - want) < 0.02, `${kind}: wheels follow the runway (${slope.toFixed(3)} vs ${want})`);
+    const u = 322 / 240, lineY = (120 - ({ up: -22, down: 22, grass: 0 }[kind]) / 2 + ((x + main.x) / u - 10) / 220 * ({ up: -22, down: 22, grass: 0 }[kind])) * (L.height / 170);
+    assert.ok(Math.abs(y + main.y - (lineY - 3.5 * L.height / 170)) < 2, `${kind}: main wheels on the runway`);
+    assert.ok(!/airplane is|this trainer has/i.test(L.label));
+    assert.deepEqual(runwayPlane(kind).pose, { rpm: 2400 });
+  }
+});

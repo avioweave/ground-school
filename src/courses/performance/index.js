@@ -8,7 +8,8 @@
 // every chart says it is not for flight planning.
 
 import * as M from './model.js';
-import { tableSvg, daChartSvg, climbChartSvg, windChartSvg, runwaySvg, atmosphereSvg, cardsSvg } from './draw.js';
+import { tableSvg, daChartSvg, climbChartSvg, windChartSvg, runwaySvg, runwayLayers, atmosphereSvg, cardsSvg } from './draw.js';
+import { planeComposite } from '../../lib/plane3d.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -292,7 +293,10 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
-    container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
+    const px = thumb ? Math.min(size, 140) : Math.round(size * 1.15);
+    // Runways show the 3D trainer on its takeoff roll (the plain drawing without WebGL or as a thumbnail).
+    if (scene.d === 'runway' && !thumb && planeComposite(container, runwayLayers(scene.kind, px))) return;
+    container.innerHTML = sceneHtml(scene, px);
   },
   keysLine: '1-4 answer · ? shows the answer · Enter next',
   sources: [

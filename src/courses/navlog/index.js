@@ -207,6 +207,9 @@ export const course = {
   intro(itemId) {
     const it = BY_ID.get(itemId);
     const scene = itemId === 'n-dev' ? { card: true } : itemId === 'n-full' ? { route: true } : { log: true };
+    // Scene-setting picture slot (AI art, delivered later) only on the reserve card, whose lesson is a rule, never where
+    // the learner reads the log's columns or the deviation card; the drawn log stays until it lands and in every question.
+    if (itemId === 'n-reserve') scene.figure = 'navlog-kneeboard';
     return { title: it.title, text: it.text, scene, answer: it.answer };
   },
   renderScene(container, scene, { size = 280, thumb = false } = {}) {

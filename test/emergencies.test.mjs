@@ -65,3 +65,20 @@ test('intro cards with pictures; question pictures carry no answer words', () =>
   const all = JSON.stringify(ITEMS);
   assert.ok(!/cessna|piper|beech|cirrus|skyhawk|cherokee/i.test(all));
 });
+
+test('3D trainer in the engine, fire and lost pictures; question pictures carry no answer words', async () => {
+  const { planeLayers } = await import('../src/courses/emergencies/draw.js');
+  const words = (svg) => [...String(svg || '').matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(' | ');
+  for (const d of ['fields', 'takeoff', 'lost', 'glide']) assert.equal(planeLayers({ d }, 322).planes.length, 1, d);
+  for (const kind of ['oil', 'fuel', 'cabin', 'start']) {
+    const q = planeLayers({ d: 'smoke', kind }, 322);
+    assert.equal(q.planes.length, 1);
+    assert.ok(!/oil|fuel|cabin|intake/i.test(words(q.fg)), `${kind}: question smoke has no answer words: ${words(q.fg)}`);
+    assert.equal(q.planes[0].spec.flight, kind === 'start' ? undefined : true);
+  }
+  assert.equal(planeLayers({ d: 'cards', cards: [] }, 322), null);
+  assert.equal(planeLayers({ d: 'radio' }, 322), null);
+  const glide = course.intro('glide').scene;
+  assert.equal(glide.d, 'glide');
+  assert.equal(planeLayers(glide, 322).planes[0].spec.pose.rpm, 0, 'engine out: propeller stopped');
+});

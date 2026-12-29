@@ -29,6 +29,7 @@ const LEVELS = [['docs', 7], ['equip', 5], ['insp', 5], ['inop', 6]];
   await page.click('#play');
   const introduced = new Set();
   let wrongDone = false, idleDone = false, revealDone = false, keysDone = 0;
+  const keysLineSeen = {};
   const shotTaken = new Set();
   for (const [level, want] of LEVELS) {
     await page.selectOption('#level', level);
@@ -42,12 +43,18 @@ const LEVELS = [['docs', 7], ['equip', 5], ['insp', 5], ['inop', 6]];
         introduced.add(st.item);
         const drawn = await page.$$eval('#gauge-area svg', (s) => s.length);
         check(`intro ${st.item} draws its picture live`, drawn >= 1);
+        if (!keysLineSeen.intro) { keysLineSeen.intro = true; const kl = await page.textContent('#keys-line'); check('intro card keys line says how to go on, no "1-4" choices', /Enter or Space/.test(kl) && !/1-4/.test(kl), kl); }
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/airworthy-1440-intro.png` }); }
         await sleep(120); await page.keyboard.press('Enter');
         await page.waitForFunction((s) => window.groundSchool.state.serial > s, st.serial, { timeout: 4000 }).catch(() => {});
         continue;
       }
       check(`${st.item} tested only after its intro`, introduced.has(st.item));
+      if (st.flow === 'choose' && !keysLineSeen.choose) {
+        keysLineSeen.choose = true;
+        const kl = await page.evaluate(() => ({ line: document.getElementById('keys-line').textContent, n: window.groundSchool.state.prompt.answer.options.length, buttons: document.querySelectorAll('#choice-area button').length }));
+        check(`choice keys line names the ${kl.n} options shown`, kl.line.includes(`1-${kl.n}`) && kl.buttons === kl.n, JSON.stringify(kl));
+      }
       await sleep(300);
       if (!idleDone && st.flow === 'choose') {
         idleDone = true;

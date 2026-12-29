@@ -4,6 +4,7 @@
 // training airplane, and the wind component chart from plain trigonometry.
 // Each chart carries a "not for flight planning" banner.
 
+import { projectPoint } from '../../lib/plane3d.js';
 import { PA_ROWS, TEMP_COLS, takeoffRoll, takeoffTotal, landingRoll, landingTotal, densityAltitude, stdTemp, climbRate, CLIMB_TEMPS, WIND_NOTE } from './model.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -116,18 +117,37 @@ export function windChartSvg({ mark = null } = {}, size = 280) {
   return wrap(s, 'Wind component chart', size);
 }
 
-/** A runway seen from the side, sloping up or down; or a grass strip. No airplane (see the 3D model follow-up). */
+/** Runway slope in the drawing (viewBox units over the 220-unit runway): up rises toward the takeoff direction. */
+const slopeOf = (kind) => (kind === 'up' ? -22 : kind === 'down' ? 22 : 0);
+const runwayY = (kind, x) => 120 - slopeOf(kind) / 2 + ((x - 10) / 220) * slopeOf(kind);
+
+/** A runway seen from the side, sloping up or down; or a grass strip. The airplane is the 3D model (runwayLayers). */
 export function runwaySvg(kind, size = 280) {
   let s = '<rect width="240" height="170" fill="#cfe3f5"/>';
-  const slope = kind === 'up' ? -22 : kind === 'down' ? 22 : 0;
+  const slope = slopeOf(kind);
   s += `<path d="M10 ${120 - slope / 2} L230 ${120 + slope / 2} L230 160 L10 160 Z" fill="${kind === 'grass' ? '#5d8f3c' : '#6b8f4e'}"/>`;
   s += `<line x1="10" y1="${120 - slope / 2}" x2="230" y2="${120 + slope / 2}" stroke="${kind === 'grass' ? '#3f6e26' : '#4a4d52'}" stroke-width="7"/>`;
   if (kind !== 'grass') s += `<line x1="14" y1="${120 - slope / 2}" x2="226" y2="${120 + slope / 2}" stroke="#fff" stroke-width="1" stroke-dasharray="10 8"/>`;
   else for (let x = 16; x < 228; x += 9) s += `<path d="M${x} 117 l2 -5 l2 5" stroke="#2e5a1a" fill="none"/>`;
-  // no airplane drawn here: airplane pictures come from the shared 3D model (follow-up)
   s += `<path d="M70 40 L120 40" stroke="${INK}" stroke-width="1.4"/><path d="M120 40 l-7 -3.5 l0 7Z" fill="${INK}"/>` + txt(95, 34, 'takeoff direction', { size: 8 });
   s += txt(6, 12, 'side view, schematic', { size: 8, anchor: 'start' });
   return wrap(s, kind === 'grass' ? 'A grass runway' : `A runway that slopes ${kind === 'up' ? 'up' : 'down'} in the takeoff direction`, size);
+}
+
+// The 3D trainer on its takeoff roll: seen from its right side (nose toward the takeoff arrow), gear down, propeller
+// turning, pitched with the runway, its main wheels on the runway line.
+const MAIN_WHEEL = [0, 0.08, -0.74];   // where the main tires touch (model metres)
+export function runwayPlane(kind) {
+  const deg = (Math.atan2(-slopeOf(kind), 220) * 180) / Math.PI;   // + = nose up (uphill toward the right)
+  return { view: 'left', attitude: { yaw: 180, pitch: +deg.toFixed(2) }, pose: { rpm: 2400 }, transparent: true, alt: 'The trainer on its takeoff roll' };
+}
+/** planeComposite layers for a runway scene at `size` px wide (null for other scenes). */
+export function runwayLayers(kind, size) {
+  const W = Math.round(size), H = Math.round(size * 0.7), u = W / 240;
+  const spec = runwayPlane(kind), bw = Math.round(140 * u), bh = Math.round(bw * 0.7);
+  const wheel = projectPoint(spec, bw, bh, MAIN_WHEEL), at = 100;   // main wheels at x 100 of the drawing
+  const x = at * u - wheel.x, y = runwayY(kind, at) * (H / 170) - 3.5 * (H / 170) - wheel.y;   // on top of the 7-unit runway line
+  return { width: W, height: H, bg: runwaySvg(kind, W), planes: [{ spec, rect: [Math.round(x), Math.round(y), bw, bh] }], label: runwaySvg(kind, 10).match(/aria-label="([^"]*)"/)[1] + ', with the trainer on its takeoff roll' };
 }
 
 /** Standard atmosphere column: a few levels with standard temperature and pressure. */

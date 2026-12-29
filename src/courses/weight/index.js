@@ -3,9 +3,12 @@
 // does, and the arithmetic (fuel weight, moments, loaded CG, limits, useful
 // load left for fuel, weight shift). Plain-language summary of PHAK chapter 10
 // and the Weight & Balance Handbook. The airplane November 123AB and all its
-// numbers are fictional: never use them for a real airplane.
+// numbers are fictional: never use them for a real airplane. The side view is the
+// 3D trainer (Needle); its arms are example numbers placed at Needle's real seats,
+// bench, baggage area and wing tanks, measured from the firewall.
 
-import { sceneHtml } from './draw.js';
+import { sceneHtml, profileSvg, PROFILE_VIEW } from './draw.js';
+import { planeComposite } from '../../lib/plane3d.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -27,10 +30,13 @@ export function loaded(rows) {
 /** CG change when `w` pounds move `dist` inches in an airplane weighing `total` (PHAK weight-shift formula). */
 export const cgShift = (w, dist, total) => (w * dist) / total;
 
-/** The fictional trainer used in every problem. */
+/**
+ * The trainer used in every problem: example numbers, not real figures. Datum = the firewall. The arms sit where the
+ * 3D model (Needle) has them: front seats 66 in, rear bench 98 in, baggage behind the bench 115 in, wing tanks 63 in.
+ */
 export const PLANE = {
-  name: 'November 123AB', emptyWeight: 1500, emptyArm: 38.0, maxWeight: 2400, cgFwd: 35.0, cgAft: 46.0,
-  stations: { front: 37, rear: 73, fuel: 48, baggage: 95 }, fuelMaxGal: 40, baggageMax: 120
+  name: 'November 123AB', emptyWeight: 1500, emptyArm: 57.0, maxWeight: 2400, cgFwd: 56.0, cgAft: 64.0,
+  stations: { front: 66, rear: 98, fuel: 63, baggage: 115 }, fuelMaxGal: 40, baggageMax: 120
 };
 /** within | over | aft | fwd for a loading. Weight is checked first. */
 export function limitsVerdict({ weight, cg }, plane = PLANE) {
@@ -42,28 +48,29 @@ export function limitsVerdict({ weight, cg }, plane = PLANE) {
 
 // ---------------- items ----------------
 const I = (id, short, label, group, title, text, answer, scene, extra = {}) => ({ id, short, label, group, title, text, answer, scene, ...extra });
-const FULL_PROFILE = { view: 'profile', items: [{ arm: 37, label: 'front seats' }, { arm: 73, label: 'rear seats' }, { arm: 95, label: 'baggage' }] };
+const ST = PLANE.stations, RANGE = [PLANE.cgFwd, PLANE.cgAft];
+const FULL_PROFILE = { view: 'profile', items: [{ arm: ST.fuel, label: 'fuel', y: 0.95 }, { arm: ST.front, label: 'front seats' }, { arm: ST.rear, label: 'rear bench' }, { arm: ST.baggage, label: 'baggage' }] };
 const STD_CARDS = [{ big: '6', small: 'lb per gallon\navgas' }, { big: '6.8', small: 'lb per gallon\njet fuel' }, { big: '7.5', small: 'lb per gallon\noil' }, { big: '8.35', small: 'lb per gallon\nwater' }];
 export const ITEMS = [
   // terms
   I('datum', 'DTM', 'Datum', 'terms', 'The datum: where measuring starts',
-    'The datum is an imaginary vertical line (or plane) that every arm is measured from. The manufacturer chooses it, so it differs between airplanes; it may be at the nose or even ahead of it.', 'The line all arms are measured from',
-    { view: 'profile', items: [] }),
+    'The datum is an imaginary vertical line (or plane) that every arm is measured from. The manufacturer chooses it, so it differs between airplanes; it may be at the nose or even ahead of it. On this trainer the example datum is the firewall.', 'The line all arms are measured from',
+    FULL_PROFILE),
   I('arm', 'ARM', 'Arm', 'terms', 'Arm: distance from the datum',
     'An arm is the horizontal distance, in inches, from the datum to an item\'s center of gravity. It is plus (+) aft of the datum and minus (−) forward of it.', 'Inches from the datum; + aft, − forward',
-    { view: 'profile', items: [{ arm: 73, label: 'rear seats, arm +73', hl: true }] }),
+    { view: 'profile', items: [{ arm: ST.rear, label: 'rear bench, arm +98', hl: true }] }),
   I('station', 'STA', 'Station', 'terms', 'Stations are arms with a name',
-    'A station is a place in the airplane named by its distance in inches from the datum. The datum is station 0, so an item at station 95 has an arm of 95 inches.', 'Station 95 = arm of 95 inches',
-    { view: 'profile', items: [{ arm: 95, label: 'station 95', hl: true }] }),
+    'A station is a place in the airplane named by its distance in inches from the datum. The datum is station 0, so an item at station 115 has an arm of 115 inches.', 'Station 115 = arm of 115 inches',
+    { view: 'profile', items: [{ arm: ST.baggage, label: 'station 115', hl: true }] }),
   I('moment', 'MOM', 'Moment', 'terms', 'Moment = weight × arm',
     'A moment is an item\'s weight multiplied by its arm, in pound-inches (in-lb). A 50 lb weight 100 inches from the datum has a moment of 5,000 in-lb, the same as 100 lb at 50 inches.', 'Weight × arm, in pound-inches',
     { view: 'beam', loads: [{ at: 100, w: 50, label: '50 lb' }, { at: 50, w: 100, label: '100 lb', row: 1 }], note: 'equal moments: 5,000 in-lb each' }),
   I('cg', 'CG', 'Center of gravity', 'terms', 'CG: the balance point',
     'The center of gravity (CG) is the point where the airplane would balance if you could hang it there. Find it by dividing the total moment by the total weight.', 'Total moment ÷ total weight',
-    { view: 'profile', items: [], cg: 41 }),
+    { view: 'profile', items: [], cg: 60 }),
   I('range', 'RNG', 'CG limits', 'terms', 'CG limits: forward and aft',
     'The CG must stay between the forward and aft CG limits; the distance between them is the CG range. The manufacturer sets them, and they are in the flight manual (and the type certificate data sheet).', 'Between the forward and aft limits',
-    { view: 'profile', items: [], range: [35, 46], cg: 41 }),
+    { view: 'profile', items: [], range: RANGE, cg: 60 }),
   // weights
   I('bew', 'BEW', 'Basic empty weight', 'weights', 'Basic empty weight',
     'Basic empty weight is the standard empty weight plus any optional equipment installed. It includes unusable fuel and full engine oil, but no people, baggage or usable fuel.', 'Empty airplane with its equipment, unusable fuel and full oil',
@@ -83,16 +90,16 @@ export const ITEMS = [
   // balance
   I('fwd', 'FWD', 'CG too far forward', 'balance', 'Nose heavy: CG ahead of the limit',
     'A CG ahead of the forward limit makes the airplane nose heavy: the nose is hard to raise for takeoff and the landing flare, control forces are high, stall speed rises, and the nosewheel carries extra load.', 'Hard to raise the nose; higher stall speed',
-    { view: 'profile', items: [], range: [35, 46], cg: 31 }),
+    { view: 'profile', items: [], range: RANGE, cg: 52 }),
   I('aft', 'AFT', 'CG too far aft', 'balance', 'Tail heavy: CG behind the limit',
     'A CG behind the aft limit makes the airplane less stable, makes stall and spin recovery harder, and gives very light control forces, so it is easy to overstress the airplane.', 'Less stable, poor stall recovery, light controls',
-    { view: 'profile', items: [], range: [35, 46], cg: 51 }),
+    { view: 'profile', items: [], range: RANGE, cg: 68 }),
   I('fix', 'FIX', 'Fixing the CG', 'balance', 'Out of limits? Move the load',
     'If the CG is out of limits, move or remove load before flight: shift baggage or change who sits where. If the airplane is tail heavy, put heavier passengers in front.', 'Move baggage or passengers before flight',
-    { view: 'profile', items: [{ arm: 95, label: 'bags', hl: true }, { arm: 37, label: 'front' }], range: [35, 46], arrow: { from: 95, to: 37 } }),
+    { view: 'profile', items: [{ arm: ST.baggage, label: 'bags', hl: true }, { arm: ST.front, label: 'front' }], range: RANGE, arrow: { from: ST.baggage, to: ST.front }, cg: 66, cgTo: 62 }),
   I('burn', 'BURN', 'Fuel burn', 'balance', 'Burning fuel changes weight',
     'In flight, burning fuel is normally the only weight change, and the airplane gets lighter and performs better. Most small airplanes carry fuel in the wings near the CG, so burning it moves the CG only a little.', 'Lighter; CG moves only a little',
-    { view: 'profile', items: [{ arm: 48, label: 'wing fuel', hl: true }], range: [35, 46], cg: 41 }),
+    { view: 'profile', items: [{ arm: ST.fuel, label: 'wing fuel', hl: true, y: 0.95 }], range: RANGE, cg: 60 }),
   I('lateral', 'SIDE', 'Side-to-side balance', 'balance', 'Uneven fuel: a heavy wing',
     'Weight should match left and right. Feeding the engine from one side\'s tanks only makes that side lighter and the other wing heavy; holding it level with trim or pressure adds drag.', 'One wing heavy; trim or hold it, more drag',
     { view: 'lateral' }),
@@ -101,27 +108,27 @@ export const ITEMS = [
     'Multiply gallons of aviation gasoline by 6 to get pounds: 40 gallons weigh 240 lb. Divide pounds by 6 to get gallons. Oil is heavier: 7.5 lb per gallon.', '40 gal × 6 = 240 lb',
     { view: 'cards', cards: STD_CARDS, hl: 0 }),
   I('momentcalc', 'W×A', 'Finding a moment', 'math', 'Work out a moment',
-    'Multiply the weight by its arm. A 170 lb pilot at arm 37 has a moment of 170 × 37 = 6,290 in-lb. Items forward of the datum have negative moments.', '170 × 37 = 6,290 in-lb',
-    { view: 'profile', items: [{ arm: 37, label: '170 lb at 37', hl: true }] }),
+    'Multiply the weight by its arm. A 170 lb pilot at arm 66 has a moment of 170 × 66 = 11,220 in-lb. Items forward of the datum have negative moments.', '170 × 66 = 11,220 in-lb',
+    { view: 'profile', items: [{ arm: ST.front, label: '170 lb at 66', hl: true }] }),
   I('cgcalc', 'CALC', 'Finding the CG', 'math', 'Loaded CG: add up, then divide',
     'List each item with its weight and arm, work out each moment, add the weights and the moments, then divide the total moment by the total weight. The answer is the CG in inches from the datum.', 'Total moment ÷ total weight',
-    { view: 'table', rows: [{ item: 'Empty airplane', weight: 1500, arm: 38, moment: 57000 }, { item: 'Front seats', weight: 340, arm: 37, moment: 12580 }, { item: 'Fuel (40 gal)', weight: 240, arm: 48, moment: 11520 }, { item: 'Baggage', weight: 50, arm: 95, moment: 4750 }, { item: 'Total', weight: 2130, moment: 85850, total: true }], foot: 'CG = 85,850 ÷ 2,130 = 40.3 in' }),
+    { view: 'table', rows: [{ item: 'Empty airplane', weight: 1500, arm: 57, moment: 85500 }, { item: 'Front seats', weight: 340, arm: 66, moment: 22440 }, { item: 'Fuel (40 gal)', weight: 240, arm: 63, moment: 15120 }, { item: 'Baggage', weight: 50, arm: 115, moment: 5750 }, { item: 'Total', weight: 2130, moment: 128810, total: true }], foot: 'CG = 128,810 ÷ 2,130 = 60.5 in' }),
   I('limits', 'LIM', 'Within limits?', 'math', 'Check weight first, then CG',
     'Compare the total weight with the maximum weight, and the CG with the forward and aft limits. Both must be within limits; an airplane can be in CG limits and still be too heavy, or light enough and out of CG limits.', 'Weight ≤ maximum and CG inside the range',
-    { view: 'profile', items: [], range: [35, 46], cg: 43 }),
+    { view: 'profile', items: [], range: RANGE, cg: 62 }),
   I('usefulcalc', 'LEFT', 'Room for fuel', 'math', 'How much fuel fits by weight',
     'Useful load minus people and baggage is what is left for fuel. With 900 lb of useful load and 390 lb of people and bags, 510 lb is left: 85 gallons by weight (then check the tanks hold it).', '900 − 390 = 510 lb = 85 gal',
     { view: 'cards', cards: [{ big: '900', small: 'lb useful\nload' }, { big: '− 390', small: 'lb people\nand bags' }, { big: '= 510', small: 'lb for fuel\n(85 gal)' }] }),
   I('shift', 'SHFT', 'Weight shift', 'math', 'Moving weight moves the CG',
     'Weight moved ÷ total weight = CG change ÷ distance moved. So CG change = weight moved × distance ÷ total weight. Moving it aft moves the CG aft; total weight stays the same.', 'CG change = weight moved × distance ÷ total weight',
-    { view: 'profile', items: [{ arm: 95, label: 'bags', hl: true }, { arm: 37, label: 'front' }], arrow: { from: 95, to: 37 } })
+    { view: 'profile', items: [{ arm: ST.baggage, label: 'bags', hl: true }, { arm: ST.front, label: 'front' }], arrow: { from: ST.baggage, to: ST.front }, cg: 62, cgTo: 60 })
 ];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 // One short line after a miss (fits a 1280x700 miss screen).
 export const MISS = {
   datum: 'The datum is the imaginary vertical line all arms are measured from; the manufacturer picks it.',
   arm: 'An arm is the distance in inches from the datum: plus aft of it, minus forward of it.',
-  station: 'A station is named by its inches from the datum: station 95 = arm 95. The datum is station 0.',
+  station: 'A station is named by its inches from the datum: station 115 = arm 115. The datum is station 0.',
   moment: 'Moment = weight × arm, in pound-inches.',
   cg: 'The CG is the balance point: total moment ÷ total weight.',
   range: 'The CG must be between the forward and aft limits the manufacturer sets.',
@@ -180,7 +187,7 @@ const MORE = {
   datum: (item, rng) => choose(item, { q: 'Who decides where the datum is?', right: 'The manufacturer', wrong: ['The pilot, before each flight', 'The FAA, the same for every airplane', 'The mechanic at each weighing'], scene: item.scene }, rng),
   arm: (item, rng) => choose(item, { q: 'An item sits 20 inches forward of the datum. What is its arm?', right: '−20 in', wrong: ['+20 in', '0 in', '+40 in'],
     scene: { view: 'profile', items: [{ arm: -20, label: '20 in forward', hl: true }] } }, rng),
-  station: (item, rng) => { const st = pick(rng, [37, 48, 73, 95]); return choose(item, { q: `An item is at station ${st}. What is its arm?`, right: `${st} inches aft of the datum`, wrong: [`${st} inches forward of the datum`, `${st} pounds`, `${st} in-lb`], scene: { view: 'profile', items: [{ arm: st, label: 'station ' + st, hl: true }] } }, rng); },
+  station: (item, rng) => { const st = pick(rng, [ST.fuel, ST.front, ST.rear, ST.baggage]); return choose(item, { q: `An item is at station ${st}. What is its arm?`, right: `${st} inches aft of the datum`, wrong: [`${st} inches forward of the datum`, `${st} pounds`, `${st} in-lb`], scene: { view: 'profile', items: [{ arm: st, label: 'station ' + st, hl: true }] } }, rng); },
   moment: (item, rng) => choose(item, { q: 'What unit is a moment given in?', right: 'Pound-inches (in-lb)', wrong: ['Pounds', 'Inches', 'Gallons'] }, rng),
   cg: (item, rng) => choose(item, { q: 'How do you find the CG from a loading table?', right: 'Total moment ÷ total weight', wrong: ['Total weight ÷ total moment', 'Add up all the arms', 'Average of the arms'], scene: item.scene }, rng),
   range: (item, rng) => choose(item, { q: 'Where do you find a particular airplane\'s CG limits?', right: 'In its flight manual (and type certificate data sheet)', wrong: ['On the sectional chart', 'In the airport directory', 'They are the same for every airplane'] }, rng)
@@ -216,7 +223,7 @@ const BALANCE = {
   aft: (item, rng) => choose(item, { q: 'The CG is behind the aft limit. What can happen?', right: pick(rng, ['Less stability and harder stall and spin recovery', 'Very light control forces, easy to overstress']),
     wrong: ['It is hard to raise the nose for the flare', 'The airplane becomes more stable', 'Nothing while the weight is under maximum'], scene: item.scene }, rng),
   fix: (item, rng) => choose(item, { q: 'After loading, the CG is behind the aft limit. What is the best fix before flight?', right: 'Move heavy baggage or a heavier passenger forward',
-    wrong: ['Add baggage at the very back', 'Fly anyway and use trim', 'Burn off fuel during the flight'], scene: { view: 'profile', items: [{ arm: 95, label: 'bags' }, { arm: 73, label: 'rear' }, { arm: 37, label: 'front' }], range: [35, 46], cg: 48 } }, rng),
+    wrong: ['Add baggage at the very back', 'Fly anyway and use trim', 'Burn off fuel during the flight'], scene: { view: 'profile', items: [{ arm: ST.front, label: 'front' }, { arm: ST.rear, label: 'rear' }, { arm: ST.baggage, label: 'bags' }], range: RANGE, cg: 67 } }, rng),
   burn: (item, rng) => {
     if (rng() < 0.5) return choose(item, { q: 'During a normal flight, what is usually the only change in weight?', right: 'Fuel being burned', wrong: ['Oil being burned', 'Passengers moving around', 'Ice on the wings'] }, rng);
     return choose(item, { q: 'Fuel is in the wings near the CG. As it burns, the CG:', right: 'Moves only a little', wrong: ['Moves far aft', 'Moves far forward', 'Goes out of limits'], scene: item.scene }, rng);
@@ -239,7 +246,7 @@ const MATH = {
     return choose(item, { q: `You can carry ${fmt(gal * 6)} lb of aviation gasoline. How many gallons is that?`, ...n }, rng);
   },
   momentcalc: (item, rng) => {
-    const [where, arm] = pick(rng, [['front seat', 37], ['rear seat', 73], ['baggage area', 95], ['front seat', 39], ['rear seat', 71]]);
+    const [where, arm] = pick(rng, [['front seat', ST.front], ['rear seat', ST.rear], ['baggage area', ST.baggage], ['front seat', ST.front - 2], ['rear seat', ST.rear - 2]]);
     const w = int(rng, where === 'baggage area' ? 20 : 120, where === 'baggage area' ? 120 : 220, where === 'baggage area' ? 5 : 10);
     const m = moment(w, arm);
     const n = numbers(m, [m * 10, Math.round(m / 10), moment(w, arm + 10), moment(w + 10, arm)], (v) => fmt(v) + ' in-lb');
@@ -306,7 +313,8 @@ const MATH = {
   shift: (item, rng) => {
     for (;;) {
       const total = int(rng, 1900, 2400, 50), w = int(rng, 20, 120, 10);
-      const [from, to] = pick(rng, [[95, 37], [37, 95], [73, 37], [37, 73], [95, 73], [73, 95]]);
+      const { front: F, rear: Rr, baggage: B } = ST;
+      const [from, to] = pick(rng, [[B, F], [F, B], [Rr, F], [F, Rr], [B, Rr], [Rr, B]]);
       const d = r1(cgShift(w, Math.abs(to - from), total));
       const dir = to > from ? 'aft' : 'forward', other = dir === 'aft' ? 'forward' : 'aft';
       const opts = [`${fmt(d, 1)} in ${dir}`, `${fmt(d, 1)} in ${other}`, `${fmt(r1(d * 2), 1)} in ${dir}`, `${fmt(r1(w * Math.abs(to - from) / PLANE.maxWeight + 0.3), 1)} in ${dir}`];
@@ -334,7 +342,7 @@ export const course = {
   id: 'weight',
   kind: 'visual',
   title: 'Weight and balance',
-  summary: 'Datum, arm, moment and CG; empty weight and useful load; what too much weight or a CG too far forward or aft does; and the arithmetic: fuel weight, moments, the loaded CG, limits, fuel by weight and weight shift. The airplane and its numbers are fictional; use your own airplane\'s flight manual for real loading.',
+  summary: 'Datum, arm, moment and CG; empty weight and useful load; what too much weight or a CG too far forward or aft does; and the arithmetic: fuel weight, moments, the loaded CG, limits, fuel by weight and weight shift. The side view is the 3D trainer; its arms are example numbers for this trainer, not real figures, and every weight is fictional. Use your own airplane\'s flight manual for real loading.',
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
   startSet: { terms: 3, weights: 2, balance: 2, math: 2 },
@@ -351,7 +359,13 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
-    container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
+    const px = thumb ? Math.min(size, 140) : Math.round(size * 1.15);
+    // The side view: the 3D trainer with the stations drawn on it (plain strip without WebGL).
+    if (scene.view === 'profile' && !thumb) {
+      const W = Math.round(px), H = Math.round(px * 0.7);
+      if (planeComposite(container, { width: W, height: H, planes: [{ spec: PROFILE_VIEW, rect: [0, 0, W, H] }], fg: profileSvg(scene, px, { overlay: true }), label: 'Side view of the trainer over an inch scale' })) return;
+    }
+    container.innerHTML = sceneHtml(scene, px);
   },
   keysLine: 'Choices: 1-4 · ?: show the answer · Esc: pause · a calculator is fine for the arithmetic',
   sources: [

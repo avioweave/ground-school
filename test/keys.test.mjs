@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { keyAction } from '../src/keys.js';
+import { keyAction, keysLineFor, chooseHint } from '../src/keys.js';
 
 const base = { started: true, paused: false, answered: false, mode: 'listen-type', flow: 'quick' };
 const k = (key, extra = {}) => keyAction({ ...base, key, ...extra });
@@ -102,6 +102,8 @@ test('picture courses: intro waits for Enter/Space; arrows, Enter and 1-9 answer
   assert.equal(k('7', { ...v, flow: 'keys' }), 'key:7');
   assert.equal(k('3', { ...v, flow: 'choose' }), 'choose:3');
   assert.equal(k('5', { ...v, flow: 'choose' }), null);
+  assert.equal(k('5', { ...v, flow: 'choose', choices: 5 }), 'choose:5', 'a fifth option answers with 5');
+  assert.equal(k('3', { ...v, flow: 'choose', choices: 2 }), null, 'no third option');
   assert.equal(k('5', { ...v, flow: 'number', inInput: true }), null, 'typed into the box');
   assert.equal(k('Enter', { ...v, flow: 'number', inInput: true }), null, 'the form submits');
   assert.equal(k('ArrowLeft', { ...v, flow: 'keys', answered: true }), null);
@@ -138,4 +140,16 @@ test('all caught up: Esc is done for now; Enter does not start extra practice by
   assert.equal(keyAction({ key: 'Enter', flow: 'caught-up' }), null);
   assert.equal(keyAction({ key: 'a', flow: 'caught-up', visual: true }), null);
   assert.equal(keyAction({ key: 'Enter', flow: 'caught-up', onButton: true }), null);
+});
+
+test('keys line follows the screen: intro cards have no choices; choices name their real count', () => {
+  const base = 'Choices: 1-4 · ?: show the answer · Esc: pause';
+  assert.equal(keysLineFor(base, { visual: true, flow: 'intro' }), 'Got it: Enter or Space · ?: help · Esc: pause');
+  assert.ok(!/1-4/.test(keysLineFor(base, { visual: true, flow: 'intro' })), 'an intro card never claims 1-4 choices');
+  assert.equal(keysLineFor(base, { visual: true, flow: 'choose', choices: 4 }), base);
+  assert.equal(keysLineFor(base, { visual: true, flow: 'choose', choices: 3 }), 'Choices: 1-3 · ?: show the answer · Esc: pause');
+  assert.equal(keysLineFor('1–4 answer · Enter next', { visual: true, flow: 'choose', choices: 5 }), '1-5 answer · Enter next');
+  assert.equal(keysLineFor(base, { visual: true, flow: 'interactive' }), base);
+  assert.equal(keysLineFor('Type the letter you hear', { visual: false, flow: 'intro' }), 'Type the letter you hear', 'audio intros keep their line');
+  assert.equal(chooseHint(3), 'Press 1-3 or pick one.');
 });

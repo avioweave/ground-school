@@ -12,7 +12,7 @@ import { score } from './scorer.js';
 import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
-import { keyAction } from './keys.js';
+import { keyAction, keysLineFor, chooseHint } from './keys.js';
 import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
 import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText, unlockedLevels } from './drill.js';
@@ -502,9 +502,7 @@ function selectCourse(id) {
   }
   document.body.classList.toggle('visual', isVisual());
   $('gauge-area').hidden = !isVisual();
-  $('keys-line').textContent = state.course.keysLine || (isVisual()
-    ? 'Answer with the keys shown · Enter: check typed answers and tools · ?: show the answer · Esc: pause'
-    : 'Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers');
+  $('keys-line').textContent = baseKeysLine();
   document.querySelector('.grid-hint').hidden = isVisual();
   $('speak-note').textContent = state.course.speakNote || 'Say it out loud, then check what was heard.';
   // A new course (or the same one picked again): a fresh round.
@@ -614,7 +612,8 @@ function onKey(e) {
     helpOpen: state.view === 'help',
     canReveal: state.view === 'drill' && !state.revealed && (state.flow === 'quick' || (isVisual() && ['key', 'keys', 'choose', 'interactive'].includes(state.flow))),
     visual: isVisual(),
-    inputEmpty: $('answer').value.trim() === ''
+    inputEmpty: $('answer').value.trim() === '',
+    choices: choiceCount()
   });
   if (!action) return;
   e.preventDefault();
@@ -962,6 +961,23 @@ function beginPrompt() {
   }
 }
 
+// The course's keys line, or the page default.
+function baseKeysLine() {
+  return state.course.keysLine || (isVisual()
+    ? 'Answer with the keys shown · Enter: check typed answers and tools · ?: show the answer · Esc: pause'
+    : 'Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers');
+}
+// How many options the current choice question shows (picture courses: the prompt's; audio: the drawn choices).
+function choiceCount() {
+  if (state.flow !== 'choose') return 4;
+  if (isVisual()) return state.prompt?.answer?.options?.length || 4;
+  return state.choices?.length || 4;
+}
+// The keys line follows the screen: intro cards say how to go on; choices name their real count.
+function updateKeysLine() {
+  $('keys-line').textContent = keysLineFor(baseKeysLine(), { visual: isVisual(), flow: state.flow, choices: choiceCount() });
+}
+
 function hintFor() {
   if (isVisual()) {
     if (!state.started) return 'Press Start (or Space). It runs by itself after that.';
@@ -971,7 +987,7 @@ function hintFor() {
     if (state.flow === 'key') return 'Press its key.';
     if (state.flow === 'keys') return state.prompt.answer.layout === 'grid' ? 'Arrow keys (two at once for a diagonal) or 1-9.' : 'Use the keys shown, or pick one.';
     if (state.flow === 'interactive') return 'Drag or use the arrow keys, then press Enter.';
-    return 'Press 1-4 or pick one.';
+    return chooseHint(choiceCount());
   }
   if (state.flow === 'intro') {
     const item = state.course.itemById(state.prompt.items[0]);
@@ -982,7 +998,7 @@ function hintFor() {
     const what = state.course.itemById(state.prompt.items[0]).kind === 'digit' ? 'number' : 'letter';
     return isListenMode() ? `Which ${what}? Press its key.` : `Which ${what} is this word? Press its key.`;
   }
-  if (state.flow === 'choose') return 'Press 1-4 or pick one.';
+  if (state.flow === 'choose') return chooseHint(choiceCount());
   if (state.flow === 'typed') return 'Type it and press Enter.';
   return 'Say it the radio way, then check what was heard.';
 }
@@ -1073,6 +1089,7 @@ function newPrompt() {
     $('type-area').hidden = state.flow !== 'typed';
     $('choice-area').hidden = state.flow !== 'keys' && state.flow !== 'choose';
     $('speak-area').hidden = true;
+    updateKeysLine();
     renderVisualPrompt();
     renderStats();
     if (!state.paused) beginPrompt();
@@ -1112,6 +1129,7 @@ function newPrompt() {
     text.textContent = p.text;
   }
   if (state.flow === 'choose') renderChoices();
+  updateKeysLine();
   if (state.flow === 'typed' && state.started) setTimeout(() => $('answer').focus(), 0);
   // Warm the clip cache for this prompt.
   const v = voiceFor();
