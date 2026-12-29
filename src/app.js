@@ -875,6 +875,9 @@ function completeIntro() {
 function armNoAnswerTimers() {
   const p = state.prompt;
   const item = state.course.itemById(p.items[0]);
+  // The quiet spell starts when the word has finished playing (clips can take a while to
+  // arrive); tests wait for this before idling.
+  state.waitingSerial = state.serial;
   if (!state.settings.timed) {
     // Untimed: nudge, never score.
     later(NUDGE_REPLAY_MS, () => { if (!state.answered && !state.revealed && isListenMode()) playTokens(p.tokens, true); });
