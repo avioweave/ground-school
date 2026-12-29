@@ -6,6 +6,17 @@ import { pick as schedPick, poolMastery, difficultyFrom, needsIntro } from './sc
 // How many items a pool learns at once: A-E, then 0-3, growing as they are learned.
 export const START_SET = { letter: 5, digit: 4 };
 
+// The one plain line shown after a miss: why the right answer is right
+// (docs/COURSE-API.md "why"). A check() result may carry it, else the
+// prompt, else the prompt's first item. Never shown before the answer.
+export const WHY_MAX = 120;
+export function whyFor(prompt, course, result) {
+  if (!prompt) return '';
+  const item = course && course.itemById && prompt.items && prompt.items.length ? course.itemById(prompt.items[0]) : null;
+  const w = (result && result.why) || prompt.why || (item && typeof item.why === 'string' ? item.why : '');
+  return w ? String(w) : '';
+}
+
 export function makeRng(seed = Date.now()) {
   let s = (seed >>> 0) || 1;
   return () => {

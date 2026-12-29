@@ -160,6 +160,7 @@ function choose(item, q, right, wrong, scene, rng, detail = item.miss) {
   const ans = opts.indexOf(right);
   return {
     label: item.label, items: [item.id], question: q, hint: `Press 1-${opts.length}.`, scene,
+    why: detail,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail })
   };

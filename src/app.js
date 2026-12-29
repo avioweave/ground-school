@@ -15,7 +15,7 @@ import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction, keysLineFor, chooseHint } from './keys.js';
 import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
-import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText, unlockedLevels } from './drill.js';
+import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText, unlockedLevels, whyFor } from './drill.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1670,7 +1670,9 @@ function visualFeedback(result, ms) {
   } else {
     text.textContent = p.text;
     text.classList.add('miss');
-    $('prompt-hint').textContent = result.timedOut ? `Time's up — it was ${p.text}.` : ('Not quite. ' + (result.detail || ''));
+    // A course's `why` line (one plain sentence) replaces the older `detail` text.
+    const why = whyFor(p, state.course, result);
+    $('prompt-hint').textContent = result.timedOut ? `Time's up — it was ${p.text}.` : ('Not quite. ' + (why || result.detail || ''));
     $('feedback').innerHTML = `<div class="last bad">${escapeHtml(p.label)} ✗</div>`;
     flashCells(p.items, 'bad-flash', t.bad);
     $('next').hidden = false;
@@ -1680,7 +1682,8 @@ function visualFeedback(result, ms) {
       $('next').focus();
       return;
     }
-    scheduleNext(t.bad);
+    // Time to read the why line (about 15 characters a second), then go on; Enter goes on sooner.
+    scheduleNext(t.bad + (why ? Math.min(4000, why.length * 35) : 0));
   }
 }
 

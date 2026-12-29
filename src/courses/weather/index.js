@@ -10,11 +10,11 @@ const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length -
 const ft = (n) => n.toLocaleString('en-US');
 const uniq = (a) => [...new Set(a)];
 
-function choose(item, { q, right, wrong, scene = null, detail = item.detail || '', hint }) {
+function choose(item, { q, right, wrong, scene = null, why = item.why || item.detail || '', detail = why, hint }) {
   return (rng) => {
     const opts = shuffle(rng, uniq([right, ...wrong.filter((w) => w !== right)]).slice(0, 4));
     const ans = opts.indexOf(right);
-    return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene,
+    return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene, why,
       answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
   };
@@ -94,6 +94,34 @@ export const ITEMS = [
   I('v-metar', 'GO?', 'Can I land VFR?', 'vfr', 'Use the METAR: VFR or not?',
     'Put it together: read the ceiling and visibility from the METAR and compare them with 1,000 ft and 3 SM for a Class D airport. Below that you would need a special VFR clearance, or an IFR clearance (which takes an instrument rating).')
 ];
+// One plain line on why, shown after a miss (same sources as the item text:
+// AC 00-45H, AIM 7-1, PHAK chapter 12, 14 CFR 91.155).
+const WHY = {
+  'm-what': 'A METAR is the routine hourly observation at an airport; a forecast would be a TAF.',
+  'm-time': 'The time group is the day of the month, then hours and minutes in UTC, marked Z for Zulu.',
+  'm-vis': 'Visibility is in statute miles, ending in SM; P6SM means more than 6.',
+  'm-alt': 'The A group is inches of mercury: the first two digits, a point, the last two.',
+  't-what': 'A TAF is the forecast for the area within 5 statute miles of an airport, usually 24 or 30 hours.',
+  't-valid': 'The valid group is start day and hour / end day and hour, all in Zulu.',
+  't-fm': 'FM marks a lasting change: from that time on, the new forecast replaces the old one.',
+  't-tempo': 'TEMPO conditions come and go, each time for less than an hour, within the stated period.',
+  't-prob': 'PROB30 or PROB40 is the chance, 30 or 40 percent, of those conditions in that period.',
+  'c-cumulus': 'Puffy, heaped clouds with flat bases are cumulus.',
+  'c-cumulonimbus': 'Towering, often with an anvil top: the thunderstorm cloud, cumulonimbus.',
+  'c-stratus': 'A low, flat, gray layer without features is stratus.',
+  'c-nimbostratus': 'A thick, dark layer with steady rain or snow is nimbostratus (nimbo- means rain).',
+  'c-altocumulus': 'Middle-level patches or rolls of puffy cloud are altocumulus (alto- means middle).',
+  'c-cirrus': 'High, thin, wispy clouds of ice crystals are cirrus.',
+  'c-lenticular': 'Smooth lens shapes that stay over or near mountains are standing lenticulars: mountain wave.',
+  'v-b': 'Class B asks only 3 SM and clear of clouds (14 CFR 91.155).',
+  'v-cde': 'C, D and E below 10,000 MSL share 3 SM with 500 below, 1,000 above, 2,000 horizontal (14 CFR 91.155).',
+  'v-e10k': 'At or above 10,000 MSL Class E needs more: 5 SM, 1,000 below and above, 1 SM horizontal (91.155).',
+  'v-gDayLow': 'Low in Class G by day the minimum is only 1 SM and clear of clouds (14 CFR 91.155).',
+  'v-gDayHigh': 'Above 1,200 ft AGL by day Class G keeps 1 SM but adds 500 below, 1,000 above, 2,000 horizontal.',
+  'v-gNight': 'At night Class G below 10,000 MSL needs 3 SM and 500 below, 1,000 above, 2,000 horizontal (91.155).',
+  'v-basic': 'In controlled airspace from the surface, VFR needs a 1,000 ft ceiling and 3 SM (14 CFR 91.155(c), (d)).'
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---------------- prompt makers ----------------
@@ -110,13 +138,13 @@ function metarPrompt(item, rng) {
       const w = m.windP, right = windText(w);
       const wrong = w.calm || w.dir === 'VRB' ? ['From 000° at 0 knots, gusting', 'Wind not reported', 'From 360° at 5 knots', 'Variable at 0 miles per hour'] :
         [right.replace('From', 'Toward'), right.replace(/(\d+) knots/, '$1 miles per hour'), `From ${String((w.dir + 180) % 360 || 360).padStart(3, '0')}° at ${w.speed} knots${w.gust ? `, gusts ${w.gust}` : ''}`];
-      return choose(item, { q: 'What is the wind?', right, wrong, scene: metarScene(m, [3]), detail: 'Direction it blows FROM, then knots; G = gusts.' })(rng);
+      return choose(item, { q: 'What is the wind?', right, wrong, scene: metarScene(m, [3]), why: 'Direction it blows FROM, then knots; G = gusts.' })(rng);
     }
     case 'm-vis': return choose(item, { q: 'What is the visibility?', right: visText(m.visSM), wrong: [visText(m.visSM).replace('statute', 'nautical'), `${m.vis.replace('SM', '')} kilometers`, `${m.vis.replace('SM', '')}00 feet`], scene: metarScene(m, [4]) })(rng);
     case 'm-wx': {
       const mm = m.wx.length ? m : makeMetar(rng, 'bad');
       const code = mm.wx[0];
-      return choose(item, { q: `What does ${code} mean?`, right: WX[code], wrong: shuffle(rng, Object.values(WX).filter((v) => v !== WX[code])).slice(0, 3), scene: metarScene(mm, [mm.tokens.indexOf(code)]), detail: '- light, + heavy; RA rain, SN snow, BR mist, FG fog, HZ haze, TS thunderstorm, SH showers, VC vicinity.' })(rng);
+      return choose(item, { q: `What does ${code} mean?`, right: WX[code], wrong: shuffle(rng, Object.values(WX).filter((v) => v !== WX[code])).slice(0, 3), scene: metarScene(mm, [mm.tokens.indexOf(code)]), why: '- light, + heavy; RA rain, SN snow, BR mist, FG fog, HZ haze, TS thunderstorm, SH showers, VC vicinity.' })(rng);
     }
     case 'm-sky': {
       const mm = m.parsedLayers.some((l) => l.feet !== null) ? m : makeMetar(rng, 'mixed');
@@ -125,17 +153,17 @@ function metarPrompt(item, rng) {
       const right = layerText(l);
       const others = Object.keys(OKTAS).filter((c) => c !== l.cover);
       const wrong = [layerText({ ...l, cover: others[0] }), `${COVER[l.cover]} at ${ft(l.feet / 100)} ft above the ground`, `${COVER[l.cover]} at ${ft(l.feet)} ft above sea level`];
-      return choose(item, { q: `What does ${tok} mean?`, right, wrong, scene: metarScene(mm, [ti(mm, tok)]), detail: 'Cover, then hundreds of feet above the ground.' })(rng);
+      return choose(item, { q: `What does ${tok} mean?`, right, wrong, scene: metarScene(mm, [ti(mm, tok)]), why: 'Cover, then hundreds of feet above the ground.' })(rng);
     }
     case 'm-ceil': {
       const right = m.ceiling === null ? 'No ceiling' : `${ft(m.ceiling)} ft`;
       const heights = m.parsedLayers.filter((l) => l.feet !== null).map((l) => `${ft(l.feet)} ft`);
       const wrong = uniq([...heights, 'No ceiling', `${ft((m.ceiling || 2500) + 1000)} ft`, `${ft(Math.max(100, (m.ceiling || 2500) - 500))} ft`]);
-      return choose(item, { q: 'What is the ceiling?', right, wrong, scene: metarScene(m, m.layers.map((t) => ti(m, t))), detail: 'The lowest BKN, OVC or VV layer; FEW and SCT do not count.' })(rng);
+      return choose(item, { q: 'What is the ceiling?', right, wrong, scene: metarScene(m, m.layers.map((t) => ti(m, t))), why: 'The lowest BKN, OVC or VV layer; FEW and SCT do not count.' })(rng);
     }
     case 'm-temp': {
       const right = `${m.tempC}°C, dew point ${m.dewC}°C`;
-      return choose(item, { q: 'Temperature and dew point?', right, wrong: [`${m.tempC}°F, dew point ${m.dewC}°F`, `${m.dewC}°C, dew point ${m.tempC}°C`, `${-m.tempC}°C, dew point ${-m.dewC}°C`], scene: metarScene(m, [ti(m, m.temp)]), detail: 'Celsius; M means minus.' })(rng);
+      return choose(item, { q: 'Temperature and dew point?', right, wrong: [`${m.tempC}°F, dew point ${m.dewC}°F`, `${m.dewC}°C, dew point ${m.tempC}°C`, `${-m.tempC}°C, dew point ${-m.dewC}°C`], scene: metarScene(m, [ti(m, m.temp)]), why: 'Celsius; M means minus.' })(rng);
     }
     case 'm-alt': {
       const a = m.alt;
@@ -144,7 +172,7 @@ function metarPrompt(item, rng) {
     case 'm-cat': {
       const names = { VFR: 'VFR', MVFR: 'Marginal VFR', IFR: 'IFR', LIFR: 'Low IFR' };
       return choose(item, { q: 'Which flight category is this?', right: names[m.category], wrong: Object.values(names), scene: metarScene(m, [4, ...m.layers.map((t) => ti(m, t))]),
-        detail: `Ceiling ${m.ceiling === null ? 'none' : ft(m.ceiling) + ' ft'}, visibility ${visText(m.visSM)}. VFR >3,000 and >5; MVFR 1,000-3,000 or 3-5; IFR 500-999 or 1-<3; LIFR below that.` })(rng);
+        why: 'The worse of the two decides: VFR >3,000 ft and >5 SM; MVFR 1,000-3,000 or 3-5; IFR 500-999 or 1-<3; LIFR lower.' })(rng);
     }
   }
   return null;
@@ -169,24 +197,24 @@ function tafPrompt(item, rng) {
 }
 
 function skyPrompt(item, rng) {
-  if (item.cloud) return choose(item, { q: 'Which cloud is this?', right: item.label, wrong: shuffle(rng, CLOUD_NAMES.filter((n) => n !== item.label)).slice(0, 3), scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud }, detail: item.text })(rng);
-  if (item.front) return choose(item, { q: 'Which front does this symbol show?', right: item.label, wrong: FRONT_NAMES, scene: { front: item.front }, detail: item.text.split(':')[0] + '.' })(rng);
+  if (item.cloud) return choose(item, { q: 'Which cloud is this?', right: item.label, wrong: shuffle(rng, CLOUD_NAMES.filter((n) => n !== item.label)).slice(0, 3), scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud } })(rng);
+  if (item.front) return choose(item, { q: 'Which front does this symbol show?', right: item.label, wrong: FRONT_NAMES, scene: { front: item.front }, why: item.text.split(':')[0] + '.' })(rng);
   // spread
   const t = 5 + Math.floor(rng() * 20);
   const close = rng() < 0.5;
   const d = close ? t - 1 - Math.floor(rng() * 2) : t - 10 - Math.floor(rng() * 6);
   const right = close ? 'Fog or low clouds are likely' : 'Fog is unlikely for now';
-  return choose(item, { q: `Temperature ${t}°C, dew point ${d}°C, evening, light wind. What do you expect?`, right, wrong: ['Fog or low clouds are likely', 'Fog is unlikely for now', 'Thunderstorms for sure', 'Icing at the surface'], detail: `The spread is ${t - d}°C; within about 2-4°C fog or low clouds are likely.` })(rng);
+  return choose(item, { q: `Temperature ${t}°C, dew point ${d}°C, evening, light wind. What do you expect?`, right, wrong: ['Fog or low clouds are likely', 'Fog is unlikely for now', 'Thunderstorms for sure', 'Icing at the surface'], why: `The spread is ${t - d}°C; within about 2-4°C fog or low clouds are likely.` })(rng);
 }
 
 function vfrPrompt(item, rng) {
   if (item.vfr) {
     const v = VFR[item.vfr];
-    return choose(item, { q: `${v.name}: minimum visibility and distance from clouds for VFR?`, right: vfrText(v), wrong: shuffle(rng, VFR_TEXTS.filter((x) => x !== vfrText(v))).slice(0, 3), detail: item.text })(rng);
+    return choose(item, { q: `${v.name}: minimum visibility and distance from clouds for VFR?`, right: vfrText(v), wrong: shuffle(rng, VFR_TEXTS.filter((x) => x !== vfrText(v))).slice(0, 3) })(rng);
   }
   if (item.id === 'v-basic') {
     return choose(item, { q: 'To land VFR at a Class D airport (no special clearance), the weather must be at least:', right: 'Ceiling 1,000 ft and visibility 3 SM',
-      wrong: ['Ceiling 500 ft and visibility 1 SM', 'Ceiling 3,000 ft and visibility 5 SM', 'Clear of clouds and visibility 1 SM'], detail: item.text })(rng);
+      wrong: ['Ceiling 500 ft and visibility 1 SM', 'Ceiling 3,000 ft and visibility 5 SM', 'Clear of clouds and visibility 1 SM'] })(rng);
   }
   // v-metar
   const m = makeMetar(rng);
@@ -194,7 +222,7 @@ function vfrPrompt(item, rng) {
   const right = ok ? 'Yes: ceiling and visibility are at or above 1,000 ft and 3 SM' : 'No: below 1,000 ft ceiling or 3 SM visibility';
   return choose(item, { q: 'This is the METAR at a Class D airport. May you land there VFR (no special clearance)?', right,
     wrong: ['Yes: ceiling and visibility are at or above 1,000 ft and 3 SM', 'No: below 1,000 ft ceiling or 3 SM visibility'], scene: metarScene(m, [4, ...m.layers.map((t) => ti(m, t))]),
-    detail: `Ceiling ${m.ceiling === null ? 'none' : ft(m.ceiling) + ' ft'}, visibility ${visText(m.visSM)}; you need 1,000 ft and 3 SM.`, hint: 'Press 1 or 2.' })(rng);
+    why: `Ceiling ${m.ceiling === null ? 'none' : ft(m.ceiling) + ' ft'}, visibility ${visText(m.visSM)}; you need 1,000 ft and 3 SM.`, hint: 'Press 1 or 2.' })(rng);
 }
 
 export function makePrompt(itemId, rng) {

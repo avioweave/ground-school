@@ -31,7 +31,7 @@ const vars = (extra) => ({ airportName: L.airportName, callsign: `${AC.type} ${s
 // ---------------- the speak tool answer ----------------
 // beside: put the microphone next to the question instead of under a tall
 // picture (the ATIS transcript), so the page does not scroll at 1280x700.
-function speakAnswer(slots, model, placeholder, { beside = false } = {}) {
+function speakAnswer(slots, model, placeholder, { beside = false, why = '' } = {}) {
   return {
     answer: { type: 'interactive', tool: 'radio-mic', start: null, options: { placeholder, ...(beside ? { beside: true } : {}) } },
     text: model,
@@ -40,7 +40,9 @@ function speakAnswer(slots, model, placeholder, { beside = false } = {}) {
       const alts = (v && v.alternatives) || [String(v ?? '')];
       const { r } = gradeBest(slots, alts);
       if (r.correct) return { correct: true, expected: model, detail: r.outOfOrder ? 'All there; the usual order is: who you call, who you are, where, what, who you call.' : '' };
-      return { correct: false, expected: model, detail: alts.join('').trim() ? `Missing: ${r.missing.join(', ')}.` : 'Nothing heard yet.' };
+      const detail = alts.join('').trim() ? `Missing: ${r.missing.join(', ')}.` : 'Nothing heard yet.';
+      // The why line after a miss: what was missing, plus the reason when both fit on one line.
+      return { correct: false, expected: model, detail, why: `${detail} ${why}`.length <= 120 ? `${detail} ${why}`.trim() : detail };
     }
   };
 }
@@ -156,6 +158,7 @@ function recordingQuestion(item, rng, field) {
   const ans = opts.indexOf(right);
   return {
     label: item.label, items: [item.id], question: q, hint: 'Read the recording. Press 1-4.', scene,
+    why: item.detail,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail: item.detail })
   };
@@ -285,6 +288,24 @@ const RAW_ITEMS = [
 // Teaching order: basics and the calls they lead to, interleaved.
 const ORDER = ['ctaf', 'order', 'call-inbound', 'legs', 'call-downwind', 'call-base', 'call-final', 'std', 'call-clear', 'unicom', 'call-departing'];
 export const ITEMS = [...ORDER.map((id) => RAW_ITEMS.find((i) => i.id === id)), ...RAW_ITEMS.filter((i) => !ORDER.includes(i.id))];
+// One plain line on why for the spoken calls and readbacks, shown after a miss
+// (AC 90-66C and AIM chapter 4, as in the item text).
+const WHY = {
+  'call-inbound': 'A first call about 10 miles out tells others where you are, that you will land and how you will join.',
+  'call-downwind': 'Leg, runway and full stop or touch and go let the others plan around you.',
+  'call-base': 'Saying the leg and runway on base helps traffic on downwind and final spot you.',
+  'call-final': 'The final call warns anyone about to enter or use the runway.',
+  'call-clear': 'Saying you are clear tells the next pilot the runway is free.',
+  'call-departing': 'Runway and intentions before you roll tell others where you will be after takeoff.',
+  'wx-letter': 'Saying the ATIS letter tells the controller you already have the weather and runway.',
+  'rb-taxi': 'Hold-short instructions are read back word for word, so a mistake is caught before a runway.',
+  'rb-takeoff': 'Reading back the runway with the clearance catches a wrong-runway mistake.',
+  'rb-land': 'Reading back the runway with "cleared to land" confirms which runway you will land on.',
+  'rb-squawk': 'Reading back the code lets ATC catch a wrong number before you set it.',
+  'rb-freq': 'Reading back the frequency confirms where to call next, so you are not left on the wrong one.',
+  'rb-heading': 'Reading back heading and altitude lets ATC catch a wrong number before you fly it.'
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 function makeRecordingStatic(kind) {
@@ -295,7 +316,7 @@ function makeRecordingStatic(kind) {
 const choose = (item, q, opts, right, scene, detail, rng) => {
   const sh = shuffle(rng, opts);
   const ans = sh.indexOf(right);
-  return { label: item.label, items: [item.id], question: q, hint: `Press 1-${sh.length}.`, scene,
+  return { label: item.label, items: [item.id], question: q, hint: `Press 1-${sh.length}.`, scene, why: detail,
     answer: { type: 'choose', options: sh.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 };
@@ -348,7 +369,7 @@ export const MAKERS = {
     const slots = [slot(`"${L.tower.name} Ground"`, [`${L.tower.name} ground`], { first: true }), callsignSlot(),
       slot(`"information ${rec.letter}"`, [`information ${rec.letter}`, `with ${rec.letter}`, `information ${rec.letter.replace('Alfa', 'alpha')}`])];
     return { label: item.label, items: [item.id], question: 'You listened to this ATIS. Call ground: you are at the ramp, ready to taxi.', hint: 'Say it (Enter) or type it, then Enter.',
-      scene: { recording: { title: rec.title, freq: rec.freq, lines: rec.lines } }, ...speakAnswer(slots, model, `${L.tower.name} Ground, ${AC.type} …`, { beside: true }) };
+      scene: { recording: { title: rec.title, freq: rec.freq, lines: rec.lines } }, ...speakAnswer(slots, model, `${L.tower.name} Ground, ${AC.type} …`, { beside: true, why: item.why }) };
   }
 };
 
@@ -359,11 +380,11 @@ export function makePrompt(itemId, rng) {
   if (item.group === 'calls') {
     const c = patternCall(item.kind, rng);
     return { label: item.label, items: [item.id], question: c.situation + ' Make the call.', hint: 'Say it (Enter) or type it, then Enter.',
-      scene: c.leg ? { pattern: { leg: c.leg, runway: c.runway } } : { message: { from: 'Situation', text: c.situation } }, ...speakAnswer(c.slots, c.model, `${L.airportName} traffic, …`) };
+      scene: c.leg ? { pattern: { leg: c.leg, runway: c.runway } } : { message: { from: 'Situation', text: c.situation } }, ...speakAnswer(c.slots, c.model, `${L.airportName} traffic, …`, { why: item.why }) };
   }
   const rb = readback(item.kind, rng);
   return { label: item.label, items: [item.id], question: 'Read it back.', hint: 'Say it (Enter) or type it, then Enter.',
-    scene: { message: { from: rb.from, text: rb.atc } }, ...speakAnswer(rb.slots, rb.model, 'Runway …, November three alfa bravo') };
+    scene: { message: { from: rb.from, text: rb.atc } }, ...speakAnswer(rb.slots, rb.model, 'Runway …, November three alfa bravo', { why: item.why }) };
 }
 
 // ---------------- intro examples ----------------

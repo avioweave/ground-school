@@ -81,13 +81,31 @@ Set `single: true` on levels whose prompts test one item. Only those levels brin
   answer: { type: 'choose', options: [...] },   // see answer modes
   text: 'Stop before crossing',     // the right answer, as shown after a miss or a "?" reveal
   solution: 2,                 // an input that check() accepts (the tests answer with it)
+  why: 'Holding position signs mark where you stop before a runway.',  // optional: one line on why, shown only after a miss
   check(input) { return { correct, expected, detail }; }
 }
 ```
 
 **Never give the answer away.** Before the learner answers, the page shows `topic`, `question`, `hint` and the option captions; none of them may contain the answer's label (`text`, the right option's caption, or, for picture options, the item's name). The item's name (`label`) appears only after the answer or a "?" reveal. A "which picture shows X?" question names X on purpose, so make its `text` point at the picture (`Picture 3 (Class C)`). `test/answer-leak.test.mjs` checks every course, level and prompt type; `test/leak-browser.mjs` checks the real page (run for your course by `npm run test:course -- <id>`).
 
-`check` must be pure and lenient where a person would be ("4,500", "+500", "095" and "95" all read as numbers). `detail` is one short sentence that teaches, shown after a miss.
+`check` must be pure and lenient where a person would be ("4,500", "+500", "095" and "95" all read as numbers). `detail` is one short sentence that teaches, shown after a miss when there is no `why`.
+
+### `why`: explain a miss
+
+After a wrong answer the page shows the right answer big and, under it, one plain line on **why** it is right; then the drill goes on (the item comes back soon through the scheduler, as after any miss). The line comes from the first of:
+
+1. `why` on the result of `check()` (for answers graded in parts, such as a spoken call: "Missing: the runway. Saying the runway …"),
+2. `why` on the prompt (a line for this exact question, such as a computed altitude),
+3. `why` on the item (one line that fits every question about it).
+
+Rules (`test/why.test.mjs` checks them for every course):
+
+- One sentence, at most 120 characters (`WHY_MAX` in `src/drill.js`), no line breaks: it must fit under the answer at 1280x700.
+- It is never shown before the answer, so it may name the answer; it must not repeat the question, hint or an option.
+- True and sourced like the rest of the course: say the reason in plain words, and cite the rule where it helps ("14 CFR 91.151"). A fact you could not check is marked in the source comment and not taught.
+- Courses in the test's `WHY_COURSES` list must give a line for every question they ask. Add your course there once it does.
+
+The page waits a little longer after a miss with a why line (about 15 characters a second, up to 4 s more); Enter or **Next** goes on at once. `whyFor(prompt, course, result)` in `src/drill.js` picks the line, so tools such as a test review can show the same text.
 
 ## 4. Answer modes
 

@@ -78,10 +78,10 @@ export const ITEMS = [
 ];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
-function choose(item, { q, right, wrong, scene = null, detail = item.text }, rng) {
+function choose(item, { q, right, wrong, scene = null, why, detail = why || item.text }, rng) {
   const opts = shuffle(rng, uniq([right, ...shuffle(rng, uniq(wrong).filter((w) => w !== right))]).slice(0, 4));
   const ans = opts.indexOf(right);
-  return { label: item.label, items: [item.id], question: q, hint: `Press 1-${opts.length}.`, scene,
+  return { label: item.label, items: [item.id], question: q, hint: `Press 1-${opts.length}.`, scene, why,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 }
@@ -89,103 +89,103 @@ const cases = (item, rng, list) => choose(item, pick(rng, list), rng);
 
 export const MAKERS = {
   glide: (it, rng) => cases(it, rng, [
-    { q: 'Cruising along, the engine suddenly stops. What do you do first?', right: 'Pitch for the best glide speed and trim', wrong: ['Try to restart before anything else', 'Call ATC before touching the controls', 'Pull the nose up to hold altitude'] },
-    { q: 'The engine stops while you are below the best glide speed. What should you do?', right: 'Lower the nose at once to reach it', wrong: ['Raise the nose to slow further', 'Add flaps right away', 'Hold the attitude and wait'] }
+    { q: 'Cruising along, the engine suddenly stops. What do you do first?', why: "Keep flying first: best glide speed gives the most distance from the height you have left.", right: 'Pitch for the best glide speed and trim', wrong: ['Try to restart before anything else', 'Call ATC before touching the controls', 'Pull the nose up to hold altitude'] },
+    { q: 'The engine stops while you are below the best glide speed. What should you do?', why: "Below best glide you lose distance and get closer to a stall; lowering the nose gets the speed back.", right: 'Lower the nose at once to reach it', wrong: ['Raise the nose to slow further', 'Add flaps right away', 'Hold the attitude and wait'] }
   ]),
   stretch: (it, rng) => cases(it, rng, [
-    { q: 'Gliding with no engine, the field looks a little too far. What happens if you raise the nose below best glide speed?', right: 'The airplane sinks faster and lands shorter', wrong: ['It glides farther', 'Nothing changes', 'It climbs a little'] },
-    { q: 'Your chosen field is out of gliding reach. What now?', right: 'Choose another field you can reach', wrong: ['Raise the nose to stretch the glide', 'Lower the flaps fully to float', 'Keep going and hope'] }
+    { q: 'Gliding with no engine, the field looks a little too far. What happens if you raise the nose below best glide speed?', why: "Below best glide, a higher nose only adds drag: you sink faster, land shorter and risk a stall.", right: 'The airplane sinks faster and lands shorter', wrong: ['It glides farther', 'Nothing changes', 'It climbs a little'] },
+    { q: 'Your chosen field is out of gliding reach. What now?', why: "A glide cannot be stretched; only a field inside gliding range is a real choice.", right: 'Choose another field you can reach', wrong: ['Raise the nose to stretch the glide', 'Lower the flaps fully to float', 'Keep going and hope'] }
   ]),
   field: (it, rng) => cases(it, rng, [
-    { q: 'Engine out, gliding. Which field is the best choice?', right: 'The highlighted long, smooth field, landing into the wind', wrong: ['The short field with wires at its edge', 'The plowed field across the furrows', 'The field beyond the dashed circle'], scene: { d: 'fields', hl: 'good' } },
-    { q: 'Why land into the wind in a forced landing?', right: 'It lowers the groundspeed at touchdown', wrong: ['It raises the stall speed', 'The engine may restart', 'It is required by the rules'] },
-    { q: 'Starting high above the ground with an engine failure, what should you pick first?', right: 'The general area, then the exact spot', wrong: ['The exact spot right away and never change', 'Nothing until 1,000 ft above the ground', 'The nearest road, always'] }
+    { q: 'Engine out, gliding. Which field is the best choice?', why: "Within reach, long and smooth, into the wind: the slowest touchdown with the fewest obstacles.", right: 'The highlighted long, smooth field, landing into the wind', wrong: ['The short field with wires at its edge', 'The plowed field across the furrows', 'The field beyond the dashed circle'], scene: { d: 'fields', hl: 'good' } },
+    { q: 'Why land into the wind in a forced landing?', why: "A headwind lowers the groundspeed, so there is less energy to absorb at touchdown.", right: 'It lowers the groundspeed at touchdown', wrong: ['It raises the stall speed', 'The engine may restart', 'It is required by the rules'] },
+    { q: 'Starting high above the ground with an engine failure, what should you pick first?', why: "Pick the area first, then the exact spot as you get lower; change your mind at most once.", right: 'The general area, then the exact spot', wrong: ['The exact spot right away and never change', 'Nothing until 1,000 ft above the ground', 'The nearest road, always'] }
   ]),
   restart: (it, rng) => cases(it, rng, [
-    { q: 'While gliding to a field, which checks might bring the engine back?', right: 'Fuel selector, fuel pump, mixture, magnetos, carb heat', wrong: ['Flaps, lights, radio volume', 'Seat belts and doors only', 'Trim and the parking brake'] },
-    { q: 'The fuel gauge shows fuel in the selected tank, but the engine quit. Should you still switch tanks?', right: 'Yes, gauges can be wrong', wrong: ['No, the gauge proves it is not fuel', 'Only after landing', 'Only if ATC says so'] }
+    { q: 'While gliding to a field, which checks might bring the engine back?', why: "They cover fuel, mixture, ignition and carb ice; many forced landings were an empty tank selected.", right: 'Fuel selector, fuel pump, mixture, magnetos, carb heat', wrong: ['Flaps, lights, radio volume', 'Seat belts and doors only', 'Trim and the parking brake'] },
+    { q: 'The fuel gauge shows fuel in the selected tank, but the engine quit. Should you still switch tanks?', why: "Gauges can be wrong; many forced landings were a selector left on an empty tank.", right: 'Yes, gauges can be wrong', wrong: ['No, the gauge proves it is not fuel', 'Only after landing', 'Only if ATC says so'] }
   ]),
   aftertko: (it, rng) => cases(it, rng, [
-    { q: 'The engine quits at 300 ft just after takeoff. For most pilots, the safest choice is:', right: 'Lower the nose and land ahead or slightly to the side', wrong: ['Turn back to the runway at once', 'Pull up and try to hold altitude', 'Make a steep turn to look for a field behind'], scene: { d: 'takeoff' } },
-    { q: 'Why is turning back to the runway after a low engine failure so dangerous?', right: 'The turn loses a lot of height and risks a stall', wrong: ['Runways are closed after a takeoff', 'The engine always restarts anyway', 'It is never allowed by the rules'] }
+    { q: 'The engine quits at 300 ft just after takeoff. For most pilots, the safest choice is:', why: "Down low there is no height for a turn back; landing ahead under control is safer.", right: 'Lower the nose and land ahead or slightly to the side', wrong: ['Turn back to the runway at once', 'Pull up and try to hold altitude', 'Make a steep turn to look for a field behind'], scene: { d: 'takeoff' } },
+    { q: 'Why is turning back to the runway after a low engine failure so dangerous?', why: "A turn back while slow and low loses a lot of height and risks a stall.", right: 'The turn loses a lot of height and risks a stall', wrong: ['Runways are closed after a takeoff', 'The engine always restarts anyway', 'It is never allowed by the rules'] }
   ]),
   touchdown: (it, rng) => cases(it, rng, [
-    { q: 'An off-airport landing is assured. What do you switch off before touchdown?', right: 'Fuel and ignition, then the master when power is no longer needed', wrong: ['Nothing; leave everything on', 'The master switch first, before the radio call', 'Only the lights'] },
-    { q: 'At what speed should you touch down in a forced landing?', right: 'The slowest speed that is still under control', wrong: ['Faster than normal, to be safe', 'Best glide speed all the way to the ground', 'Below the stall speed'] }
+    { q: 'An off-airport landing is assured. What do you switch off before touchdown?', why: "Fuel and ignition off lowers the fire risk; keep the master until radio and flaps are done.", right: 'Fuel and ignition, then the master when power is no longer needed', wrong: ['Nothing; leave everything on', 'The master switch first, before the radio call', 'Only the lights'] },
+    { q: 'At what speed should you touch down in a forced landing?', why: "Crash energy grows with the square of the speed, so touch down as slowly as you safely can.", right: 'The slowest speed that is still under control', wrong: ['Faster than normal, to be safe', 'Best glide speed all the way to the ground', 'Below the stall speed'] }
   ]),
-  energy: (it, rng) => choose(it, { q: 'If your touchdown groundspeed doubles, the energy to be absorbed in a crash landing becomes about:', right: 'Four times as much', wrong: ['Twice as much', 'The same', 'Half as much'] }, rng),
+  energy: (it, rng) => choose(it, { q: 'If your touchdown groundspeed doubles, the energy to be absorbed in a crash landing becomes about:', why: "Energy grows with the square of the speed: twice the speed, 2 \u00d7 2 = 4 times the energy.", right: 'Four times as much', wrong: ['Twice as much', 'The same', 'Half as much'] }, rng),
   partial: (it, rng) => cases(it, rng, [
-    { q: 'The engine starts running rough and rpm slowly drops in humid air. What is a likely fix to try?', right: 'Apply carburetor heat', wrong: ['Lean the mixture fully', 'Turn off one magneto and leave it', 'Climb at full power'] },
-    { q: 'The engine is slowly losing power but still running. What is the best plan?', right: 'Use the power left and land soon, by choice', wrong: ['Keep going to the destination', 'Shut it down at once and glide', 'Climb as high as possible and circle'] }
+    { q: 'The engine starts running rough and rpm slowly drops in humid air. What is a likely fix to try?', why: "Rough running and falling rpm in humid air point to carburetor ice; carb heat melts it.", right: 'Apply carburetor heat', wrong: ['Lean the mixture fully', 'Turn off one magneto and leave it', 'Climb at full power'] },
+    { q: 'The engine is slowly losing power but still running. What is the best plan?', why: "Land by choice while there is power left, before it turns into a forced landing.", right: 'Use the power left and land soon, by choice', wrong: ['Keep going to the destination', 'Shut it down at once and glide', 'Climb as high as possible and circle'] }
   ]),
   types: (it, rng) => cases(it, rng, [
-    { q: 'Lost and low on fuel, you land in a field while the engine still runs. What kind of landing is that?', right: 'A precautionary landing', wrong: ['A forced landing', 'Ditching', 'A normal landing'] },
-    { q: 'The engine has stopped and cannot be restarted. What kind of landing follows?', right: 'A forced landing', wrong: ['A precautionary landing', 'A normal landing', 'A touch-and-go'] }
+    { q: 'Lost and low on fuel, you land in a field while the engine still runs. What kind of landing is that?', why: "Flight was still possible but unwise, and you chose to land: that is precautionary.", right: 'A precautionary landing', wrong: ['A forced landing', 'Ditching', 'A normal landing'] },
+    { q: 'The engine has stopped and cannot be restarted. What kind of landing follows?', why: "The airplane cannot keep flying, so it must land now: that is a forced landing.", right: 'A forced landing', wrong: ['A precautionary landing', 'A normal landing', 'A touch-and-go'] }
   ]),
   startfire: (it, rng) => cases(it, rng, [
-    { q: 'Starting the engine, you see a fire at the air intake. What is the first thing to try?', right: 'Keep cranking so the engine starts and draws it in', wrong: ['Stop cranking at once and open the door', 'Add full throttle without cranking', 'Turn on the landing light'], scene: { d: 'smoke', kind: 'start' } },
-    { q: 'You kept cranking but the engine will not start and the fire keeps burning. Now:', right: 'Stop the start attempt and put the fire out with an extinguisher', wrong: ['Keep cranking until the battery is flat', 'Taxi away from the fire', 'Wait in the cabin for it to go out'] }
+    { q: 'Starting the engine, you see a fire at the air intake. What is the first thing to try?', why: "If the engine starts, it draws the intake fire in and the fire goes out.", right: 'Keep cranking so the engine starts and draws it in', wrong: ['Stop cranking at once and open the door', 'Add full throttle without cranking', 'Turn on the landing light'], scene: { d: 'smoke', kind: 'start' } },
+    { q: 'You kept cranking but the engine will not start and the fire keeps burning. Now:', why: "More cranking will not help now; stop and fight the fire with the extinguisher, per the checklist.", right: 'Stop the start attempt and put the fire out with an extinguisher', wrong: ['Keep cranking until the battery is flat', 'Taxi away from the fire', 'Wait in the cabin for it to go out'] }
   ]),
   enginefire: (it, rng) => cases(it, rng, [
-    { q: 'Engine fire in flight. Unless the checklist says otherwise, what do you do first?', right: 'Mixture to idle cutoff and fuel selector off', wrong: ['Full throttle to blow it out', 'Turn the ignition off and leave the fuel on', 'Open the cabin vents wide'], scene: { d: 'smoke', kind: 'fuel' } },
-    { q: 'After shutting off the fuel, the engine fire goes out. Should you restart the engine?', right: 'No, plan a forced landing', wrong: ['Yes, right away', 'Yes, after one minute', 'Only if the oil pressure looks fine'] },
-    { q: 'Why leave the ignition on after shutting off the fuel for an engine fire?', right: 'To burn up the fuel still in the lines', wrong: ['To keep the radios on', 'To keep the propeller turning for lift', 'Because the checklist never mentions it'] }
+    { q: 'Engine fire in flight. Unless the checklist says otherwise, what do you do first?', why: "Shutting off the fuel starves the fire; that comes before anything else.", right: 'Mixture to idle cutoff and fuel selector off', wrong: ['Full throttle to blow it out', 'Turn the ignition off and leave the fuel on', 'Open the cabin vents wide'], scene: { d: 'smoke', kind: 'fuel' } },
+    { q: 'After shutting off the fuel, the engine fire goes out. Should you restart the engine?', why: "Restarting could feed the fire again; with the fire out, plan a forced landing.", right: 'No, plan a forced landing', wrong: ['Yes, right away', 'Yes, after one minute', 'Only if the oil pressure looks fine'] },
+    { q: 'Why leave the ignition on after shutting off the fuel for an engine fire?', why: "The running engine burns the fuel left in the lines, so it cannot feed the fire.", right: 'To burn up the fuel still in the lines', wrong: ['To keep the radios on', 'To keep the propeller turning for lift', 'Because the checklist never mentions it'] }
   ]),
   oilfire: (it, rng) => cases(it, rng, [
-    { q: 'Thick black smoke pours from the engine. What is probably burning?', right: 'Oil', wrong: ['Fuel', 'Wiring', 'The tires'], scene: { d: 'smoke', kind: 'oil' } },
-    { q: 'Bright orange flames come from the engine cowling. What is probably burning?', right: 'Fuel', wrong: ['Oil', 'Hydraulic fluid only', 'Nothing; it is a reflection'], scene: { d: 'smoke', kind: 'fuel' } }
+    { q: 'Thick black smoke pours from the engine. What is probably burning?', why: "Thick black smoke points to an oil-fed fire.", right: 'Oil', wrong: ['Fuel', 'Wiring', 'The tires'], scene: { d: 'smoke', kind: 'oil' } },
+    { q: 'Bright orange flames come from the engine cowling. What is probably burning?', why: "Bright orange flames point to a fuel-fed fire.", right: 'Fuel', wrong: ['Oil', 'Hydraulic fluid only', 'Nothing; it is a reflection'], scene: { d: 'smoke', kind: 'fuel' } }
   ]),
-  master: (it, rng) => choose(it, { q: 'Engine fire (not electrical), no crash landing yet. Why might you keep the master switch on?', right: 'To call for help and stay visible on the transponder',
+  master: (it, rng) => choose(it, { q: 'Engine fire (not electrical), no crash landing yet. Why might you keep the master switch on?', why: "The radio and transponder need the master; switch it off for an electrical fire or just before a crash.", right: 'To call for help and stay visible on the transponder',
     wrong: ['To keep the engine running', 'Because it puts out the fire', 'To keep the flaps working at any cost'] }, rng),
   elecfire: (it, rng) => cases(it, rng, [
-    { q: 'You smell burning insulation in the cockpit. What kind of fire is it likely to be?', right: 'An electrical fire', wrong: ['An engine fuel fire', 'An oil fire', 'A brake fire'] },
-    { q: 'Electrical fire and you cannot find the faulty circuit. What do you do?', right: 'Turn the master and alternator off and land as soon as possible', wrong: ['Turn every switch on to find it', 'Open the vents and continue', 'Pull the mixture to idle cutoff'] }
+    { q: 'You smell burning insulation in the cockpit. What kind of fire is it likely to be?', why: "The smell of burning insulation is usually the first sign of an electrical fire.", right: 'An electrical fire', wrong: ['An engine fuel fire', 'An oil fire', 'A brake fire'] },
+    { q: 'Electrical fire and you cannot find the faulty circuit. What do you do?', why: "With the master and alternator off, no electrical power can keep feeding the fire.", right: 'Turn the master and alternator off and land as soon as possible', wrong: ['Turn every switch on to find it', 'Open the vents and continue', 'Pull the mixture to idle cutoff'] }
   ]),
   cabinfire: (it, rng) => cases(it, rng, [
-    { q: 'Fire in the cabin. Which comes first?', right: 'Use the extinguisher, then open the vents', wrong: ['Open the vents, then use the extinguisher', 'Open the door', 'Turn up the heater'], scene: { d: 'smoke', kind: 'cabin' } },
-    { q: 'You open the cabin vents and the smoke gets worse. What now?', right: 'Close them at once', wrong: ['Open them wider', 'Open the door too', 'Ignore it'] }
+    { q: 'Fire in the cabin. Which comes first?', why: "Put the fire out first; fresh air from the vents before that can feed it.", right: 'Use the extinguisher, then open the vents', wrong: ['Open the vents, then use the extinguisher', 'Open the door', 'Turn up the heater'], scene: { d: 'smoke', kind: 'cabin' } },
+    { q: 'You open the cabin vents and the smoke gets worse. What now?', why: "Worse smoke with the vents open means the extra air is feeding the fire.", right: 'Close them at once', wrong: ['Open them wider', 'Open the door too', 'Ignore it'] }
   ]),
   descent: (it, rng) => cases(it, rng, [
-    { q: 'Which is part of an emergency descent?', right: 'Power idle and a 30 to 45 degree bank, within speed limits', wrong: ['Full power and a steep dive past the never-exceed speed', 'Wings level at cruise power', 'A spin to lose height quickly'] },
-    { q: 'Why bank about 30 to 45 degrees in an emergency descent?', right: 'To keep positive G and look for traffic and a field below', wrong: ['To raise the stall speed', 'To keep the engine cool', 'Because straight descents are not allowed'] }
+    { q: 'Which is part of an emergency descent?', why: "Idle power and a steep bank lose height fast while staying inside the airplane's speed limits.", right: 'Power idle and a 30 to 45 degree bank, within speed limits', wrong: ['Full power and a steep dive past the never-exceed speed', 'Wings level at cruise power', 'A spin to lose height quickly'] },
+    { q: 'Why bank about 30 to 45 degrees in an emergency descent?', why: "The bank keeps positive G and lets you look below for traffic and a place to land.", right: 'To keep positive G and look for traffic and a field below', wrong: ['To raise the stall speed', 'To keep the engine cool', 'Because straight descents are not allowed'] }
   ]),
   freq: (it, rng) => cases(it, rng, [
-    { q: 'What is the civil emergency frequency?', right: '121.5 MHz', wrong: ['122.8 MHz', '118.0 MHz', '135.0 MHz'], scene: { d: 'radio' } },
-    { q: 'Who listens to 121.5 MHz?', right: 'Direction-finding stations, most towers and radar facilities', wrong: ['Nobody, it is for testing', 'Only military aircraft', 'Only airline pilots'] }
+    { q: 'What is the civil emergency frequency?', why: "121.5 MHz is the civil emergency frequency; 243.0 is the military one.", right: '121.5 MHz', wrong: ['122.8 MHz', '118.0 MHz', '135.0 MHz'], scene: { d: 'radio' } },
+    { q: 'Who listens to 121.5 MHz?', why: "121.5 is monitored by direction-finding stations, most towers and radar facilities.", right: 'Direction-finding stations, most towers and radar facilities', wrong: ['Nobody, it is for testing', 'Only military aircraft', 'Only airline pilots'] }
   ]),
   getHelp: (it, rng) => cases(it, rng, [
-    { q: 'In an urgent situation, why climb if you can?', right: 'Better radio range and radar coverage', wrong: ['To burn off fuel', 'Because ATC requires it in every case', 'To cool the engine'] },
-    { q: 'You are talking to ATC on an assigned transponder code when trouble starts. What about the code?', right: 'Keep the assigned code unless told otherwise', wrong: ['Turn the transponder off', 'Pick any code', 'Switch to standby'] },
-    { q: 'After calling for help and getting advice, what should you do?', right: 'Comply, and ask when unsure', wrong: ['Change frequency to look for more help', 'Stop talking to save battery', 'Ignore it if you disagree, without saying so'] }
+    { q: 'In an urgent situation, why climb if you can?', why: "Higher up, your radio reaches farther and radar can see you.", right: 'Better radio range and radar coverage', wrong: ['To burn off fuel', 'Because ATC requires it in every case', 'To cool the engine'] },
+    { q: 'You are talking to ATC on an assigned transponder code when trouble starts. What about the code?', why: "ATC already sees you on that code; keep it unless told to change (AIM 6-3-2).", right: 'Keep the assigned code unless told otherwise', wrong: ['Turn the transponder off', 'Pick any code', 'Switch to standby'] },
+    { q: 'After calling for help and getting advice, what should you do?', why: "Comply so you and ATC follow the same plan, and ask whenever something is unclear.", right: 'Comply, and ask when unsure', wrong: ['Change frequency to look for more help', 'Stop talking to save battery', 'Ignore it if you disagree, without saying so'] }
   ]),
-  radar: (it, rng) => choose(it, { q: 'A controller gives you radar vectors because you are in difficulty (VFR). Who is responsible for flying safely?', right: 'You, the pilot',
+  radar: (it, rng) => choose(it, { q: 'A controller gives you radar vectors because you are in difficulty (VFR). Who is responsible for flying safely?', why: "Radar vectors to a VFR pilot are advice; the pilot stays responsible and must stay out of clouds.", right: 'You, the pilot',
     wrong: ['The controller', 'Nobody, it is an emergency', 'The airport manager'] }, rng),
   elt: (it, rng) => cases(it, rng, [
-    { q: 'Which ELT frequency do satellites listen to?', right: '406 MHz', wrong: ['121.5 MHz', '243.0 MHz', '118.0 MHz'], scene: { d: 'radio', elt: true } },
-    { q: 'A 406 MHz ELT also transmits weakly on another frequency. Which, and why?', right: '121.5 MHz, so searchers can home in', wrong: ['243.0 MHz, for satellites', '122.8 MHz, to talk to the pilot', 'None; it uses only 406'] },
-    { q: 'An airplane has an old 121.5 MHz ELT only. Who can hear it after a crash?', right: 'A nearby ATC facility or an aircraft listening on 121.5', wrong: ['The satellites, worldwide', 'Nobody, it is not a real ELT', 'Only the owner\'s phone'] }
+    { q: 'Which ELT frequency do satellites listen to?', why: "Satellites listen only for 406 MHz; they stopped listening to 121.5 and 243.0 in 2009.", right: '406 MHz', wrong: ['121.5 MHz', '243.0 MHz', '118.0 MHz'], scene: { d: 'radio', elt: true } },
+    { q: 'A 406 MHz ELT also transmits weakly on another frequency. Which, and why?', why: "Satellites find the area; the weak 121.5 signal lets searchers home in on the exact spot.", right: '121.5 MHz, so searchers can home in', wrong: ['243.0 MHz, for satellites', '122.8 MHz, to talk to the pilot', 'None; it uses only 406'] },
+    { q: 'An airplane has an old 121.5 MHz ELT only. Who can hear it after a crash?', why: "Satellites stopped listening to 121.5 in 2009, so only nearby receivers on 121.5 hear it.", right: 'A nearby ATC facility or an aircraft listening on 121.5', wrong: ['The satellites, worldwide', 'Nobody, it is not a real ELT', 'Only the owner\'s phone'] }
   ]),
   elttest: (it, rng) => cases(it, rng, [
-    { q: 'When may you test an analog (121.5) ELT?', right: 'In the first 5 minutes after the hour, for up to three sweeps', wrong: ['Any time, for as long as you like', 'Only in flight', 'At exactly noon, for one minute'], scene: { d: 'radio', elt: true } },
-    { q: 'After landing, before shutting down, why tune 121.5 MHz?', right: 'To check that your ELT did not go off by accident', wrong: ['To get the weather', 'To close your flight plan', 'To test the radio volume'] }
+    { q: 'When may you test an analog (121.5) ELT?', why: "The AIM allows analog ELT tests only in the first 5 minutes after the hour, three sweeps at most.", right: 'In the first 5 minutes after the hour, for up to three sweeps', wrong: ['Any time, for as long as you like', 'Only in flight', 'At exactly noon, for one minute'], scene: { d: 'radio', elt: true } },
+    { q: 'After landing, before shutting down, why tune 121.5 MHz?', why: "An ELT can go off in a hard landing; catching it on 121.5 prevents a false alarm and search.", right: 'To check that your ELT did not go off by accident', wrong: ['To get the weather', 'To close your flight plan', 'To test the radio volume'] }
   ]),
   eltrule: (it, rng) => cases(it, rng, [
-    { q: 'When must an ELT battery be replaced or recharged?', right: 'After 1 cumulative hour of use, or at 50% of its useful life', wrong: ['Every 24 months, no matter what', 'Only when the ELT stops working', 'After 10 hours of use'] },
-    { q: 'How often must an ELT be inspected?', right: 'Within 12 calendar months of the last inspection', wrong: ['Every 100 hours only', 'Every 24 months', 'Never, if it has not been used'] }
+    { q: 'When must an ELT battery be replaced or recharged?', why: "14 CFR 91.207: replace after 1 cumulative hour of use or half the battery's useful life.", right: 'After 1 cumulative hour of use, or at 50% of its useful life', wrong: ['Every 24 months, no matter what', 'Only when the ELT stops working', 'After 10 hours of use'] },
+    { q: 'How often must an ELT be inspected?', why: "14 CFR 91.207 requires an ELT inspection within every 12 calendar months.", right: 'Within 12 calendar months of the last inspection', wrong: ['Every 100 hours only', 'Every 24 months', 'Never, if it has not been used'] }
   ]),
   fivec: (it, rng) => cases(it, rng, [
-    { q: 'Which list is the five Cs for a lost pilot?', right: 'Climb, communicate, confess, comply, conserve', wrong: ['Circle, continue, calm, call, check', 'Climb, cruise, check, cancel, close', 'Communicate, cancel, crash, comply, climb'] },
-    { q: 'In the five Cs, what does "confess" mean?', right: 'Admit to ATC that you are lost, early', wrong: ['Write it in the logbook later', 'Tell your passengers only', 'Wait until you are sure you are lost'] },
-    { q: 'In the five Cs, what does "conserve" mean?', right: 'Reduce power to save fuel', wrong: ['Save the radio battery by not calling', 'Keep the same altitude no matter what', 'Turn off the transponder'] }
+    { q: 'Which list is the five Cs for a lost pilot?', why: "The lost-pilot memory aid: climb, communicate, confess, comply, conserve.", right: 'Climb, communicate, confess, comply, conserve', wrong: ['Circle, continue, calm, call, check', 'Climb, cruise, check, cancel, close', 'Communicate, cancel, crash, comply, climb'] },
+    { q: 'In the five Cs, what does "confess" mean?', why: "Saying early that you are lost gets help while you still have fuel and choices.", right: 'Admit to ATC that you are lost, early', wrong: ['Write it in the logbook later', 'Tell your passengers only', 'Wait until you are sure you are lost'] },
+    { q: 'In the five Cs, what does "conserve" mean?', why: "Less power burns less fuel, which buys time to find your way.", right: 'Reduce power to save fuel', wrong: ['Save the radio battery by not calling', 'Keep the same altitude no matter what', 'Turn off the transponder'] }
   ]),
-  lostclimb: (it, rng) => choose(it, { q: 'You are lost. Why does climbing (clear of clouds and traffic) help?', right: 'Radios, navigation and radar reach farther, and you see more',
+  lostclimb: (it, rng) => choose(it, { q: 'You are lost. Why does climbing (clear of clouds and traffic) help?', why: "Height extends radio, navigation and radar range and shows you more landmarks.", right: 'Radios, navigation and radar reach farther, and you see more',
     wrong: ['The air is warmer up high', 'Fuel lasts longer the higher you climb, always', 'GPS works only above 5,000 ft'], scene: { d: 'lost' } }, rng),
   landmark: (it, rng) => cases(it, rng, [
-    { q: 'Lost near a small town. What can often tell you where you are?', right: 'The town name painted on the water tower', wrong: ['The color of the roofs', 'The number of cars', 'The clouds above the town'], scene: { d: 'lost' } },
-    { q: 'A controller offers a direction-finding steer. What will you be asked to do?', right: 'Hold the transmit button for a few seconds', wrong: ['Turn off the radio', 'Fly in circles until found', 'Read out your fuel gauges'] },
-    { q: 'With a VOR receiver, how can you find your position?', right: 'Cross two radials from two stations', wrong: ['Tune one station and read the frequency', 'Listen for the strongest signal', 'You cannot; VORs give no position'] }
+    { q: 'Lost near a small town. What can often tell you where you are?', why: "Many towns paint their name on the water tower: a quick position fix.", right: 'The town name painted on the water tower', wrong: ['The color of the roofs', 'The number of cars', 'The clouds above the town'], scene: { d: 'lost' } },
+    { q: 'A controller offers a direction-finding steer. What will you be asked to do?', why: "Holding the transmit button lets the station take a bearing on your signal.", right: 'Hold the transmit button for a few seconds', wrong: ['Turn off the radio', 'Fly in circles until found', 'Read out your fuel gauges'] },
+    { q: 'With a VOR receiver, how can you find your position?', why: "A radial from each of two VORs crosses the other at your position.", right: 'Cross two radials from two stations', wrong: ['Tune one station and read the frequency', 'Listen for the strongest signal', 'You cannot; VORs give no position'] }
   ]),
-  lowfuel: (it, rng) => choose(it, { q: 'Lost, with fuel getting low and daylight fading. What is usually the safest plan?', right: 'A precautionary landing while you still have power',
+  lowfuel: (it, rng) => choose(it, { q: 'Lost, with fuel getting low and daylight fading. What is usually the safest plan?', why: "Landing by choice with power and daylight beats a forced landing with dry tanks.", right: 'A precautionary landing while you still have power',
     wrong: ['Keep searching until the tanks run dry', 'Climb as high as possible and wait', 'Turn off the engine to save fuel'] }, rng)
 };
 

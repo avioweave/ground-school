@@ -64,12 +64,20 @@ async function fits(page, label) {
       } else {
         const nOpt = await page.evaluate(() => window.groundSchool.state.prompt.answer.options.length);
         const k = !wrongDone && level === 'fire' ? (st.solution + 1) % nOpt : st.solution;
-        if (!wrongDone && level === 'fire') { wrongDone = true; expectRight = false; }
+        if (!wrongDone && level === 'fire') {
+          wrongDone = true; expectRight = false;
+          const pre = await page.evaluate(() => ({ why: window.groundSchool.state.prompt.why || '', seen: document.querySelector('#drill-view, main, body').innerText }));
+          check('the why line is not on screen before the answer', !!pre.why && !pre.seen.includes(pre.why), pre.why);
+        }
         await page.keyboard.press(String(k + 1));
       }
       const { ok, right } = await answeredResult(page, 3000, st.serial);
       check(`${level}: ${st.item} (${st.flow}) graded ${expectRight ? 'right' : 'wrong'} with one ${st.flow === 'typed' ? 'Enter' : 'key'}`, ok && right === expectRight, `answered ${ok}, text ${await page.textContent('#prompt-text')}, hint ${await page.textContent('#prompt-hint')}`);
-      if (!expectRight && shots) await page.screenshot({ path: `${shots}/emergencies-1440-miss.png` });
+      if (!expectRight) {
+        const w = await page.evaluate(() => ({ why: window.groundSchool.state.prompt.why || '', hint: document.getElementById('prompt-hint').textContent, text: document.getElementById('prompt-text').textContent, answer: window.groundSchool.state.prompt.text }));
+        check('after a miss: the right answer plus its why line', w.why && w.hint.includes(w.why) && w.text.includes(w.answer), JSON.stringify(w));
+        if (shots) await page.screenshot({ path: `${shots}/emergencies-1440-miss.png` });
+      }
       n++; answered++;
       await page.waitForFunction((s) => window.groundSchool.state.serial > s, st.serial, { timeout: 5000 }).catch(() => {});
     }

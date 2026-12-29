@@ -19,7 +19,7 @@ export function cruiseAltitudeOk(magCourse, altitudeMsl) {
 }
 /** Who gives way in an encounter (from "your" point of view). */
 export const RIGHT_OF_WAY = {
-  right: { you: 'give', why: 'Converging at about the same altitude: the aircraft on the right has the right-of-way. It is on your right, so you give way.' },
+  right: { you: 'give', short: 'Converging: the aircraft on the right has the right-of-way. It is on your right, so you give way.', why: 'Converging at about the same altitude: the aircraft on the right has the right-of-way. It is on your right, so you give way.' },
   left: { you: 'keep', why: 'Converging: the aircraft on the right has the right-of-way. That is you, so the other pilot gives way; keep watching it.' },
   headon: { you: 'both', why: 'Head-on: each pilot turns to the right.' },
   overtake: { you: 'give', why: 'The aircraft being overtaken has the right-of-way; pass well clear on its right.' },
@@ -78,6 +78,21 @@ export const ITEMS = [
   I('preflight', 'PRE', 'Preflight information', 'ops', 'Preflight: know everything you can',
     'Before every flight, become familiar with all available information. For a flight away from the airport that includes weather reports and forecasts, fuel needs, alternatives if the flight cannot be completed, and known traffic delays; for every flight, runway lengths and takeoff and landing distances.', { scene: { docs: 'pre' }, answer: 'Weather, fuel, alternatives, delays, runway lengths and distances' })
 ];
+// One plain line on why, shown after a miss (same sources as the item text).
+const WHY = {
+  'doc-pilot': 'You must carry a pilot certificate, a medical (or BasicMed papers) and a photo ID (14 CFR 61.3).',
+  'doc-arrow': 'ARROW: Airworthiness, Registration, Radio license (abroad), Operating limits, Weight and balance.',
+  'doc-solo': 'A student solos only with an instructor\'s logbook endorsement given within 90 days (14 CFR 61.87).',
+  'alt-anywhere': 'The engine can quit anywhere, so always keep enough height to glide to a safe landing (91.119(a)).',
+  'alt-congested': 'Over towns and crowds: 1,000 ft above the highest obstacle within 2,000 ft (14 CFR 91.119(b)).',
+  'alt-other': 'Away from towns the minimum is 500 ft above the surface (14 CFR 91.119(c)).',
+  'alt-sparse': 'Over water or sparse areas you may go lower, but never within 500 ft of people, vessels, vehicles or buildings.',
+  'fuel-day': 'Day VFR: fuel to the first point of intended landing plus 30 minutes at normal cruise (14 CFR 91.151).',
+  'fuel-night': 'At night the VFR reserve grows to 45 minutes at normal cruise (14 CFR 91.151).',
+  alcohol: 'Both limits apply: 8 hours since the last drink and under 0.04 percent blood alcohol (14 CFR 91.17).',
+  preflight: 'Away from the airport you must know weather, fuel needs, alternatives and known delays (14 CFR 91.103).'
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 const SIMPLE_DOCS = {
@@ -89,10 +104,10 @@ const SIMPLE_DOCS = {
 };
 
 // ---------------- prompts ----------------
-function choose(item, { q, right, wrong, scene = null, detail = item.text, hint }, rng) {
+function choose(item, { q, right, wrong, scene = null, why = item.why, detail = why || item.text, hint }, rng) {
   const opts = shuffle(rng, uniq([right, ...wrong.filter((w) => w !== right)]).slice(0, 4));
   const ans = opts.indexOf(right);
-  return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene,
+  return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene, why,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 }
@@ -110,13 +125,13 @@ export const MAKERS = {
     wrong: ['A private pilot certificate', 'A passenger who is a pilot', 'Nothing else'], scene: { docs: 'pilot' } }, rng),
   'row-category': (item, rng) => {
     const cases = [
-      { enc: 'balloon', q: 'You (an airplane) and a balloon are converging. Who has the right-of-way?', right: 'The balloon', wrong: ['You', 'Whoever is higher', 'Whoever is faster'] },
-      { enc: 'glider', q: 'You (an airplane) and a glider are converging. Who has the right-of-way?', right: 'The glider', wrong: ['You', 'Whoever is on the right', 'Whoever is lower'] },
-      { enc: null, q: 'Which aircraft has the right-of-way over all others?', right: 'An aircraft in distress', wrong: ['A balloon', 'A glider', 'An airliner'] },
-      { enc: null, q: 'Which has the right-of-way over a glider?', right: 'A balloon', wrong: ['An airship', 'An airplane', 'A helicopter'] }
+      { enc: 'balloon', why: RIGHT_OF_WAY.balloon.why, q: 'You (an airplane) and a balloon are converging. Who has the right-of-way?', right: 'The balloon', wrong: ['You', 'Whoever is higher', 'Whoever is faster'] },
+      { enc: 'glider', why: RIGHT_OF_WAY.glider.why, q: 'You (an airplane) and a glider are converging. Who has the right-of-way?', right: 'The glider', wrong: ['You', 'Whoever is on the right', 'Whoever is lower'] },
+      { enc: null, why: 'An aircraft in distress has the right-of-way over all other air traffic (14 CFR 91.113(c)).', q: 'Which aircraft has the right-of-way over all others?', right: 'An aircraft in distress', wrong: ['A balloon', 'A glider', 'An airliner'] },
+      { enc: null, why: 'A balloon ranks above every other category, gliders included (14 CFR 91.113(d)).', q: 'Which has the right-of-way over a glider?', right: 'A balloon', wrong: ['An airship', 'An airplane', 'A helicopter'] }
     ];
     const c = pick(rng, cases);
-    return choose(item, { q: c.q, right: c.right, wrong: c.wrong, scene: c.enc ? { enc: c.enc } : null }, rng);
+    return choose(item, { q: c.q, right: c.right, wrong: c.wrong, why: c.why, scene: c.enc ? { enc: c.enc } : null }, rng);
   },
   cruise: (item, rng) => {
     const course = 10 * Math.floor(rng() * 36) + 5;
@@ -126,7 +141,7 @@ export const MAKERS = {
     const wrong = shuffle(rng, pool.filter((a) => !cruiseAltitudeOk(course, a)).map(String)).slice(0, 2).concat([String(Number(right) - 500)]);
     return choose(item, { q: `VFR, more than 3,000 ft above the ground, magnetic course ${String(course).padStart(3, '0')}°. Which altitude (ft MSL)?`,
       right: Number(right).toLocaleString('en-US'), wrong: wrong.map((w) => Number(w).toLocaleString('en-US')), scene: { cruise: course },
-      detail: `${east ? 'Course 000-179: odd thousands + 500' : 'Course 180-359: even thousands + 500'}.` }, rng);
+      why: `Magnetic course ${east ? '000-179: odd thousands + 500' : '180-359: even thousands + 500'} (14 CFR 91.159).` }, rng);
   },
   'fuel-day': (item, rng) => choose(item, { q: 'Day VFR: how much fuel beyond your first point of intended landing (at normal cruise)?', right: '30 minutes', wrong: ['45 minutes', '20 minutes', '1 hour'] }, rng),
   'fuel-night': (item, rng) => choose(item, { q: 'Night VFR: how much fuel beyond your first point of intended landing (at normal cruise)?', right: '45 minutes', wrong: ['30 minutes', '20 minutes', '1 hour'] }, rng),
@@ -134,9 +149,9 @@ export const MAKERS = {
     wrong: ['Not within 4 hours of a drink, and below 0.08 percent', 'Not within 12 hours, any blood alcohol is fine after that', 'Not within 8 hours, and below 0.08 percent'] }, rng),
   oxygen: (item, rng) => {
     const cases = [
-      { q: 'Above which altitude must the required crew use oxygen the whole time?', right: '14,000 ft MSL', wrong: ['12,500 ft MSL', '15,000 ft MSL', '10,000 ft MSL'] },
-      { q: 'Between 12,500 and 14,000 ft MSL, when must the required crew use oxygen?', right: 'For any time over 30 minutes', wrong: ['The whole time', 'Never', 'Only at night'] },
-      { q: 'Above which altitude must everyone aboard be provided with oxygen?', right: '15,000 ft MSL', wrong: ['12,500 ft MSL', '14,000 ft MSL', '18,000 ft MSL'] }
+      { why: 'Above 14,000 ft MSL the required crew uses oxygen the whole time (14 CFR 91.211).', q: 'Above which altitude must the required crew use oxygen the whole time?', right: '14,000 ft MSL', wrong: ['12,500 ft MSL', '15,000 ft MSL', '10,000 ft MSL'] },
+      { why: 'Above 12,500 up to 14,000 ft MSL the crew needs oxygen only for the part over 30 minutes (91.211).', q: 'Between 12,500 and 14,000 ft MSL, when must the required crew use oxygen?', right: 'For any time over 30 minutes', wrong: ['The whole time', 'Never', 'Only at night'] },
+      { why: 'Above 15,000 ft MSL oxygen must be provided to every occupant (14 CFR 91.211).', q: 'Above which altitude must everyone aboard be provided with oxygen?', right: '15,000 ft MSL', wrong: ['12,500 ft MSL', '14,000 ft MSL', '18,000 ft MSL'] }
     ];
     const c = pick(rng, cases);
     return choose(item, { ...c, scene: { docs: 'oxygen' } }, rng);
@@ -152,7 +167,7 @@ function rowPrompt(item, rng) {
     [...Object.values(ROW_ANSWERS), 'Whoever is faster'];
   const q = { right: 'Converging at the same altitude. Who gives way?', left: 'Converging at the same altitude. Who gives way?', headon: 'Head-on, same altitude. What should happen?',
     overtake: 'You are faster and catching up from behind. Who gives way?', landing: 'Both approaching to land. Who has the right-of-way?' }[item.enc];
-  return choose(item, { q, right, wrong, scene: { enc: item.enc }, detail: rule.why }, rng);
+  return choose(item, { q, right, wrong, scene: { enc: item.enc }, why: rule.short || rule.why }, rng);
 }
 
 function altPrompt(item, rng) {

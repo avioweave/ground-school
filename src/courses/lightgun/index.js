@@ -82,20 +82,28 @@ export const PROCEDURES = [
 ];
 
 export const ITEMS = [...signalItems, ...PROCEDURES];
+// One plain line on why for the procedures, shown after a miss (AIM 4-3-13, PHAK chapter 14).
+const WHY = {
+  'ack-day': 'By day the tower can see your controls move, so ailerons or rudder (rocking the wings) answer it.',
+  'ack-night': 'At night the tower cannot see controls move, but it can see your lights blink.',
+  'nordo-arrive': 'Without a radio, learn the traffic flow from outside first, then join and watch for light signals.',
+  'night-attention': 'At night the tower can see a landing light; staying clear of the runway keeps you out of the way.'
+};
+for (const it of PROCEDURES) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---------------- prompts ----------------
-function choose(item, { q, right, wrong, scene = null, detail = item.text, topic, pictures = null, text }, rng) {
+function choose(item, { q, right, wrong, scene = null, why = item.why, detail = why || item.text, topic, pictures = null, text }, rng) {
   if (pictures) {
     const ans = pictures.findIndex((p) => p.right);
-    return { label: item.label, topic, items: [item.id], question: q, hint: `Press 1-${pictures.length}.`, scene,
+    return { label: item.label, topic, items: [item.id], question: q, hint: `Press 1-${pictures.length}.`, scene, why,
       answer: { type: 'choose', options: pictures.map((p, k) => ({ label: `Picture ${k + 1}`, scene: p.scene, size: 132 })) },
       text: `Picture ${ans + 1} (${SIGNALS[item.signal].name.toLowerCase()})`, solution: ans,
       check: (i) => ({ correct: Number(i) === ans, expected: `Picture ${ans + 1}: ${SIGNALS[item.signal].name.toLowerCase()}`, detail }) };
   }
   const opts = shuffle(rng, uniq([right, ...wrong.filter((w) => w !== right)]).slice(0, 4));
   const ans = opts.indexOf(right);
-  return { label: item.label, topic, items: [item.id], question: q, hint: `Press 1-${opts.length}.`, scene,
+  return { label: item.label, topic, items: [item.id], question: q, hint: `Press 1-${opts.length}.`, scene, why,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: text || right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 }
@@ -109,7 +117,7 @@ export function meaningPrompt(item, rng, topic) {
   const twin = MEANINGS[other][item.signal];
   const wrong = (twin !== right && rng() < 0.5 ? [twin] : []).concat(pool).slice(0, 3);
   return choose(item, { q: `You are ${WHERE[item.where]}. What does this signal from the tower mean?`, right, wrong,
-    scene: { signal: item.signal, where: item.where }, topic, detail: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${right}${item.id === 'a-green-flash' ? ' (a steady green follows at the proper time)' : ''}.` }, rng);
+    scene: { signal: item.signal, where: item.where }, topic, why: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${right}${item.id === 'a-green-flash' ? ' (a steady green follows at the proper time)' : ''}.` }, rng);
 }
 
 /** "Which signal means ...?" with four lamp pictures. */
@@ -123,7 +131,7 @@ export function whichPrompt(item, rng, topic) {
   const q = item.signal === 'white-flash' && item.where === 'air'
     ? 'Which signal has no meaning for an aircraft in flight?'
     : `You are ${WHERE[item.where]}. Which signal means: "${meaning}"?`;
-  return choose(item, { q, pictures, topic, detail: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${meaning}.` }, rng);
+  return choose(item, { q, pictures, topic, why: `${SIGNALS[item.signal].name} ${WHERE[item.where]}: ${meaning}.` }, rng);
 }
 
 export const PROC_MAKERS = {
@@ -133,7 +141,7 @@ export const PROC_MAKERS = {
     wrong: ['Rock the wings', 'Turn all the lights off', 'Circle over the tower once'], scene: { proc: 'night' } }, rng),
   'nordo-7600': (item, rng) => choose(item, { q: 'You have lost two-way radio. Which code do you set in the transponder?', right: '7600',
     wrong: ['7500', '7700', '1200'], scene: { proc: 'radio' }, text: '7600',
-    detail: 'Radio failure: 7600. (7500 means a hijacking, 7700 an emergency, 1200 is plain VFR.)' }, rng),
+    why: 'Radio failure: 7600. (7500 means a hijacking, 7700 an emergency, 1200 is plain VFR.)' }, rng),
   'nordo-arrive': (item, rng) => choose(item, { q: 'Your radio is dead and you must land at a tower airport. What do you do?', right: 'Learn the traffic flow from outside, then join the pattern and watch the tower',
     wrong: ['Fly straight in and land at once', 'Circle over the tower until it calls you', 'Land on any runway; the tower clears it'], scene: { proc: 'classd' } }, rng),
   'night-attention': (item, rng) => choose(item, { q: 'At night on the ground with no radio, how do you get the tower\'s attention?', right: 'Landing light on, clear of the runway, where the tower can see it',

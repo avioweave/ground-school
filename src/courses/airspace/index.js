@@ -43,40 +43,40 @@ function chartScene(key, size, thumb) {
 const CLASS_OPTS = ['Class B', 'Class C', 'Class D', 'Class E (from the surface)', 'Class E (from 700 ft above ground)', 'Class G'];
 
 export const ITEMS = [
-  { id: 'cls-c', short: 'C', label: 'Class C', title: 'Class C: solid magenta circles',
+  { id: 'cls-c', why: "Class C is drawn in solid magenta: an inner circle from the surface and an outer shelf above it.", short: 'C', label: 'Class C', title: 'Class C: solid magenta circles',
     text: 'Busy towered airports with radar have Class C: solid magenta circles. The inner circle (about 5 NM) starts at the surface; the outer ring (about 10 NM) is a shelf that starts higher up. You must talk with ATC (two-way radio contact) before you enter.',
     scene: { chart: 'c' }, answer: 'Class C', klass: 'Class C' },
-  { id: 'cls-d', short: 'D', label: 'Class D', title: 'Class D: a dashed blue circle',
+  { id: 'cls-d', why: "Class D is a dashed blue circle around a towered airport, with its ceiling in a dashed box.", short: 'D', label: 'Class D', title: 'Class D: a dashed blue circle',
     text: 'An airport with a control tower but no Class B or C has Class D: a dashed blue circle, usually about 4 NM around the airport, from the surface up to a ceiling printed in a dashed box. Talk with the tower before you enter.',
     scene: { chart: 'd' }, answer: 'Class D', klass: 'Class D' },
-  { id: 'cls-e', short: 'E', label: 'Class E surface', title: 'Class E from the surface: dashed magenta',
+  { id: 'cls-e', why: "A dashed magenta circle is Class E from the surface, around an airport without a tower.", short: 'E', label: 'Class E surface', title: 'Class E from the surface: dashed magenta',
     text: 'A dashed magenta circle around an airport without a tower: Class E airspace that starts right at the surface (so instrument approaches stay in controlled airspace). No radio call is required for VFR.',
     scene: { chart: 'e' }, answer: 'Class E, from the surface', klass: 'Class E (from the surface)' },
-  { id: 'cls-e7', short: 'E7', label: 'Class E 700', title: 'Class E from 700 ft: soft magenta shading',
+  { id: 'cls-e7', why: "Soft magenta shading marks where Class E starts 700 ft above the ground instead of higher up.", short: 'E7', label: 'Class E 700', title: 'Class E from 700 ft: soft magenta shading',
     text: 'A wide, soft magenta band, shaded on the inside: inside it, Class E starts 700 ft above the ground. Below 700 ft it is Class G.',
     scene: { chart: 'e700' }, answer: 'Class E from 700 ft above ground', klass: 'Class E (from 700 ft above ground)' },
-  { id: 'cls-g', short: 'G', label: 'Class G', title: 'Class G: uncontrolled, near the ground',
+  { id: 'cls-g', why: "No ring or shading: on this chart the layer below 1,200 ft above the ground is Class G.", short: 'G', label: 'Class G', title: 'Class G: uncontrolled, near the ground',
     text: 'Away from airports, close to the ground and with no shading or ring, the airspace is Class G (uncontrolled). On this chart Class E starts 1,200 ft above the ground over open country, so Class G is the layer below that.',
     scene: { chart: 'g' }, answer: 'Class G', klass: 'Class G' },
-  { id: 'cls-b', short: 'B', label: 'Class B', title: 'Class B: solid blue lines',
+  { id: 'cls-b', why: "Solid blue lines mark Class B, the airspace of the busiest airports.", short: 'B', label: 'Class B', title: 'Class B: solid blue lines',
     text: 'The busiest airports have Class B, drawn with solid blue lines, often in layers like an upside-down wedding cake. You need a clearance from ATC ("cleared into the Class Bravo") before you enter. This fictional chart has none; this is the symbol.',
     scene: { symbol: 'cls-b' }, answer: 'Class B', klass: 'Class B' },
-  { id: 'cls-a', short: 'A', label: 'Class A', title: 'Class A: 18,000 ft MSL and up',
+  { id: 'cls-a', why: "Class A runs from 18,000 ft MSL up to flight level 600, IFR only; charts do not draw it.", short: 'A', label: 'Class A', title: 'Class A: 18,000 ft MSL and up',
     text: 'From 18,000 ft MSL up to flight level 600 is Class A: instrument flight rules (IFR) only. It is not drawn on sectional charts; you just need to know where it starts.',
     scene: null, answer: '18,000 ft MSL and above' },
-  { id: 'c-inner', short: '51/SFC', label: 'C inner ring numbers', title: 'Reading "51 over SFC"',
+  { id: 'c-inner', why: "Class C numbers are hundreds of feet MSL, top over bottom: 51 over SFC = surface to 5,100 ft.", short: '51/SFC', label: 'C inner ring numbers', title: 'Reading "51 over SFC"',
     text: 'Numbers in a Class C circle are hundreds of feet above sea level (MSL): top over bottom. "51 over SFC" means from the surface up to 5,100 ft MSL.',
     scene: { chart: 'cNumbers' }, answer: 'Surface to 5,100 ft MSL' },
-  { id: 'c-shelf', short: '51/23', label: 'C shelf numbers', title: 'Reading "51 over 23" (the shelf)',
+  { id: 'c-shelf', why: "Top over bottom in hundreds of feet MSL: 51 over 23 = 2,300 to 5,100 ft; under the shelf is not C.", short: '51/23', label: 'C shelf numbers', title: 'Reading "51 over 23" (the shelf)',
     text: 'In the outer ring, "51 over 23" means Class C from 2,300 ft MSL up to 5,100 ft MSL. Below 2,300 ft you are under the shelf, not in Class C.',
     scene: { chart: 'cNumbers' }, answer: '2,300 to 5,100 ft MSL' },
-  { id: 'd-box', short: '[37]', label: 'D ceiling box', title: 'Reading the Class D box',
+  { id: 'd-box', why: "The boxed number is the Class D ceiling in hundreds of feet MSL: 37 = up to 3,700 ft.", short: '[37]', label: 'D ceiling box', title: 'Reading the Class D box',
     text: 'The number in a dashed box is the Class D ceiling in hundreds of feet MSL: [37] means from the surface up to and including 3,700 ft MSL. (A minus sign, [-37], would mean up to but not including 3,700.)',
     scene: { chart: 'dBox' }, answer: 'Surface to 3,700 ft MSL' },
-  { id: 'enter-cd', short: 'RADIO', label: 'Entering C or D', title: 'What it takes to enter Class C or D',
+  { id: 'enter-cd', why: "Two-way radio communication means ATC answered using your callsign.", short: 'RADIO', label: 'Entering C or D', title: 'What it takes to enter Class C or D',
     text: 'Before entering Class C or D you must establish two-way radio communication with ATC: they answer you using your callsign. "Stand by" with your callsign counts; "aircraft calling, stand by" does not.',
     scene: null, answer: 'Two-way radio contact with ATC' },
-  { id: 'enter-b', short: 'CLR', label: 'Entering B', title: 'What it takes to enter Class B',
+  { id: 'enter-b', why: "Class B needs a clearance: wait for \"cleared into the Class Bravo airspace\".", short: 'CLR', label: 'Entering B', title: 'What it takes to enter Class B',
     text: 'Class B needs an ATC clearance: hear "cleared into the Class Bravo airspace" before you go in. Talking with them is not enough.',
     scene: { symbol: 'cls-b' }, answer: 'An ATC clearance' }
 ];
@@ -116,10 +116,11 @@ function altitudePrompt(item, rng, { where, lo, hi, klass }) {
   const right = z === 'in' ? IN : z === 'below' ? BELOW : ABOVE;
   const opts = lo > 1500 ? [IN, BELOW, ABOVE] : [IN, ABOVE];
   const ans = opts.indexOf(right);
+  const why = `This part of the ${klass} goes from ${lo <= 0 ? 'the surface' : ft(lo) + ' ft MSL'} to ${ft(hi)} ft MSL; ${ft(alt)} is ${z === 'in' ? 'inside' : z}.`;
   return {
     label: item.label, items: [item.id], question: `You fly ${where} at ${ft(alt)} ft MSL. Are you in the ${klass}?`, hint: `Press 1-${opts.length}.`,
-    scene: item.scene, answer: { type: 'choose', options: opts.map((l) => ({ label: l })) }, text: right, solution: ans, altitude: alt,
-    check: (i) => ({ correct: Number(i) === ans, expected: right, detail: `This part of the ${klass} goes from ${lo <= 0 ? 'the surface' : ft(lo) + ' ft MSL'} to ${ft(hi)} ft MSL; ${ft(alt)} is ${z === 'in' ? 'inside' : z}.` })
+    scene: item.scene, answer: { type: 'choose', options: opts.map((l) => ({ label: l })) }, text: right, solution: ans, altitude: alt, why,
+    check: (i) => ({ correct: Number(i) === ans, expected: right, detail: why })
   };
 }
 
