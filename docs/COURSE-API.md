@@ -154,6 +154,33 @@ introPrompt: (id, ctx) => makePrompt(id, ctx.rng),   // required: teaches an unm
 - Before the answer the heading says "Scenario"; nothing on screen names the answer. Each scenario has a `why`, sourced like the rest of the course (cite the handbook chapter where it helps). Write only what the FAA sources say; mark anything you could not check in the file's source comment and leave it out until checked.
 - `test/scenario.test.mjs` lists the courses (`SCENARIO_COURSES`): enough scenarios come up, 2+ cards each, four different choices, short text, a why line, an unmet card is taught first, and Auto waits until half the cards are met.
 
+### Worked examples, then fading (`kind: 'worked'`)
+
+For a calculation (fuel, moments and CG, headings, time and fuel), the learner first studies a fully worked example step by step, then does the same kind of problem with one step blank, then solves every step alone. Every step is one key from four choices, untimed, with a why line. Write a problem maker per item and let `src/lib/worked.js` make the level:
+
+```js
+import { workedLevel } from '../../lib/worked.js';
+const legFuel = (rng) => ({
+  title: 'Time and fuel for a leg',
+  given: [['Distance', '96 NM'], ['Ground speed', '120 kt'], ['Fuel burn', '8 gal/h']],
+  steps: [
+    { label: 'Time', work: '96 ÷ 120 × 60', value: 48, show: '48 min', showFor: (v) => `${v} min`,
+      wrong: [75, 80, 1],                                  // typical mistakes (numbers, formatted with showFor)
+      wrongWork: ['120 ÷ 96 × 60', '96 × 120 ÷ 60', '96 ÷ 120'],   // wrong ways, for the worked example
+      why: 'Time = distance ÷ ground speed, in hours × 60.' },
+    { label: 'Fuel', work: '8 × 48 ÷ 60', value: 6.4, show: '6.4 gal', showFor: (v) => `${v.toFixed(1)} gal`, wrong: [38.4, 10, 8] }
+  ]
+});
+pools: { ..., worked: ['c-fuel'] },
+levels: [ ..., workedLevel({ 'c-fuel': legFuel }, { title: 'Worked examples: time and fuel' }) ]
+```
+
+- The page draws the worksheet (`scene.worked`): the givens, then one row per step. Worked example: the rows before the current one are fully worked, the current row shows its result and asks how it was worked out (choose the working). One step blank: every row worked except one, whose result is asked. Alone: rows fill in as the learner answers, step by step.
+- Each step carries its own `keysLine` (any prompt may: the keys line under the drill uses it instead of the course's), so a course whose other questions use typed boxes still says "1-4" here.
+- The first problem an item gets in a session is the worked example, the second has one step blank, every later one is solved alone. The scheduler still picks the item when a problem starts (`ctx.pick`), and an item not met yet gets its intro card first (`ctx.needsIntro(id)` tells the level to wait).
+- Use the course's own numbers and pure functions (the same airplane, chart, deviation card and ranges as its other questions), so the worked example agrees with everything else the course teaches. Pick numbers where every step changes the value, so no step can be copied from the line above.
+- `test/worked.test.mjs` lists the courses (`WORKED_COURSES`): the stage order, one prompt per step, four different choices, the answer never printed in the worksheet, a why line, the intro first, and the numbers checked against the course's own math.
+
 ## 4. Answer modes
 
 | `answer.type` | Learner does | `check` receives | Fields |

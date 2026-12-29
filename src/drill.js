@@ -175,7 +175,9 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
       const id = schedPick(cards, ids, rng, now, lastPick, { maxNew });
       lastPick = id;
       return course.itemById(id);
-    }
+    },
+    // Whether an item still needs its intro card (levels that run a sequence, such as worked examples, wait for it).
+    needsIntro: (id) => needsIntro(cards[id])
   };
   let prompt = level.make(ctx);
   // Long prompts may only use items already met. Try again a few times,

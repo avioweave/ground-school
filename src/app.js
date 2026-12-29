@@ -17,6 +17,7 @@ import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
 import { makeRng, nextPrompt, promptFor, makeChoices, courseMastery, tokensToText, unlockedLevels, whyFor } from './drill.js';
 import { reviewRoute, reviewHash, reviewPool, planReview, dueCount, scopeLabel, REVIEW_HASH } from './review.js';
+import { workedHtml } from './lib/worked.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1144,9 +1145,9 @@ function beginPrompt() {
   }
 }
 
-// The course's keys line, or the page default.
+// The prompt's own keys line (a level that answers differently from the rest of its course), the course's, or the default.
 function baseKeysLine() {
-  return state.course.keysLine || (isVisual()
+  return (state.flow !== 'intro' && state.prompt && state.prompt.keysLine) || state.course.keysLine || (isVisual()
     ? 'Answer with the keys shown · Enter: check typed answers and tools · ?: show the answer · Esc: pause'
     : 'Type the letter you hear · Space: replay · ?: show the answer · Esc: pause · Enter: check long answers');
 }
@@ -1642,6 +1643,7 @@ function sceneSize(scene) {
 // course's own drawing.
 function paintScene(container, scene, opts) {
   if (scene && Array.isArray(scene.compare)) { paintCompare(container, scene, opts); return; }
+  if (scene && scene.worked) { container.innerHTML = workedHtml(scene.worked, opts); return; }
   if (showsFigure(state.course.id, scene)) {
     container.innerHTML = figureHtml(state.course.id, scene.figure, opts);
     return;

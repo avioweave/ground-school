@@ -6,6 +6,8 @@
 
 import fc from '../../tools/flight-computer/index.js';
 import * as M from '../../tools/flight-computer/math.js';
+import { workedLevel } from '../../lib/worked.js';
+import { legFuelProblem } from './worked.js';
 
 const { calcSvgInner, windSvgInner } = fc.pure;
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -271,13 +273,14 @@ export const course = {
   title: 'Manual flight computer',
   summary: 'The round slide-rule flight computer, on screen: time, speed, distance and fuel on the calculator side, and true heading and ground speed from the wind on the wind side. Generic, not any one maker\'s computer.',
   items: ITEMS,
-  pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
+  pools: { ...POOLS, all: ITEMS.map((i) => i.id), worked: ['c-fuel'] },
   startSet: { 'calc-basics': 2, calc: 2, 'wind-steps': 3, wind: 1 },
   levels: [
     { id: 'calc-basics', title: 'Calculator side: the scales', pool: 'calc-basics', single: true, make: (ctx) => makePrompt(ctx.pick('calc-basics').id, ctx.rng) },
     { id: 'calc', title: 'Time, speed, distance, fuel', pool: 'calc', single: true, make: (ctx) => makePrompt(ctx.pick('calc').id, ctx.rng) },
     { id: 'wind-steps', title: 'Wind side, step by step', pool: 'wind-steps', single: true, make: (ctx) => makePrompt(ctx.pick('wind-steps').id, ctx.rng) },
-    { id: 'wind', title: 'Whole wind problems', pool: 'wind', single: true, make: (ctx) => makePrompt(ctx.pick('wind').id, ctx.rng) }
+    { id: 'wind', title: 'Whole wind problems', pool: 'wind', single: true, make: (ctx) => makePrompt(ctx.pick('wind').id, ctx.rng) },
+    workedLevel({ 'c-fuel': legFuelProblem }, { title: 'Worked examples: time and fuel' })
   ],
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,

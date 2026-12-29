@@ -144,6 +144,8 @@ an on-screen tool, graded with a tolerance). The full reference is [COURSE-API.m
   `scene: { compare: [a, b] }`) asks which is which with keys 1 (left) and 2 (right). See "Compare questions".
 - Once the basics are in, a scenario level (`scenarioLevel(SCENARIOS)` from `src/lib/scenario.js`) asks short
   situations that need several cards at once. See "Scenario questions".
+- For arithmetic, a worked-examples level (`workedLevel(problems)` from `src/lib/worked.js`) shows a worked example
+  step by step, then one step blank, then lets the learner solve alone. See "Worked examples, then fading".
 - **Never rename an item id after release.** Progress is saved under `<course id>:<item id>`.
 
 On-screen tools (dial, plotter, flight computers) live in `src/tools/<name>/` and are registered in

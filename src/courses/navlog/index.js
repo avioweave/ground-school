@@ -10,6 +10,8 @@ import { allRoutes } from '../../tools/plotter/course.js';
 import { chartSceneSvg, viewAround } from '../../tools/plotter/scenes.js';
 import { CHART } from '../../tools/plotter/chart.js';
 import { windTriangle, wrap360, angleError, parseNumber } from '../../tools/flight-computer/math.js';
+import { workedLevel } from '../../lib/worked.js';
+import { headingProblem, timeProblem } from './worked.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const between = (rng, lo, hi, step = 1) => lo + step * Math.floor(rng() * (Math.floor((hi - lo) / step) + 1));
@@ -193,13 +195,14 @@ export const course = {
   title: 'Flight planning: the nav log',
   summary: 'Fill in a VFR navigation log leg by leg on the fictional chart: wind correction, true, magnetic and compass headings, ground speed, time, fuel, arrival time and the fuel reserve. Not for navigation.',
   items: ITEMS,
-  pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
+  pools: { ...POOLS, all: ITEMS.map((i) => i.id), worked: ['n-heading', 'n-time'] },
   startSet: { steps: 2, time: 2, rows: 1, full: 1 },
   levels: [
     { id: 'steps', title: 'Course to compass heading', pool: 'steps', single: true, make: (ctx) => makePrompt(ctx.pick('steps').id, ctx.rng) },
     { id: 'time', title: 'Time, fuel and arrival', pool: 'time', single: true, make: (ctx) => makePrompt(ctx.pick('time').id, ctx.rng) },
     { id: 'rows', title: 'Half rows', pool: 'rows', single: true, make: (ctx) => makePrompt(ctx.pick('rows').id, ctx.rng) },
-    { id: 'full', title: 'Whole legs', pool: 'full', single: true, make: (ctx) => makePrompt(ctx.pick('full').id, ctx.rng) }
+    { id: 'full', title: 'Whole legs', pool: 'full', single: true, make: (ctx) => makePrompt(ctx.pick('full').id, ctx.rng) },
+    workedLevel({ 'n-heading': (rng) => headingProblem(rng, { randomLeg, deviationFor, VAR }), 'n-time': (rng) => timeProblem(rng, { randomLeg, addMinutes }) }, { title: 'Worked examples: a leg' })
   ],
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,

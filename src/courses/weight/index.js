@@ -11,6 +11,8 @@
 
 import { sceneHtml, profileSvg, PROFILE_VIEW } from './draw.js';
 import { planeComposite } from '../../lib/plane3d.js';
+import { workedLevel } from '../../lib/worked.js';
+import { cgProblem } from './worked.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -347,13 +349,14 @@ export const course = {
   title: 'Weight and balance',
   summary: 'Datum, arm, moment and CG; empty weight and useful load; what too much weight or a CG too far forward or aft does; and the arithmetic: fuel weight, moments, the loaded CG, limits, fuel by weight and weight shift. The side view is the 3D trainer; its arms are example numbers for this trainer, not real figures, and every weight is fictional. Use your own airplane\'s flight manual for real loading.',
   items: ITEMS,
-  pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
+  pools: { ...POOLS, all: ITEMS.map((i) => i.id), worked: ['cgcalc'] },
   startSet: { terms: 3, weights: 2, balance: 2, math: 2 },
   levels: [
     { id: 'terms', title: 'Terms', pool: 'terms', single: true, make: (ctx) => makePrompt(ctx.pick('terms').id, ctx.rng) },
     { id: 'weights', title: 'Weights', pool: 'weights', single: true, make: (ctx) => makePrompt(ctx.pick('weights').id, ctx.rng) },
     { id: 'balance', title: 'Balance', pool: 'balance', single: true, make: (ctx) => makePrompt(ctx.pick('balance').id, ctx.rng) },
-    { id: 'math', title: 'Work it out', pool: 'math', single: true, make: (ctx) => makePrompt(ctx.pick('math').id, ctx.rng) }
+    { id: 'math', title: 'Work it out', pool: 'math', single: true, make: (ctx) => makePrompt(ctx.pick('math').id, ctx.rng) },
+    workedLevel({ cgcalc: (rng) => cgProblem(rng, PLANE) }, { title: 'Worked examples: loaded CG' })
   ],
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,

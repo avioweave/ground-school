@@ -7,6 +7,8 @@
 
 import * as M from '../../tools/flight-calculator/math.js';
 import { windTriangle, wrap360, angleError, parseNumber, pctError } from '../../tools/flight-computer/math.js';
+import { workedLevel } from '../../lib/worked.js';
+import { tripFuelProblem } from './worked.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const between = (rng, lo, hi, step = 1) => lo + step * Math.floor(rng() * (Math.floor((hi - lo) / step) + 1));
@@ -184,13 +186,14 @@ export const course = {
   title: 'Electronic flight computer',
   summary: 'A generic pocket electronic flight computer, on screen: time, distance, ground speed, fuel, endurance, heading and ground speed from the wind, unit conversions and pressure altitude, and which numbers to put in. Not any one maker\'s device.',
   items: ITEMS,
-  pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
+  pools: { ...POOLS, all: ITEMS.map((i) => i.id), worked: ['f-fuel'] },
   startSet: { basics: 2, tsd: 2, wind: 1, conv: 2 },
   levels: [
     { id: 'basics', title: 'What goes in', pool: 'basics', single: true, make: (ctx) => makePrompt(ctx.pick('basics').id, ctx.rng) },
     { id: 'tsd', title: 'Time, distance, speed, fuel', pool: 'tsd', single: true, make: (ctx) => makePrompt(ctx.pick('tsd').id, ctx.rng) },
     { id: 'wind', title: 'Heading and ground speed', pool: 'wind', single: true, make: (ctx) => makePrompt(ctx.pick('wind').id, ctx.rng) },
-    { id: 'conv', title: 'Conversions and pressure altitude', pool: 'conv', single: true, make: (ctx) => makePrompt(ctx.pick('conv').id, ctx.rng) }
+    { id: 'conv', title: 'Conversions and pressure altitude', pool: 'conv', single: true, make: (ctx) => makePrompt(ctx.pick('conv').id, ctx.rng) },
+    workedLevel({ 'f-fuel': tripFuelProblem }, { title: 'Worked examples: trip fuel' })
   ],
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,
