@@ -385,7 +385,11 @@ async function examChecks(t) {
   const w = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, info: document.getElementById('exam-start-info')?.textContent || '', plan: window.groundSchool.state.exam.plan.map((e) => e.course), fiction: window.groundSchool.courseIds }));
   check('exam: Practice written has 60 questions, none from the made-up course', w.plan.length === 60 && !w.plan.includes('saucer'), `${w.plan.length} ${w.plan.includes('saucer')}`);
   check('exam: shows the real test\'s format as information (60 questions, 2 hours, 70%), no clock', /60 questions/.test(w.info) && /2 hours/.test(w.info) && /no clock/i.test(w.info), w.info);
+  const cov = await page.textContent('#exam-start-coverage').catch(() => '');
+  check('exam: the written start card says which test subjects are not on it yet', /^Not on it yet \(coming soon\): .+overstates/.test(cov), cov);
   check('exam: the written start card fits 1280x700', (await fits(page)).ok);
+  for (const [vw, vh] of [[1440, 760]]) { await page.setViewportSize({ width: vw, height: vh }); check(`exam: the written start card fits ${vw}x${vh}`, (await fits(page)).ok); }
+  await page.setViewportSize({ width: 1280, height: 700 });
   if (t.shots) await page.screenshot({ path: `${t.shots}/written-start-1280.png` });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.groundSchool.state.exam && window.groundSchool.state.view === 'landing');

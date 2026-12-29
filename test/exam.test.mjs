@@ -84,6 +84,12 @@ test('the practice written test states the real test format from the FAA testing
   assert.doesNotMatch(written.info, /2\.5|two and a half/, 'the PAR allotted time has been 2.0 hours since April 24, 2023');
 });
 
+test('the practice written test lists the real test subjects still coming soon (honest coverage), all real catalog ids', () => {
+  assert.ok(Array.isArray(written.gaps) && written.gaps.length > 0);
+  for (const id of written.gaps) assert.ok(catalog.courses.some((c) => c.id === id), `${id} is a catalog entry`);
+  assert.match(written.gapsNote, /overstates/);
+});
+
 test('score: rounded down, 70% passes (42 of 60), 41 of 60 does not', () => {
   const mk = (right, n) => Array.from({ length: n }, (_, i) => ({ correct: i < right }));
   assert.deepEqual(scoreExam(mk(42, 60)), { correct: 42, total: 60, percent: 70, pass: true, passMark: PASS_PERCENT });

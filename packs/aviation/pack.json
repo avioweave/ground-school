@@ -86,7 +86,22 @@
         "night": 1,
         "emergencies": 1,
         "phonetic": 0.5
-      }
+      },
+      "gaps": [
+        "wxcharts",
+        "weatherhazards",
+        "chart-supplement",
+        "charts",
+        "airportops",
+        "notams",
+        "atc",
+        "gps",
+        "systems",
+        "maneuvers",
+        "accidents",
+        "maintenance"
+      ],
+      "gapsNote": "Until they are, a pass here overstates how ready you are."
     }
   ],
   "examReport": "Like the subject list on the FAA's Airman Knowledge Test Report, with this site's groups and courses in place of its codes."

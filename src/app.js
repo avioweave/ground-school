@@ -1,7 +1,7 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 // Topic-free: the training pack (packs/index.json -> pack.json) names the
 // site title, brand, colors, catalog, course registry, art and voices.
-import { setCatalog, catalog, landingSections, text, IDEAS, artFor, groupOf } from './catalog-data.js';
+import { setCatalog, catalog, landingSections, text, IDEAS, artFor, groupOf, titleOf } from './catalog-data.js';
 import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
 import { progressRoute, renderProgress, progressBar, makeProgressFor, PROGRESS_HASH } from './progress-view.js';
 import { loadPack, paletteEntries, siteName, pageTitle } from './pack.js';
@@ -727,8 +727,11 @@ function examSpec(test) {
   const e = packExams().find((x) => x.id === test.id);
   if (!e) return null;
   const courses = realCourses().filter((c) => !e.weights || (e.weights[c.id] ?? 0) > 0);
+  // Honest coverage: the real test's subjects whose courses are not released yet (pack.json exams[].gaps).
+  const missing = (e.gaps || []).filter((id) => !COURSES.some((c) => c.id === id)).map((id) => titleOf(id, COURSES));
+  const coverage = missing.length ? `Not on it yet (coming soon): ${missing.join(', ')}. ${e.gapsNote || ''}`.trim() : '';
   return { title: e.title, short: e.title, courses, length: e.length || 60, pass: e.pass || PASS_PERCENT, fiction: false,
-    line: e.line || '', info: e.info || '', note: e.weightsNote || '', weights: e.weights || null };
+    line: e.line || '', info: e.info || '', note: e.weightsNote || '', weights: e.weights || null, coverage };
 }
 
 // #/quiz/<group> or #/exam/<id>: a start card first; nothing is asked until Start.
@@ -854,6 +857,7 @@ function renderExamResult() {
   head.append(big);
   head.append(el('p', 'landing-intro', `${sc.correct} of ${sc.total} right · untimed` + (prev ? ` · last time ${prev.percent}%` : '')));
   if (x.spec.info) head.append(el('p', 'exam-note', x.spec.info));
+  if (x.spec.coverage) head.append(el('p', 'exam-note exam-coverage', x.spec.coverage));
   root.append(head);
 
   const misses = x.answers.filter((a) => !a.correct);
@@ -1324,6 +1328,7 @@ function fillExamStart() {
     (met < x.plan.length ? 'It can include cards you have not met yet. ' : '') + 'Your misses can go to review afterwards.';
   box.append(rules);
   if (sp.info) { const i = document.createElement('p'); i.className = 'round-line exam-note'; i.id = 'exam-start-info'; i.textContent = sp.info; box.append(i); }
+  if (sp.coverage) { const c = document.createElement('p'); c.className = 'round-line exam-note exam-coverage'; c.id = 'exam-start-coverage'; c.textContent = sp.coverage; box.append(c); }
   const prev = lastResult(state.settings.examHistory, historyKey(x.test));
   if (prev) { const h = document.createElement('p'); h.className = 'round-line'; h.textContent = `Last time: ${prev.percent}% (${prev.correct} of ${prev.total}).`; box.append(h); }
   $('round-notes').innerHTML = '';
