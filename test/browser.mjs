@@ -560,6 +560,11 @@ const errors = [];
   s = await skipIntros(page5);
   check('fresh profile: the first question shows "?"', s.flow === 'quick' && (await page5.textContent('#prompt-text')) === '?');
   await waitPlay(page5, s.serial);
+  // The quiet spell (6 s replay, 12 s hint) starts after the word has PLAYED, and the clip
+  // fetch is real network time outside the page clock. Idling as soon as playback started
+  // ran the 30 s before the nudge timers existed (live/slow boots: 1 play, no hint).
+  check('question: the word plays out and the quiet-spell timers start',
+    await page5.waitForFunction((sr) => window.groundSchool.state.waitingSerial === sr, s.serial, { timeout: 20000 }).then(() => true, () => false));
   await t.idle(page5, 30000);
   const idle = await snap(page5);
   const idleHint = await page5.textContent('#prompt-hint');
