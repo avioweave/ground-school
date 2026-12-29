@@ -31,7 +31,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 21 | Engine & aircraft systems | `systems` | open | planned |
 | 22 | Aeromedical factors | `aeromed` | done | released v0.22.0 |
 | 23 | Decision making & risk | `adm` | done | released v0.16.0 |
-| 24 | Night flying | `night` | open | planned |
+| 24 | Night flying | `night` | done | released v0.24.0 |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
