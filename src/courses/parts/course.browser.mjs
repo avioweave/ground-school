@@ -6,18 +6,13 @@
 // real pixels drawn, no labels; a second page with WebGL turned off shows the text note and still answers.
 // Saves screenshots.
 //
-//   node test/parts-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- parts
+//   node src/courses/parts/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('parts', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, keys: s.prompt?.solutionKeys }; });
 async function fits(page, label) {
   const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
@@ -25,23 +20,21 @@ async function fits(page, label) {
 }
 const LEVELS = [['parts', 6], ['surfaces', 5], ['axes', 4], ['hands', 7], ['panel', 6]];
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=23');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('parts course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('parts'));
-  await page.selectOption('#course', 'parts');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'parts');
+  await appReady(page);
+  await selectCourse(page, 'parts');
+  check('parts course opens from its route (#parts)', await page.evaluate(() => window.groundSchool.state.course.id) === 'parts');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
   let wrongDone = false, idleDone = false, revealDone = false, keysDone = 0;
   const shotTaken = new Set();
-  for (const [level, want] of LEVELS) {
+  for (const [level, wantAll] of LEVELS) {
+    const want = t.quick ? Math.min(2, wantAll) : wantAll; // test:all samples; test:course walks it all
     await page.selectOption('#level', level);
     await page.evaluate(() => document.activeElement.blur());
     if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
@@ -66,7 +59,7 @@ try {
       await sleep(300);
       if (!idleDone && st.flow === 'choose') {
         idleDone = true;
-        await sleep(13000);
+        await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -96,8 +89,7 @@ try {
         if (!wrongDone && level === 'parts') { wrongDone = true; expectRight = false; }
         await page.keyboard.press(String(k + 1));
       }
-      const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-      const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+      const { ok, right } = await answeredResult(page, 3000, st.serial);
       check(`${level}: ${st.item} (${st.flow}) graded ${expectRight ? 'right' : 'wrong'} with one key`, ok && right === expectRight);
       if (!expectRight && shots) await page.screenshot({ path: `${shots}/parts-1440-miss.png` });
       n++;
@@ -110,7 +102,7 @@ try {
   const p3 = await page.evaluate(async () => { const m = await import('./src/lib/plane3d.js'); return { ...m.plane3dStats(), canvases: document.querySelectorAll('canvas.plane3d-canvas').length }; });
   check('one shared WebGL canvas for every scene', p3.canvases <= 1 && p3.loads === 1, JSON.stringify(p3));
   check('the 3D scene rendered', p3.renders > 0 && !p3.error, JSON.stringify(p3));
-  console.log(`     (3D: load ${p3.loadMs} ms, first render ${p3.firstRenderMs} ms, ${p3.renders} renders, ${p3.mounts} mounts)`);
+  t.log(`     (3D: load ${p3.loadMs} ms, first render ${p3.firstRenderMs} ms, ${p3.renders} renders, ${p3.mounts} mounts)`);
   // real pixels: the airplane is drawn (light pixels on the blue background)
   const lit = await page.evaluate(async () => {
     const m = await import('./src/lib/plane3d.js');
@@ -123,7 +115,7 @@ try {
   });
   check('a still of the model has real pixels: white airplane and accent highlight', lit.light > 40 && lit.accent > 40, JSON.stringify(lit));
   check('the "?" reveal was tried', revealDone);
-  console.log(`     (control-wheel arrow-key answers: ${keysDone})`);
+  t.log(`     (control-wheel arrow-key answers: ${keysDone})`);
   await page.setViewportSize({ width: 1280, height: 700 });
   await sleep(300);
   await fits(page, '1280x700 parts');
@@ -144,13 +136,13 @@ try {
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
   // WebGL off: a plain text note, and the course still answers with one key
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 700 } });
+  const ctx2 = await t.newContext({ viewport: { width: 1280, height: 700 } });
   await ctx2.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
   const p2 = await ctx2.newPage();
   const err2 = []; p2.on('pageerror', (e) => err2.push(e.message));
   await p2.goto(base + '?seed=5#parts');
-  await p2.evaluate(() => window.groundSchool.ready);
-  await p2.selectOption('#course', 'parts');
+  await appReady(p2);
+  await selectCourse(p2, 'parts');
   await p2.selectOption('#level', 'parts');
   await p2.evaluate(() => document.activeElement.blur());
   if ((await p2.textContent('#play-label')) !== 'Pause') await p2.click('#play');
@@ -169,8 +161,6 @@ try {
   check('no WebGL: no page errors', err2.length === 0, err2.join(' | '));
   await fits(p2, '1280x700 no WebGL');
   await ctx2.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

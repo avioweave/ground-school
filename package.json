@@ -1,6 +1,6 @@
 {
   "name": "@lewismoten/avioweave-ground-school",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
@@ -9,6 +9,7 @@
   },
   "files": [
     "src/",
+    "!src/courses/*/*.browser.mjs",
     "vendor/",
     "audio/",
     "assets/",
@@ -19,8 +20,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs",
-    "test:browser": "node test/browser.mjs",
+    "test": "node --test test/*.test.mjs 'src/courses/*/*.test.mjs'",
+    "test:course": "node scripts/test.mjs course",
+    "test:framework": "node scripts/test.mjs framework",
+    "test:all": "node scripts/test.mjs all",
+    "test:live": "node scripts/test.mjs live --base https://lewismoten.github.io/avioweave-ground-school/",
     "render-voices": "python3 scripts/render_voices.py",
     "manifest": "python3 scripts/render_voices.py --manifest",
     "listen-check": "python3 scripts/listen_check.py",

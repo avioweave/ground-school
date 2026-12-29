@@ -3,16 +3,13 @@
 // slot keeps the course drawing, and the placeholder fits 1280x700, 1440x760
 // and a 390 px phone.
 //
-//   node test/figures-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:framework
+//   node test/figures-browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse } from './lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const [base = 'http://127.0.0.1:8000/', shots = ''] = process.argv.slice(2);
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
+const run = suite('figures', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const COURSE = 'weather', LEVEL = 'sky', FIG_ITEM = 'spread', UPGRADE_ITEM = 'c-cumulus';
 
 // Show the intro card of one item: steer the level's pick() to it, drop its card.
@@ -42,17 +39,15 @@ async function intro(page, item) {
 
 const scrolls = (page) => page.evaluate(() => ({ h: document.documentElement.scrollHeight > innerHeight, w: document.documentElement.scrollWidth > innerWidth }));
 
-const browser = await chromium.launch();
-try {
   for (const vp of [{ width: 1280, height: 700, name: '1280' }, { width: 390, height: 844, name: 'phone', touch: true }]) {
-    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, hasTouch: !!vp.touch, isMobile: !!vp.touch });
+    const ctx = await t.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, hasTouch: !!vp.touch, isMobile: !!vp.touch });
     await ctx.addInitScript(() => { class N { connect(){} disconnect(){} } window.AudioContext = class { constructor(){ this.state='running'; this.destination=new N(); } get currentTime(){ return 0; } resume(){ return Promise.resolve(); } createGain(){ const n=new N(); n.gain={ value:1, setValueAtTime(){}, linearRampToValueAtTime(){} }; return n; } decodeAudioData(){ return Promise.resolve({ duration: 0.2 }); } createBufferSource(){ const n=new N(); n.start=()=>{}; n.stop=()=>{}; return n; } createBuffer(c,l,r){ const d=new Float32Array(l); return { duration:l/r, getChannelData:()=>d }; } createBiquadFilter(){ const n=new N(); n.frequency={value:0,setValueAtTime(){}}; n.Q={value:0}; return n; } }; });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base + '?seed=7');
-    await page.evaluate(() => window.groundSchool.ready);
-    await page.selectOption('#course', COURSE);
+    await appReady(page);
+    await selectCourse(page, COURSE);
     await page.waitForFunction((c) => window.groundSchool.state.course.id === c, COURSE);
     await page.click('#play');
     await page.waitForFunction(() => window.groundSchool.state.started);
@@ -87,8 +82,6 @@ try {
     check(`${vp.name}: no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

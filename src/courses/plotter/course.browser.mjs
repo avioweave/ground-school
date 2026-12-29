@@ -4,19 +4,14 @@
 // placement, an idle question is never scored, and nothing scrolls at
 // 1440x760 or 1280x700.
 //
-//   node test/plotter-app-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
-import { localToChart, angleDiff, meridianReadings, parallelReadings, pickByDirection, scaleReading } from '../src/tools/plotter/geometry.js';
+//   npm run test:course -- plotter
+//   node src/courses/plotter/course.browser.mjs [base-url|local] [screenshot-dir]
+import { localToChart, angleDiff, meridianReadings, parallelReadings, pickByDirection, scaleReading } from '../../tools/plotter/geometry.js';
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('plotter', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, task: s.prompt?.answer?.options?.task }; });
 const toolPose = (page) => page.evaluate(() => window.groundSchool.state.tool.pose);
 const scr = (page, p) => page.evaluate(([x, y]) => window.groundSchool.state.tool.toScreen(x, y), [p.x, p.y]);
@@ -47,24 +42,22 @@ async function mousePlace(page, target) {
   return toolPose(page);
 }
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=4');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('plotter course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('plotter'));
-  await page.selectOption('#course', 'plotter');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'plotter');
+  await appReady(page);
+  await selectCourse(page, 'plotter');
+  check('plotter course opens from its route (#plotter)', await page.evaluate(() => window.groundSchool.state.course.id) === 'plotter');
   await page.selectOption('#level', 'skills');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
 
   const introduced = new Set();
   let answered = 0, wrongDone = false, interactiveRight = 0, idleDone = false;
-  for (let i = 0; i < 30 && answered < 7; i++) {
+  const TARGET = t.quick ? 5 : 7; // test:all samples; test:course walks it all
+  for (let i = 0; i < 30 && answered < TARGET; i++) {
     const st = await snap(page);
     if (st.flow === 'intro') {
       introduced.add(st.item);
@@ -77,7 +70,7 @@ try {
     await sleep(400);
     if (!idleDone && st.flow === 'choose') {
       idleDone = true;
-      await sleep(15000);
+      await t.idle(page, 15000);
       const s2 = await snap(page);
       check('idle 15 s on a question: not scored, same question', !s2.answered && s2.serial === st.serial);
     }
@@ -100,15 +93,14 @@ try {
       if (shots) await page.screenshot({ path: `${shots}/app-1280-typed.png` });
       await page.keyboard.type(String(st.solution)); await page.keyboard.press('Enter');
     }
-    const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-    const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
-    check(`prompt ${answered + 1} (${st.item}, ${st.flow}) graded ${expectRight ? 'right' : 'wrong'}`, ok && right === expectRight);
+    const { ok, right } = await answeredResult(page, 3000, st.serial);
+    check(`prompt ${answered + 1} (${st.item}, ${st.flow}) graded ${expectRight ? 'right' : 'wrong'}`, ok && right === expectRight, `answered ${ok}, text ${await page.textContent('#prompt-text')}, hint ${await page.textContent('#prompt-hint')}`);
     if (st.flow === 'interactive' && right) interactiveRight++;
     answered++;
     await page.keyboard.press('Enter').catch(() => {});
     await page.waitForFunction((n) => window.groundSchool.state.serial > n, st.serial, { timeout: 5000 }).catch(() => {});
   }
-  check('answered 7 prompts in a row', answered >= 7, String(answered));
+  check(`answered ${TARGET} prompts in a row`, answered >= TARGET, String(answered));
   check('at least one plotter placement graded right', interactiveRight >= 1, String(interactiveRight));
   await fits(page, '1280x700 plotter course');
 
@@ -130,7 +122,7 @@ try {
   for (let i = 0; i < 14 && measured < 2; i++) {
     await page.waitForFunction(() => window.groundSchool.state.prompt && !window.groundSchool.state.answered, null, { timeout: 5000 }).catch(() => {});
     const st = await snap(page);
-    if (process.env.DEBUG) console.log('measure loop', JSON.stringify(st), await page.textContent('#play-label'));
+    if (process.env.DEBUG) t.log('measure loop', JSON.stringify(st), await page.textContent('#play-label'));
     if (st.flow === 'intro') { await sleep(150); await page.keyboard.press('Enter'); await page.waitForFunction((n) => window.groundSchool.state.serial > n, st.serial, { timeout: 4000 }).catch(() => {}); continue; }
     if (st.item !== 'measure') {
       if (st.flow === 'choose') await page.keyboard.press(String(st.solution + 1));
@@ -156,8 +148,7 @@ try {
     if (q.opts.askMagnetic) await page.fill('input[data-field=magnetic]', String((course + 6) % 360));
     await page.focus('input[data-field=distance]');
     await page.keyboard.press('Enter'); // Enter in the tool's box checks
-    const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-    const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+    const { ok, right } = await answeredResult(page, 3000, st.serial);
     check(`measure ${measured + 1}: Enter in the answer box grades it ${wrong ? 'wrong' : 'right'}`, ok && right === !wrong);
     if (wrong) {
       const hint = await page.textContent('#prompt-hint');
@@ -169,7 +160,7 @@ try {
       if (shots) await page.screenshot({ path: `${shots}/app-1440-measure-miss.png` });
       await fits(page, '1440x760 measure miss');
       // Untimed: after an interactive miss the page waits for a key, so the placement can be studied.
-      await sleep(3500);
+      await t.idle(page, 3500);
       check('measure miss: still waiting after 4 s (no auto-advance)', await page.evaluate((n) => window.groundSchool.state.serial === n && window.groundSchool.state.answered, st.serial));
       await page.keyboard.press('Enter');
     }
@@ -180,8 +171,6 @@ try {
   await fits(page, '1440x760 plotter course');
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

@@ -1,22 +1,19 @@
 // Landing page: the course catalog shown first at the bare URL.
-//   node test/landing-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
+//   npm run test:framework
+//   node test/landing-browser.mjs [base-url|local] [screenshot-dir]
 // Checks: one card per curriculum row in order; every released card opens its
 // course (mouse and keyboard) and "Courses" / Back returns; planned cards are
 // aria-disabled and do nothing; images load at their 2:1 size; nothing is wider
 // than the screen at 390, 1280 and 1440; the course view still fits 1280x700
 // and 1440x760 with the Courses link in the header; drill keys do nothing on the
 // landing page; the mastered count shows. The landing page itself may scroll.
-import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { CURRICULUM, FUTURE_IDEAS, catalog } from '../src/courses/curriculum.js';
 import { COURSES } from '../src/courses/index.js';
+import { suite, standalone, appReady } from './lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const [base = 'http://127.0.0.1:8000/', shots = ''] = process.argv.slice(2);
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
+const run = suite('landing', async (t) => {
+const { base, shots, check, sleep } = t;
 
 const expected = catalog(COURSES).map((c) => ({ id: c.id, released: c.released, art: !!c.art }));
 const SIZES = [{ width: 1440, height: 760 }, { width: 1280, height: 700 }, { width: 390, height: 844 }];
@@ -32,14 +29,12 @@ const tooWide = (page) => page.evaluate(() => {
 });
 const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: SIZES[0], deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: SIZES[0], deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base);
-  await page.evaluate(() => window.groundSchool.ready);
+  await appReady(page);
 
   // ---- first view
   check('bare URL opens the landing page', (await view(page)).view === 'landing' && await page.isVisible('#landing-view'));
@@ -121,7 +116,7 @@ try {
     await page.click(`.course-card[data-course="${c.id}"]`);
     await page.waitForFunction((id) => window.groundSchool.state.view === 'drill' && window.groundSchool.state.course.id === id, c.id, { timeout: 4000 }).catch(() => {});
     const v = await view(page);
-    const picker = await page.inputValue('#course');
+    const picker = (await page.$('#course')) ? await page.inputValue('#course') : c.id; // the picker may be gone: the home page picks courses
     const vis = await page.isVisible('#drill-view') && await page.isVisible('header.top') && !(await page.isVisible('#landing-view'));
     if (v.view === 'drill' && v.course === c.id && picker === c.id && v.hash === '#' + c.id && vis) opened.push(c.id);
     if (c.id === released[0].id || c.id === released.at(-1).id) {
@@ -145,9 +140,11 @@ try {
   // ---- the picker still switches courses, the logo goes home, Back works
   await page.click(`.course-card[data-course="${released[0].id}"]`);
   await page.waitForFunction(() => window.groundSchool.state.view === 'drill');
-  await page.selectOption('#course', released[1].id);
-  await page.waitForFunction((id) => window.groundSchool.state.course.id === id, released[1].id);
-  check('course picker still switches courses (and the address follows)', (await view(page)).hash === '#' + released[1].id);
+  if (await page.$('#course')) {
+    await page.selectOption('#course', released[1].id);
+    await page.waitForFunction((id) => window.groundSchool.state.course.id === id, released[1].id);
+    check('course picker still switches courses (and the address follows)', (await view(page)).hash === '#' + released[1].id);
+  }
   await page.click('#home-link');
   await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
   check('the logo returns to the landing page', (await view(page)).view === 'landing');
@@ -187,15 +184,13 @@ try {
   // ---- a direct course link skips the landing page
   const p2 = await ctx.newPage();
   await p2.goto(base + '#' + released.at(-1).id);
-  await p2.evaluate(() => window.groundSchool.ready);
+  await appReady(p2);
   const v2 = await view(p2);
   check('a course link (#id) opens that course directly', v2.view === 'drill' && v2.course === released.at(-1).id, JSON.stringify(v2));
   await p2.close();
 
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

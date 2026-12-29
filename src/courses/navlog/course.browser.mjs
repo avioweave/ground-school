@@ -4,18 +4,13 @@
 // "?" once (learning), an idle question is never scored, and nothing scrolls
 // at 1440x760 or 1280x700.
 //
-//   node test/navlog-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- navlog
+//   node src/courses/navlog/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('navlog', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution }; });
 const blur = (page) => page.evaluate(() => document.activeElement && document.activeElement.blur());
 async function fits(page, label) {
@@ -24,17 +19,14 @@ async function fits(page, label) {
   check(`${label}: no page scrolling`, m.h <= m.ih && m.w <= m.iw && m.toolBottom <= m.ih, JSON.stringify(m));
 }
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=51');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('navlog course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('navlog'));
-  await page.selectOption('#course', 'navlog');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'navlog');
+  await appReady(page);
+  await selectCourse(page, 'navlog');
+  check('navlog course opens from its route (#navlog)', await page.evaluate(() => window.groundSchool.state.course.id) === 'navlog');
   await blur(page);
   await page.click('#play');
   const introduced = new Set();
@@ -59,7 +51,7 @@ try {
       check(`${st.item} tested only after its intro`, introduced.has(st.item));
       await sleep(300);
       if (!idleDone && st.flow === 'interactive') {
-        idleDone = true; await sleep(13000);
+        idleDone = true; await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s on a row: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -88,12 +80,13 @@ try {
         await page.keyboard.press('Enter');
         rows++;
       }
-      const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 4000 }).then(() => true, () => false);
-      const fb = ok ? await page.evaluate(() => document.getElementById('prompt-text').textContent + ' | ' + document.getElementById('feedback').textContent) : '';
+      const res = await answeredResult(page, 4000, st.serial);
+      const ok = res.ok;
+      const fb = ok ? res.text + ' | ' + res.feedback : '';
       const got = !ok ? 'none' : /learning/.test(fb) ? 'learning' : /✓/.test(fb) ? 'right' : 'wrong';
       check(`${level}: ${st.item} (${st.flow}) graded ${expect}`, got === expect, `${got}: ${fb}`);
       if (expect === 'wrong') {
-        const s0 = await snap(page); await sleep(3000); const s1 = await snap(page);
+        const s0 = await snap(page); await t.idle(page, 3000); const s1 = await snap(page);
         const shown = await page.$$eval('.tool-navlog .nl-right', (d) => d.filter((x) => x.textContent).length);
         check('after a miss the page waits and the row shows the right values', s1.serial === s0.serial && shown >= 1, String(shown));
         if (shots) await page.screenshot({ path: `${shots}/navlog-1440-miss.png` });
@@ -127,8 +120,6 @@ try {
   }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

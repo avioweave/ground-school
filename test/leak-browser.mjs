@@ -1,26 +1,24 @@
-// Browser check that no question answers itself, in the real page, for all
-// nine courses. Marks every item as met, visits every level, and before each
-// answer reads what the page shows (the heading, the question, the hint and
-// the picture-option captions) and applies the rule in test/leak-rule.mjs.
-// After the answer the heading must show the item's name. Answers with one
-// key (or the tool's value), checks nothing scrolls (on-screen tools are only
-// reported; their course tests own that layout), saves screenshots of an
-// airport "which one means" question before and after answering.
+// Leak check in the real page: no question answers itself. For one course it
+// marks every item as met, visits every level, and before each answer reads
+// what the page shows (the heading, the question, the hint and the
+// picture-option captions) and applies the rule in test/leak-rule.mjs. After
+// the answer the heading must show the item's name. Answers with one key (or
+// the tool's value) and checks nothing scrolls (on-screen tools are only
+// reported; fit owns that layout). Once per course it also checks the untimed
+// rule (13 s idle on a question: not scored) and that "?" then the right answer
+// is a learning result, not a miss.
 //
-//   node test/leak-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir] [course ...]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+// SAMPLED by default: 3 questions per level from a page seed taken from the
+// run seed (printed; replay with --seed N). --exhaustive: 12 per level at the
+// old fixed page seed, both window sizes for airport. test/answer-leak.test.mjs
+// already sweeps every course, level and prompt type in node without a browser.
+//
+//   npm run test:course -- <id>
+//   node test/leak-browser.mjs [base-url|local] [shots] [course ...] [--exhaustive] [--seed N]
+import { suite, standalone, appReady, selectCourse, frames } from './lib/harness.mjs';
 import { promptInfo, leaksInView, hasAnswer } from './leak-rule.mjs';
-
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const [base = 'http://127.0.0.1:8000/', shots = '', ...only] = process.argv.slice(2);
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const COURSE_IDS = ['phonetic', 'instruments', 'parts', 'airport', 'plotter', 'vor', 'airspace', 'aero', 'weight', 'weather', 'radio', 'vfr', 'adm'];
-const PER_LEVEL = 12;
+import { pickerCourses } from './fit-browser.mjs';
+import { roundTripCourse } from './platform-browser.mjs';
 
 // Everything the rule needs, read from the page while the question waits.
 const readQuestion = (page) => page.evaluate(() => {
@@ -48,9 +46,7 @@ function infoFrom(q) {
   return promptInfo(course, p);
 }
 
-async function fits(page) {
-  return page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
-}
+const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
 
 async function answer(page, q) {
   const { flow } = q;
@@ -69,92 +65,113 @@ async function answer(page, q) {
   }
 }
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-try {
-  for (const cid of only.length ? only : COURSE_IDS) {
-    for (const vp of cid === 'airport' ? [{ width: 1440, height: 760 }, { width: 1280, height: 700 }] : [{ width: 1280, height: 700 }]) {
-      const tag = `${cid} ${vp.width}x${vp.height}`;
-      const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
-      const page = await ctx.newPage();
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(base + '?seed=11');
-      await page.evaluate(() => window.groundSchool.ready);
-      await page.selectOption('#course', cid);
-      await page.waitForFunction((c) => window.groundSchool.state.course.id === c, cid);
-      // Every item met, so every prompt type can come up (no intro cards in the way).
-      await page.evaluate(() => {
-        const s = window.groundSchool.state;
-        for (const item of s.course.items) {
-          const c = { id: item.id, box: 2, due: 0, seen: 3, right: 3, wrong: 0, lapses: 0, streak: 3, avgMs: 900, last: 0, introducedAt: 1 };
-          s.cards[item.id] = c;
-          s.allCards[`${s.course.id}:${item.id}`] = c;
-        }
-      });
-      const levels = await page.evaluate(() => window.groundSchool.state.course.levels.map((l) => l.id));
-      const leaks = [], afterBad = [], seen = new Set();
-      let questions = 0, worstFit = null, beforeShot = false;
-      const toolOverflow = new Set();
-      for (const level of levels) {
-        await page.selectOption('#level', level);
-        await page.evaluate(() => document.activeElement.blur());
-        if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
-        for (let i = 0; i < PER_LEVEL; i++) {
-          await page.waitForFunction(() => window.groundSchool.state.prompt && !window.groundSchool.state.answered, null, { timeout: 6000 }).catch(() => {});
-          await sleep(200);
-          const q = await readQuestion(page);
-          if (q.flow === 'intro') {
-            await page.keyboard.press(q.visual ? 'Enter' : String(q.p.text).toLowerCase());
-            await page.waitForFunction((n) => window.groundSchool.state.serial > n, q.serial, { timeout: 5000 }).catch(() => {});
-            continue;
-          }
-          questions++;
-          const pictures = q.view.captions.length > 0;
-          const kind = `${level}/${q.flow}${pictures ? '+pictures' : ''}`;
-          seen.add(kind);
-          if (q.visual) {
-            for (const l of leaksInView(infoFrom(q), q.view)) leaks.push(`${kind} ${q.p.items[0]}: ${l}`);
-          } else {
-            // Audio course: the letter or its word must not be on screen while you listen.
-            for (const a of [q.item.word, q.p.text].filter(Boolean)) for (const t of [q.view.heading, q.view.question]) if (hasAnswer(t, a)) leaks.push(`${kind} ${q.p.items[0]}: "${t}" shows "${a}"`);
-          }
-          const f = await fits(page);
-          if (f.h > f.ih || f.w > f.iw) {
-            // On-screen tool layouts are reported here, not failed: test/fit-browser.mjs
-            // owns the fit of every screen (v0.9.2 fixed plotter "measure" and radio
-            // "wx-letter" at 1280x700).
-            if (q.flow === 'interactive') toolOverflow.add(`${kind} ${q.p.items[0]} ${f.h}/${f.ih}`);
-            else if (!worstFit) {
-              worstFit = { kind, item: q.p.items[0], ...f };
-              if (shots) await page.screenshot({ path: `${shots}/leak-${cid}-${vp.width}-overflow.png` });
-            }
-          }
-          const shotIt = shots && cid === 'airport' && pictures && !beforeShot && /means/.test(q.view.question);
-          if (shotIt) { beforeShot = true; await page.screenshot({ path: `${shots}/leak-airport-${vp.width}-which-one-before-answer.png` }); }
-          await answer(page, q);
-          const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 4000 }).then(() => true, () => false);
-          if (ok && q.visual) {
-            const heading = await page.textContent('#prompt-kind');
-            if (heading !== q.p.label) afterBad.push(`${kind} ${q.p.items[0]}: "${heading}" (want "${q.p.label}")`);
-          }
-          if (!ok) afterBad.push(`${kind} ${q.p.items[0]}: not graded after one answer`);
-          if (shotIt) await page.screenshot({ path: `${shots}/leak-airport-${vp.width}-which-one-after-answer.png` });
-          await page.waitForFunction((n) => window.groundSchool.state.serial > n, q.serial, { timeout: 8000 }).catch(() => {});
-        }
+/** Leak check for one course. Sampled unless `exhaustive`. */
+export async function leakCourse(t, cid, { exhaustive = t.exhaustive, roundTrip = false } = {}) {
+  const PER_LEVEL = exhaustive ? 12 : 2;
+  const pageSeed = exhaustive ? 11 : 1 + (t.seed % 997);
+  const sizes = exhaustive && cid === 'airport' ? [{ width: 1440, height: 760 }, { width: 1280, height: 700 }] : [{ width: 1280, height: 700 }];
+  for (const vp of sizes) {
+    const tag = `leak ${cid} ${vp.width}x${vp.height}`;
+    // Clock installed: the answer's auto-advance is fast-forwarded instead of waited for.
+    const page = await t.newPage({ viewport: vp, acceptDownloads: true }, { clock: true });
+    await page.goto(`${t.base}?seed=${pageSeed}&dev`);
+    await appReady(page);
+    await selectCourse(page, cid);
+    // Every item met, so every prompt type can come up (no intro cards in the way).
+    await page.evaluate(() => {
+      const s = window.groundSchool.state;
+      for (const item of s.course.items) {
+        const c = { id: item.id, box: 2, due: 0, seen: 3, right: 3, wrong: 0, lapses: 0, streak: 3, avgMs: 900, last: 0, introducedAt: 1 };
+        s.cards[item.id] = c;
+        s.allCards[`${s.course.id}:${item.id}`] = c;
       }
-      console.log(`     ${tag}: ${questions} questions; types ${[...seen].sort().join(', ')}`);
-      check(`${tag}: questions from every level`, levels.every((l) => [...seen].some((k) => k.startsWith(l + '/'))), [...seen].join());
-      check(`${tag}: nothing before the answer gives it away`, leaks.length === 0, `${leaks.length}: ` + [...new Set(leaks)].slice(0, 12).join(' | '));
-      if (cid !== 'phonetic') check(`${tag}: the item's name shows after each answer`, afterBad.length === 0, afterBad.slice(0, 6).join(' | '));
-      if (cid === 'airport') check(`${tag}: a "which one means" picture question came up`, beforeShot || !shots, String(beforeShot));
-      check(`${tag}: no page scrolling on any question`, !worstFit, JSON.stringify(worstFit));
-      if (toolOverflow.size) console.log(`     note ${tag}: on-screen tool taller than the window: ${[...toolOverflow].join(', ')}`);
-      check(`${tag}: no page errors`, errors.length === 0, errors.join(' | '));
-      await ctx.close();
+    });
+    const levels = await page.evaluate(() => window.groundSchool.state.course.levels.map((l) => l.id));
+    const leaks = [], afterBad = [], seen = new Set();
+    let questions = 0, worstFit = null;
+    let untimed = null, learning = null; // the untimed rule and "?" = learning, once per course
+    const toolOverflow = new Set();
+    for (const level of levels) {
+      await page.selectOption('#level', level);
+      await page.evaluate(() => document.activeElement.blur());
+      if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
+      for (let i = 0; i < PER_LEVEL; i++) {
+        await page.waitForFunction(() => window.groundSchool.state.prompt && !window.groundSchool.state.answered, null, { timeout: 6000 }).catch(() => {});
+        await frames(page);
+        const q = await readQuestion(page);
+        if (q.flow === 'intro') {
+          await page.keyboard.press(q.visual ? 'Enter' : String(q.p.text).toLowerCase());
+          await page.waitForFunction((n) => window.groundSchool.state.serial > n, q.serial, { timeout: 5000 }).catch(() => {});
+          continue;
+        }
+        questions++;
+        const pictures = q.view.captions.length > 0;
+        const kind = `${level}/${q.flow}${pictures ? '+pictures' : ''}`;
+        seen.add(kind);
+        if (q.visual) {
+          for (const l of leaksInView(infoFrom(q), q.view)) leaks.push(`${kind} ${q.p.items[0]}: ${l}`);
+        } else {
+          // Audio course: the letter or its word must not be on screen while you listen.
+          for (const a of [q.item.word, q.p.text].filter(Boolean)) for (const tx of [q.view.heading, q.view.question]) if (hasAnswer(tx, a)) leaks.push(`${kind} ${q.p.items[0]}: "${tx}" shows "${a}"`);
+        }
+        const f = await fits(page);
+        if (f.h > f.ih || f.w > f.iw) {
+          if (q.flow === 'interactive') toolOverflow.add(`${kind} ${q.p.items[0]} ${f.h}/${f.ih}`);
+          else if (!worstFit) {
+            worstFit = { kind, item: q.p.items[0], ...f };
+            if (t.shots) await page.screenshot({ path: `${t.shots}/leak-${cid}-${vp.width}-overflow.png` });
+          }
+        }
+        // Untimed: a question nobody answers waits (13 s of page time, run instantly).
+        if (untimed === null) {
+          await t.idle(page, 13000);
+          untimed = await page.evaluate((n) => window.groundSchool.state.serial === n && !window.groundSchool.state.answered, q.serial);
+        }
+        // "?" shows the answer; the right key after it is a learning result, not a miss.
+        const learnNow = learning === null && ['choose', 'key', 'keys', 'quick'].includes(q.flow);
+        if (learnNow) {
+          await page.evaluate(() => document.activeElement?.blur());
+          await page.keyboard.press('?');
+          await frames(page);
+        }
+        // Clock paused while answering: the page cannot move on before the heading is read.
+        await t.pause(page);
+        await answer(page, q);
+        let ok = false;
+        for (let k = 0; k < 40 && !(ok = await page.evaluate(() => window.groundSchool.state.answered)); k++) await page.clock.runFor(50);
+        if (ok && q.visual) {
+          const heading = await page.textContent('#prompt-kind');
+          if (heading !== q.p.label) afterBad.push(`${kind} ${q.p.items[0]}: "${heading}" (want "${q.p.label}")`);
+        }
+        if (!ok) afterBad.push(`${kind} ${q.p.items[0]}: not graded after one answer`);
+        if (learnNow) {
+          const r = await page.evaluate((id) => ({ fb: document.getElementById('feedback').textContent + ' ' + document.getElementById('prompt-hint').textContent, card: window.groundSchool.state.cards[id] }), q.p.items[0]);
+          learning = { ok: ok && /learning|comes back/i.test(r.fb) && !r.card?.lapses, detail: `${kind} ${q.p.items[0]}: ${r.fb.slice(0, 120)} ${JSON.stringify(r.card)}` };
+        }
+        // Right answers move on by themselves after a short pause: run past it.
+        await page.clock.runFor(3500);
+        await page.clock.resume();
+        if (!(await page.evaluate((n) => window.groundSchool.state.serial > n, q.serial))) await page.keyboard.press('Enter');
+        await page.waitForFunction((n) => window.groundSchool.state.serial > n, q.serial, { timeout: 8000 }).catch(() => {});
+      }
     }
+    t.log(`${tag}: ${questions} questions (page seed ${pageSeed}); types ${[...seen].sort().join(', ')}`);
+    t.check(`${tag}: questions from every level`, levels.every((l) => [...seen].some((k) => k.startsWith(l + '/'))), [...seen].join());
+    t.check(`${tag}: nothing before the answer gives it away`, leaks.length === 0, `${leaks.length}: ` + [...new Set(leaks)].slice(0, 12).join(' | '));
+    if (cid !== 'phonetic') t.check(`${tag}: the item's name shows after each answer`, afterBad.length === 0, afterBad.slice(0, 6).join(' | '));
+    t.check(`${tag}: no page scrolling on any question`, !worstFit, JSON.stringify(worstFit));
+    t.check(`${tag}: an unanswered question waits (13 s idle: not scored, same question)`, untimed === true, String(untimed));
+    if (learning) t.check(`${tag}: "?" then the right answer counts as learning, not a miss`, learning.ok, learning.detail);
+    if (toolOverflow.size) t.log(`note ${tag}: on-screen tool taller than the window: ${[...toolOverflow].join(', ')}`);
+    t.check(`${tag}: no page errors`, page.errors.length === 0, page.errors.join(' | '));
+    // Export then import on the same page (saves loading the app again).
+    if (roundTrip && vp === sizes[sizes.length - 1]) await roundTripCourse(t, cid, page);
+    await page.context().close();
   }
-} finally {
-  await browser.close();
 }
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+
+const run = suite('leak', async (t) => {
+  for (const cid of t.args.length ? t.args : await pickerCourses()) await leakCourse(t, cid);
+});
+export default run;
+standalone(import.meta, run);

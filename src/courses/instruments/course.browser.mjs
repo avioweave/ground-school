@@ -5,18 +5,13 @@
 // practice is off, and nothing scrolls at 1440x760 or 1280x700 (including
 // the six-gauge scan). Saves screenshots.
 //
-//   node test/instruments-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- instruments
+//   node src/courses/instruments/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('instruments', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => {
   const s = window.groundSchool.state;
   return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, keys: s.prompt?.solutionKeys, text: s.prompt?.text };
@@ -49,24 +44,20 @@ async function answer(page, st, right = true) {
 }
 const nextSerial = (page, s, t = 5000) => page.waitForFunction((n) => window.groundSchool.state.serial > n, s, { timeout: t }).then(() => true, () => false);
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=4');
-  await page.evaluate(() => window.groundSchool.ready);
-  const options = await page.$$eval('#course option', (o) => o.map((x) => x.value));
-  check('six instruments course is in the picker', options.includes('instruments'), options.join());
-  await page.selectOption('#course', 'instruments');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'instruments');
+  await appReady(page);
+  await selectCourse(page, 'instruments');
+  check('six instruments course opens from its route (#instruments)', await page.evaluate(() => window.groundSchool.state.course.id) === 'instruments');
   await page.evaluate(() => document.activeElement.blur());
   check('timed practice is off by default', !(await page.isChecked('#timed')));
   check('picture layout: audio settings hidden', await page.evaluate(() => document.body.classList.contains('visual')) && !(await page.isVisible('#voice')));
   check('mastery grid: one square per item (10)', (await page.$$('#grid .cell')).length === 10);
   const before = await snap(page);
-  await sleep(1500);
+  await t.idle(page, 1500);
   check('before Start: nothing is answered or scored', !(await snap(page)).answered && (await misses(page)).length === 0);
   check('before Start: a digit key does not answer', await page.keyboard.press('1').then(() => snap(page)).then((s) => !s.answered && s.serial === before.serial));
   await page.click('#play');
@@ -77,7 +68,8 @@ try {
   const gaugesSeen = new Set();
   let answered = 0, wrongDone = false, idleDone = false, revealDone = false, testedEarly = '', stuck = '';
   const shotTaken = new Set();
-  for (let i = 0; i < 70 && answered < 28; i++) {
+  const TARGET = t.quick ? 8 : 28; // test:all samples; test:course walks it all
+  for (let i = 0; i < 70 && answered < TARGET; i++) {
     await page.waitForFunction(() => window.groundSchool.state.prompt && !window.groundSchool.state.answered, null, { timeout: 5000 }).catch(() => {});
     const st = await snap(page);
     if (st.flow === 'intro') {
@@ -96,7 +88,7 @@ try {
     await sleep(250);
     if (!idleDone) {
       idleDone = true;
-      await sleep(13000);
+      await t.idle(page, 13000);
       const s2 = await snap(page);
       check('idle 13 s on a question: not scored, same question, no miss', !s2.answered && s2.serial === st.serial && (await misses(page)).length === 0);
       check('idle: a "Press ? for the answer" hint shows', /Press \? for the answer/.test(await page.textContent('#prompt-hint')));
@@ -120,8 +112,7 @@ try {
     }
     if (!wrongDone && answered >= 6) { wrongDone = true; expectRight = false; }
     await answer(page, st, expectRight);
-    const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-    const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+    const { ok, right } = await answeredResult(page, 3000, st.serial);
     if (!expectRight) {
       check(`wrong answer on ${st.item} (${st.flow}) graded wrong, right answer shown`, ok && !right && (await page.textContent('#prompt-text')) === st.text);
       if (shots) await page.screenshot({ path: `${shots}/instruments-1440-miss.png` });
@@ -129,13 +120,13 @@ try {
     answered++;
     if (!(await nextSerial(page, st.serial))) stuck += ` advance:${st.item}`;
   }
-  check('answered 28 prompts with single keys, each right one graded right and moved on by itself', answered >= 28 && !stuck, `${answered}${stuck}`);
+  check(`answered ${TARGET} prompts with single keys, each right one graded right and moved on by itself`, answered >= TARGET && !stuck, `${answered}${stuck}`);
   check('never tested before its intro card', !testedEarly, testedEarly);
   check('new learner starts with airspeed, attitude, altimeter', introduced.slice(0, 3).join() === 'airspeed,attitude,altimeter', introduced.join());
   check('both one-key answer modes used (choose and keys)', flows.has('choose') && flows.has('keys'), [...flows].join());
   check('a wrong answer was graded wrong', wrongDone);
   check('only the one wrong answer counts as a miss', (await misses(page)).length === 1, (await misses(page)).join());
-  console.log('     gauges drawn in questions: ' + [...gaugesSeen].join(', '));
+  t.log('     gauges drawn in questions: ' + [...gaugesSeen].join(', '));
   await fits(page, '1440x760 instruments');
 
   // Seed every item as met, then visit each level (scan has all six gauges).
@@ -154,7 +145,7 @@ try {
       await page.selectOption('#level', level);
       await page.evaluate(() => document.activeElement.blur());
       if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
-      for (let n = 0; n < 6; n++) {
+      for (let n = 0; n < (t.quick ? 2 : 6); n++) {
         await page.waitForFunction(() => window.groundSchool.state.prompt && !window.groundSchool.state.answered, null, { timeout: 5000 }).catch(() => {});
         const st = await snap(page);
         if (st.flow === 'intro') { await page.keyboard.press('Enter'); await nextSerial(page, st.serial, 4000); continue; }
@@ -178,8 +169,6 @@ try {
   check('sources name FAA-H-8083-25B chapter 8', /FAA-H-8083-25B\), chapter 8/.test(await page.$eval('#sources', (el) => el.textContent)));
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);

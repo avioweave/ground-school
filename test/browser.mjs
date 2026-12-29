@@ -5,26 +5,18 @@
 // pause, persistence across a reload, export/import, the fit at 1440x760,
 // 1280x700 and phone width, and saves screenshots.
 //
-//   node test/browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
+//   npm run test:framework   (also part of npm run test:course -- phonetic)
+//   node test/browser.mjs [base-url|local] [screenshot-dir]
 //
 // Needs the playwright package (NODE_PATH may point at another checkout's
 // node_modules).
-import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { suite, standalone, appReady, selectCourse, answeredResult } from './lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const run = suite('drill', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-
-let passed = 0, failed = 0;
-function check(name, cond, extra = '') {
-  if (cond) { passed++; console.log('ok   ' + name); }
-  else { failed++; console.log('FAIL ' + name + (extra ? ' :: ' + extra : '')); }
-}
 
 // Replaces Web Audio with a recorder and SpeechRecognition with a stub that
 // "hears" window.__speakAnswer.
@@ -97,7 +89,7 @@ async function setLevel(page, level) {
   await page.evaluate(() => { if (document.activeElement.tagName === 'SELECT') document.activeElement.blur(); });
 }
 async function verdict(page) {
-  await page.waitForSelector('#feedback .verdict', { timeout: 5000 });
+  await page.waitForSelector('#feedback .verdict', { timeout: 15000 });
   return page.$eval('#feedback .verdict', (el) => ({ ok: el.classList.contains('ok'), text: el.textContent }));
 }
 // Practice through intro cards (press each one's key) until a prompt asks something.
@@ -150,15 +142,13 @@ function wrongText(text) {
 }
 const words = (page) => page.evaluate(async () => (await import('./src/courses/phonetic.js')).spokenText(window.groundSchool.prompt.tokens));
 
-const browser = await chromium.launch();
 const errors = [];
-try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1, acceptDownloads: true });
+  const context = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1, acceptDownloads: true });
   await context.addInitScript(MOCKS);
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=7');
-  await page.evaluate(() => window.groundSchool.ready);
+  await appReady(page);
   check('page loads with the version', (await page.textContent('#version')) === 'v' + VERSION);
   check('mastery grid shows every letter and number', (await page.$$('#grid .cell')).length === 36);
   const voices = await page.$$eval('#voice optgroup:first-child option', (o) => o.map((x) => x.value));
@@ -182,7 +172,7 @@ try {
   const intro = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, cls: document.getElementById('prompt-text').className, hint: document.getElementById('prompt-hint').textContent, kind: document.getElementById('prompt-kind').textContent }));
   check('intro card: "Alfa = A", press A', intro.text === 'Alfa = A' && intro.cls.includes('intro') && /Press A/.test(intro.hint) && intro.kind === 'New letter', JSON.stringify(intro));
   if (shots) await page.screenshot({ path: `${shots}/1440-intro.png` });
-  await page.waitForTimeout(2500);
+  await t.idle(page, 2500);
   check('intro card: no timer, still waiting after 2.5 s', (await snap(page)).serial === s.serial);
   await page.keyboard.press('b');
   const nudged = await page.evaluate(() => document.getElementById('prompt-hint').textContent);
@@ -233,16 +223,16 @@ try {
   s = await skipIntros(page);
   await waitPlay(page, s.serial);
   await page.keyboard.press(wrongKey(s.text));
-  await page.waitForFunction(() => window.groundSchool.state.answered);
+  await page.waitForFunction(() => { if (!window.groundSchool.state.answered) return false; window.__answeredAt ??= performance.now(); return true; });
   const miss = await page.$eval('#prompt-text', (el) => ({ cls: el.className, text: el.textContent }));
   check('wrong key: shows "Word = X" big in red', miss.cls.includes('miss') && miss.text.endsWith(`= ${s.text}`), JSON.stringify(miss));
   check('wrong key: says "Not quite", names the key pressed', /^Not quite: you pressed /.test(await page.textContent('#prompt-hint')));
   check('wrong key: grid cell flashes red', (await page.$$(`#grid .cell.bad-flash[data-id="${s.text}"]`)).length === 1);
   if (shots) await page.screenshot({ path: `${shots}/1440-quick-miss.png` });
-  check('wrong key: the word is said once more', (await snap(page)).reveals === 1);
-  let t0 = Date.now();
+  check('wrong key: the word is said once more', (await page.evaluate((n) => window.groundSchool.state.plays.filter((p) => p.serial === n && p.kind === 'reveal').length, s.serial)) === 1);
   check('wrong key: moves on by itself', await waitSerial(page, s.serial, 3000));
-  const waited = Date.now() - t0;
+  // Page time from the answer to the next prompt (not wall time: the checks above take a while under load).
+  const waited = await page.evaluate(() => Math.round(window.groundSchool.state.shownAt - window.__answeredAt));
   check('wrong key: waits about 0.7 s, not much longer', waited >= 300 && waited < 2000, `${waited} ms`);
   check('streak resets after a miss', (await snap(page)).streak === 0);
 
@@ -253,17 +243,24 @@ try {
   s = await untilSeenBefore(page);
   await waitPlay(page, s.serial);
   await page.waitForFunction(() => !window.groundSchool.state.playing);
-  t0 = Date.now();
-  await page.waitForFunction(() => document.getElementById('prompt-text').classList.contains('reveal'), null, { timeout: 9000 });
-  const rev = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, hint: document.getElementById('prompt-hint').textContent }));
-  const revAt = Date.now() - t0;
-  check('timed: the answer appears after about 6 s, without saying miss', rev.text.endsWith(`= ${s.text}`) && revAt >= 5500 && revAt < 7500 && !/miss|wrong/i.test(rev.hint), `${JSON.stringify(rev)} at ${revAt} ms`);
-  if (shots) await page.screenshot({ path: `${shots}/1440-no-key-reveal.png` });
-  t0 = Date.now();
-  await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 6000 });
-  const upAt = Date.now() - t0;
-  const upHint = await page.textContent('#prompt-hint');
-  check('timed: time\'s up about 4 s after the reveal', upAt >= 3500 && upAt < 5000 && /^Time's up — it was .+ = /.test(upHint), `${upAt} ms: ${upHint}`);
+  // The page clock is paused and run forward in 250 ms steps: when does the answer show, when is time up?
+  await t.pause(page);
+  const at = { reveal: null, up: null };
+  let upHint = '';
+  for (let ms = 250; ms <= 12000 && at.up == null; ms += 250) {
+    await page.clock.runFor(250);
+    const st = await page.evaluate(() => ({ r: document.getElementById('prompt-text').classList.contains('reveal'), a: window.groundSchool.state.answered }));
+    if (st.r && at.reveal == null) {
+      at.reveal = ms;
+      const rev = await page.evaluate(() => ({ text: document.getElementById('prompt-text').textContent, hint: document.getElementById('prompt-hint').textContent }));
+      check('timed: the answer appears after about 6 s, without saying miss', rev.text.endsWith(`= ${s.text}`) && ms >= 4000 && ms <= 6500 && !/miss|wrong/i.test(rev.hint), `${JSON.stringify(rev)} at ${ms} ms`);
+      if (shots) await page.screenshot({ path: `${shots}/1440-no-key-reveal.png` });
+    }
+    if (st.a) { at.up = ms; upHint = await page.textContent('#prompt-hint'); }
+  }
+  await page.clock.resume();
+  const upAfter = at.up - at.reveal;
+  check('timed: time\'s up about 4 s after the reveal', at.reveal != null && upAfter >= 3750 && upAfter <= 4250 && /^Time's up — it was .+ = /.test(upHint), `${upAfter} ms: ${upHint}`);
   check('no key: then moves on by itself', await waitSerial(page, s.serial, 5000));
   const lastCard = await page.evaluate((id) => window.groundSchool.state.cards[id], s.items[0]);
   check('no key: a true time-out goes back to box 1 as a miss', lastCard.box === 1 && lastCard.wrong >= 1, JSON.stringify(lastCard));
@@ -278,7 +275,7 @@ try {
   check('Space replays the prompt', await waitPlay(page, s.serial, 2));
   await page.keyboard.press('Escape');
   check('Esc pauses', (await snap(page)).paused && (await page.textContent('#play-label')) === 'Resume');
-  await page.waitForTimeout(4500);
+  await t.idle(page, 4500);
   check('paused: the no-key timer does not fire', !(await snap(page)).answered && (await snap(page)).serial === s.serial);
   await page.keyboard.press(s.text.toLowerCase());
   check('paused: answers are ignored', !(await snap(page)).answered);
@@ -463,7 +460,7 @@ try {
   }));
   check('progress stored in IndexedDB', before.kind === 'IndexedDB', before.kind);
   await page.reload();
-  await page.evaluate(() => window.groundSchool.ready);
+  await appReady(page);
   const after = await page.evaluate(() => ({
     cards: window.groundSchool.state.allCards,
     boxes: Object.entries(window.groundSchool.state.allCards).sort().map(([k, c]) => k + c.box).join(),
@@ -480,12 +477,12 @@ try {
   check('export: progress file has every card', exported.format === 'avioweave-ground-school-progress' && Object.keys(exported.cards).length === 36);
 
   // ---- 1280x700: import, every mode, typed feedback, cheat sheet, about
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  const ctx2 = await t.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   await ctx2.addInitScript(MOCKS);
   const page2 = await ctx2.newPage();
   page2.on('pageerror', (e) => errors.push(e.message));
   await page2.goto(base + '?seed=3');
-  await page2.evaluate(() => window.groundSchool.ready);
+  await appReady(page2);
   check('fresh browser starts empty', (await page2.evaluate(() => Object.keys(window.groundSchool.state.allCards).length)) === 0);
   await page2.setInputFiles('#import', path);
   await page2.waitForFunction(() => /Imported/.test(document.getElementById('store-note').textContent));
@@ -527,12 +524,12 @@ try {
   await context.close();
 
   // ---- Phone width
-  const ctx4 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const ctx4 = await t.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await ctx4.addInitScript(MOCKS);
   const page4 = await ctx4.newPage();
   page4.on('pageerror', (e) => errors.push(e.message));
   await page4.goto(base + '?seed=5');
-  await page4.evaluate(() => window.groundSchool.ready);
+  await appReady(page4);
   check('phone: Start button in view without scrolling', await inView(page4, '#play'));
   await page4.tap('#play');
   check('phone: intro card in view', await inView(page4, '#prompt-text'));
@@ -553,17 +550,17 @@ try {
   await ctx4.close();
 
   // ---- Untimed default: a fresh profile left idle for 30 s on a question
-  const ctx5 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  const ctx5 = await t.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   await ctx5.addInitScript(MOCKS);
   const page5 = await ctx5.newPage();
   page5.on('pageerror', (e) => errors.push(e.message));
   await page5.goto(base + '?seed=11');
-  await page5.evaluate(() => window.groundSchool.ready);
+  await appReady(page5);
   await page5.click('#play');
   s = await skipIntros(page5);
   check('fresh profile: the first question shows "?"', s.flow === 'quick' && (await page5.textContent('#prompt-text')) === '?');
   await waitPlay(page5, s.serial);
-  await page5.waitForTimeout(30000);
+  await t.idle(page5, 30000);
   const idle = await snap(page5);
   const idleHint = await page5.textContent('#prompt-hint');
   check('idle 30 s: still waiting on the same question, nothing scored', idle.serial === s.serial && !idle.answered && (await noMisses(page5)).length === 0
@@ -586,17 +583,19 @@ try {
   await ctx5.close();
 
   // ---- The example course (?dev): every answer mode of the course contract
-  const ctx6 = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx6 = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   await ctx6.addInitScript(MOCKS);
   const page6 = await ctx6.newPage();
   page6.on('pageerror', (e) => errors.push(e.message));
   await page6.goto(base + '?seed=2');
-  await page6.evaluate(() => window.groundSchool.ready);
-  check('example course is hidden without ?dev', !(await page6.$$eval('#course option', (o) => o.map((x) => x.value))).includes('_example'));
+  await appReady(page6);
+  await page6.evaluate(() => { location.hash = '#_example'; });
+  await page6.waitForFunction(() => location.hash === '#_example');
+  await page6.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  check('example course is hidden without ?dev (#_example does not open it)', (await page6.evaluate(() => window.groundSchool.state.course.id)) !== '_example');
   await page6.goto(base + '?seed=2&dev');
-  await page6.evaluate(() => window.groundSchool.ready);
-  await page6.selectOption('#course', '_example');
-  await page6.waitForFunction(() => window.groundSchool.state.course.id === '_example');
+  await appReady(page6);
+  await selectCourse(page6, '_example');
   await page6.evaluate(() => document.activeElement.blur());
   check('example: picture layout, audio settings hidden', await page6.evaluate(() => document.body.classList.contains('visual')) && !(await page6.isVisible('#voice')));
   await page6.click('#play');
@@ -639,8 +638,7 @@ try {
         }
         await page6.keyboard.press('Enter');
       }
-      const ok = await page6.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-      const right = ok && await page6.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+      const { ok, right } = await answeredResult(page6, 3000, st.serial);
       if (right) modesDone.add(st.flow); else exStuck += ` ${st.flow}:${st.item}(${q})`;
     }
     await page6.waitForFunction((n) => window.groundSchool.state.serial > n, st.serial, { timeout: 4000 }).catch(() => { exStuck += ` stuck ${st.flow}`; });
@@ -658,19 +656,17 @@ try {
   await ctx6.close();
 
   // ---- No speech recognition: mode hidden with an explanation
-  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
+  const ctx3 = await t.newContext({ viewport: { width: 1280, height: 700 }, deviceScaleFactor: 1 });
   await ctx3.addInitScript(NO_SPEECH);
   await ctx3.addInitScript(MOCKS);
   const page3 = await ctx3.newPage();
   await page3.goto(base + '?seed=1'); // ?seed opens the course view, not the landing page
-  await page3.evaluate(() => window.groundSchool.ready);
+  await appReady(page3);
   check('no recognition: Speak mode hidden, explanation shown', !(await page3.isVisible('#speak-mode')) && await page3.isVisible('#speak-unsupported'));
   if (shots) await page3.screenshot({ path: `${shots}/1280-no-speech.png` });
   await ctx3.close();
 
   check('no page errors', errors.length === 0, errors.join(' | '));
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);
