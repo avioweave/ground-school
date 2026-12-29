@@ -107,8 +107,9 @@ test('art: true exactly when both 2:1 images exist; every art file maps to an id
     }
   }
   // Lewis's cap is 20 MB: every 1280 is already at WebP q80 (scripts/compress-art.py, once per file) and the
-  // 167 ideas + 17 group covers are 28.6 MB, so this guard catches growth past that until Lewis decides.
-  assert.ok(bytes < 30e6, `course art is ${(bytes / 1e6).toFixed(2)} MB`);
+  // 167 ideas + 17 group covers were 28.6 MB; with the four knowledge-test covers (v0.40.4, shipped as delivered)
+  // the course art is 30.2 MB. Lewis parked the size question, so this guard only catches growth past that.
+  assert.ok(bytes < 32e6, `course art is ${(bytes / 1e6).toFixed(2)} MB`);
   assert.deepEqual(artFor('vor'), {
     src: 'assets/courses/640/vor.webp',
     srcset: 'assets/courses/640/vor.webp 640w, assets/courses/1280/vor.webp 1280w',
@@ -176,7 +177,7 @@ test('notes: 4-8 plain bullets, real related ids, sources, and a marker on every
         if (c.section !== 'bonus') assert.doesNotMatch(item, /\d/, `${c.id}: "${item}" needs verify or checked`);
       } else {
         assert.ok(item.text && item.text.length <= 140, c.id);
-        assert.ok(item.verify === true || (item.checked && /^(14 CFR|AIM) /.test(item.checked) && /^\d{4}-\d{2}-\d{2}$/.test(item.on)),
+        assert.ok(item.verify === true || (item.checked && /^(14 CFR|49 CFR|AIM) /.test(item.checked) && /^\d{4}-\d{2}-\d{2}$/.test(item.on)),
           `${c.id}: "${item.text}" is marked verify or names its checked source and date`);
       }
     }

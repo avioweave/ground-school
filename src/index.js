@@ -1,5 +1,5 @@
 // AvioWeave Ground School: a browser flight-school trainer.
-export const VERSION = '0.40.3';
+export const VERSION = '0.40.4';
 
 export { COURSES, FUTURE_COURSES, courseById } from './courses/index.js';
 export { normalize, align, score } from './scorer.js';

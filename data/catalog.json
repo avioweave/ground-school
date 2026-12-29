@@ -1033,18 +1033,109 @@
    "art": true
   },
   {
+   "id": "weatherhazards",
+   "title": "Weather hazards",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Stability, fronts, thunderstorms, icing, fog, wind shear and mountain wave.",
+   "notes": "stability, fronts, thunderstorm stages, icing, fog types, wind shear, mountain wave, snow/whiteout",
+   "cover": [
+    "Stable and unstable air, and the clouds and visibility each brings",
+    "Fronts: cold, warm, stationary and occluded, and the weather along each",
+    {
+     "text": "Thunderstorm stages: cumulus, mature and dissipating",
+     "verify": true
+    },
+    "Thunderstorm hazards and how far to stay away",
+    "Structural icing and carburetor icing",
+    {
+     "text": "Fog types: radiation, advection, upslope, steam and precipitation-induced",
+     "verify": true
+    },
+    "Wind shear and microbursts",
+    "Mountain wave, rotor and lenticular clouds; snow, whiteout and flat light"
+   ],
+   "related": [
+    "weather",
+    "adm",
+    "mountain"
+   ],
+   "sources": [
+    "Aviation Weather Handbook (FAA-H-8083-28)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "group": "weather",
+   "art": true
+  },
+  {
+   "id": "wxcharts",
+   "title": "Weather charts & advisories",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, and the GFA.",
+   "notes": "PIREPs, AIRMETs/G-AIRMETs, SIGMETs/convective SIGMETs, winds and temperatures aloft, surface analysis, prog charts, convective outlook, GFA",
+   "cover": [
+    {
+     "text": "Pilot weather reports (PIREPs): reading them and giving one",
+     "checked": "AIM 7-1-18",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "AIRMETs and G-AIRMETs: icing, turbulence, low ceilings and poor visibility",
+     "verify": true
+    },
+    {
+     "text": "SIGMETs and Convective SIGMETs",
+     "checked": "AIM 7-1-6",
+     "on": "2026-12-29"
+    },
+    "Winds and temperatures aloft forecasts",
+    "Surface analysis and prognostic charts",
+    "The convective outlook",
+    {
+     "text": "The Graphical Forecasts for Aviation (GFA)",
+     "checked": "AIM 7-1-4",
+     "on": "2026-12-29"
+    },
+    "Practice on fictional charts (not for real flights)"
+   ],
+   "related": [
+    "weather",
+    "weatherhazards",
+    "notams"
+   ],
+   "sources": [
+    "AIM 7-1",
+    "Aviation Weather Handbook (FAA-H-8083-28)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "group": "weather",
+   "art": true
+  },
+  {
    "id": "charts",
    "title": "Chart symbols",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Read every symbol on a sectional chart.",
-   "notes": "chart symbols",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Sectional symbols, airport data blocks, obstacles, MEFs and chart frequencies.",
+   "notes": "sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies on the chart",
    "cover": [
-    "Airport symbols and the information next to them",
-    "Obstacles and their heights",
-    "Navigation aids",
-    "Terrain, contour lines and maximum elevation figures",
-    "Special use airspace",
+    "Sectional chart symbols and the legend",
+    {
+     "text": "Airport data blocks: elevation, lighting, longest runway and frequencies",
+     "verify": true
+    },
+    {
+     "text": "Obstacles: the top above sea level, and the height above ground in parentheses",
+     "verify": true
+    },
+    {
+     "text": "Maximum elevation figures: the big number in each quadrangle",
+     "verify": true
+    },
+    "Reading frequencies on the chart: tower, CTAF, ATIS, UNICOM, navaid and flight service boxes",
+    "Navigation aids, special use airspace and terrain",
     "Roads, railroads, towns and other landmarks",
     "Practice on a fictional chart (not for navigation)"
    ],
@@ -1057,6 +1148,316 @@
     "Aeronautical Chart Users' Guide"
    ],
    "group": "navigation",
+   "art": true
+  },
+  {
+   "id": "chart-supplement",
+   "title": "Chart Supplement",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Reading an airport entry: runways, pattern, frequencies, lighting, fuel and remarks.",
+   "notes": "airport entry: runways and lengths, pattern direction, frequencies, lighting and PCL, fuel, remarks (moved here from notams)",
+   "cover": [
+    "Finding an airport and reading its entry",
+    "Runways: length, width and surface",
+    "Traffic pattern direction for each runway",
+    "Frequencies: CTAF, tower, ground, ATIS, UNICOM and approach",
+    {
+     "text": "Airport lighting and pilot-controlled lighting",
+     "checked": "AIM 2-1-8",
+     "on": "2026-12-29"
+    },
+    "Fuel and services",
+    "Remarks: hazards, noise abatement and other notes",
+    "Practice with a fictional entry (not for navigation)"
+   ],
+   "related": [
+    "notams",
+    "airport",
+    "charts"
+   ],
+   "sources": [
+    "Chart Supplement",
+    "AIM 2-1-8",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "group": "airports",
+   "art": true
+  },
+  {
+   "id": "airportops",
+   "title": "Airport operations",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Pattern entry, wake turbulence, taxiing in wind, and runway safety.",
+   "notes": "pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions, hold-short lines",
+   "cover": [
+    {
+     "text": "Standard pattern entry: level, at pattern altitude, abeam the middle of the runway",
+     "checked": "AIM 4-3-3",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "The segmented circle: wind indicator, landing strip and traffic pattern indicators",
+     "checked": "AIM 4-3-4",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Wake turbulence: vortices sink several hundred feet per minute and drift with the wind",
+     "checked": "AIM 7-4-4",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Avoiding wake: land beyond a larger airplane's touchdown point, lift off before its rotation point",
+     "checked": "AIM 7-4-6",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Taxiing in wind: yoke and elevator positions for a headwind, tailwind or quartering wind",
+     "verify": true
+    },
+    "Runway incursions and hold-short lines",
+    "Taxi clearances at towered airports",
+    "Collision avoidance in the pattern"
+   ],
+   "related": [
+    "airport",
+    "wind-indicators",
+    "ctaf"
+   ],
+   "sources": [
+    "Aeronautical Information Manual (AIM)",
+    "Airplane Flying Handbook (FAA-H-8083-3)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "airports",
+   "art": true
+  },
+  {
+   "id": "notams",
+   "title": "Preflight info",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "NOTAMs, TFRs, required preflight information and weather briefings.",
+   "notes": "NOTAMs, TFRs, required preflight information (14 CFR 91.103), briefings (airport directory moved to chart-supplement)",
+   "cover": [
+    "What a NOTAM is and how to read one",
+    "Temporary flight restrictions (TFRs)",
+    {
+     "text": "Every flight: runway lengths and takeoff and landing distance information",
+     "checked": "14 CFR 91.103(b)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Flights away from the airport: weather, fuel, alternatives and known ATC delays",
+     "checked": "14 CFR 91.103(a)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Standard, abbreviated and outlook weather briefings",
+     "checked": "AIM 7-1-5",
+     "on": "2026-12-29"
+    },
+    "Putting it all on a preflight checklist"
+   ],
+   "related": [
+    "weather",
+    "wxcharts",
+    "chart-supplement",
+    "events",
+    "airspace"
+   ],
+   "sources": [
+    "14 CFR 91.103",
+    "Aeronautical Information Manual (AIM)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "airports",
+   "art": true
+  },
+  {
+   "id": "atc",
+   "title": "ATC services",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Flight following, clearances, the transponder and ADS-B Out, and who to call when.",
+   "notes": "flight following, clearances, transponder, ADS-B Out (14 CFR 91.225), ground/tower/approach",
+   "cover": [
+    "Ground, tower, departure, approach and center: who does what",
+    "Asking for flight following",
+    "Clearances and readbacks",
+    {
+     "text": "VFR transponder code 1200 unless ATC gives another",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Press IDENT only when ATC asks",
+     "checked": "AIM 4-1-20",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "ADS-B Out: required in Class A, B and C, within 30 NM of the busiest airports, and in most airspace at and above 10,000 feet MSL",
+     "checked": "14 CFR 91.225",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Leave ADS-B Out transmitting at all times unless ATC says otherwise",
+     "checked": "14 CFR 91.225(f)",
+     "on": "2026-12-29"
+    },
+    "When a clearance is required and when it is not"
+   ],
+   "related": [
+    "radio",
+    "airspace",
+    "squawk"
+   ],
+   "sources": [
+    "14 CFR 91.225",
+    "Aeronautical Information Manual (AIM)",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "radio",
+   "art": true
+  },
+  {
+   "id": "gps",
+   "title": "GPS navigation",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "Waypoints, direct-to, and cross-checking with the chart.",
+   "notes": "waypoints, direct-to, cross-check with chart",
+   "cover": [
+    "Waypoints and flight plans in a generic GPS unit",
+    "Direct-to and what it skips",
+    "Reading the moving map and the course needle",
+    "Cross-checking the GPS with the chart",
+    "What to do when the signal is lost",
+    "Database currency"
+   ],
+   "related": [
+    "vor",
+    "pilotage",
+    "autopilot"
+   ],
+   "sources": [
+    "Advanced Avionics Handbook (FAA-H-8083-6)",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "group": "navigation",
+   "art": true
+  },
+  {
+   "id": "accidents",
+   "title": "Accidents & incidents",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "49 CFR 830: accidents, serious incidents, who to notify, reports and wreckage.",
+   "notes": "49 CFR 830: accident and serious incident definitions, immediate notification, report deadline, preserving wreckage",
+   "cover": [
+    {
+     "text": "What counts as an accident: a death, a serious injury or substantial damage",
+     "checked": "49 CFR 830.2",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Serious injury and substantial damage, as the rule defines them",
+     "checked": "49 CFR 830.2",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Serious incidents that need notice: flight control failure, crew unable to fly, in-flight fire, midair collision and more",
+     "checked": "49 CFR 830.5(a)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Notify the nearest NTSB office immediately, also when an overdue aircraft may have crashed",
+     "checked": "49 CFR 830.5",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "The written report is due within 10 days of an accident, or after 7 days if an overdue aircraft is still missing",
+     "checked": "49 CFR 830.15(a)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "An incident report is filed only when the NTSB asks for one",
+     "checked": "49 CFR 830.15(a)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Preserving wreckage and records: move it only to help people, protect it or protect the public",
+     "checked": "49 CFR 830.10",
+     "on": "2026-12-29"
+    }
+   ],
+   "related": [
+    "emergencies",
+    "after-crash",
+    "vfr"
+   ],
+   "sources": [
+    "49 CFR Part 830"
+   ],
+   "group": "airports",
+   "art": true
+  },
+  {
+   "id": "maintenance",
+   "title": "Preventive maintenance",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "What an owner-pilot may fix under Part 43, the logbook entry, and when to call a mechanic.",
+   "notes": "14 CFR Part 43 Appendix A and 43.3(g): owner-pilot preventive maintenance, logbook entries, what a mechanic must do",
+   "cover": [
+    {
+     "text": "Who may do it: a pilot, on an aircraft they own or operate that is not flown under Part 121, 129 or 135",
+     "checked": "14 CFR 43.3(g)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "The preventive maintenance list: tires, safety wire, lubrication, fluids, simple fabric patches and more",
+     "checked": "14 CFR 43 Appendix A(c)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Only simple work: nothing that involves complex assembly",
+     "checked": "14 CFR 43 Appendix A(c)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "The logbook entry: the work, the date, and the signature, certificate number and kind of certificate",
+     "checked": "14 CFR 43.9(a)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Returning it to service yourself takes at least a private pilot certificate",
+     "checked": "14 CFR 43.7(f)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Everything else: a certificated mechanic or repair station does it and approves the return to service",
+     "checked": "14 CFR 43.3(b) and 43.7(b)",
+     "on": "2026-12-29"
+    },
+    {
+     "text": "Major repairs and alterations also need the FAA form and an inspection authorization sign-off",
+     "verify": true
+    }
+   ],
+   "related": [
+    "airworthy",
+    "mechanic",
+    "ownership",
+    "preflight"
+   ],
+   "sources": [
+    "14 CFR Part 43 Appendix A",
+    "14 CFR 43.3(g)",
+    "14 CFR 43.9"
+   ],
+   "group": "airports",
    "art": true
   },
   {
@@ -1087,123 +1488,6 @@
    "art": true
   },
   {
-   "id": "gps",
-   "title": "GPS navigation",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Waypoints, direct-to, and cross-checking with the chart.",
-   "notes": "waypoints, direct-to, cross-check with chart",
-   "cover": [
-    "Waypoints and flight plans in a generic GPS unit",
-    "Direct-to and what it skips",
-    "Reading the moving map and the course needle",
-    "Cross-checking the GPS with the chart",
-    "What to do when the signal is lost",
-    "Database currency"
-   ],
-   "related": [
-    "vor",
-    "pilotage",
-    "autopilot"
-   ],
-   "sources": [
-    "Advanced Avionics Handbook (FAA-H-8083-6)",
-    "Aeronautical Information Manual (AIM)"
-   ],
-   "group": "navigation",
-   "art": true
-  },
-  {
-   "id": "atc",
-   "title": "ATC services",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Flight following, clearances, the transponder, and who to call when.",
-   "notes": "flight following, clearances, transponder, ground/tower/approach",
-   "cover": [
-    "Ground, tower, departure, approach and center: who does what",
-    "Asking for flight following",
-    "Clearances and readbacks",
-    {
-     "text": "VFR transponder code 1200 unless ATC gives another",
-     "checked": "AIM 4-1-20",
-     "on": "2026-12-28"
-    },
-    {
-     "text": "Press IDENT only when ATC asks",
-     "checked": "AIM 4-1-20",
-     "on": "2026-12-28"
-    },
-    "When a clearance is required and when it is not"
-   ],
-   "related": [
-    "radio",
-    "airspace",
-    "squawk"
-   ],
-   "sources": [
-    "Aeronautical Information Manual (AIM)",
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
-   ],
-   "group": "radio",
-   "art": true
-  },
-  {
-   "id": "airportops",
-   "title": "Airport operations",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Pattern entry, wind indicators, wake turbulence and runway safety.",
-   "notes": "pattern entry, wind indicators, wake turbulence, runway incursions",
-   "cover": [
-    "Entering the traffic pattern at an airport without a tower",
-    "Reading the wind sock and segmented circle",
-    "Wake turbulence: where it goes and how to avoid it",
-    "Runway incursions and hold short lines",
-    "Taxi clearances at towered airports",
-    "Collision avoidance in the pattern"
-   ],
-   "related": [
-    "airport",
-    "wind-indicators",
-    "ctaf"
-   ],
-   "sources": [
-    "Aeronautical Information Manual (AIM)",
-    "Airplane Flying Handbook (FAA-H-8083-3)",
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
-   ],
-   "group": "airports",
-   "art": true
-  },
-  {
-   "id": "notams",
-   "title": "Preflight info",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "NOTAMs, the airport directory, TFRs and weather briefings.",
-   "notes": "NOTAMs, airport directory, TFRs, briefings",
-   "cover": [
-    "What a NOTAM is and how to read one",
-    "The airport directory (Chart Supplement)",
-    "Temporary flight restrictions (TFRs)",
-    "Getting a standard weather briefing",
-    "Putting it all on a preflight checklist"
-   ],
-   "related": [
-    "weather",
-    "events",
-    "airspace"
-   ],
-   "sources": [
-    "Aeronautical Information Manual (AIM)",
-    "Chart Supplement",
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
-   ],
-   "group": "airports",
-   "art": true
-  },
-  {
    "id": "preflight",
    "title": "Preflight inspection & checklists",
    "section": "private-pilot",
@@ -1228,34 +1512,6 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
    "group": "airports",
-   "art": true
-  },
-  {
-   "id": "weatherhazards",
-   "title": "Weather hazards",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Storms, icing, wind shear, fog, whiteout and mountain wave.",
-   "notes": "storms, icing, wind shear, fog, snow/whiteout, mountain wave",
-   "cover": [
-    "Thunderstorms: life cycle and how far to stay away",
-    "Airframe icing and carburetor icing",
-    "Wind shear and microbursts",
-    "Fog types and when they form",
-    "Snow, whiteout and flat light",
-    "Mountain wave and rotor turbulence"
-   ],
-   "related": [
-    "weather",
-    "adm",
-    "mountain"
-   ],
-   "sources": [
-    "Aviation Weather Handbook (FAA-H-8083-28)",
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
-    "Aeronautical Information Manual (AIM)"
-   ],
-   "group": "weather",
    "art": true
   },
   {

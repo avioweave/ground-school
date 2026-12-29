@@ -36,6 +36,16 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 26 | Pitot-static system: what each instrument uses, blockages, alternate static | `pitotstatic` | done | released v0.29.0 |
 | 27 | Pilot certificates & privileges: certificate types, ratings, medicals, currency, discovery flight | `certificates` | done | released v0.31.0 |
 | 28 | Airworthiness & documents: ARROW, required equipment, inspections, inoperative equipment | `airworthy` | done | released v0.32.0 |
+| 29 | Weather hazards: stability, fronts, thunderstorms, icing, fog, wind shear, mountain wave | `weatherhazards` | open | planned |
+| 30 | Weather charts & advisories: PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, GFA | `wxcharts` | open | planned |
+| 31 | Chart symbols: sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies | `charts` | open | planned |
+| 32 | Chart Supplement: reading an airport entry | `chart-supplement` | open | planned |
+| 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | open | planned |
+| 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | open | planned |
+| 35 | ATC services: flight following, clearances, transponder and ADS-B Out | `atc` | open | planned |
+| 36 | GPS navigation | `gps` | open | planned |
+| 37 | Accidents & incidents: NTSB Part 830 | `accidents` | open | planned |
+| 38 | Preventive maintenance: what an owner-pilot may do, logbook entries | `maintenance` | open | planned |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
@@ -57,9 +67,9 @@ The Course catalog opens on these groups, in this order. Every idea, including t
 | The Cockpit | `cockpit` | 2 | 8 |
 | How Planes Fly | `how-planes-fly` | 3 | 7 |
 | Navigation & Charts | `navigation` | 4 | 11 |
-| Weather | `weather` | 5 | 3 |
+| Weather | `weather` | 5 | 4 |
 | Radio & Signals | `radio` | 6 | 13 |
-| Airports & Rules | `airports` | 7 | 9 |
+| Airports & Rules | `airports` | 7 | 12 |
 | Fly It: Sim Practice | `fly-it` | 8 | 14 |
 | Safety & Emergencies | `safety` | 9 | 13 |
 | Test Prep | `test-prep` | 10 | 2 |
@@ -77,14 +87,8 @@ More of what the private pilot knowledge test and checkride ask.
 
 | Idea | id | Group | Status | Art |
 |---|---|---|---|---|
-| Chart symbols | `charts` | Navigation & Charts | Considering | yes |
 | Pilotage & dead reckoning | `pilotage` | Navigation & Charts | Considering | yes |
-| GPS navigation | `gps` | Navigation & Charts | Considering | yes |
-| ATC services | `atc` | Radio & Signals | Considering | yes |
-| Airport operations | `airportops` | Airports & Rules | Considering | yes |
-| Preflight info | `notams` | Airports & Rules | Considering | yes |
 | Preflight inspection & checklists | `preflight` | Airports & Rules | Considering | yes |
-| Weather hazards | `weatherhazards` | Weather | Considering | yes |
 | Checkride oral prep | `oral` | Test Prep | Considering | yes |
 
 ### Advanced ratings & aircraft
