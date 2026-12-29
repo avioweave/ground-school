@@ -1,45 +1,37 @@
-// Browser test for the night flying course in the main page. Answers prompts
-// with single keys 1-4 (one wrong on purpose), visits every level, checks intros come first, a "?" reveal
+// Browser test for the night flying course in the main page. Answers
+// prompts with single keys (1-4; one wrong on purpose), visits every level, checks intros come first, a "?" reveal
 // counts as learning, an idle question is never scored, and nothing scrolls at
 // 1440x760 or 1280x700. Saves screenshots.
 //
-//   node test/night-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- night
+//   node src/courses/night/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse, answeredResult } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('night', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, keys: s.prompt?.solutionKeys }; });
 async function fits(page, label) {
   const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
   check(`${label}: no page scrolling`, m.h <= m.ih && m.w <= m.iw, JSON.stringify(m));
 }
-const LEVELS = [['planes', 6], ['airport', 4], ['vision', 3], ['illusions', 3], ['rules', 3]];
+const LEVELS = [['planes', 6], ['traffic', 7], ['airport', 4], ['vision', 3], ['illusions', 3], ['rules', 3]];
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=23');
-  await page.waitForFunction(() => window.groundSchool);
-  await page.evaluate(() => window.groundSchool.ready);
-  check('night course is registered', (await page.evaluate(() => window.groundSchool.courseIds)).includes('night'));
-  await page.evaluate((id) => window.groundSchool.selectCourse(id), 'night');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'night');
+  await appReady(page);
+  await selectCourse(page, 'night');
+  check('night course opens from its route (#night)', await page.evaluate(() => window.groundSchool.state.course.id) === 'night');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
-  let wrongDone = false, idleDone = false, revealDone = false, keysDone = 0;
+  let wrongDone = false, idleDone = false, revealDone = false, keysDone = 0, trafficPics = 0;
   const shotTaken = new Set();
-  for (const [level, want] of LEVELS) {
+  for (const [level, wantAll] of LEVELS) {
+    const want = t.quick ? Math.min(2, wantAll) : wantAll; // test:all samples; test:course walks it all
     await page.selectOption('#level', level);
     await page.evaluate(() => document.activeElement.blur());
     if ((await page.textContent('#play-label')) !== 'Pause') await page.click('#play');
@@ -49,8 +41,8 @@ try {
       const st = await snap(page);
       if (st.flow === 'intro') {
         introduced.add(st.item);
-        const drawn = await page.$$eval('#gauge-area svg', (s) => s.length);
         const hasScene = await page.evaluate((id) => !!window.groundSchool.state.course.intro(id).scene, st.item);
+        const drawn = await page.$$eval('#gauge-area svg, #gauge-area .plane3d', (s) => s.length);
         check(`intro ${st.item} draws its picture live (or has none)`, hasScene ? drawn >= 1 : drawn === 0);
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/night-1440-intro.png` }); }
         await sleep(120); await page.keyboard.press('Enter');
@@ -61,9 +53,13 @@ try {
       await sleep(300);
       if (!idleDone && st.flow === 'choose') {
         idleDone = true;
-        await sleep(13000);
+        await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s: not scored, same question', !s2.answered && s2.serial === st.serial);
+      }
+      if (level === 'traffic') {
+        const pic = await page.evaluate(() => { const p = window.groundSchool.state.prompt; return { scene: !!p.scene, night: p.scene?.plane?.night === true, box: !!document.querySelector('#gauge-area .plane3d') }; });
+        if (pic.scene) { trafficPics++; check(`traffic: ${st.item} question shows the 3D airplane at night`, pic.night && pic.box, JSON.stringify(pic)); }
       }
       const key = `${level}-${st.flow}`;
       if (shots && !shotTaken.has(key)) { shotTaken.add(key); await page.screenshot({ path: `${shots}/night-1440-${level}-${st.flow}.png` }); }
@@ -82,14 +78,16 @@ try {
         continue;
       }
       let expectRight = true;
-      {
+      if (st.flow === 'keys') {
+        keysDone++;
+        await page.keyboard.press(st.keys[0]);
+      } else {
         const nOpt = await page.evaluate(() => window.groundSchool.state.prompt.answer.options.length);
         const k = !wrongDone && level === 'planes' ? (st.solution + 1) % nOpt : st.solution;
         if (!wrongDone && level === 'planes') { wrongDone = true; expectRight = false; }
         await page.keyboard.press(String(k + 1));
       }
-      const ok = await page.waitForFunction(() => window.groundSchool.state.answered, null, { timeout: 3000 }).then(() => true, () => false);
-      const right = ok && await page.evaluate(() => /✓/.test(document.getElementById('prompt-text').textContent));
+      const { ok, right } = await answeredResult(page, 3000, st.serial);
       check(`${level}: ${st.item} (${st.flow}) graded ${expectRight ? 'right' : 'wrong'} with one key`, ok && right === expectRight);
       if (!expectRight && shots) await page.screenshot({ path: `${shots}/night-1440-miss.png` });
       n++;
@@ -100,6 +98,7 @@ try {
   }
   check('a wrong answer was graded wrong', wrongDone);
   check('the "?" reveal was tried', revealDone);
+  check('traffic: at least one picture question seen', trafficPics >= 1, String(trafficPics));
   await page.setViewportSize({ width: 1280, height: 700 });
   await sleep(300);
   await fits(page, '1280x700 night');
@@ -119,8 +118,6 @@ try {
   }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);
