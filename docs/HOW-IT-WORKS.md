@@ -46,6 +46,16 @@ Courses end. Practice runs in **rounds** of 20 questions (the **Round** setting:
 
 Each course shows a stage, worked out from the spaced-repetition boxes: **Not started**, **Learning** (some items met), **Learned** (every item met), **Practiced** (every item in box 3 or higher) and **Mastered** (every item in box 5 or higher), with a percentage (the boxes reached, up to box 5, out of the boxes possible). A mastered course also says when its next refresh is due (**Refresh in 9 days**), or how many items are due now (**3 due for a refresh**); opening the course asks those first, and the All caught up card names the next refresh. Course cards on the landing page and released cards in the catalog show a slim progress bar and the stage; a mastered course gets a checkmark and the date it was completed. **Progress** (`#/progress`, in the header) shows your overall progress, **Next up** (the first course in teaching order you haven't mastered whose earlier courses are practiced), every course, and **paths**: *Student pilot knowledge (private pilot written)* and *Radio & signals*. Courses not released yet show as coming soon and don't count against a path ("1 of 11 released courses mastered").
 
+## Mixed review
+
+**Daily review** on the home page (with how many items are due) starts a short, untimed session drawn from every course you have started. Each group heading on the home page has its own **Review** link, and each course has a **Review** button beside its title, for reviewing just that group or course. The addresses are `#/review`, `#/review/group/<group>` and `#/review/course/<course>`.
+
+- A session asks about 18 questions (fewer if you have met fewer items). Only items you have already met are asked: a review never tests something you haven't been shown.
+- Due items come first (the weakest and most overdue first), then the weakest of the rest (low box, often missed). Mastered courses' 2-week and 6-week refreshes count as due here too.
+- Questions are interleaved: no two in a row from the same course while another course still has questions left, and no course takes more than half a session when others are in scope. Mixing topics like this (**interleaved practice**) makes each question a little harder to recall, which helps it stick (Rohrer and Taylor, 2007).
+- Each question shows in its own course's view (its picture, header and mastery grid), answers the same way (one key, **?** to see the answer, no clock) and updates the same boxes as practicing in the course. A small **Review 3/18** badge in the header shows where you are.
+- At the end, a **Review done** card shows how many you answered, how many were right first time, and what moved up or down. **Enter** starts another review; **Esc** goes home.
+
 ## Your progress
 
 Progress is saved in this browser using IndexedDB through the anywhere-store library (v0.1.0, MIT, vendored in `vendor/anywhere-store/`). If IndexedDB isn't available, the page falls back to local storage, and if that is blocked too, progress lasts until you close the tab. **Export progress** saves a small JSON file; **Import** loads it in any browser. Nothing is sent anywhere.

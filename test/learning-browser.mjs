@@ -80,7 +80,132 @@ const run = suite('learning', async (t) => {
   const after = await page.evaluate((item) => document.querySelector(`#grid .cell[data-id="${CSS.escape(item)}"]`).textContent, q.tiles[0].id);
   check('grid: the label is back once the answer is revealed', after.trim() !== '?' && !document_masked(after), after);
   check('no page errors', page.errors.length === 0, page.errors.join(' | '));
+  await reviewChecks(t);
 });
+
+const fits = (page) => page.evaluate(() => {
+  const d = document.documentElement;
+  return { ok: d.scrollHeight <= innerHeight && d.scrollWidth <= innerWidth, h: d.scrollHeight, ih: innerHeight, w: d.scrollWidth };
+});
+
+/** Answer the open question correctly with keys, as a learner would. */
+async function answerRight(page) {
+  const st = await page.evaluate(() => { const s = window.groundSchool.state; const p = s.prompt; return { flow: s.flow, item: p.items[0], text: p.text, solution: p.solution, keys: p.solutionKeys, serial: s.serial }; });
+  if (st.flow === 'quick') await page.keyboard.press(String(st.item).toLowerCase());
+  else if (st.flow === 'choose') await page.keyboard.press(String(Number(st.solution) + 1));
+  else if (st.flow === 'key') await page.keyboard.press(String(st.solution).toLowerCase());
+  else if (st.flow === 'keys') for (const k of st.keys[0].split('+')) await page.keyboard.press(k);
+  else if (st.flow === 'typed') { await page.waitForFunction(() => document.activeElement.id === 'answer'); await page.keyboard.type(String(st.solution ?? st.text)); await page.keyboard.press('Enter'); }
+  else return { ...st, skipped: true };
+  return st;
+}
+
+// ---- 2. mixed review: scope, only met items, interleaved, own course view, same boxes
+async function reviewChecks(t) {
+  const { check } = t;
+  const page = await t.newPage({ viewport: { width: 1280, height: 700 } }, { clock: false });
+  await page.goto(t.base);
+  await appReady(page);
+  check('review: no Daily review button before anything is met', await page.isHidden('#daily-review'));
+  // Met: phonetic A-E (box 1, due), every airport card (box 2, half due), saucer (box 3, not due).
+  await page.evaluate(() => {
+    const gs = window.groundSchool, now = Date.now();
+    const put = (cid, ids, box, due) => ids.forEach((id, i) => { gs.state.allCards[`${cid}:${id}`] = { id, box, due: due(i), seen: 3, right: 2, wrong: 1, lapses: 0, streak: 1, avgMs: 900, last: now - 864e5, introducedAt: now - 5 * 864e5 }; });
+    put('phonetic', ['A', 'B', 'C', 'D', 'E'], 1, () => now - 1000);
+    put('airport', gs.itemIdsOf('airport'), 2, (i) => (i % 2 ? now - 1000 : now + 864e5));
+    put('saucer', gs.itemIdsOf('saucer').slice(0, 8), 3, () => now + 864e5);
+    location.hash = '#/catalog'; // leave and come back so the home page redraws
+  });
+  await page.waitForFunction(() => window.groundSchool.state.view === 'catalog');
+  await page.evaluate(() => { location.hash = '#'; });
+  await page.waitForSelector('#daily-review:not([hidden])');
+  const home = await page.evaluate(() => ({ daily: document.getElementById('daily-review').textContent, groups: [...document.querySelectorAll('.group-review')].map((a) => a.dataset.group) }));
+  check('review: home page shows "Daily review (N due)"', /^Daily review \(\d+ due\)$/.test(home.daily), home.daily);
+  check('review: a Review link on each group with met items, none on the others', home.groups.length >= 2 && home.groups.length <= 4, JSON.stringify(home.groups));
+  if (t.shots) await page.screenshot({ path: `${t.shots}/review-home.png` });
+
+  await page.click('#daily-review');
+  await page.waitForFunction(() => window.groundSchool.state.review && window.groundSchool.state.prompt);
+  const plan = await page.evaluate(() => { const r = window.groundSchool.state.review; return { scope: r.scope.kind, plan: r.plan.map((e) => e.course + ':' + e.id) }; });
+  const met = await page.evaluate(() => Object.keys(window.groundSchool.state.allCards));
+  check('review: scope everything, 15-20 questions', plan.scope === 'all' && plan.plan.length >= 15 && plan.plan.length <= 20, JSON.stringify(plan).slice(0, 200));
+  check('review: only items already met', plan.plan.every((k) => met.includes(k)));
+  let run = 0, maxRun = 0, last = '';
+  for (const k of plan.plan) { const c = k.split(':')[0]; run = c === last ? run + 1 : 1; last = c; maxRun = Math.max(maxRun, run); }
+  check('review: interleaved, no two in a row from one course', maxRun === 1, plan.plan.map((k) => k[0]).join(''));
+
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.click('#play');
+  await page.evaluate(() => document.activeElement?.blur());
+  const before = await page.evaluate(() => JSON.stringify(window.groundSchool.state.allCards));
+  const problems = [];
+  const coursesSeen = new Set();
+  let answered = 0, fitBad = '';
+  for (let i = 0; i < 25; i++) {
+    const ok = await page.waitForFunction(() => { const s = window.groundSchool.state; return s.roundCard || (s.prompt && !s.answered && s.flow !== 'intro'); }, null, { timeout: 15000 }).then(() => true, () => false);
+    if (!ok) { problems.push('stuck at ' + i); break; }
+    const st = await page.evaluate(() => {
+      const s = window.groundSchool.state;
+      return { card: s.roundCard, flow: s.flow, course: s.course.id, title: document.getElementById('course-title').textContent, courseTitle: s.course.title,
+        items: s.prompt.items, metAll: s.prompt.items.every((id) => s.allCards[`${s.course.id}:${id}`]), masked: document.getElementById('grid').classList.contains('masked'),
+        badge: document.getElementById('review-badge').textContent, serial: s.serial };
+    });
+    if (st.card) break;
+    coursesSeen.add(st.course);
+    if (!st.metAll) problems.push(`${st.course}:${st.items} not met`);
+    if (st.title !== st.courseTitle) problems.push(`header ${st.title} for ${st.course}`);
+    if (!st.masked) problems.push(`grid not masked at ${i}`);
+    if (!/^Review \d+\/\d+$/.test(st.badge)) problems.push(`badge "${st.badge}"`);
+    if (i === 2) {
+      const f = await fits(page);
+      if (!f.ok) fitBad += ' 1280 ' + JSON.stringify(f);
+      if (t.shots) await page.screenshot({ path: `${t.shots}/review-question-1280.png` });
+      await page.setViewportSize({ width: 1440, height: 760 });
+      const g = await fits(page);
+      if (!g.ok) fitBad += ' 1440 ' + JSON.stringify(g);
+      await page.setViewportSize({ width: 1280, height: 700 });
+    }
+    const a = await answerRight(page);
+    if (a.skipped) { problems.push('cannot answer flow ' + a.flow); break; }
+    answered += 1;
+    await page.waitForFunction((n) => window.groundSchool.state.serial > n, st.serial, { timeout: 15000 }).catch(() => problems.push('no advance at ' + i));
+  }
+  check('review: every question asks met items in its own course view, grid masked', problems.length === 0, problems.slice(0, 6).join(' | '));
+  check('review: questions come from several courses', coursesSeen.size >= 2, [...coursesSeen].join(','));
+  check('review: no scrolling at 1280x700 and 1440x760', !fitBad, fitBad);
+  const done = await page.evaluate(() => ({ card: window.groundSchool.state.roundCard, title: document.getElementById('round-title').textContent, line: document.getElementById('round-line').textContent, after: JSON.stringify(window.groundSchool.state.allCards) }));
+  check('review: ends on a "Review done" card after the whole session', done.card === 'review-done' && answered === plan.plan.length, `${done.card} ${answered}/${plan.plan.length} ${done.line}`);
+  check('review: answers update the same per-item boxes', done.after !== before);
+  if (t.shots) await page.screenshot({ path: `${t.shots}/review-done-1280.png` });
+  check('review: the done card fits 1280x700', (await fits(page)).ok);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.groundSchool.state.review && !window.groundSchool.state.roundCard);
+  check('review: Enter starts another review', true);
+  await page.evaluate(() => { location.hash = '#'; });
+  await page.waitForFunction(() => window.groundSchool.state.view === 'landing' && !window.groundSchool.state.review);
+  check('review: leaving ends the session', true);
+
+  // One course: the Review button in the course header.
+  await selectCourse(page, 'airport');
+  await page.waitForSelector('#course-review:not([hidden])');
+  await page.click('#course-review');
+  await page.waitForFunction(() => window.groundSchool.state.review?.scope.kind === 'course');
+  const one = await page.evaluate(() => window.groundSchool.state.review.plan.map((e) => e.course));
+  check('review: the course Review button reviews only that course', one.length > 0 && one.every((c) => c === 'airport'), one.join(','));
+  // One group: from the home page.
+  await page.evaluate(() => { location.hash = '#'; });
+  await page.waitForSelector('#landing-view:not([hidden]) .group-review');
+  const slug = await page.evaluate(() => document.querySelector('.group-review').dataset.group);
+  await page.click(`.group-review[data-group="${slug}"]`);
+  await page.waitForFunction(() => window.groundSchool.state.review?.scope.kind === 'group');
+  const grp = await page.evaluate(() => window.groundSchool.state.review.scope.id);
+  check('review: a group Review link reviews that group', grp === slug, grp + ' ' + slug);
+  // Nothing met in a scope: a clear card, nothing asked.
+  await page.evaluate(() => { location.hash = '#/review/course/weight'; });
+  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'review-empty');
+  check('review: nothing met yet -> "Nothing to review yet"', (await page.textContent('#round-title')) === 'Nothing to review yet');
+  check('review: no page errors', page.errors.length === 0, page.errors.join(' | '));
+}
 
 const document_masked = (t) => /^\?\s*$/.test(t.trim());
 
