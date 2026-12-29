@@ -78,7 +78,7 @@ test('every prompt accepts its solution, rejects a wrong answer and never leaks'
       assert.ok(p.text.length <= 60, `${item.id}: answer "${p.text}" is long for a 1280x700 miss screen`);
       for (const o of p.answer.options) assert.ok(o.label.length <= 60, o.label);
       assert.ok(!p.question.toLowerCase().includes(p.text.toLowerCase()), `${item.id}: ${p.question}`);
-      if (p.scene) assert.ok(sceneHtml(p.scene, 200).startsWith('<svg'), item.id);
+      if (p.scene) assert.ok(p.scene.plane || sceneHtml(p.scene, 200).startsWith('<svg'), item.id);
     }
   }
 });
@@ -99,6 +99,6 @@ test('white room: US spelling, no brand names, intros for every item', () => {
   for (const i of ITEMS) {
     const intro = course.intro(i.id);
     assert.ok(intro.title && intro.text && intro.answer, i.id);
-    if (intro.scene) assert.ok(sceneHtml(intro.scene, 200).startsWith('<svg'), i.id);
+    if (intro.scene) assert.ok(intro.scene.plane || sceneHtml(intro.scene, 200).startsWith('<svg'), i.id);
   }
 });

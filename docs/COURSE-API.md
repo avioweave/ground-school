@@ -200,6 +200,9 @@ Scene spec (plain JSON):
 | `attitude` | `{ bank, pitch, yaw }` degrees (bank + = right wing down) |
 | `axis` + `swing` | `'longitudinal' \| 'lateral' \| 'vertical'`: a line through the CG with a curved arrow; `swing: { deg, period }` rocks the airplane about it |
 | `flight` | in the air: gear up, propeller turning |
+| `night` | `true` = a dark night sky with the airframe drawn in the sky's color (it still hides lights behind it): only Needle's own lights show, position lights + beacon by default, each only into its real sector (red left / green right forward through 110°, white tail 140° aft). `'moon'` = the same with a faint moonlit airframe (intro cards) |
+| `blink` | with `night`: the beacon flashes at its real rate in live scenes (still frames show it lit) |
+| `from` | `{ az, el, dist }`: the viewer's place around the airplane (az degrees clockwise from its nose: 0 ahead of it, 90 off its right wingtip, 180 behind, 270 off its left wingtip; el above; dist metres from the CG). Overrides `view`; the camera zooms so the airplane fills the picture (`fit` = half-width in metres, default 7.5). `eyeFrom(from, cg)` is exported for tests |
 | `alt` | screen-reader text; in questions it must not name the answer |
 
 Rules: questions show the highlighted part with **no label** (the alt text never names it); a moving surface may

@@ -1,12 +1,15 @@
 // Night flying: airplane light rules, airport beacons, runway and obstruction lights, pilot-controlled lighting, night
 // vision, night illusions, and the night rules (the definition of night,
-// position and anti-collision lights, passenger currency, night VFR fuel).
+// position and anti-collision lights, passenger currency, night VFR fuel), and telling which way another airplane is
+// going from its position lights.
 // Plain-language summaries in our own words of 14 CFR 1.1, 61.57(b), 91.151
 // and 91.209, AIM 2-1-4, 2-1-8, 2-1-9, 4-3-24, 8-1-5 and 8-1-6, PHAK
-// FAA-H-8083-25C chapter 17 and the Airplane Flying Handbook FAA-H-8083-3C
-// chapter 11. Drawings are made live as SVG (./draw.js).
+// FAA-H-8083-25C chapters 7 and 17 and the Airplane Flying Handbook FAA-H-8083-3C
+// chapter 11. Drawings are made live as SVG (./draw.js); the other airplane is the
+// real 3D Needle (src/lib/plane3d.js) at night, only its own lights showing.
 
 import { sceneHtml } from './draw.js';
+import { mountPlane, planeThumb } from '../../lib/plane3d.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -21,6 +24,25 @@ export const BEACONS = {
 };
 /** Pilot-controlled lighting (AIM 2-1-8, table 2-1-3): clicks within 5 seconds -> intensity. */
 export const PCL = { 7: 'Highest intensity available', 5: 'Medium or lower intensity', 3: 'Lowest intensity available', minutes: 15, window: 5 };
+/**
+ * Position lights (AFH FAA-H-8083-3C ch. 11, figure 11-4): red on the left wingtip, green on the right wingtip, white on
+ * the tail. Each shines only into its own sector: red and green forward through 110 degrees to their own side, white
+ * 140 degrees aft (the hangar's light coverage, after 14 CFR 23.1385-23.1401). So the colors you see say which way the
+ * other airplane is going. `seen` = the steady lights a viewer sees in each case (unit-tested against the 3D model).
+ */
+export const DIRECTIONS = {
+  toward: { answer: 'Coming toward you', seen: ['navLeft', 'navRight'], az: [0], el: [-10, -4, 0, 5, 12] },
+  away: { answer: 'Going away from you', seen: ['tail'], az: [150, 165, 180, 195, 210], el: [-8, 0, 6, 12] },
+  // off its right side (green) it moves across you from left to right; off its left side (red), from right to left
+  l2r: { answer: 'Crossing from your left to your right', seen: ['navRight'], az: [72, 82, 90, 98], el: [-8, 0, 6, 12] },
+  r2l: { answer: 'Crossing from your right to your left', seen: ['navLeft'], az: [262, 270, 278, 288], el: [-8, 0, 6, 12] }
+};
+const DIR_ANSWERS = Object.values(DIRECTIONS).map((d) => d.answer);
+const DISTS = [220, 260, 320];
+/** Another airplane (Needle) at night: only its own lights, seen from `az` around it (0 = from dead ahead of it). */
+export const nightPlane = (az, el = 4, dist = 260, extra = {}) => ({ plane: { night: true, blink: true, flight: true, from: { az, el, dist }, alt: "Another airplane's lights in the dark", ...extra } });
+const dirScene = (rng, key) => { const d = DIRECTIONS[key]; return nightPlane(pick(rng, d.az), pick(rng, d.el), pick(rng, DISTS)); };
+
 /** The night rules and their time windows. */
 export const RULES = {
   positionLights: 'From sunset to sunrise',                                     // 14 CFR 91.209(a)
@@ -56,6 +78,25 @@ export const ITEMS = [
     'All lights but the landing lights; landing lights at takeoff clearance', null,
     [() => ({ q: 'You line up and wait on the runway at night. Which lights should be on?', right: 'All exterior lights except landing lights', wrong: ['Only the position lights', 'No lights until cleared', 'Only the landing light'] }),
       () => ({ q: 'At a towered airport, when do the landing lights go on for takeoff?', right: 'When you are cleared for takeoff', wrong: ['When you start the engine', 'When you call ground', 'After you reach 1,000 feet'] })]),
+  // ---- other airplanes: which way is it going? (AFH 3C ch. 11, figure 11-4)
+  I('see-toward', 'traffic', 'G R', 'Red on your right, green on your left', 'Red on your right, green on your left: coming toward you',
+    'Red is on the airplane\'s own left wingtip, green on its right. If you see both, with red on YOUR right and green on your left, you are looking at its nose: it is coming toward you, maybe on a collision course. Act now.',
+    'Coming toward you', nightPlane(0, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night, nose toward you, its red and green wingtip lights lit' }), 'dir:toward'),
+  I('see-away', 'traffic', 'W', 'White light only', 'Only the white tail light: going away from you',
+    'The white light on the tail shines backward. If you see it but neither wingtip color, you are behind the airplane: it is going away from you, the way you are facing.',
+    'Going away from you', nightPlane(180, 10, 160, { night: 'moon', blink: false, alt: 'Needle at night from behind, its white tail light lit' }), 'dir:away'),
+  I('see-l2r', 'traffic', 'G', 'Green light only', 'Only the green light: crossing from your left to your right',
+    'Green is on the right wingtip and shines forward and to the right. Seeing green but no red or white means you are off the airplane\'s right side, so its nose points to your right: it is crossing from your left to your right.',
+    'Crossing from your left to your right', nightPlane(90, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night from its right side, its green wingtip light lit' }), 'dir:l2r'),
+  I('see-r2l', 'traffic', 'R', 'Red light only', 'Only the red light: crossing from your right to your left',
+    'Red is on the left wingtip and shines forward and to the left. Seeing red but no green or white means you are off the airplane\'s left side, so its nose points to your left: it is crossing from your right to your left.',
+    'Crossing from your right to your left', nightPlane(270, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night from its left side, its red wingtip light lit' }), 'dir:r2l'),
+  I('see-beacon', 'traffic', 'BCN', 'The flashing beacon', 'The flashing red beacon: an airplane is there',
+    'The anti-collision light flashes and shows all round (AIM 4-3-24: beacons or strobes, red or white; this airplane has a red beacon on top of the tail). It says an airplane is there, not which way it is going: read the steady wingtip and tail lights for that.',
+    'It shows an airplane is there; the steady lights show its way', nightPlane(315, 14, 160, { night: 'moon', blink: false, alt: 'Needle at night, its position lights and red beacon lit' }),
+    [(rng) => ({ q: 'The red light on top of this airplane\'s tail flashes. What does that light tell you?', right: 'An airplane is there, not which way it goes', wrong: ['It is coming toward you', 'It is going away from you', 'It is about to land'], scene: dirScene(rng, pick(rng, Object.keys(DIRECTIONS))) }),
+      () => ({ q: 'At night, which lights show which way another airplane is going?', right: 'The steady wingtip and tail lights', wrong: ['The flashing anti-collision beacon', 'The cabin lights', 'The landing light alone'] }),
+      () => ({ q: 'You see a flashing red light far away, and no steady lights yet. What do you know?', right: 'An airplane is there, not which way it goes', wrong: ['It is coming toward you', 'It is crossing from your left', 'It is an airport beacon'] })]),
   // ---- airport lights
   I('bcn-land', 'airport', 'W G', 'Land airport beacon', 'White and green: a lighted land airport',
     'An airport beacon flashes as it turns, about 24 to 30 times a minute. Alternating white and green flashes mark a lighted land airport. Fly toward it until you can pick out the runway lights.',
@@ -185,11 +226,16 @@ export const MISS = {
   'ground-lights': 'A straight row of road or train lights can look like a runway. Find the beacon and the pattern.',
   'night-def': '14 CFR 1.1: night = end of evening civil twilight to start of morning civil twilight (sun 6° down).',
   currency: 'Passengers at night: 3 takeoffs and 3 full-stop landings, 1 hr after sunset to 1 hr before sunrise, 90 days.',
-  'night-fuel': 'Night VFR: fuel to the first planned landing plus 45 minutes at normal cruise (30 by day).'
+  'night-fuel': 'Night VFR: fuel to the first planned landing plus 45 minutes at normal cruise (30 by day).',
+  'see-toward': 'Red on your right, green on your left: you see its nose. It is coming toward you.',
+  'see-away': 'White tail light only: you are behind it. It is going away from you.',
+  'see-l2r': 'Green only: you see its right side, nose to your right. It is crossing from your left to your right.',
+  'see-r2l': 'Red only: you see its left side, nose to your left. It is crossing from your right to your left.',
+  'see-beacon': 'The flashing beacon shows an airplane is there; the steady wingtip and tail lights show its way.'
 };
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
-const TOPIC = { planes: 'Airplane lights', airport: 'Airport lights', vision: 'Night vision', illusions: 'Night illusions', rules: 'Night rules' };
+const TOPIC = { planes: 'Airplane lights', traffic: 'Other airplanes at night', airport: 'Airport lights', vision: 'Night vision', illusions: 'Night illusions', rules: 'Night rules' };
 
 // ---------------- prompts ----------------
 function choose(item, { q, right, wrong, scene = null, detail }, rng) {
@@ -212,6 +258,23 @@ function beaconPrompt(item, kind, rng) {
   return choose(item, { q: `Which beacon flashes mark ${what}?`, right: b.flashes, wrong: Object.values(BEACONS).map((x) => x.flashes) }, rng);
 }
 
+// Which way is that airplane going? A picture of its lights (most of the time) or the same lights in words.
+const IN_WORDS = {
+  toward: 'You see a steady red light on your right and a steady green light on your left, a wingspan apart.',
+  away: 'You see one steady white light and a flashing red one, but no red or green wingtip light.',
+  l2r: 'You see a steady green light and a flashing red one, but no steady red or white light.',
+  r2l: 'You see a steady red light and a flashing red one above it, but no green or white light.'
+};
+function directionPrompt(item, key, rng) {
+  if (rng() < 0.75) {
+    return choose(item, { q: 'Night: these are another airplane\'s lights. Which way is it going?', right: DIRECTIONS[key].answer, wrong: DIR_ANSWERS, scene: dirScene(rng, key) }, rng);
+  }
+  if (key === 'toward' && rng() < 0.5) {
+    return choose(item, { q: 'Another airplane shows red on your right and green on your left. What should you think?', right: 'It may be on a collision course', wrong: ['It is flying your way, ahead of you', 'It is crossing well clear', 'It is parked on the ground'] }, rng);
+  }
+  return choose(item, { q: `${IN_WORDS[key]} Which way is that airplane going?`, right: DIRECTIONS[key].answer, wrong: DIR_ANSWERS }, rng);
+}
+
 const RUNWAY_PARTS = {
   edge: 'The edges of the runway',
   caution: 'Caution: the last 2,000 feet',
@@ -230,6 +293,7 @@ export function makePrompt(itemId, rng) {
   let p;
   if (typeof item.qs === 'string' && item.qs.startsWith('beacon:')) p = beaconPrompt(item, item.qs.slice(7), rng);
   else if (item.qs === 'runway') p = runwayPrompt(item, rng);
+  else if (typeof item.qs === 'string' && item.qs.startsWith('dir:')) p = directionPrompt(item, item.qs.slice(4), rng);
   else p = choose(item, pick(rng, item.qs)(rng), rng);
   p.topic = TOPIC[item.group];
   return p;
@@ -242,10 +306,10 @@ export const course = {
   id: 'night',
   kind: 'visual',
   title: 'Night flying',
-  summary: 'Airplane light rules, airport beacons and runway lights, turning on runway lights by radio, night vision, night illusions, and the night rules. Drawn live; a study aid in plain words, not legal advice.',
+  summary: 'Airplane light rules, which way another airplane is going from its lights, airport beacons and runway lights, turning on runway lights by radio, night vision, night illusions, and the night rules. Drawn live; a study aid in plain words, not legal advice.',
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
-  startSet: { planes: 2, airport: 3, vision: 2, illusions: 2, rules: 2 },
+  startSet: { planes: 2, traffic: 2, airport: 3, vision: 2, illusions: 2, rules: 2 },
   levels: GROUP_IDS.map((g) => ({ id: g, title: TOPIC[g], pool: g, single: true, make: (ctx) => makePrompt(ctx.pick(g).id, ctx.rng) })),
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,
@@ -254,14 +318,19 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
+    if (scene.plane) {   // the real 3D Needle (night: only its own lights)
+      const width = thumb ? Math.min(size, 140) : Math.round(size * 1.15), height = Math.round(width * 0.7);
+      (thumb ? planeThumb : mountPlane)(container, scene.plane, { width, height });
+      return;
+    }
     container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
   },
   keysLine: 'Choices: 1-4 · ?: show the answer · Esc: pause',
   sources: [
     { title: '14 CFR 1.1 (definition of night), 61.57(b) (night takeoff and landing experience), 91.151(a) (VFR fuel), 91.209 (aircraft lights), eCFR, checked December 2026', url: 'https://www.ecfr.gov/current/title-14' },
     { title: 'Aeronautical Information Manual: 2-1-4 Runway Edge Light Systems, 2-1-8 Pilot Control of Airport Lighting, 2-1-9 Airport/Heliport Beacons, 4-3-24 Use of Aircraft Lights, 8-1-5 Illusions in Flight, 8-1-6 Vision in Flight', url: 'https://www.faa.gov/air_traffic/publications/atpubs/aim_html/' },
-    { title: "Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C, Chapter 17 Aeromedical Factors (night vision, night blind spot, dark adaptation, night vision illusions). The B revision teaches the same.", url: 'https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak' },
-    { title: 'Airplane Flying Handbook, FAA-H-8083-3C, Chapter 11 Night Operations (night vision, night illusions, position lights, airport lighting, radio-controlled lights)', url: 'https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook' }
+    { title: "Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C, Chapter 7 Aircraft Systems (position and anti-collision lights on the electrical system) and Chapter 17 Aeromedical Factors (night vision, night blind spot, dark adaptation, night vision illusions). The B revision teaches the same.", url: 'https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak' },
+    { title: 'Airplane Flying Handbook, FAA-H-8083-3C, Chapter 11 Night Operations (night vision, night illusions, position lights and figure 11-4: red left wingtip, green right, white tail, and how they show another airplane\'s direction; airport lighting, radio-controlled lights)', url: 'https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook' }
   ]
 };
 

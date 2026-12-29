@@ -20,6 +20,15 @@
 //           there and back). Shown as an inset beside the airplane; `yokeOnly: true` shows the wheel alone.
 //   caption true = a one-line caption of what the controls do (cockpit explainControls); intros only, never questions
 //   alt     text for screen readers (never the answer in a question)
+//   night   true = a dark night sky, the airframe unlit: only Needle's own lights show (default lights: position lights
+//           and the anti-collision beacon; strobes off). 'moon' = the same with a faint moonlit airframe (intros).
+//           Each light shines only into its real coverage (the hangar's visibility.js): red left wingtip and green right
+//           wingtip forward through 110 degrees to their own side, white tail light 140 degrees aft, beacon all round.
+//   blink   with night: the beacon flashes at its real rate (live scenes; still frames show it lit)
+//   from    { az, el, dist } where the viewer is, seen from the airplane: az degrees clockwise from its nose (0 = dead
+//           ahead of it, 90 = off its right wingtip, 180 = behind it, 270 = off its left wingtip), el degrees above
+//           (negative = below), dist metres from its center of gravity. Overrides `view`; the camera zooms so the
+//           airplane fills the picture at any distance (`fit` = half-width in metres, default 7.5).
 //
 // Three.js and the model load lazily on the first mount (the landing page and other courses never fetch them). One
 // WebGL renderer and one canvas for the whole page: it moves into whichever container shows a scene; thumbnails are
@@ -29,6 +38,15 @@ import { PART_MESHES, resolvePart, regionOf } from './plane3d-parts.js';
 
 export const ACCENT = 0x20def2;
 export const BACKGROUND = 0x1b3a52;   // between the site's card (#0d263e) and border (#214358) blues, lighter for contrast
+export const NIGHT_BACKGROUND = 0x02050b;   // a clear night sky, darker than the site's darkest blue
+
+/** Where the camera sits for a `from` spec, in the model frame (nose toward -Z, right +X, up +Y), around point `c`. */
+export function eyeFrom(from, c = { x: 0, y: 0, z: 0 }) {
+  const az = (from.az || 0) * Math.PI / 180, el = (from.el || 0) * Math.PI / 180, d = from.dist || 250;
+  return { x: c.x + d * Math.sin(az) * Math.cos(el), y: c.y + d * Math.sin(el), z: c.z - d * Math.cos(az) * Math.cos(el) };
+}
+/** The lights a night scene turns on (position lights + beacon unless the pose says otherwise). */
+export const nightLights = (spec) => ({ nav: true, beacon: true, strobe: false, landing: false, taxi: false, panel: false, ...(spec.pose?.lights || {}) });
 const HANGAR = new URL('../../vendor/avioweave-hangar/src/', import.meta.url).href;
 const COCKPIT = new URL('../../vendor/avioweave-cockpit/src/three/', import.meta.url).href;
 
@@ -95,7 +113,8 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   renderer.toneMappingExposure = 1.0;
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BACKGROUND);
+  const dayBg = new THREE.Color(BACKGROUND), nightBg = new THREE.Color(NIGHT_BACKGROUND);
+  scene.background = dayBg;
   const hemi = new THREE.HemisphereLight(0xe8f2ff, 0x5a5648, 1.5);
   const sun = new THREE.DirectionalLight(0xfff6e8, 2.6); sun.position.set(-7, 12, -5);
   const fill = new THREE.DirectionalLight(0xdfe9ff, 0.8); fill.position.set(8, 4, 9);
@@ -136,6 +155,31 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     records.push({ names, named: !!m.name, parentName: m.parent?.name || '', center: { x: c.x, y: c.y, z: c.z }, size: { x: s.x, y: s.y, z: s.z } });
   });
 
+  // night (lights only): every part of the airframe drawn in the sky's own color (it still hides the lights behind it),
+  // the clear light covers and the propeller blur hidden; the lamps and their halos are left as they are
+  const nightMat = new THREE.MeshBasicMaterial({ color: NIGHT_BACKGROUND, toneMapped: false });
+  const lampPart = (m) => /-lens$/.test(m.name);
+  const nightKeep = new Map();   // mesh -> { material, visible }
+  let darkNow = false;
+  const nightHidden = [];
+  function setDark(on) {
+    if (on && darkNow) { for (const m of nightHidden) m.visible = false; return; }   // update() may show the blur again
+    if (on === darkNow) return;
+    darkNow = on;
+    nightHidden.length = 0;
+    if (on) {
+      level.traverse((m) => {
+        if (!m.isMesh || lampPart(m) || m.userData.overlay) return;
+        nightKeep.set(m, { material: m.material, visible: m.visible });
+        if (/-cover$/.test(m.name) || /prop-(disc|heat-ring)/.test(m.name) || m.material?.transparent) { m.visible = false; nightHidden.push(m); }
+        else m.material = nightMat;
+      });
+    } else {
+      for (const [m, k] of nightKeep) { m.material = k.material; m.visible = k.visible; }
+      nightKeep.clear();
+    }
+  }
+
   // highlight materials: a translucent accent fill and an accent outline (back faces pushed out along the normal)
   const outlineW = { value: 0.05 };
   const clipPlanes = [];   // { local, world } updated to the level's world matrix before each render
@@ -166,7 +210,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     }
     return lineMats.get(k);
   }
-  let overlays = [], hlIds = [];
+  let overlays = [], hlIds = [], hlDim = 1, nightDim = 1;
   function highlight(ids = []) {
     for (const o of overlays) o.parent?.remove(o);
     overlays = [];
@@ -183,8 +227,8 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
         m.add(o); overlays.push(o);
       }
     }
-    const dim = ids.length ? 0.68 : 1;
-    for (const [l, v] of LIGHT) l.intensity = v * dim;
+    hlDim = ids.length ? 0.68 : 1;
+    for (const [l, v] of LIGHT) l.intensity = v * hlDim * nightDim;
     return [...hits.values()].map((h) => meshes[h.index].name || meshes[h.index].parent?.name || '(unnamed)');
   }
 
@@ -274,6 +318,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     const base = spec.flight ? { gear: { nose: 0, left: 0, right: 0 }, rpm: 2400 } : { gear: { nose: 1, left: 1, right: 1 }, rpm: 0 };
     const p = spec.pose || {};
     const st = { ...base, ...p, controls: { aileron: 0, elevator: 0, rudder: 0, ...(p.controls || {}) }, instant: true };
+    if (spec.night) { st.lights = nightLights(spec); st.blink = !!(spec.blink && !still); }
     const att = { bank: 0, pitch: 0, yaw: 0, ...(spec.attitude || {}) };
     const wave = (period) => (still ? 1 : Math.sin((2 * Math.PI * t) / (period || 2.6)));
     if (spec.loop && SURFACES.includes(spec.loop.surface)) {
@@ -305,6 +350,11 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     // three.js: nose -z; bank right = right wing (+x) down = rotate about z negative; nose up = +x rotation; nose right = -y
     pivot.rotation.set(att.pitch * DEG, -att.yaw * DEG, -att.bank * DEG, 'YXZ');
     ground.visible = false;   // a ground disc read as a dark half-moon behind the model; the plain background is cleaner
+    // night: a dark sky and an unlit airframe (only its own lights show); 'moon' leaves a faint silhouette
+    scene.background = spec.night ? nightBg : dayBg;
+    setDark(spec.night === true);
+    nightDim = spec.night === 'moon' ? 0.09 : spec.night ? 0 : 1;
+    for (const [l, v] of LIGHT) l.intensity = v * hlDim * nightDim;
     for (const [k, g] of Object.entries(AXES)) g.visible = spec.axis === k;
     for (const i of insets) i.drive?.(st, view);
     if (captionEl && spec === live && spec.caption && yokeMod) captionEl.textContent = yokeMod.explainControls(yokeNow);
@@ -312,8 +362,14 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   let captionEl = null;
   function aim(spec, aspect) {
     const p = PRESETS[spec.view] || PRESETS['q-front'];
-    camera.fov = p.fov || 28; camera.aspect = aspect;
-    if (p.eye) { camera.position.set(...p.eye); camera.up.set(0, 1, 0); camera.lookAt(...p.target); }
+    camera.fov = p.fov || 28; camera.aspect = aspect; camera.near = 0.1; camera.far = 200;
+    if (spec.from) {   // a viewer somewhere around the airplane (any distance): zoom so it fills the picture
+      const dist = spec.from.dist || 250, e = eyeFrom(spec.from, CG), fit = spec.from.fit || 7.5;
+      camera.position.set(e.x, e.y, e.z); camera.up.set(0, 1, 0); camera.lookAt(CG);
+      camera.fov = 2 * Math.atan(fit / (dist * Math.min(aspect, 1.43))) * 180 / Math.PI;
+      camera.near = Math.max(0.1, dist - 40); camera.far = dist + 40;
+      outlineW.value = Math.max(0.012, dist * 0.0028);
+    } else if (p.eye) { camera.position.set(...p.eye); camera.up.set(0, 1, 0); camera.lookAt(...p.target); }
     else {
       const d = new THREE.Vector3(...p.dir).normalize();
       const dist = p.dist * Math.max(1, 1.43 / aspect) * (spec.zoom || 1);
@@ -357,7 +413,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     renderer.setSize(w, h, true);
     size = { w, h };
   }
-  const animated = (spec) => !!(spec && (spec.loop || spec.swing || spec.yoke));
+  const animated = (spec) => !!(spec && (spec.loop || spec.swing || spec.yoke || (spec.night && spec.blink)));
   const stillOnly = () => reducedMotion() || slow;
   function frame(now) {
     raf = 0;
@@ -413,7 +469,8 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   function dispose() {
     if (raf) cancelAnimationFrame(raf);
     highlight([]);
-    for (const m of [...fillMats.values(), ...lineMats.values(), axisMat, arcMat, ground.material]) m.dispose();
+    setDark(false);
+    for (const m of [...fillMats.values(), ...lineMats.values(), axisMat, arcMat, ground.material, nightMat]) m.dispose();
     for (const g of own) g.dispose();
     yoke?.dispose();
     ground.geometry.dispose();
@@ -445,6 +502,8 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     get yoke() { return yoke; },
     yokeState: () => ({ ...yokeNow }),
     highlighted: () => [...hlIds],
+    /** How much of each outside light the last frame's camera saw (0..1), e.g. { navLeft: 1, tail: 0 }. */
+    lightsSeen: () => ({ ...(plane.levels?.high?.view?.lightSeen || plane.view?.lightSeen || {}) }),
     regionOf,
   };
 }
