@@ -6,6 +6,8 @@ A free study site that runs in the browser, and the open-source drill engine beh
 
 Live: https://lewismoten.github.io/avioweave-ground-school/ (the example pack: [`?pack=starter`](https://lewismoten.github.io/avioweave-ground-school/?pack=starter))
 
+**See the family together:** [AvioWeave Sim](https://github.com/lewismoten/avioweave-sim) is a browser sim where you drive and fly a real county (Warren County, Virginia). Live demo: https://lewismoten.github.io/avioweave-sim/
+
 ![The drill at 1440x760: a question waiting for a key, with the mastery grid](docs/screenshots/1440-question.png)
 
 ## Start your own school in 10 minutes
