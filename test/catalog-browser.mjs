@@ -152,7 +152,8 @@ try {
   // ---- filter across all groups, and carried into a group
   await go(page, '#/catalog');
   let filterOk = true; const filterBad = [];
-  for (const f of Object.keys(STATUS_LABELS)) {
+  // Only statuses that have courses get a filter button (no course may be "building" right now).
+  for (const f of Object.keys(STATUS_LABELS).filter((x) => counts[x])) {
     await page.click(`#catalog-view [data-filter="${f}"]`);
     const r = await page.evaluate(() => ({
       shown: [...document.querySelectorAll('#catalog-view .cat-card')].map((c) => c.dataset.status),
