@@ -13,9 +13,9 @@
 //
 // Releasing a course needs no edit here when its id matches the row.
 
-const DATA = typeof window === 'undefined'
-  ? JSON.parse((await import('node:fs')).readFileSync(new URL('../../data/catalog.json', import.meta.url), 'utf8'))
-  : await (await fetch(new URL('../../data/catalog.json', import.meta.url))).json();
+// A JSON module, not a top-level await fetch: an await would let the page's load
+// event fire before app.js has run (tests read window.groundSchool right after load).
+import DATA from '../../data/catalog.json' with { type: 'json' };
 
 export const STATUS_LABELS = DATA.statuses; // released, building, planned, considering, bonus
 export const STATUS_ORDER = Object.keys(DATA.statuses);
