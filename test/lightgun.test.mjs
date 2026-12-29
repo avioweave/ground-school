@@ -105,3 +105,26 @@ test('no brand names or make/model names in course text', () => {
   const all = JSON.stringify(ITEMS) + JSON.stringify(course.sources) + course.summary;
   assert.ok(!/cessna|piper|skyhawk|cherokee|beech|cirrus|garmin|jeppesen|\bE6B\b/i.test(all));
 });
+
+test('the airplane is the 3D trainer (a plane3d still), never a drawn silhouette', async () => {
+  const { PLANES } = await import('../src/courses/lightgun/draw.js');
+  const scenes = [...ITEMS.map((i) => course.intro(i.id).scene)];
+  const rng = makeRng(9);
+  for (let r = 0; r < 20; r++) for (const i of ITEMS) { const p = makePrompt(i.id, rng); if (p.scene) scenes.push(p.scene); }
+  let planes = 0;
+  for (const sc of scenes) {
+    const svg = sceneHtml(sc, 280);
+    assert.ok(!/<path d="M-22 0 Q-20 -6/.test(svg), 'no drawn airplane');
+    for (const m of svg.matchAll(/data-plane="([a-z-]+)"/g)) { planes++; assert.ok(PLANES[m[1]], m[1]); assert.ok(PLANES[m[1]].transparent && PLANES[m[1]].from, m[1]); }
+  }
+  assert.ok(planes > 20, String(planes));
+  // on the ground the wheels are down; in flight the gear is up
+  assert.ok(!PLANES.ground.flight && PLANES.air.flight);
+});
+
+test('the scene-setting figure sits on one intro card only, never on a question', () => {
+  const withFig = ITEMS.filter((i) => course.intro(i.id).scene?.figure);
+  assert.deepEqual(withFig.map((i) => [i.id, course.intro(i.id).scene.figure]), [['nordo-arrive', 'lightgun-tower-cab']]);
+  const rng = makeRng(4);
+  for (let r = 0; r < 40; r++) for (const i of ITEMS) assert.ok(!makePrompt(i.id, rng).scene?.figure, i.id);
+});

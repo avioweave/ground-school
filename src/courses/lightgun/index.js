@@ -5,7 +5,8 @@
 // radio-failure transponder code, and how to arrive or get the tower's
 // attention without a radio. A study aid in plain words, not legal advice.
 
-import { SIGNALS, timeline, signalSceneSvg, lampSvg, procedureSvg } from './draw.js';
+import { SIGNALS, timeline, signalSceneSvg, lampSvg, procedureSvg, PLANES } from './draw.js';
+import { planeStillUrl } from '../../lib/plane3d.js';
 
 export { SIGNALS, timeline };
 
@@ -153,6 +154,9 @@ export function sceneHtml(scene, size) {
 }
 
 function introFor(item) {
+  // Scene-setting picture (docs/FIGURES.md): the arriving-with-no-radio intro, "watch the tower for light signals", may
+  // show a photo of a controller with the light gun once delivered (until then its drawing). Intro only, never a question.
+  if (item.id === 'nordo-arrive') return { title: item.title, text: item.text, scene: { proc: item.scene, show: true, figure: 'lightgun-tower-cab' }, answer: item.answer };
   if (item.group === 'radio') return { title: item.title, text: item.text, scene: { proc: item.scene, show: true }, answer: item.answer };
   return { title: item.title, text: item.text, scene: { signal: item.signal, where: item.where }, answer: item.meaning };
 }
@@ -187,6 +191,10 @@ export const course = {
     container.innerHTML = '';
     if (!scene) return;
     container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
+    // the airplane: a cached still of the 3D trainer laid into the drawing (no WebGL: the drawing reads without it)
+    for (const img of container.querySelectorAll('image[data-plane]')) {
+      planeStillUrl(PLANES[img.dataset.plane], { width: 200, height: 140 }).then((url) => img.setAttribute('href', url), () => {});
+    }
   },
   keysLine: 'Press 1-4 to answer, ? to see the answer.',
   sources: [

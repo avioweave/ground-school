@@ -1,7 +1,6 @@
-// Drawings for the aerodynamics course: the four forces on a side view, an
-// airfoil with its chord line and the relative wind, the two drag curves,
-// a banked turn seen from behind, the load-factor curve, a wing near the
-// ground and a spin. All drawn here from simple shapes and math; schematic,
+// Drawings for the aerodynamics course: an airfoil with its chord line and the relative wind, the two drag curves,
+// the load-factor curve and a spin path. Airplane pictures (the four forces, a banked turn, ground effect) are the
+// real 3D trainer with force arrows: ./plane-scenes.js. All drawn here from simple shapes and math; schematic,
 // not to scale. Question scenes never carry the answer's name: labels show
 // only on intro cards (`labels: true`).
 
@@ -26,34 +25,7 @@ function arrow(x1, y1, x2, y2, color, width = 4) {
     `<path transform="translate(${x2} ${y2}) rotate(${a.toFixed(1)})" d="M0 0 L${-head} ${-head * 0.55} L${-head} ${head * 0.55}Z" fill="${color}"/>`;
 }
 
-/** A trainer airplane seen from the left side, nose to the right, centered on (0,0). */
-const sideAirplane = (fill = '#f4f6f8') =>
-  `<path d="M-58 -2 L-50 -16 L-44 -16 L-38 -4 L30 -6 Q46 -6 52 0 Q46 6 30 6 L-40 6 Z" fill="${fill}" stroke="#222" stroke-width="1"/>` +
-  `<path d="M-6 -6 L4 -16 L22 -16 L28 -6 Z" fill="#8fb4d6" stroke="#222" stroke-width="0.8"/>` +
-  `<rect x="-20" y="-9" width="40" height="5" rx="2" fill="#dfe5ea" stroke="#222" stroke-width="0.8"/>` +
-  `<rect x="52" y="-12" width="2.5" height="24" fill="#555"/>` +
-  `<path d="M8 6 L10 16 M-10 6 L-12 16" stroke="#222" stroke-width="1.4"/><circle cx="10" cy="17" r="3" fill="#222"/><circle cx="-12" cy="17" r="3" fill="#222"/>`;
-
 export const FORCES = ['lift', 'weight', 'thrust', 'drag'];
-const FORCE_NAMES = { lift: 'Lift', weight: 'Weight', thrust: 'Thrust', drag: 'Drag' };
-
-/** The four forces on a side view. `hl` = the force highlighted; `labels` names them (intro only). */
-export function forcesSvg({ hl = null, labels = false } = {}, size = 280) {
-  const cx = 120, cy = 92;
-  const vec = { lift: [cx, cy - 8, cx, cy - 74], weight: [cx, cy + 10, cx, cy + 72], thrust: [cx + 58, cy, cx + 112, cy], drag: [cx - 60, cy, cx - 112, cy] };
-  let s = SKY + `<g transform="translate(${cx} ${cy})">${sideAirplane()}</g>`;
-  for (const f of FORCES) {
-    const on = f === hl;
-    const [x1, y1, x2, y2] = vec[f];
-    s += arrow(x1, y1, x2, y2, on ? HL : (hl ? '#7d8a96' : '#1d5fb4'), on ? 6 : 4);
-    if (labels) {
-      const pos = { lift: [cx + 8, 26, 'start'], weight: [cx + 8, 160, 'start'], thrust: [232, cy - 10, 'end'], drag: [8, cy - 10, 'start'] }[f];
-      s += txt(pos[0], pos[1], FORCE_NAMES[f], { anchor: pos[2], size: 11 });
-    }
-  }
-  s += note('side view, straight and level, schematic');
-  return wrap(s, hl ? 'Airplane from the side with four force arrows, one highlighted' : 'Airplane from the side with four force arrows', size);
-}
 
 /** An airfoil section (own shape: a rounded nose, a cambered top, a slim tail), chord along +x from (0,0) to (c,0). */
 const airfoilPath = (c) => {
@@ -157,33 +129,6 @@ export function dragSvg({ hl = null, labels = false } = {}, size = 280) {
   return wrap(s, 'Drag curves against airspeed', size);
 }
 
-/** Airplane seen from behind in a bank of `bank` degrees, with the lift arrow and its parts. */
-export function turnSvg({ bank = 30, labels = false, hl = null } = {}, size = 280) {
-  const cx = 120, cy = 96;
-  let s = SKY + `<line x1="0" y1="160" x2="240" y2="160" stroke="#6b8f4e" stroke-width="20"/>`;
-  s += `<g transform="translate(${cx} ${cy}) rotate(${-bank})">` +
-    `<rect x="-72" y="-3" width="144" height="6" rx="3" fill="#e9edf1" stroke="#222"/><circle r="11" fill="#f4f6f8" stroke="#222"/>` +
-    `<path d="M-2 -11 L0 -30 L2 -11 Z" fill="#e9edf1" stroke="#222"/><rect x="-26" y="-14" width="52" height="3" fill="#e9edf1" stroke="#222" stroke-width="0.6"/>` +
-    `</g>`;
-  const L = bank ? 62 / Math.cos(bank * Math.PI / 180) : 62;
-  const a = bank * Math.PI / 180;
-  const lx = cx - Math.sin(a) * Math.min(L, 80), ly = cy - Math.cos(a) * Math.min(L, 80);
-  s += arrow(cx, cy, lx, ly, hl === 'lift' ? HL : '#1d5fb4', 4);
-  if (bank) {
-    s += arrow(cx, cy, cx, ly, hl === 'vertical' ? HL : '#7d8a96', 2.5) + arrow(cx, cy, lx, cy, hl === 'horizontal' ? HL : '#7d8a96', 2.5);
-    s += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${cx}" y2="${ly.toFixed(1)}" stroke="#7d8a96" stroke-dasharray="3 3"/><line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${cy}" stroke="#7d8a96" stroke-dasharray="3 3"/>`;
-  }
-  s += arrow(cx, cy + 12, cx, cy + 52, '#555', 3);
-  if (labels) {
-    s += txt(lx - 4, ly - 6, 'total lift', { size: 9, anchor: 'end' });
-    if (bank) s += txt(lx - 2, cy + 14, 'horizontal part', { size: 9, anchor: 'middle' }) + txt(cx + 6, ly + 8, 'vertical part', { size: 9, anchor: 'start' });
-    s += txt(cx + 6, cy + 54, 'weight', { size: 9, anchor: 'start' });
-  }
-  s += txt(232, 24, `${bank}° bank`, { size: 11, anchor: 'end' });
-  s += note('seen from behind, schematic');
-  return wrap(s, `Airplane from behind in a ${bank} degree bank with its lift arrow`, size);
-}
-
 /** Load factor in a level, coordinated turn: n = 1 / cos(bank). The curve, drawn from that formula. */
 export function loadFactor(bankDeg) { return 1 / Math.cos(bankDeg * Math.PI / 180); }
 export function loadCurveSvg({ mark = null } = {}, size = 280) {
@@ -200,18 +145,6 @@ export function loadCurveSvg({ mark = null } = {}, size = 280) {
   }
   s += txt(129, 12, 'load factor (G) by bank angle, level turn', { size: 9 }) + txt(232, 150, 'bank°', { size: 8, anchor: 'end', weight: 400 });
   return wrap(s, 'Load factor rising with bank angle', size);
-}
-
-/** Wing close to the ground (ground effect) or climbing away from it. */
-export function groundSvg({ labels = false } = {}, size = 280) {
-  let s = SKY + '<rect y="140" width="240" height="30" fill="#5d6166"/><line x1="0" y1="155" x2="240" y2="155" stroke="#fff" stroke-dasharray="14 10"/>';
-  s += `<g transform="translate(120 118) scale(0.9)">${sideAirplane()}</g>`;
-  s += `<line x1="200" y1="62" x2="200" y2="140" stroke="${INK}" stroke-width="1"/><path d="M196 66 L200 58 L204 66 Z M196 136 L200 144 L204 136Z" fill="${INK}"/>`;
-  s += txt(194, 60, labels ? 'less than' : 'height', { size: 9, anchor: 'end', weight: labels ? 700 : 400 });
-  if (labels) s += txt(194, 71, 'a wingspan up', { size: 9, anchor: 'end' });
-  for (const x of [40, 70]) s += `<path d="M${x} 136 q8 -8 16 0" fill="none" stroke="#1d5fb4" stroke-width="1.4"/>`;
-  s += note('side view, just above the runway, schematic');
-  return wrap(s, 'Airplane flying just above a runway', size);
 }
 
 /** A spin: a downward corkscrew around a vertical axis. */

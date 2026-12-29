@@ -65,12 +65,20 @@ const tower = (x, base) =>
   `<rect x="${x - 18}" y="${base - 92}" width="36" height="5" fill="#9aa4ae"/>` +
   `<line x1="${x}" y1="${base - 92}" x2="${x}" y2="${base - 104}" stroke="#9aa4ae" stroke-width="1.5"/></g>`;
 
-// A small high-wing trainer seen from the side, facing left.
-const plane = (x, y, s = 1) =>
-  `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 0 Q-20 -6 -12 -7 L14 -6 L22 -14 L26 -14 L24 -3 L16 0 Z" fill="#f2f4f6" stroke="#20252b" stroke-width="0.9"/>` +
-  `<rect x="-12" y="-11" width="20" height="3" fill="#d7dde3" stroke="#20252b" stroke-width="0.7"/><path d="M-11 -7 L-4 -7 L-4 -3 L-11 -3Z" fill="#7fb3dd"/>` +
-  `<line x1="-24" y1="-6" x2="-24" y2="0" stroke="#20252b" stroke-width="1.2"/></g>`;
-const wheels = (x, y) => `<g><line x1="${x - 10}" y1="${y}" x2="${x - 10}" y2="${y + 5}" stroke="#20252b"/><circle cx="${x - 10}" cy="${y + 6}" r="2.4" fill="#20252b"/><line x1="${x + 4}" y1="${y}" x2="${x + 6}" y2="${y + 5}" stroke="#20252b"/><circle cx="${x + 6}" cy="${y + 6}" r="2.4" fill="#20252b"/></g>`;
+// The airplane is the real 3D trainer (src/lib/plane3d.js), never a drawing: a cached transparent still of it, seen
+// from its left side (nose to the left, toward the tower), is laid into the SVG where `<image data-plane>` sits.
+// renderScene fills it in; with no WebGL the scene still reads (the words say where the airplane is).
+const SIDE = { az: 270, el: 6, dist: 30, fit: 4.6, look: [0, -0.1, 0.9] };
+export const PLANES = {
+  ground: { from: SIDE, transparent: true, alt: '' },
+  air: { flight: true, from: SIDE, transparent: true, alt: '' },
+  'night-air': { flight: true, night: 'moon', from: SIDE, transparent: true, alt: '' },
+  'night-air-lights': { flight: true, night: 'moon', pose: { lights: { nav: true, beacon: true, landing: true } }, from: SIDE, transparent: true, alt: '' },
+  'night-ground': { night: 'moon', from: SIDE, transparent: true, alt: '' },
+  'night-ground-landing': { night: 'moon', pose: { lights: { nav: true, beacon: true, landing: true } }, from: SIDE, transparent: true, alt: '' }
+};
+/** Where the airplane goes: centered on (x, y), w viewBox units wide (the still is 10:7). */
+const plane = (key, x, y, w = 60) => `<image data-plane="${key}" x="${(x - w / 2).toFixed(1)}" y="${(y - w * 0.35).toFixed(1)}" width="${w}" height="${(w * 0.7).toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;
 
 /**
  * A tower aiming its signal lamp at an airplane.
@@ -90,8 +98,7 @@ export function signalSceneSvg(signal, where, size = 280) {
   const beam = (c) => `<path d="M${lx + 4} ${ly - 3} L${px - 6} ${py - 18} L${px - 6} ${py + 8} L${lx + 4} ${ly + 3}Z" fill="${c}" opacity="0.28"/>` +
     `<circle cx="${lx}" cy="${ly}" r="5" fill="${c}"/><circle cx="${lx}" cy="${ly}" r="10" fill="${c}" opacity="0.35"/>`;
   s += lampLayers(signal, beam);
-  s += plane(px, py, where === 'air' ? 1 : 1.05);
-  if (where === 'ground') s += wheels(px, py);
+  s += plane(where, px, py, where === 'air' ? 66 : 70);
   s += `<text x="236" y="12" font-size="9" text-anchor="end" fill="#dfe8f1">${where === 'air' ? 'airplane in flight' : 'airplane on the ground'}</text>`;
   s += `<rect y="146" width="240" height="22" fill="#10161d"/>` + strip(signal, 157);
   const label = `Control tower signal lamp: ${SIGNALS[signal].name.toLowerCase()}, aimed at an airplane ${where === 'air' ? 'in flight' : 'on the ground'}`;
@@ -118,12 +125,12 @@ export function procedureSvg(kind, show = false, size = 280) {
   else if (kind === 'day') s += `<circle cx="210" cy="26" r="12" fill="#ffd84a"/>`;
   if (kind === 'day' || kind === 'night') {
     s += `<rect y="120" width="240" height="48" fill="${night ? '#1d2a1a' : '#5d7f3c'}"/>` + tower(40, 140);
-    s += plane(160, 66, 1.4);
+    s += plane(night ? (show ? 'night-air-lights' : 'night-air') : 'air', 160, 66, 96);
     if (show && kind === 'day') {
       s += `<path d="M118 44 q-8 10 0 20 M202 44 q8 10 0 20" fill="none" stroke="#10263d" stroke-width="2"/><text x="160" y="104" font-size="10" text-anchor="middle" font-weight="700" fill="#10263d">rock the wings / move the controls</text>`;
     }
     if (show && kind === 'night') {
-      s += `<g class="lgw-flash"><circle cx="128" cy="62" r="7" fill="#fff6c8"/><circle cx="128" cy="62" r="14" fill="#fff6c8" opacity="0.3"/></g><text x="160" y="104" font-size="10" text-anchor="middle" font-weight="700" fill="#e8eef5">blink the landing or navigation lights</text>`;
+      s += `<g class="lgw-flash"><circle cx="160" cy="66" r="30" fill="#fff6c8" opacity="0.12"/></g><text x="160" y="104" font-size="10" text-anchor="middle" font-weight="700" fill="#e8eef5">blink the landing or navigation lights</text>`;
     }
   } else if (kind === 'radio') {
     s += `<rect x="40" y="30" width="160" height="80" rx="8" fill="#1d2329" stroke="#5a6470"/>`;
@@ -144,8 +151,8 @@ export function procedureSvg(kind, show = false, size = 280) {
   } else if (kind === 'attention') {
     s += `<rect y="96" width="240" height="72" fill="#1d2a1a"/><rect x="0" y="140" width="240" height="12" fill="#3a3d42"/>` + tower(36, 130);
     s += `<rect x="120" y="120" width="120" height="5" fill="#33363b"/>`;
-    s += plane(178, 115, 1.2) + wheels(178, 115);
-    if (show) s += `<path d="M150 108 L60 70 L60 96 Z" fill="#fff6c8" opacity="0.35"/><circle cx="150" cy="108" r="4" fill="#fff6c8"/><text x="120" y="164" font-size="9" text-anchor="middle" fill="#e8eef5">landing light on, clear of the runway, facing the tower</text>`;
+    s += plane(show ? 'night-ground-landing' : 'night-ground', 178, 112, 80);
+    if (show) s += `<text x="120" y="164" font-size="9" text-anchor="middle" fill="#e8eef5">landing light on, clear of the runway, facing the tower</text>`;
   }
   const names = { day: 'Daytime: an airplane near a control tower', night: 'Night: an airplane near a control tower', radio: 'A transponder and a failed radio',
     classd: 'A tower airport in Class D airspace and an airplane outside it', attention: 'Night: an airplane on the ground near a control tower' };

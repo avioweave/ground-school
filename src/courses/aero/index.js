@@ -4,7 +4,9 @@
 // chapters 4, 5 and 6) and the Airplane Flying Handbook (FAA-H-8083-3C,
 // chapter 5). Written in our own words; drawings are made by ./draw.js.
 
-import { forcesSvg, airfoilSvg, liftSvg, dragSvg, turnSvg, loadCurveSvg, groundSvg, spinSvg, stallSvg, cardsSvg, loadFactor } from './draw.js';
+import { airfoilSvg, liftSvg, dragSvg, loadCurveSvg, spinSvg, stallSvg, cardsSvg, loadFactor } from './draw.js';
+import { planeScene, PLANE_DRAWINGS } from './plane-scenes.js';
+import { mountPlane, planeThumb } from '../../lib/plane3d.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -228,13 +230,10 @@ export function makePrompt(itemId, rng) {
 
 export function sceneHtml(scene, size) {
   switch (scene.d) {
-    case 'forces': return forcesSvg(scene, size);
     case 'airfoil': return airfoilSvg(scene, size);
     case 'lift': return liftSvg(scene.kind, scene, size);
     case 'drag': return dragSvg(scene, size);
-    case 'turn': return turnSvg(scene, size);
     case 'curve': return loadCurveSvg(scene, size);
-    case 'ground': return groundSvg(scene, size);
     case 'spin': return spinSvg(scene, size);
     case 'stall': return stallSvg(scene, size);
     case 'cards': return cardsSvg(scene.cards, size);
@@ -250,7 +249,7 @@ export const course = {
   id: 'aero',
   kind: 'visual',
   title: 'Aerodynamics basics: forces, stalls, load factor',
-  summary: 'The four forces, how a wing makes lift, the kinds of drag and ground effect, what a stall and a spin are and how to recover, and how bank angle raises the load factor and the stall speed. Drawings are schematic.',
+  summary: 'The four forces, how a wing makes lift, the kinds of drag and ground effect, what a stall and a spin are and how to recover, and how bank angle raises the load factor and the stall speed. Airplane pictures are the 3D trainer with force arrows (not to scale); the other drawings are schematic.',
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
   startSet: { forces: 4, wing: 3, drag: 2, stall: 2, load: 2 },
@@ -262,6 +261,11 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
+    if (PLANE_DRAWINGS.includes(scene.d)) {   // the real 3D airplane with force arrows (./plane-scenes.js)
+      const width = thumb ? Math.min(size, 140) : Math.round(size * 1.15), height = Math.round(width * 0.7);
+      (thumb ? planeThumb : mountPlane)(container, planeScene(scene), { width, height });
+      return;
+    }
     container.innerHTML = sceneHtml(scene, thumb ? Math.min(size, 140) : Math.round(size * 1.15));
   },
   keysLine: '1-4 answer · ? shows the answer · Enter next',
