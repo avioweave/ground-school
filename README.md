@@ -125,7 +125,8 @@ python3 -m http.server 8000
 
 ## Changes
 
-- **0.29.3** Version fix: the drill test fix below was tagged v0.29.2 after 0.30.0 had already shipped (main moved while it was being released), so the page showed a lower version number. Same code, the right number: 0.30.1.
+- **0.30.1** Version fix: the phonetic drill test fix (0.29.2) was tagged after 0.30.0 had already shipped, because main moved while it was being released, and 0.29.3 counted up from 0.29.2 again. This release has the same code with a version number above 0.30.0.
+- **0.29.3** A first try at fixing the version number below; it counted up from 0.29.2 again by mistake (same code).
 - **0.29.2** Drill test fix: the phonetic drill's "idle 30 s" checks (one nudge replay, the "Press ? for the answer" hint) failed now and then on the live site. The quiet spell only starts once the word has finished playing, and on a slow clip download the test idled before the nudge timers existed. The page now marks when the quiet spell starts and the test waits for it; the idle checks themselves are unchanged.
 - **0.30.0** The course view's header shows the open course's artwork (a small 2:1 thumbnail; a striped placeholder for a course without art) and its title instead of the course drop-down, which is gone: courses are picked on the home page. A long title shortens with an ellipsis so the header stays on one line at 1280x700. **← Courses**, the logo, links such as `#vor` and the browser's Back button work as before. Tests now open a course by `#<id>` or `window.groundSchool.selectCourse(id)` and read the course list from the registry (`window.groundSchool.courseIds`).
 - **0.29.1** Aerodynamics fix: after a miss on a ground effect question the feedback is now one short line (it repeated the whole intro card, which made the page 725 px tall at 1280x700 and scroll). Checked with npm run test:course -- aero --exhaustive.
