@@ -167,6 +167,11 @@ sent anywhere.
 - Review gaps: `INTERVALS` in `src/scheduler.js` (20 s, 2 min, 10 min, 1 day, 4 days, 2 weeks, 6 weeks). A school
   that wants different gaps edits that one array; keep `MASTERED_BOX` (5) so saved progress keeps its meaning.
 - **Progress** (`#/progress`, in the header): overall progress, **Next up**, every course, and your `paths`.
+- **Tests.** Every group gets a 20-question **group quiz** with no setup. A full-length test is a `pack.json` entry:
+  `"exams": [{ "id": "written", "title": "Practice written", "length": 60, "pass": 70, "line": "...", "info": "...",
+  "weightsNote": "...", "weights": { "<course id>": 3, ... } }]` (weight 0 or missing = left out; made-up courses
+  should be left out). `info` is shown on the start card and results (say what the real test is like and cite it);
+  `examReport` (top level) is the sentence above the by-subject list. Routes: `#/quiz/<group>`, `#/exam/<id>`.
 - **Mixed review** works for every pack with no setup: Daily review on the home page, a Review link per group
   (your catalog's `groups`) and a Review button per course. `REVIEW_SIZE` (18) in `src/review.js` sets the session
   length. It asks each item through the level's `ctx.pick()`, so levels that build prompts from `ctx.pick` are reviewable as they are.

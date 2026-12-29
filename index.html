@@ -29,7 +29,7 @@
   <div class="landing-head">
     <h1 id="landing-title" class="brand-title"></h1>
     <p class="landing-intro" id="landing-intro"></p>
-    <p class="landing-catalog"><a href="#/catalog">Course catalog</a> · <a href="#/progress" id="landing-progress-link">Your progress</a> <a href="#/review" id="daily-review" class="daily-review" hidden>Daily review</a></p>
+    <p class="landing-catalog"><a href="#/catalog">Course catalog</a> · <a href="#/progress" id="landing-progress-link">Your progress</a><span id="landing-exams"></span> <a href="#/review" id="daily-review" class="daily-review" hidden>Daily review</a></p>
   </div>
   <div class="home-groups" id="course-cards"></div>
   <section class="considering" id="considering" aria-labelledby="considering-title">
@@ -42,6 +42,7 @@
 <main id="catalog-view" class="landing-view catalog-view" aria-labelledby="catalog-title" hidden></main>
 <main id="notes-view" class="landing-view notes-view" aria-labelledby="notes-title" hidden></main>
 <main id="progress-view" class="landing-view progress-view" aria-labelledby="progress-title" hidden></main>
+<main id="exam-view" class="landing-view progress-view exam-view" aria-labelledby="exam-result-title" hidden></main>
 
 <header class="top">
   <h1><a href="#" id="home-link" class="home-link brand-link" title="All courses"></a></h1>
@@ -157,6 +158,13 @@
   </section>
 
   <aside class="side card" aria-label="Progress">
+    <div id="exam-panel" class="exam-panel">
+      <h2 id="exam-title">Test</h2>
+      <p class="exam-progress" id="exam-progress"></p>
+      <p class="note">No clock. No answers are shown until the end, and the test does not change your progress.</p>
+      <p class="note" id="exam-info"></p>
+      <p><a href="#" id="exam-leave">Leave the test</a></p>
+    </div>
     <div class="stats">
       <div><span class="stat" id="streak">0</span><span class="stat-label">streak</span></div>
       <div><span class="stat" id="best">0</span><span class="stat-label">best</span></div>

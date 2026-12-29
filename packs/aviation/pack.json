@@ -50,5 +50,44 @@
     "imageWidth": 1280,
     "imageHeight": 640,
     "imageAlt": "AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards"
-  }
+  },
+  "exams": [
+    {
+      "id": "written",
+      "title": "Practice written",
+      "length": 60,
+      "pass": 70,
+      "line": "60 questions from every real course, like the FAA Private Pilot Airplane knowledge test.",
+      "info": "The real FAA Private Pilot Airplane knowledge test (PAR) has 60 questions, allows 2 hours and needs 70% to pass (FAA Airman Knowledge Testing Matrix, revised 9/25/26). This practice test has no clock.",
+      "weightsNote": "Weighted toward the subjects the test leans on (rules, airspace, weather, navigation, performance). The weights are our estimate: the FAA does not publish how many questions come from each area.",
+      "weights": {
+        "vfr": 3,
+        "certificates": 2,
+        "airworthy": 2,
+        "airspace": 3,
+        "weather": 4,
+        "plotter": 2,
+        "vor": 2,
+        "navlog": 2,
+        "e6b": 2,
+        "flightcalc": 1,
+        "compass": 1,
+        "performance": 3,
+        "weight": 3,
+        "aero": 3,
+        "instruments": 2,
+        "pitotstatic": 2,
+        "parts": 1,
+        "airport": 3,
+        "radio": 2,
+        "lightgun": 1,
+        "aeromed": 2,
+        "adm": 2,
+        "night": 1,
+        "emergencies": 1,
+        "phonetic": 0.5
+      }
+    }
+  ],
+  "examReport": "Like the subject list on the FAA's Airman Knowledge Test Report, with this site's groups and courses in place of its codes."
 }
