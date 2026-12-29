@@ -125,7 +125,7 @@ export const ITEMS = [
     [['For night passenger currency, the landings must be made:', 'To a full stop, from 1 hour after sunset to 1 hour before sunrise', ['As touch-and-goes at dusk', 'Any time after sunset', 'Within the past year']]]),
   I('discovery', 'DISC', 'Discovery flight', 'currency', 'A discovery flight: your first lesson',
     'A discovery flight is an introductory lesson with a flight instructor. The instructor is the pilot in command, so you need no certificate or medical to take the controls. If the instructor logs it as training, it counts toward a certificate.', 'Intro lesson; no certificate needed',
-    { view: 'cockpit' }, 'Discovery flight: a first lesson; the instructor is in command, so you need no certificate.',
+    { view: 'cockpit', figure: 'certificates-discovery' }, 'Discovery flight: a first lesson; the instructor is in command, so you need no certificate.',
     [['What do you need before taking a discovery flight?', 'Nothing: the instructor is the pilot in command', ['A student pilot certificate', 'A third-class medical', 'A passed knowledge test']],
       ['Can the time from a discovery flight count toward a pilot certificate?', 'Yes, if the instructor logs it as training', ['No, never', 'Only if it lasts 5 hours', 'Only after a medical exam']]])
 ];
