@@ -23,15 +23,15 @@ import lightgun from './lightgun/index.js';
 import e6b from './e6b/index.js';
 import weight from './weight/index.js';
 import adm from './adm/index.js';
+import flightcalc from './flightcalc/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, vor, airspace, aero, weight, weather, radio, lightgun, vfr, adm];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, weight, weather, radio, lightgun, vfr, adm];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
 
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
-  'Electronic flight computer',
   'Performance charts and density altitude',
   'Flight planning: the nav log',
   'Flight maneuvers visualized',
