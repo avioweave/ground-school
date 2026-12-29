@@ -3,18 +3,13 @@
 // counts as learning, an idle question is never scored, and nothing scrolls at
 // 1440x760 or 1280x700. Saves screenshots.
 //
-//   node test/certificates-browser.mjs http://127.0.0.1:PORT/ [screenshot-dir]
-import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+//   npm run test:course -- certificates
+//   node src/courses/certificates/course.browser.mjs [base-url|local] [screenshot-dir]
+import { suite, standalone, appReady, selectCourse } from '../../../test/lib/harness.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://127.0.0.1:8000/';
-const shots = process.argv[3] || '';
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = suite('certificates', async (t) => {
+const { base, shots, check, sleep } = t;
+
 const snap = (page) => page.evaluate(() => { const s = window.groundSchool.state; return { serial: s.serial, flow: s.flow, item: s.prompt?.items?.[0], answered: s.answered, solution: s.prompt?.solution, keys: s.prompt?.solutionKeys }; });
 async function fits(page, label) {
   const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, ih: innerHeight, w: document.documentElement.scrollWidth, iw: innerWidth }));
@@ -22,17 +17,14 @@ async function fits(page, label) {
 }
 const LEVELS = [['certs', 8], ['ratings', 5], ['medical', 4], ['currency', 5]];
 
-const browser = await chromium.launch();
-try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
+  const ctx = await t.newContext({ viewport: { width: 1440, height: 760 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=31');
-  await page.evaluate(() => window.groundSchool.ready);
-  check('certificates course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('certificates'));
-  await page.selectOption('#course', 'certificates');
-  await page.waitForFunction(() => window.groundSchool.state.course.id === 'certificates');
+  await appReady(page);
+  await selectCourse(page, 'certificates');
+  check('certificates course opens from its route (#certificates)', await page.evaluate(() => window.groundSchool.state.course.id) === 'certificates');
   await page.evaluate(() => document.activeElement.blur());
   await page.click('#play');
   const introduced = new Set();
@@ -59,7 +51,7 @@ try {
       await sleep(300);
       if (!idleDone && st.flow === 'choose') {
         idleDone = true;
-        await sleep(13000);
+        await t.idle(page, 13000);
         const s2 = await snap(page);
         check('idle 13 s: not scored, same question', !s2.answered && s2.serial === st.serial);
       }
@@ -120,8 +112,6 @@ try {
   }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
-} finally {
-  await browser.close();
-}
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+});
+export default run;
+standalone(import.meta, run);
