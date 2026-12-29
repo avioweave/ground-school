@@ -952,18 +952,17 @@
   },
   {
    "id": "pitotstatic",
-   "title": "Pitot-static & gyros",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "How the flight instruments work, and how they fail.",
+   "title": "Pitot-static system",
+   "section": "curriculum",
+   "status": "planned",
+   "summary": "What the pitot tube and static port feed, and how they fail.",
    "notes": "how instruments work and fail",
    "cover": [
-    "The pitot tube, static port and the three instruments they feed",
-    "What a blocked pitot tube or static port does to each one",
-    "The alternate static source",
-    "Gyroscopic instruments: rigidity and precession",
-    "Vacuum and electric gyros, and their failures",
-    "Spotting a failed instrument by cross-checking"
+    "The pitot tube, drain hole and static port, and what each instrument uses",
+    "A blocked pitot tube, with the drain hole open or blocked",
+    "A blocked static port: altimeter, vertical speed and airspeed",
+    "The alternate static source and how its readings differ",
+    "Checks: airspeed on the takeoff roll, the altimeter on the ground, VSI lag"
    ],
    "related": [
     "instruments",
@@ -971,8 +970,7 @@
     "compass"
    ],
    "sources": [
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
-    "Instrument Flying Handbook (FAA-H-8083-15)"
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
    "group": "cockpit",
    "art": true
