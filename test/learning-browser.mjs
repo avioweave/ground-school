@@ -381,6 +381,7 @@ async function examChecks(t) {
   // Practice written: 60 from real courses, the real format shown as information only.
   await page.evaluate(() => { location.hash = '#/exam/written'; });
   await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'written');
+  check('exam: the side panel on a new start card counts that test, not the last one', (await page.textContent('#exam-progress')) === '60 questions', await page.textContent('#exam-progress'));
   const w = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, info: document.getElementById('exam-start-info')?.textContent || '', plan: window.groundSchool.state.exam.plan.map((e) => e.course), fiction: window.groundSchool.courseIds }));
   check('exam: Practice written has 60 questions, none from the made-up course', w.plan.length === 60 && !w.plan.includes('saucer'), `${w.plan.length} ${w.plan.includes('saucer')}`);
   check('exam: shows the real test\'s format as information (60 questions, 2 hours, 70%), no clock', /60 questions/.test(w.info) && /2 hours/.test(w.info) && /no clock/i.test(w.info), w.info);
@@ -391,7 +392,7 @@ async function examChecks(t) {
   check('exam: Esc on the start card leaves without a result', true);
   // The bonus group's quiz says it is made up.
   await page.click('.group-test[data-group="saucer"]');
-  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start');
+  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'saucer');
   check('exam: the saucer quiz is labeled made-up', /made-up/i.test(await page.textContent('#round-title')), await page.textContent('#round-title'));
   // A group page in the catalog links its quiz.
   await page.evaluate(() => { location.hash = '#/catalog/group/weather'; });

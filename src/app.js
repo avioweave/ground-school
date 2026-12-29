@@ -744,6 +744,7 @@ function openExam(test) {
   $('course-review').hidden = true;
   $('exam-title').textContent = spec.short + (spec.fiction ? ' (made-up fun)' : '');
   $('exam-info').textContent = spec.info;
+  $('exam-progress').textContent = `${plan.length} question${plan.length === 1 ? '' : 's'}`; // not the last test's count
   state.paused = false;
   state.pausedByView = false;
   showView('drill');
