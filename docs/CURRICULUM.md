@@ -19,7 +19,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 9 | Airspace on the fictional chart | `airspace` | done | released v0.5.0 |
 | 10 | Aerodynamics basics: four forces, stalls, load factor | `aero` | done | released v0.10.0 |
 | 11 | Weight & balance | `weight` | done | released v0.15.0 |
-| 12 | Performance charts & density altitude | `performance` | Builder B | planned |
+| 12 | Performance charts & density altitude | `performance` | done | released v0.25.0 |
 | 13 | Flight planning: nav log using the plotter + computer | `navlog` | done | released v0.18.0 |
 | 14 | Weather reports: METAR/TAF, clouds, fronts, VFR minimums | `weather` | done | released v0.8.0 |
 | 15 | Radio calls & the airport weather recording | `radio` | done | released v0.7.0 |
