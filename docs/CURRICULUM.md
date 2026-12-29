@@ -54,18 +54,18 @@ The Course catalog opens on these groups, in this order. Every idea, including t
 | Group | slug | Order | Ideas |
 |---|---|---|---|
 | Start Here | `start` | 1 | 6 |
-| The Cockpit | `cockpit` | 2 | 7 |
+| The Cockpit | `cockpit` | 2 | 8 |
 | How Planes Fly | `how-planes-fly` | 3 | 7 |
 | Navigation & Charts | `navigation` | 4 | 11 |
 | Weather | `weather` | 5 | 3 |
 | Radio & Signals | `radio` | 6 | 13 |
-| Airports & Rules | `airports` | 7 | 8 |
+| Airports & Rules | `airports` | 7 | 9 |
 | Fly It: Sim Practice | `fly-it` | 8 | 14 |
-| Safety & Emergencies | `safety` | 9 | 12 |
+| Safety & Emergencies | `safety` | 9 | 13 |
 | Test Prep | `test-prep` | 10 | 2 |
 | Advanced Ratings | `advanced` | 11 | 7 |
-| Aircraft Types | `aircraft` | 12 | 19 |
-| Aviation Jobs | `jobs` | 13 | 19 |
+| Aircraft Types | `aircraft` | 12 | 21 |
+| Aviation Jobs | `jobs` | 13 | 20 |
 | Pilot Life & Money | `pilot-life` | 14 | 4 |
 | Flight Sim at Home | `home-sim` | 15 | 6 |
 | Build Your Own Sim | `build-sim` | 16 | 11 |
@@ -145,6 +145,7 @@ The jobs around the airplane, and other ways to fly.
 | Aerial firefighting | `firefighting` | Aviation Jobs | Considering | yes |
 | Police air support | `airborne-le` | Aviation Jobs | Considering | yes |
 | Air ambulance | `medevac` | Aviation Jobs | Considering | yes |
+| Drone jobs & light shows | `drone-jobs` | Aviation Jobs | Considering | not yet |
 | Banner towing | `banner-tow` | Aviation Jobs | Considering | yes |
 | Crop dusting | `ag` | Aviation Jobs | Considering | yes |
 
@@ -195,6 +196,7 @@ Unusual jobs and the science of flight.
 |---|---|---|---|---|
 | Skywriting & skytyping | `skywriting` | Aviation Jobs | Considering | yes |
 | Flyovers & airshows | `events` | Airports & Rules | Considering | yes |
+| Fireworks & the sky | `fireworks` | Airports & Rules | Considering | not yet |
 | Flying with wildlife | `wildlife` | Aviation Jobs | Considering | yes |
 | Mapping from the air | `aerial-survey` | Aviation Jobs | Considering | yes |
 | Flying science | `science-flights` | Weather | Considering | yes |
@@ -202,6 +204,7 @@ Unusual jobs and the science of flight.
 | High-altitude flying | `high-altitude` | How Planes Fly | Considering | yes |
 | G-forces | `g-force` | How Planes Fly | Considering | yes |
 | Aerobatics | `aerobatics` | Fly It: Sim Practice | Considering | yes |
+| Model rockets | `model-rockets` | Aircraft Types | Considering | not yet |
 
 ### More ideas
 
@@ -211,6 +214,7 @@ Big airplanes, odd landings, hard moments in the cabin, and flight sims at home.
 |---|---|---|---|---|
 | Emergency water landing | `ditching` | Safety & Emergencies | Considering | yes |
 | Prop vs turboprop vs jet | `engines` | The Cockpit | Considering | yes |
+| Listening to your airplane | `sounds` | The Cockpit | Considering | not yet |
 | Flying a blimp | `blimp` | Aircraft Types | Considering | yes |
 | Cargo planes | `cargo` | Aircraft Types | Considering | yes |
 | Private jets | `bizjet` | Aircraft Types | Considering | yes |
@@ -225,7 +229,9 @@ Big airplanes, odd landings, hard moments in the cabin, and flight sims at home.
 | Can it land here? | `runway-fit` | How Planes Fly | Considering | yes |
 | Emergency landing anywhere | `offfield` | Safety & Emergencies | Considering | yes |
 | Aircraft identification | `aircraft-id` | Aircraft Types | Considering | yes |
+| FPV drone racing | `fpv-racing` | Aircraft Types | Considering | not yet |
 | After a crash | `after-crash` | Safety & Emergencies | Considering | yes |
+| Ejection seats & bailing out | `ejection` | Safety & Emergencies | Considering | not yet |
 | Unruly passengers | `unruly` | Safety & Emergencies | Considering | yes |
 | Fear of flying | `fear` | Safety & Emergencies | Considering | yes |
 | In-flight medical emergencies | `medical` | Safety & Emergencies | Considering | yes |
@@ -291,3 +297,4 @@ Made-up fun. Nothing in this section is real flying.
 - **Fictional data:** charts, airports and frequencies are made up and labeled "not for navigation".
 - **Writing:** US spelling, plain language for a newcomer, no brand names, sources credited.
 - **Flow:** untimed by default, teach before test, one-key answers where they fit, never score without input, a visible change when a question starts. Details in [COURSE-API.md §9](COURSE-API.md#9-flow-rules-every-course).
+- Full list: [CONTENT-RULES.md](CONTENT-RULES.md).

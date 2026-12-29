@@ -55,7 +55,22 @@ The rules these keep: no scrolling at 1280x700 / 1440x760, no answer before answ
 
 ## Releases
 
+The whole release procedure: [RELEASING.md](RELEASING.md).
+
 - Before a release: `npm run test:course -- <id>` for a course; `npm run test:framework` when the app shell changed; `npm run test:all` when you are unsure (under 5 minutes).
 - After a rebase that only touched registry lines: `npm test`.
 - After the Pages build (wait for `gh api repos/lewismoten/avioweave-ground-school/pages/builds/latest` to say `built` for your merge): `npm run test:live -- <id>` for a course, `npm run test:live` for a framework release.
 - `scripts/suites.sh <base-url> <outdir> [name ...]` is a thin wrapper for older release scripts: course ids (or `<id>-browser`) run as `test:course`, other suite names run `test:framework`, no names run `test:all`.
+
+## Playwright
+
+The runners need Playwright with Chromium, found through `NODE_PATH` or a sibling `../anywhere-store/node_modules`.
+
+## The drill test, the landing page and the listen check
+
+The drill test (`test/browser.mjs`, on the phonetic course) mocks audio and speech recognition, checks that a new profile is never tested on an item before its intro card, answers 10 letters in a row with single keys (each prompt playing by itself after Start), checks intros wait for their key, that a fresh profile left idle for 30 seconds records no miss, the ? reveal, timed practice, pause and the cheat sheet, answers right and wrong in every mode, reloads to check that progress is kept, exports and imports progress, checks that the page fits 1440x760 and 1280x700 without scrolling, and saves screenshots.
+
+The landing page is a catalog and may scroll; the no-scroll rule applies inside a course. Browser tests load `?seed=N`, which starts in the course view (so the fit check never measures the catalog); `test/landing-browser.mjs` (part of `npm run test:framework`) checks the catalog's widths and that every released card opens its course.
+
+`python3 scripts/listen_check.py` checks each voice clip's decoded length against `audio/manifest.json`; with
+`--whisper small.en` (needs faster-whisper) it also runs every clip through a speech recognizer. Last listen check (v0.1.0, `docs/listen-check.json`): all 344 clips decode to their manifest length (normal clips average 0.78 s, fast 0.61 s). A general-purpose recognizer (faster-whisper `small.en`, CPU) wrote the expected word for 150 of the 172 normal-speed clips (87%): 40/43 for voices A and B, 33/43 for C, 37/43 for D. Most misses are near-spellings of single words heard with no context ("kabek", "zulo", "yankie", "5th"); "fower" is written as plain "four", and "fife" is often misheard ("vives"), which is expected from a recognizer that was never taught the aviation forms. A UK male voice that scored 30/43 was replaced before release.

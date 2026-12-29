@@ -1476,14 +1476,18 @@
    "section": "advanced",
    "status": "considering",
    "summary": "How helicopters fly and what the controls do.",
-   "notes": "",
+   "notes": "RESEARCH QUESTION (Lewis remembers a big roof lever pilots guard from curious passengers): do not guess which one; candidates are the rotor brake, fuel shutoff or engine control levers, fire T-handles, and it varies by model. Answer it from a flight manual or the Helicopter Flying Handbook when the course is built",
    "cover": [
     "Main rotor, tail rotor and the anti-torque pedals",
     "Collective, cyclic and throttle",
     "Hovering and ground effect",
     "Translational lift",
     "Autorotation",
-    "Dynamic rollover and other hazards"
+    "Dynamic rollover and other hazards",
+    {
+     "text": "Overhead controls: which roof lever pilots guard from passengers (an open question; varies by model)",
+     "verify": true
+    }
    ],
    "related": [
     "medevac",
@@ -1526,7 +1530,9 @@
    "related": [
     "airspace",
     "aerial-survey",
-    "science-flights"
+    "science-flights",
+    "drone-jobs",
+    "fpv-racing"
    ],
    "sources": [
     "14 CFR Part 107",
@@ -2082,7 +2088,8 @@
    "related": [
     "jump-pilot",
     "tandem-instructor",
-    "aerobatics"
+    "aerobatics",
+    "ejection"
    ],
    "sources": [
     "14 CFR Part 105",
@@ -2297,6 +2304,54 @@
    ],
    "group": "jobs",
    "art": true
+  },
+  {
+   "id": "drone-jobs",
+   "title": "Drone jobs & light shows",
+   "section": "other-roles",
+   "status": "considering",
+   "summary": "Light shows, real estate, events and flying over people under the small drone rules.",
+   "notes": "Lewis: light shows (swarms, waivers), real-estate flyovers, flying over people (Part 107 operations-over-people categories, Remote ID), events/weddings/stadiums, LAANC airspace authorization, Part 107 certificate vs recreational TRUST. Basic rules stay in drone.",
+   "cover": [
+    {
+     "text": "One person may fly only one drone at a time, so light shows fly under an FAA waiver",
+     "checked": "14 CFR 107.35, 107.205(e)",
+     "on": "2026-12-28"
+    },
+    "Real estate, inspections, weddings and event photography",
+    {
+     "text": "Flying over people needs one of the operations-over-people categories, unless they take part or are under cover",
+     "checked": "14 CFR 107.39",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Remote ID: the drone broadcasts its identity and location",
+     "verify": true
+    },
+    {
+     "text": "Class B, C and D airspace and Class E surface areas need ATC authorization, often asked for through LAANC",
+     "checked": "14 CFR 107.41",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Paid work needs a remote pilot certificate; hobby flyers pass the recreational safety test (TRUST)",
+     "verify": true
+    },
+    "Stadiums and big events: temporary flight restrictions and crowds"
+   ],
+   "related": [
+    "drone",
+    "events",
+    "aerial-survey",
+    "fpv-racing"
+   ],
+   "sources": [
+    "14 CFR Part 107",
+    "14 CFR Part 89",
+    "Remote Pilot Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)"
+   ],
+   "group": "jobs",
+   "art": false
   },
   {
    "id": "banner-tow",
@@ -3167,7 +3222,9 @@
    "related": [
     "notams",
     "aerobatics",
-    "intercept"
+    "intercept",
+    "fireworks",
+    "drone-jobs"
    ],
    "sources": [
     "14 CFR Part 91",
@@ -3177,12 +3234,53 @@
    "art": true
   },
   {
+   "id": "fireworks",
+   "title": "Fireworks & the sky",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Consumer and display fireworks, licensed operators, permits and flight restrictions.",
+   "notes": "Lewis: consumer vs display fireworks, professional licensed operators, permits (local fire marshal; ATF for display explosives), FAA notification/TFR for aerial displays, safety zones and fallout areas.",
+   "cover": [
+    "Consumer fireworks versus display fireworks",
+    {
+     "text": "Display shows are run by licensed professional operators",
+     "verify": true
+    },
+    {
+     "text": "Permits: the local fire marshal, and federal explosives licensing for display fireworks",
+     "verify": true
+    },
+    {
+     "text": "Aerial firework displays are not covered by the amateur rocket rules",
+     "checked": "14 CFR 101.1(a)(3)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Telling the FAA about big displays, and temporary flight restrictions",
+     "verify": true
+    },
+    "Safety zones, fallout areas and keeping the crowd back",
+    "What pilots should know about shows near their route"
+   ],
+   "related": [
+    "events",
+    "notams",
+    "model-rockets"
+   ],
+   "sources": [
+    "14 CFR Part 101",
+    "Aeronautical Information Manual (AIM)"
+   ],
+   "group": "airports",
+   "art": false
+  },
+  {
    "id": "wildlife",
    "title": "Flying with wildlife",
    "section": "specialty",
    "status": "considering",
-   "summary": "Bird strikes, refuges and flying with migrating birds.",
-   "notes": "ultralight-led crane migrations, conservation surveys, refuges 2,000 ft AGL request, bird strikes",
+   "summary": "Bird strikes (avoiding them and what to do after one), refuges and migrating birds.",
+   "notes": "ultralight-led crane migrations, conservation surveys, refuges 2,000 ft AGL request, bird strikes; Lewis: bird strikes, how to avoid them and what to do after one",
    "cover": [
     {
      "text": "Pilots are asked to stay at least 2,000 feet above national wildlife refuges and national parks",
@@ -3200,12 +3298,22 @@
      "on": "2026-12-28"
     },
     "Ultralight-led migrations",
-    "Wildlife surveys from the air"
+    "Wildlife surveys from the air",
+    {
+     "text": "Near known bird areas, review engine-out procedures; windshield strikes can disorient a pilot",
+     "checked": "AIM 7-5-2",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "After a strike: fly the airplane, check the controls and engine, land and have the airplane inspected",
+     "verify": true
+    }
    ],
    "related": [
     "ultralight",
     "rural-city",
-    "aerial-survey"
+    "aerial-survey",
+    "emergencies"
    ],
    "sources": [
     "Aeronautical Information Manual (AIM)"
@@ -3428,8 +3536,8 @@
    "title": "Emergency water landing",
    "section": "more",
    "status": "considering",
-   "summary": "Landing on water and getting out.",
-   "notes": "ditching technique, into the wind vs along swells, life vests, exits, staying with the plane",
+   "summary": "Landing on water and getting out, from small airplanes to airliner slides and rafts.",
+   "notes": "ditching technique, into the wind vs along swells, life vests, exits, staying with the plane; Lewis: evacuation slides that become rafts on airliners, life vests, brace position, exits",
    "cover": [
     {
      "text": "Land into the wind unless the swells are large; then land along them",
@@ -3438,12 +3546,18 @@
     "Life vests: when to put them on and when to inflate",
     "Opening the doors before touchdown",
     "Getting out and staying with the airplane",
-    "Briefing passengers over water"
+    "Briefing passengers over water",
+    {
+     "text": "Airliners: evacuation slides that become rafts, and life vests under the seats",
+     "verify": true
+    },
+    "The brace position and finding the nearest exit before you need it"
    ],
    "related": [
     "seaplane",
     "emergencies",
-    "after-crash"
+    "after-crash",
+    "airliner"
    ],
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)",
@@ -3469,7 +3583,8 @@
    "related": [
     "systems",
     "multiengine",
-    "airliner"
+    "airliner",
+    "sounds"
    ],
    "sources": [
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
@@ -3477,6 +3592,37 @@
    ],
    "group": "cockpit",
    "art": true
+  },
+  {
+   "id": "sounds",
+   "title": "Listening to your airplane",
+   "section": "more",
+   "status": "considering",
+   "summary": "What a healthy engine sounds like, rough running, warning horns and alert tones.",
+   "notes": "Lewis: healthy engine vs rough running, carb ice, mag drop on runup, fouled plug, prop/exhaust problems; stall warning horn, gear warning horn, autopilot disconnect, altitude alert, overspeed clacker, master caution, ELT tone, TCAS/terrain callouts (generic). Audio must be synthesized or a public recording whose license allows it, credited. Building sim sounds is sim-audio.",
+   "cover": [
+    "A healthy engine at idle, cruise and full power",
+    "Rough running: carburetor ice, a fouled spark plug, a magneto drop on the runup",
+    "Propeller and exhaust trouble you can hear",
+    "The stall warning horn and the landing gear warning horn",
+    "Autopilot disconnect tone, altitude alert and the overspeed clacker",
+    "Master caution chime, the ELT tone and generic traffic and terrain callouts",
+    "Every sound is made in the browser or a licensed, credited public recording",
+    "Making sounds for your own sim is a separate course: Sounds & radio voices"
+   ],
+   "related": [
+    "engines",
+    "systems",
+    "emergencies",
+    "autopilot",
+    "sim-audio"
+   ],
+   "sources": [
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)",
+    "Airplane Flying Handbook (FAA-H-8083-3)"
+   ],
+   "group": "cockpit",
+   "art": false
   },
   {
    "id": "blimp",
@@ -3622,7 +3768,8 @@
    "related": [
     "g-force",
     "supersonic",
-    "intercept"
+    "intercept",
+    "ejection"
    ],
    "sources": [
     "Public military aviation history"
@@ -3725,13 +3872,62 @@
    "related": [
     "glider",
     "supersonic",
-    "sim-engineout"
+    "sim-engineout",
+    "model-rockets"
    ],
    "sources": [
     "Public space program history"
    ],
    "group": "aircraft",
    "art": true
+  },
+  {
+   "id": "model-rockets",
+   "title": "Model rockets",
+   "section": "specialty",
+   "status": "considering",
+   "summary": "Motors, launch safety, where to fly, and the FAA rules for amateur rockets.",
+   "notes": "Lewis: what they are, motors and classes, launch site/pad/safety distances, NAR and Tripoli safety codes, clubs and fields, landowner permission for schools and parks, how high, FAA rules (Part 101: model rockets vs amateur rockets, when a waiver or notification is needed), not launching with aircraft in sight, recovery, staging.",
+   "cover": [
+    "What a model rocket is: body, nose cone, fins, motor and recovery system",
+    {
+     "text": "Motor letter classes: each letter has up to twice the total impulse of the one before",
+     "verify": true
+    },
+    {
+     "text": "A model rocket uses no more than 125 grams of slow-burning propellant and weighs no more than 1,500 grams",
+     "checked": "14 CFR 101.22(a)",
+     "on": "2026-12-28"
+    },
+    "Launch pads, rods, safety distances and the national rocketry clubs' safety codes",
+    {
+     "text": "Bigger than model class: tell the nearest ATC facility 24 hours to 3 days before launching",
+     "checked": "14 CFR 101.27",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "High-power rockets need FAA authorization at night, within 5 nautical miles of an airport and in controlled airspace",
+     "checked": "14 CFR 101.25",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Never launch in a way that creates a hazard to people, property or other aircraft",
+     "checked": "14 CFR 101.23(a)(4)",
+     "on": "2026-12-28"
+    },
+    "Where to fly (clubs, fields, the landowner's permission), how high, recovery and staging"
+   ],
+   "related": [
+    "shuttle",
+    "fireworks",
+    "drone",
+    "airspace"
+   ],
+   "sources": [
+    "14 CFR Part 101"
+   ],
+   "group": "aircraft",
+   "art": false
   },
   {
    "id": "snow-ice",
@@ -3819,13 +4015,14 @@
    "section": "more",
    "status": "considering",
    "summary": "Recognize airplanes by shape.",
-   "notes": "high vs low wing, engines, tails, gear; recognizing types by shape",
+   "notes": "high vs low wing, engines, tails, gear; recognizing types by shape; Lewis: compare airplane types using the two 3D trainers (high vs low wing, fixed vs retractable gear)",
    "cover": [
     "High wing versus low wing",
     "Number and kind of engines",
     "Tail shapes",
     "Landing gear",
-    "Practice by silhouette, with generic names only"
+    "Practice by silhouette, with generic names only",
+    "Compare the two three-dimensional trainers: high wing with fixed gear versus low wing with retractable gear"
    ],
    "related": [
     "engines",
@@ -3837,6 +4034,36 @@
    ],
    "group": "aircraft",
    "art": true
+  },
+  {
+   "id": "fpv-racing",
+   "title": "FPV drone racing",
+   "section": "more",
+   "status": "considering",
+   "summary": "Flying through goggles, racing gates indoors, and the spotter rule outdoors.",
+   "notes": "Lewis: indoor drone racing, flying beyond direct line of sight with goggles or a monitor, the visual observer requirement outdoors, latency, gates, crash safety.",
+   "cover": [
+    "What FPV means: flying from the drone's camera with goggles or a screen",
+    {
+     "text": "Outdoors someone must see the drone with unaided eyes, so a goggled pilot needs a visual observer",
+     "checked": "14 CFR 107.31, 107.33",
+     "on": "2026-12-28"
+    },
+    "Indoor racing: gates, nets and courses",
+    "Video delay (latency) and why it matters at racing speed",
+    "Crash safety: propellers, batteries and spectators",
+    "Practicing on a simulator first"
+   ],
+   "related": [
+    "drone",
+    "drone-jobs",
+    "sim-gear"
+   ],
+   "sources": [
+    "14 CFR Part 107"
+   ],
+   "group": "aircraft",
+   "art": false
   },
   {
    "id": "after-crash",
@@ -3865,6 +4092,55 @@
    ],
    "group": "safety",
    "art": true
+  },
+  {
+   "id": "ejection",
+   "title": "Ejection seats & bailing out",
+   "section": "more",
+   "status": "considering",
+   "summary": "How ejection seats work, bailing out with a parachute, and whole-airplane parachutes.",
+   "notes": "Lewis: how ejection seats work, what pilots experience (forces, injuries, parachute, survival), bailing out of light aircraft with a parachute, whole-airframe parachutes (generic). Its own entry rather than part of fighter, because it also covers light airplanes; fighter keeps a short ejection bullet and links here.",
+   "cover": [
+    {
+     "text": "How an ejection seat works: the canopy goes, a rocket lifts the seat, the parachute opens, the seat falls away",
+     "verify": true
+    },
+    {
+     "text": "What the pilot goes through: very high g forces and the injuries they can cause",
+     "verify": true
+    },
+    "Parachute landing and survival after an ejection",
+    "Bailing out of a light airplane wearing a parachute",
+    {
+     "text": "Emergency parachutes carried aboard must be an approved type, packed by a certificated rigger (synthetic: within 180 days)",
+     "checked": "14 CFR 91.307(a)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "With passengers, banks over 60 degrees or pitch over 30 degrees need everyone wearing a parachute (training excepted)",
+     "checked": "14 CFR 91.307(c)",
+     "on": "2026-12-28"
+    },
+    {
+     "text": "Whole-airplane parachute systems on some light airplanes: when pilots pull the handle",
+     "verify": true
+    },
+    "Why fighter jets have ejection seats; the Fighter jets course covers the rest"
+   ],
+   "related": [
+    "fighter",
+    "skydiving",
+    "emergencies",
+    "g-force",
+    "after-crash"
+   ],
+   "sources": [
+    "14 CFR 91.307",
+    "Parachute Rigger Handbook (FAA-H-8083-17)",
+    "Public military aviation history"
+   ],
+   "group": "safety",
+   "art": false
   },
   {
    "id": "unruly",
@@ -4301,7 +4577,8 @@
    "related": [
     "radio",
     "licensing",
-    "local-agents"
+    "local-agents",
+    "sounds"
    ],
    "sources": [],
    "group": "build-sim",

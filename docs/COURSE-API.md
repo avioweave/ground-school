@@ -9,7 +9,7 @@ This is how a course plugs into AvioWeave Ground School. A new course touches on
 
 `src/app.js` stays generic. If a course seems to need a change there, ask the integrator first; that change ships on its own.
 
-The working example is `src/courses/_example/`. It uses every answer mode in five small skills. Open the page with `?dev` in the address to try it; it never appears in the normal course picker. Copy that folder to start a course.
+The working example is `src/courses/_example/`. It uses every answer mode in five small skills. Open the page with `?dev` in the address to try it (`?dev#_example`); it never appears on the home page. Copy that folder to start a course.
 
 ## 1. Registering
 
@@ -19,11 +19,11 @@ import mycourse from './mycourse/index.js';
 export const COURSES = [phonetic, mycourse];   // ← the one line
 ```
 
-The course list in `FUTURE_COURSES` and `docs/CURRICULUM.md` is updated on your branch when your course lands.
+When your course lands, its `data/catalog.json` entry shows Released by itself (never type `released`). On your branch, mark its `docs/CURRICULUM.md` row `done | released vX.Y.Z` and drop its title from `FUTURE_COURSES` in `src/courses/index.js` if it is listed there (`test/course.test.mjs` counts both lists).
 
 ### The landing page card
 
-The site opens on a landing page with one card per row of `docs/CURRICULUM.md`, built from the `curriculum` section of `data/catalog.json` through `src/courses/curriculum.js` (same ids, same order; `test/curriculum.test.mjs` compares them). The same file feeds the Course catalog (`#/catalog`) and its notes pages. A course whose `id` is in `COURSES` gets a live card (its `title`, the row's one-line `line`, the mastered count) that opens it at `#<id>`; every other row is a gray "Coming soon" card. So:
+The site opens on a landing page with one card per row of `docs/CURRICULUM.md`, built from the `curriculum` section of `data/catalog.json` (the aviation pack's catalog, loaded by the engine's `src/catalog-data.js`; `src/courses/curriculum.js` loads the same file for the Node tests). Same ids, same order; `test/curriculum.test.mjs` compares them. The same file feeds the Course catalog (`#/catalog`) and its notes pages. A course whose `id` is in `COURSES` gets a live card (its `title`, the row's one-line `line`, the mastered count) that opens it at `#<id>`; every other row is a gray "Coming soon" card. So:
 
 - Keep your course `id` equal to its curriculum row. If you change the id before release, change it in both `docs/CURRICULUM.md` and `data/catalog.json` (and rename its art files).
 - Artwork is 2:1 WebP in two sizes: `assets/courses/640/<id>.webp` (640x320) and `assets/courses/1280/<id>.webp` (1280x640). Add both, run `python3 scripts/compress-art.py <id>` once (1280 version to WebP quality 80) and set `"art": true` on its entry in `data/catalog.json`. Without art the card shows a plain CSS placeholder (gray while planned).
@@ -36,7 +36,7 @@ The site opens on a landing page with one card per row of `docs/CURRICULUM.md`, 
 export default {
   id: 'mycourse',              // lowercase, also the folder name and the progress-key prefix
   kind: 'visual',              // picture courses; the phonetic course is the only audio course
-  title: 'Airport signs',      // shown in the picker
+  title: 'Airport signs',      // shown on its card and in the course header
   summary: 'One sentence for the About panel.',
   items: [ { id, short, label, ... } ],   // one item = one thing to learn; the scheduler keeps a card per item
   pools: { all: ['id1', 'id2'] },         // groups of item ids; drill levels pick from a pool
@@ -296,13 +296,14 @@ The site is served as plain files (GitHub Pages with `.nojekyll`). Do not remove
 
 ## 11. Content rules
 
-- **Sources:** FAA public-domain handbooks only: the Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25; name the revision you used and the current one), the Airplane Flying Handbook (FAA-H-8083-3), the Aeronautical Chart Users' Guide and the Aeronautical Information Manual. List them in `sources`.
+The full list is [CONTENT-RULES.md](CONTENT-RULES.md). In short:
+
+- **Sources:** current FAA public-domain documents (14 CFR in the eCFR, the AIM, the Pilot's Handbook of Aeronautical Knowledge FAA-H-8083-25, the Airplane Flying Handbook FAA-H-8083-3 and the other FAA handbooks). List them in `sources` and check every fact against them before release.
 - **Write everything in your own words** and draw your own pictures. Do not copy text or art from commercial study books.
 - Fictional charts, airports and frequencies, labeled "not for navigation".
 - US spelling, plain language for a newcomer, no brand names.
 
 ## 12. Branches and releases
 
-- Work in your own worktree on a branch `course/<id>`. Never tag and never push `main`.
-- Mark your row in `docs/CURRICULUM.md` on your branch when you start.
-- When ready, say so. The integrator merges one branch at a time, runs the full unit and browser suites on the merged result, then tags, pushes and checks the live site. Each course is its own minor release.
+- Work in your own worktree on a branch `course/<id>`.
+- Test your own course (`npm test`, `npm run test:course -- <id>`), then release it as its own minor version under the release lock, and check it on the live site. Every step, including versions, tags and the commit trailer: [RELEASING.md](RELEASING.md).
