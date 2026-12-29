@@ -35,114 +35,250 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
-The landing page shows one card per row, from `src/courses/curriculum.js` (same ids and order; a unit test compares the two). A row whose id is a registered course is a live card; the rest are "Coming soon". Course art: `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp`, `python3 scripts/compress-art.py <id>` once, then `art: true` on the row.
+The landing page shows one card per row. Both the landing page and the Course catalog (`#/catalog`) read `data/catalog.json`, the one list of every course idea (id, title, section, status, one-line summary, notes, art); this table holds the `curriculum` section, same ids and order, and a unit test compares the two. A row whose id is a registered course is Released (derived, never typed); the rest show the JSON status. Course art: `assets/courses/640/<id>.webp` and `assets/courses/1280/<id>.webp`, `python3 scripts/compress-art.py <id>` once, then `"art": true` in the JSON.
 
 ## Future ideas
 
-Artwork exists for these, but they are not on the landing page yet. To show one, move its row into the table above (and into `src/courses/curriculum.js`); no code changes.
+Generated from `data/catalog.json` by `node scripts/catalog-md.mjs`; edit the JSON, then rerun it. Each idea has a
+notes page in the site's Course catalog (`#/catalog/<id>`). To promote one, move it into the `curriculum` section
+of the JSON (and add its row to the table above).
 
-### Private pilot and advanced
+### Groups
 
-| Idea | id | Group |
-|---|---|---|
-| Pitot-static & gyros | `pitotstatic` | private-pilot |
-| Magnetic compass | `compass` | private-pilot |
-| Chart symbols | `charts` | private-pilot |
-| Pilotage & dead reckoning | `pilotage` | private-pilot |
-| GPS navigation | `gps` | private-pilot |
-| ATC services | `atc` | private-pilot |
-| Airport operations | `airportops` | private-pilot |
-| Preflight info | `notams` | private-pilot |
-| Preflight inspection & checklists | `preflight` | private-pilot |
-| Airworthiness & documents | `airworthy` | private-pilot |
-| Pilot certificates & privileges | `certificates` | private-pilot |
-| Weather hazards | `weatherhazards` | private-pilot |
-| Checkride oral prep | `oral` | private-pilot |
-| Instrument flying basics | `ifr-basics` | advanced |
-| Reading approach charts | `approach-plates` | advanced |
-| Holding patterns | `holding` | advanced |
-| IFR rules & clearances | `ifr-rules` | advanced |
-| Twin-engine basics | `multiengine` | advanced |
-| Tailwheel basics | `tailwheel` | advanced |
-| Water flying | `seaplane` | advanced |
-| Helicopter basics | `helicopter` | advanced |
-| Drone rules | `drone` | advanced |
-| Mountain flying | `mountain` | advanced |
+The Course catalog opens on these groups, in this order. Every idea, including the curriculum rows, is in exactly one.
 
-### Sim practice (needs a shared in-page practice sim first)
+| Group | slug | Order | Ideas |
+|---|---|---|---|
+| Start Here | `start` | 1 | 6 |
+| The Cockpit | `cockpit` | 2 | 7 |
+| How Planes Fly | `how-planes-fly` | 3 | 7 |
+| Navigation & Charts | `navigation` | 4 | 11 |
+| Weather | `weather` | 5 | 3 |
+| Radio & Signals | `radio` | 6 | 13 |
+| Airports & Rules | `airports` | 7 | 8 |
+| Fly It: Sim Practice | `fly-it` | 8 | 14 |
+| Safety & Emergencies | `safety` | 9 | 12 |
+| Test Prep | `test-prep` | 10 | 2 |
+| Advanced Ratings | `advanced` | 11 | 7 |
+| Aircraft Types | `aircraft` | 12 | 19 |
+| Aviation Jobs | `jobs` | 13 | 19 |
+| Pilot Life & Money | `pilot-life` | 14 | 4 |
+| Flight Sim at Home | `home-sim` | 15 | 6 |
+| Build Your Own Sim | `build-sim` | 16 | 11 |
+| Saucer Academy (bonus) | `saucer` | 17 | 18 |
 
-| Idea | id | Group |
-|---|---|---|
-| First flight | `sim-straight` | sim-practice |
-| Traffic pattern | `sim-pattern` | sim-practice |
-| Landings | `sim-landings` | sim-practice |
-| Crosswind landings | `sim-crosswind` | sim-practice |
-| Stalls & slow flight | `sim-stalls` | sim-practice |
-| Steep turns | `sim-steepturns` | sim-practice |
-| Ground reference | `sim-groundref` | sim-practice |
-| Engine failure | `sim-engineout` | sim-practice |
-| Cross-country | `sim-xc` | sim-practice |
-| Night landing | `sim-night` | sim-practice |
-| Scenario flights | `sim-scenarios` | sim-practice |
-| Hood work | `sim-instruments` | sim-practice |
+### Private pilot knowledge
 
-### Other roles
+More of what the private pilot knowledge test and checkride ask.
 
-| Idea | id | Group |
-|---|---|---|
-| Tower controller | `atc-tower` | other-roles |
-| Approach controller | `atc-radar` | other-roles |
-| Ground crew & marshaling | `ground-crew` | other-roles |
-| Fueling | `fueling` | other-roles |
-| Mechanic's view | `mechanic` | other-roles |
-| Homebuilt & experimental | `experimental` | other-roles |
-| Ultralights & light sport | `ultralight` | other-roles |
-| Skydiving | `skydiving` | other-roles |
-| Jump pilot | `jump-pilot` | other-roles |
-| Gliders | `glider` | other-roles |
-| Hot-air balloons | `balloon` | other-roles |
-| VTOL & air taxi basics | `vtol` | other-roles |
-| Search & rescue | `sar` | other-roles |
-| Aerial firefighting | `firefighting` | other-roles |
-| Police air support | `airborne-le` | other-roles |
-| Air ambulance | `medevac` | other-roles |
-| Banner towing | `banner-tow` | other-roles |
-| Crop dusting | `ag` | other-roles |
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Pitot-static & gyros | `pitotstatic` | The Cockpit | Considering | yes |
+| Magnetic compass | `compass` | The Cockpit | Considering | yes |
+| Chart symbols | `charts` | Navigation & Charts | Considering | yes |
+| Pilotage & dead reckoning | `pilotage` | Navigation & Charts | Considering | yes |
+| GPS navigation | `gps` | Navigation & Charts | Considering | yes |
+| ATC services | `atc` | Radio & Signals | Considering | yes |
+| Airport operations | `airportops` | Airports & Rules | Considering | yes |
+| Preflight info | `notams` | Airports & Rules | Considering | yes |
+| Preflight inspection & checklists | `preflight` | Airports & Rules | Considering | yes |
+| Airworthiness & documents | `airworthy` | Airports & Rules | Considering | yes |
+| Pilot certificates & privileges | `certificates` | Start Here | Considering | yes |
+| Weather hazards | `weatherhazards` | Weather | Considering | yes |
+| Checkride oral prep | `oral` | Test Prep | Considering | yes |
+
+### Advanced ratings & aircraft
+
+Instrument flying, more engines, other kinds of aircraft.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Instrument flying basics | `ifr-basics` | Advanced Ratings | Considering | yes |
+| Reading approach charts | `approach-plates` | Advanced Ratings | Considering | yes |
+| Holding patterns | `holding` | Advanced Ratings | Considering | yes |
+| IFR rules & clearances | `ifr-rules` | Advanced Ratings | Considering | yes |
+| Twin-engine basics | `multiengine` | Advanced Ratings | Considering | yes |
+| Tailwheel basics | `tailwheel` | Advanced Ratings | Considering | yes |
+| Water flying | `seaplane` | Aircraft Types | Considering | yes |
+| Helicopter basics | `helicopter` | Aircraft Types | Considering | yes |
+| Drone rules | `drone` | Aircraft Types | Considering | yes |
+| Mountain flying | `mountain` | Advanced Ratings | Considering | yes |
+
+### Sim practice
+
+Fly it in the browser and get scored. Needs a shared in-page practice sim first.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| First flight | `sim-straight` | Fly It: Sim Practice | Considering | yes |
+| Traffic pattern | `sim-pattern` | Fly It: Sim Practice | Considering | yes |
+| Landings | `sim-landings` | Fly It: Sim Practice | Considering | yes |
+| Crosswind landings | `sim-crosswind` | Fly It: Sim Practice | Considering | yes |
+| Stalls & slow flight | `sim-stalls` | Fly It: Sim Practice | Considering | yes |
+| Steep turns | `sim-steepturns` | Fly It: Sim Practice | Considering | yes |
+| Ground reference | `sim-groundref` | Fly It: Sim Practice | Considering | yes |
+| Engine failure | `sim-engineout` | Fly It: Sim Practice | Considering | yes |
+| Cross-country | `sim-xc` | Fly It: Sim Practice | Considering | yes |
+| Night landing | `sim-night` | Fly It: Sim Practice | Considering | yes |
+| Scenario flights | `sim-scenarios` | Fly It: Sim Practice | Considering | yes |
+| Hood work | `sim-instruments` | Fly It: Sim Practice | Considering | yes |
+
+### Other roles in aviation
+
+The jobs around the airplane, and other ways to fly.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Tower controller | `atc-tower` | Aviation Jobs | Considering | yes |
+| Approach controller | `atc-radar` | Aviation Jobs | Considering | yes |
+| Ground crew & marshaling | `ground-crew` | Aviation Jobs | Considering | yes |
+| Fueling | `fueling` | Aviation Jobs | Considering | yes |
+| Mechanic's view | `mechanic` | Aviation Jobs | Considering | yes |
+| Homebuilt & experimental | `experimental` | Aircraft Types | Considering | yes |
+| Ultralights & light sport | `ultralight` | Aircraft Types | Considering | yes |
+| Skydiving | `skydiving` | Aviation Jobs | Considering | yes |
+| Jump pilot | `jump-pilot` | Aviation Jobs | Considering | yes |
+| Gliders | `glider` | Aircraft Types | Considering | yes |
+| Hot-air balloons | `balloon` | Aircraft Types | Considering | yes |
+| VTOL & air taxi basics | `vtol` | Aircraft Types | Considering | yes |
+| Search & rescue | `sar` | Aviation Jobs | Considering | yes |
+| Aerial firefighting | `firefighting` | Aviation Jobs | Considering | yes |
+| Police air support | `airborne-le` | Aviation Jobs | Considering | yes |
+| Air ambulance | `medevac` | Aviation Jobs | Considering | yes |
+| Banner towing | `banner-tow` | Aviation Jobs | Considering | yes |
+| Crop dusting | `ag` | Aviation Jobs | Considering | yes |
 
 ### Signals & communication
 
-| Idea | id | Group |
-|---|---|---|
-| Morse code for navigation | `morse` | signals-codes |
-| Transponder codes | `squawk` | signals-codes |
-| Pilot-controlled lighting | `mic-clicks` | signals-codes |
-| Mayday & pan-pan | `distress` | signals-codes |
-| Marshaling signals | `marshaling` | signals-codes |
-| Ground-to-air rescue signals | `ground-air` | signals-codes |
-| Interception signals | `intercept` | signals-codes |
-| Glider tow signals | `tow-signals` | signals-codes |
-| Talking to other pilots | `ctaf` | signals-codes |
-| Radio failure procedures | `no-radio` | signals-codes |
-| Airport wind signs | `wind-indicators` | signals-codes |
+Codes, clicks, lights and hand signals.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Morse code for navigation | `morse` | Navigation & Charts | Considering | yes |
+| Transponder codes | `squawk` | Radio & Signals | Considering | yes |
+| Pilot-controlled lighting | `mic-clicks` | Radio & Signals | Considering | yes |
+| Mayday & pan-pan | `distress` | Radio & Signals | Considering | yes |
+| Marshaling signals | `marshaling` | Radio & Signals | Considering | yes |
+| Ground-to-air rescue signals | `ground-air` | Radio & Signals | Considering | yes |
+| Interception signals | `intercept` | Radio & Signals | Considering | yes |
+| Glider tow signals | `tow-signals` | Radio & Signals | Considering | yes |
+| Talking to other pilots | `ctaf` | Radio & Signals | Considering | yes |
+| Radio failure procedures | `no-radio` | Radio & Signals | Considering | yes |
+| Airport wind signs | `wind-indicators` | Radio & Signals | Considering | yes |
 
 ### Pilot life & careers
 
-| Idea | id | Group |
-|---|---|---|
-| What flying costs | `airport-costs` | pilot-life |
-| Arriving somewhere new | `fbo-services` | pilot-life |
-| Small airport vs big airport | `rural-city` | pilot-life |
-| Height above what? | `altitudes` | pilot-life |
-| Using the autopilot | `autopilot` | pilot-life |
-| If the pilot passes out | `pinch-hitter` | pilot-life |
-| The “black box” | `recorders` | pilot-life |
-| Your first flight | `discovery` | pilot-life |
-| Which license is for you? | `pathways` | pilot-life |
-| Becoming a tandem instructor | `tandem-instructor` | pilot-life |
-| Giving rides and tours | `tours` | pilot-life |
-| Flying for money | `for-hire` | pilot-life |
-| Owning a plane | `ownership` | pilot-life |
-| Renting a plane | `renting` | pilot-life |
+Costs, travel, rules about money, and finding your path.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| What flying costs | `airport-costs` | Pilot Life & Money | Considering | yes |
+| Arriving somewhere new | `fbo-services` | Pilot Life & Money | Considering | yes |
+| Small airport vs big airport | `rural-city` | Airports & Rules | Considering | yes |
+| Height above what? | `altitudes` | Navigation & Charts | Considering | yes |
+| Using the autopilot | `autopilot` | The Cockpit | Considering | yes |
+| If the pilot passes out | `pinch-hitter` | Safety & Emergencies | Considering | yes |
+| The “black box” | `recorders` | The Cockpit | Considering | yes |
+| Your first flight | `discovery` | Start Here | Considering | yes |
+| Which license is for you? | `pathways` | Start Here | Considering | yes |
+| Becoming a tandem instructor | `tandem-instructor` | Aviation Jobs | Considering | yes |
+| Giving rides and tours | `tours` | Aviation Jobs | Considering | yes |
+| Flying for money | `for-hire` | Aviation Jobs | Considering | yes |
+| Owning a plane | `ownership` | Pilot Life & Money | Considering | yes |
+| Renting a plane | `renting` | Pilot Life & Money | Considering | yes |
+
+### Specialty flying
+
+Unusual jobs and the science of flight.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Skywriting & skytyping | `skywriting` | Aviation Jobs | Considering | yes |
+| Flyovers & airshows | `events` | Airports & Rules | Considering | yes |
+| Flying with wildlife | `wildlife` | Aviation Jobs | Considering | yes |
+| Mapping from the air | `aerial-survey` | Aviation Jobs | Considering | yes |
+| Flying science | `science-flights` | Weather | Considering | yes |
+| Why planes are white | `paint` | How Planes Fly | Considering | yes |
+| High-altitude flying | `high-altitude` | How Planes Fly | Considering | yes |
+| G-forces | `g-force` | How Planes Fly | Considering | yes |
+| Aerobatics | `aerobatics` | Fly It: Sim Practice | Considering | yes |
+
+### More ideas
+
+Big airplanes, odd landings, hard moments in the cabin, and flight sims at home.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Emergency water landing | `ditching` | Safety & Emergencies | Considering | yes |
+| Prop vs turboprop vs jet | `engines` | The Cockpit | Considering | yes |
+| Flying a blimp | `blimp` | Aircraft Types | Considering | yes |
+| Cargo planes | `cargo` | Aircraft Types | Considering | yes |
+| Private jets | `bizjet` | Aircraft Types | Considering | yes |
+| Airliners | `airliner` | Aircraft Types | Considering | yes |
+| Heavy jets | `heavy` | Aircraft Types | Considering | yes |
+| Fighter jets | `fighter` | Aircraft Types | Considering | yes |
+| Bombers | `bomber` | Aircraft Types | Considering | yes |
+| Flying a biplane | `biplane` | Aircraft Types | Considering | yes |
+| Supersonic flight | `supersonic` | Aircraft Types | Considering | yes |
+| Landing a space shuttle | `shuttle` | Aircraft Types | Considering | yes |
+| Landing on snow & ice | `snow-ice` | Safety & Emergencies | Considering | yes |
+| Can it land here? | `runway-fit` | How Planes Fly | Considering | yes |
+| Emergency landing anywhere | `offfield` | Safety & Emergencies | Considering | yes |
+| Aircraft identification | `aircraft-id` | Aircraft Types | Considering | yes |
+| After a crash | `after-crash` | Safety & Emergencies | Considering | yes |
+| Unruly passengers | `unruly` | Safety & Emergencies | Considering | yes |
+| Fear of flying | `fear` | Safety & Emergencies | Considering | yes |
+| In-flight medical emergencies | `medical` | Safety & Emergencies | Considering | yes |
+| Flight sim at home: getting started | `sim-start` | Flight Sim at Home | Considering | yes |
+| Sim controls & equipment | `sim-gear` | Flight Sim at Home | Considering | yes |
+| Build your own sim devices | `sim-diy` | Flight Sim at Home | Considering | yes |
+| Building a home cockpit | `sim-cockpit` | Flight Sim at Home | Considering | yes |
+| Streaming your flights | `sim-stream` | Flight Sim at Home | Considering | yes |
+| Flight sim software over time | `sim-software` | Flight Sim at Home | Considering | yes |
+| Learning with a sim | `sim-learning` | Start Here | Considering | yes |
+
+### Build your own sim
+
+Maps, data, code, sound and licenses for making your own flight sim.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Where to find flight maps | `flight-maps` | Build Your Own Sim | Considering | yes |
+| Researching your area | `area-research` | Build Your Own Sim | Considering | yes |
+| Terrain & map data | `map-data` | Build Your Own Sim | Considering | yes |
+| Build a flight sim with AI | `ai-sim-build` | Build Your Own Sim | Considering | yes |
+| Working with local AI agents | `local-agents` | Build Your Own Sim | Considering | yes |
+| Making aircraft & scenery | `sim-3d-models` | Build Your Own Sim | Considering | yes |
+| Connecting real controls | `sim-hardware-code` | Build Your Own Sim | Considering | yes |
+| Sounds & radio voices | `sim-audio` | Build Your Own Sim | Considering | yes |
+| Licensing for sim builders | `licensing` | Build Your Own Sim | Considering | yes |
+| Sharing flight videos & screenshots | `publish-media` | Build Your Own Sim | Considering | yes |
+| Publishing your sim | `open-source` | Build Your Own Sim | Considering | yes |
+
+### Bonus: saucer school
+
+Made-up fun. Nothing in this section is real flying.
+
+| Idea | id | Group | Status | Art |
+|---|---|---|---|---|
+| Flying the saucer | `saucer` | Saucer Academy (bonus) | Bonus | yes |
+| Saucer glyphs | `glyphs` | Saucer Academy (bonus) | Bonus | yes |
+| Crop circle design | `crop-circles` | Saucer Academy (bonus) | Bonus | yes |
+| Specimen selection | `specimen-selection` | Saucer Academy (bonus) | Bonus | yes |
+| Boarding & transport | `boarding` | Saucer Academy (bonus) | Bonus | yes |
+| Saucer light signals | `saucer-lights` | Saucer Academy (bonus) | Bonus | yes |
+| Atmospheric entry | `entry` | Saucer Academy (bonus) | Bonus | yes |
+| Cloaking failure protocols | `cloak-failure` | Saucer Academy (bonus) | Bonus | yes |
+| The art of the blurry photo | `blurry-photos` | Saucer Academy (bonus) | Bonus | yes |
+| “Take me to your leader” | `leader` | Saucer Academy (bonus) | Bonus | yes |
+| Guest return & ethics | `return-protocol` | Saucer Academy (bonus) | Bonus | yes |
+| Decoding human media | `human-media` | Saucer Academy (bonus) | Bonus | yes |
+| Managing conspiracy theorists | `conspiracy` | Saucer Academy (bonus) | Bonus | yes |
+| Gestures & cultural taboos | `gestures` | Saucer Academy (bonus) | Bonus | yes |
+| Weather balloon impersonation | `balloon-disguise` | Saucer Academy (bonus) | Bonus | yes |
+| Voice modulation & telepathy etiquette | `telepathy` | Saucer Academy (bonus) | Bonus | yes |
+| A history of official excuses | `swamp-gas` | Saucer Academy (bonus) | Bonus | yes |
+| Intergalactic public relations | `galactic-pr` | Saucer Academy (bonus) | Bonus | yes |
 
 ## Rules for every course
 
