@@ -91,15 +91,45 @@ export const ITEMS = [
   I('va', 'VA', 'Maneuvering speed', 'load', 'Design maneuvering speed (VA)',
     'Below the design maneuvering speed you can move one flight control, one time, all the way, in one axis, in smooth air, without damaging the airplane. It does not protect against several full inputs or inputs in more than one axis at once. Slow to it or below in rough air.', { d: 'cards', cards: [{ big: '1', small: 'control' }, { big: '1', small: 'time' }, { big: '1', small: 'axis' }, { big: 'AIR', small: 'smooth' }] }, 'One full control input, one axis, smooth air')
 ];
+// One plain line on why, shown after a miss (the item texts' sources: PHAK FAA-H-8083-25C chapters 4-5, AFH chapter 5).
+const WHY = {
+  "lift": "Lift acts at right angles to the flight path and the relative wind; in level flight it holds the airplane up.",
+  "weight": "Weight is gravity: it always acts straight down, through the center of gravity.",
+  "thrust": "Thrust from the engine and propeller pushes or pulls forward, against drag.",
+  "drag": "Drag is the air holding the airplane back; it acts rearward, along the relative wind.",
+  "balance": "In steady flight lift balances weight and thrust balances drag; the four are not equal.",
+  "pfactor": "At a high angle of attack the down-going blade bites more air, so the nose yaws left: hold right rudder.",
+  "chord": "The chord line runs straight from the leading edge to the trailing edge: the wing's reference line.",
+  "relwind": "The relative wind is parallel and opposite to the flight path: climb, and it comes from ahead and below.",
+  "aoa": "Angle of attack is measured between the chord line and the relative wind, not the horizon.",
+  "bernoulli": "Air speeds up over the curved top; faster air has lower pressure, so the wing is pushed up.",
+  "newton": "The wing turns air downward; by Newton's third law the air pushes the wing up.",
+  "density": "Thinner air (high, hot, humid) makes less lift, so the same lift takes more true airspeed.",
+  "parasite": "Parasite drag (form, interference, skin friction) grows with the square of airspeed.",
+  "induced": "Induced drag comes from making lift; it is biggest slow, at a high angle of attack, and shrinks with speed.",
+  "ldmax": "Total drag is least where the parasite and induced drag curves add up lowest: L/D max.",
+  "vortex": "Vortices are strongest behind a heavy, clean, slow aircraft: worst near takeoff and landing.",
+  "ground": "Near the runway the ground squeezes the tip vortices and downwash, so induced drag drops.",
+  "stall": "A stall is exceeding the critical angle of attack, at any airspeed, attitude or power.",
+  "critical": "The wing always stalls at the same critical angle; weight and G change only the stall speed.",
+  "recover": "Only lowering the angle of attack ends a stall; then wings level, then power.",
+  "cg": "A forward CG needs more tail down-force, so the wing stalls at a higher speed; too far aft, it may not recover.",
+  "spin": "With no flight manual steps: power idle, ailerons neutral, full opposite rudder, then elevator forward.",
+  "turn": "Banking tilts lift; its horizontal part turns the airplane. The rudder only keeps it coordinated.",
+  "bank60": "At 60 degrees of bank the load factor is 1 ÷ cos 60° = 2 G.",
+  "limits": "Normal category +3.8/−1.52 G, utility +4.4/−1.76 G, acrobatic +6/−3 G.",
+  "va": "Below VA one full control input, in one axis, in smooth air, will not damage the airplane."
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---------------- prompts ----------------
-function choose(item, { q, right, wrong, scene = null, detail = item.text, hint }, rng) {
+function choose(item, { q, right, wrong, scene = null, detail = item.text, why = detail && detail.length <= 120 ? detail : item.why, hint }, rng) {
   const opts = shuffle(rng, uniq([right, ...shuffle(rng, wrong.filter((w) => w !== right))]).slice(0, 4));
   const ans = opts.indexOf(right);
   return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
-    check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
+    why, check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 }
 const caseOf = (rng, cases) => pick(rng, cases);
 const FORCE_OPTS = ['Lift', 'Weight', 'Thrust', 'Drag'];

@@ -118,7 +118,8 @@ const nextSerial = (page, s, t = 5000) => page.waitForFunction((n) => window.gro
       if (shots) await page.screenshot({ path: `${shots}/instruments-1440-miss.png` });
     } else if (!(ok && right)) stuck += ` ${st.item}/${st.flow}:not-right`;
     answered++;
-    if (!(await nextSerial(page, st.serial))) stuck += ` advance:${st.item}`;
+    // After a miss the page leaves the right answer and its why line up longer (up to 4 s more to read).
+    if (!(await nextSerial(page, st.serial, expectRight ? 5000 : 10000))) stuck += ` advance:${st.item}`;
   }
   check(`answered ${TARGET} prompts with single keys, each right one graded right and moved on by itself`, answered >= TARGET && !stuck, `${answered}${stuck}`);
   check('never tested before its intro card', !testedEarly, testedEarly);

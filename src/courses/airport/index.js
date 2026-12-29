@@ -164,6 +164,31 @@ const SPECIAL = [
 ];
 
 export const ITEMS = [...SPECIAL, ...RECOG.map((r) => ({ ...r, mode: 'choose' }))];
+// One plain line on why, shown after a miss (the item texts' sources: AIM chapter 2, sections 1 and 3).
+const WHY = {
+  "beacon": "White-green: land airport; white-yellow: water; white-yellow-green: heliport; two whites between greens: military.",
+  "sign-hold": "Red with white numbers is a mandatory sign at the hold line: go past it only with a clearance.",
+  "sign-noentry": "The white circle and bar on red is a mandatory no-entry sign: aircraft may not go in.",
+  "sign-ils": "Red \"ILS\" is a mandatory sign: when told to, hold there so you do not disturb the landing signal.",
+  "sign-dir": "Yellow with black letters and an arrow is a direction sign: another taxiway goes that way.",
+  "sign-dest": "A yellow sign with an arrow naming a place (ramp, fuel, a runway) is a destination sign.",
+  "sign-boundary": "The boundary sign shows the hold line from the runway side: once past it, you are clear.",
+  "mk-hold": "Coming from the taxiway you meet the solid lines first: stop before them unless cleared.",
+  "mk-threshold": "The row of white stripes near the runway end marks the threshold, where landing may begin.",
+  "mk-aiming": "Two broad white bars about 1,000 ft past the threshold are the aiming point.",
+  "mk-tdz": "Pairs of three, two and one bars every 500 ft mark the touchdown zone and help judge distance.",
+  "mk-displaced": "Before a displaced threshold you may taxi, take off and roll out, but not touch down landing that way.",
+  "mk-twy": "Taxiway markings are yellow, runway markings white: follow the single yellow centerline.",
+  "lt-rwy-edge": "White lights line runway edges; on instrument runways the last 2,000 ft show yellow, a caution zone.",
+  "lt-threshold": "Threshold lights show green to a landing airplane and red from the runway side: the runway ends there.",
+  "lt-taxi-edge": "Taxiway edge lights are blue: \"blue for taxi\". Runway edges are white.",
+  "lt-taxi-center": "Lights set into a taxiway centerline are green.",
+  "mk-closed": "A large X on a runway or taxiway means it is closed.",
+  "sign-distance": "Black with a white number beside the runway: thousands of feet of runway left.",
+  "sign-loc-rwy": "Black with yellow numbers and a yellow border is a location sign: the runway you are on.",
+  "sign-loc-twy": "Black with a yellow letter and border is a location sign: the taxiway you are on now."
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---------------- prompt makers ----------------
@@ -179,7 +204,7 @@ function recogPrompt(item, rng) {
     return {
       label: item.label, items: [item.id], question: `What color are ${item.label.toLowerCase()}?`, hint: 'Press 1-4.', scene: null,
       answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: item.color, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: item.color, detail: item.text })
+      why: item.why, check: (i) => ({ correct: Number(i) === ans, expected: item.color, detail: item.text })
     };
   }
   const all = shuffle(rng, [item, ...others]);
@@ -188,14 +213,14 @@ function recogPrompt(item, rng) {
     return {
       label: item.label, items: [item.id], question: `Which one means: ${(item.ask || item.meaning).toLowerCase()}?`, hint: 'Press 1-4.', scene: null,
       answer: { type: 'choose', options: all.map((o, k) => ({ label: `Picture ${k + 1}`, scene: o.scene, size: item.group === 'marking' ? 124 : 150 })) }, text: item.title, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: item.title, detail: item.text })
+      why: item.why, check: (i) => ({ correct: Number(i) === ans, expected: item.title, detail: item.text })
     };
   }
   return {
     label: item.label, items: [item.id], question: item.group === 'sign' ? 'What does this sign tell you?' : item.group === 'marking' ? 'What does this marking mean?' : 'What are these lights?',
     hint: 'Press 1-4.', scene: item.scene,
     answer: { type: 'choose', options: all.map((o) => ({ label: o.meaning })) }, text: item.meaning, solution: ans,
-    check: (i) => ({ correct: Number(i) === ans, expected: item.meaning, detail: item.text })
+    why: item.why, check: (i) => ({ correct: Number(i) === ans, expected: item.meaning, detail: item.text })
   };
 }
 
@@ -209,13 +234,14 @@ export const MAKERS = {
       label: item.label, items: [item.id], question: `The arrow is your landing direction: ${hs}° magnetic. What runway are you landing on?`,
       hint: 'Divide by 10 and round. Type it, then press Enter.', placeholder: 'For example 27',
       scene: { runway: { heading: h } }, answer: { type: 'typed' }, text: String(n), solution: String(n),
+      why: `${hs} ÷ 10 = ${(h / 10).toFixed(1)}, rounded: ${n}.`,
       check(input) {
         const v = readRunway(input);
         const ok = v === n;
         let detail = `${hs} ÷ 10 = ${(h / 10).toFixed(1)}, rounded: ${n}.`;
         if (v === 0) detail += ' There is no runway 0: headings near north are runway 36.';
         else if (v === oppositeEnd(n)) detail += ' That is the number at the other end.';
-        return { correct: ok, expected: String(n), detail };
+        return { correct: ok, expected: String(n), detail, why: detail };
       }
     };
   },
@@ -230,7 +256,7 @@ export const MAKERS = {
       label: item.label, items: [item.id], question: `You are on runway ${n}. What number is at the other end?`, hint: 'The other end points the opposite way (180° around). Press 1-4.',
       scene: { runway: { heading: (n * 10) % 360, numbers: [String(n), '?'], show: true } }, answer: { type: 'choose', options: sh.map((x) => ({ label: String(x) })) },
       text: String(o), solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: String(o), detail: `${n} ${n > 18 ? '- 18' : '+ 18'} = ${o}: the same runway seen from the other end.` })
+      why: `${n} ${n > 18 ? '- 18' : '+ 18'} = ${o}: the same runway seen from the other end.`, check: (i) => ({ correct: Number(i) === ans, expected: String(o), detail: `${n} ${n > 18 ? '- 18' : '+ 18'} = ${o}: the same runway seen from the other end.` })
     };
   },
   'rwy-parallel'(item, rng) {
@@ -242,7 +268,7 @@ export const MAKERS = {
     return {
       label: item.label, items: [item.id], question: `Three parallel runways ${base}. What is the highlighted one called?`, hint: 'Left and right as seen while landing. Press 1-4.',
       scene: { parallel: { base: String(base), hl } }, answer: { type: 'choose', options: opts.map((x) => ({ label: x })) }, text: right, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: right, detail: `As you land it is on your ${['left', 'center', 'right'][hl].replace('center', 'middle')}: ${right}.` })
+      why: `As you land it is on your ${['left', 'center', 'right'][hl].replace('center', 'middle')}: ${right}.`, check: (i) => ({ correct: Number(i) === ans, expected: right, detail: `As you land it is on your ${['left', 'center', 'right'][hl].replace('center', 'middle')}: ${right}.` })
     };
   },
   beacon(item, rng) {
@@ -252,7 +278,7 @@ export const MAKERS = {
     return {
       label: item.label, items: [item.id], question: 'What kind of airport has this beacon?', hint: 'Press 1-4.',
       scene: { beacon: b.type }, answer: { type: 'choose', options: opts.map((o) => ({ label: o.label })) }, text: b.label, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: b.label, detail: item.text.split('. Seen')[0] + '.' })
+      why: item.why, check: (i) => ({ correct: Number(i) === ans, expected: b.label, detail: item.text.split('. Seen')[0] + '.' })
     };
   },
   vasi(item, rng) {
@@ -261,7 +287,7 @@ export const MAKERS = {
     return {
       label: item.label, items: [item.id], question: 'On final approach you see this VASI. Where are you?', hint: 'Press 1-3.',
       scene: { vasi: v.state }, answer: { type: 'choose', options: VASI.map((o) => ({ label: o.label })) }, text: v.label, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: v.label, detail: 'Red over white, you\'re all right; white over white, high; red over red, low.' })
+      why: 'Red over white, you\'re all right; white over white, high; red over red, low.', check: (i) => ({ correct: Number(i) === ans, expected: v.label, detail: 'Red over white, you\'re all right; white over white, high; red over red, low.' })
     };
   },
   papi(item, rng) {
@@ -272,7 +298,7 @@ export const MAKERS = {
     return {
       label: item.label, items: [item.id], question: 'On final approach you see this PAPI. Where are you?', hint: 'Press 1-4.',
       scene: { papi: p.white }, answer: { type: 'choose', options: opts.map((o) => ({ label: o.label })) }, text: p.label, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: p.label, detail: `${p.white} white, ${4 - p.white} red. Two of each is on the glide path; more white is higher.` })
+      why: `${p.white} white, ${4 - p.white} red. Two of each is on the glide path; more white is higher.`, check: (i) => ({ correct: Number(i) === ans, expected: p.label, detail: `${p.white} white, ${4 - p.white} red. Two of each is on the glide path; more white is higher.` })
     };
   }
 };

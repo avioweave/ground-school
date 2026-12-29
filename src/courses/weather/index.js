@@ -104,10 +104,10 @@ const WHY = {
   'm-vis': 'Visibility is in statute miles, ending in SM; P6SM means more than 6.',
   'm-alt': 'The A group is inches of mercury: the first two digits, a point, the last two.',
   't-what': 'A TAF is the forecast for the area within 5 statute miles of an airport, usually 24 or 30 hours.',
-  't-valid': 'The valid group is start day and hour / end day and hour, all in Zulu.',
-  't-fm': 'FM marks a lasting change: from that time on, the new forecast replaces the old one.',
-  't-tempo': 'TEMPO conditions come and go, each time for less than an hour, within the stated period.',
-  't-prob': 'PROB30 or PROB40 is the chance, 30 or 40 percent, of those conditions in that period.',
+  't-valid': 'Start day and hour / end day and hour, in Zulu.',
+  't-fm': 'FM: a lasting change that replaces the forecast before it.',
+  't-tempo': 'TEMPO: on and off, each time for less than an hour.',
+  't-prob': 'PROB30 or PROB40: a 30 or 40 percent chance in that period.',
   'c-cumulus': 'Puffy, heaped clouds with flat bases are cumulus.',
   'c-cumulonimbus': 'Towering, often with an anvil top: the thunderstorm cloud, cumulonimbus.',
   'c-stratus': 'A low, flat, gray layer without features is stratus.',
@@ -190,7 +190,7 @@ function tafPrompt(item, rng) {
       wrong: [`Day ${t.day} from ${h(t.from)}00Z for 6 hours`, `Issued day ${t.day + 1} at ${h(t.from)}00Z`, `Day ${t.day} ${h(t.from)}00 local time to day ${t.day + 1} ${h(t.from)}00 local time`], scene: sc(0, [3]) })(rng);
     case 't-fm': return choose(item, { q: 'What does the highlighted group mean?', right: `From day ${t.day} at ${h(t.fmH)}00Z, this forecast replaces the one before`,
       wrong: [`Until day ${t.day} at ${h(t.fmH)}00Z`, `Temporarily, around ${h(t.fmH)}00Z`, `A 30 percent chance after ${h(t.fmH)}00Z`], scene: sc(1, [0]) })(rng);
-    case 't-tempo': return choose(item, { q: 'What does the TEMPO line mean?', right: `Between ${h(t.tA)}00Z and ${h(t.tB)}00Z, 3 SM in light rain showers and a 1,500 ft ceiling at times, each for less than an hour`,
+    case 't-tempo': return choose(item, { q: 'What does the TEMPO line mean?', right: `${h(t.tA)}00Z-${h(t.tB)}00Z, at times: 3 SM, light rain showers, 1,500 ft ceiling, under an hour each`,
       wrong: [`From ${h(t.tA)}00Z on, 3 SM and a 1,500 ft ceiling for the rest of the forecast`, `A 30 percent chance of 3 SM between ${h(t.tA)}00Z and ${h(t.tB)}00Z`, `Between ${h(t.tA)}00Z and ${h(t.tB)}00Z the airport is closed`], scene: sc(2, [0, 1]) })(rng);
     case 't-prob': return choose(item, { q: `What does PROB${t.prob} mean here?`, right: `A ${t.prob} percent chance of thunderstorms, 1 SM and an 800 ft ceiling between ${h(t.tB)}00Z and ${h(t.pB)}00Z`,
       wrong: [`Thunderstorms for sure between ${h(t.tB)}00Z and ${h(t.pB)}00Z`, `Thunderstorms ${t.prob} miles away`, `${t.prob} minutes of thunderstorms`], scene: sc(3, [0, 1]) })(rng);

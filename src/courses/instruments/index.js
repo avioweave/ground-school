@@ -84,6 +84,13 @@ export const ITEMS = [
     example: null, answer: 'Climbing, turning left'
   }
 ];
+// One plain line on why for the arrow-key readings, shown after a miss (PHAK FAA-H-8083-25C chapter 8).
+const WHY = {
+  attitude: 'The little airplane is you: above the horizon line is nose up; a tilted horizon is a bank toward the low wing.',
+  turn: 'The turn coordinator shows rate and direction: a wing tip on L or R is a standard-rate turn, level is none.',
+  ball: 'Centered ball = coordinated; off to one side is a slip or skid: step on the ball.'
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---- shared answer pieces ------------------------------------------------
@@ -130,7 +137,7 @@ function readingPrompt(item, { gauge, value, candidates, fmt, question, detail, 
     scene: { gauges: [gauge] }, value,
     answer: { type: 'choose', options: values.map((v) => ({ label: fmt(v) })) },
     text: fmt(value), solution,
-    check: (i) => ({ correct: Number(i) === solution, expected: fmt(value), detail })
+    why: detail, check: (i) => ({ correct: Number(i) === solution, expected: fmt(value), detail })
   };
 }
 
@@ -185,7 +192,7 @@ export const MAKERS = {
       scene: { gauges: [{ type: 'airspeed', state: { airspeed: band.speed } }] }, band: band.id, speed: band.speed,
       answer: { type: 'choose', options: bands.map((b) => ({ label: b.label })) },
       text: band.label, solution,
-      check: (i) => ({ correct: Number(i) === solution, expected: band.label, detail: 'White = flaps, green = normal, yellow = caution (smooth air only), red line = never exceed.' })
+      why: 'White = flaps, green = normal, yellow = caution (smooth air only), red line = never exceed.', check: (i) => ({ correct: Number(i) === solution, expected: band.label, detail: 'White = flaps, green = normal, yellow = caution (smooth air only), red line = never exceed.' })
     };
   },
   attitude(item, rng) {
@@ -242,7 +249,7 @@ export const MAKERS = {
       scene: { gauges: [{ type: target.type, state: target.state(rng) }] }, gaugeType: target.type,
       answer: { type: 'choose', options: options.map((o) => ({ label: o.shows })) },
       text: target.shows, solution,
-      check: (i) => ({ correct: Number(i) === solution, expected: target.shows, detail: `That is the ${target.name.toLowerCase()}.` })
+      why: `That is the ${target.name.toLowerCase()}.`, check: (i) => ({ correct: Number(i) === solution, expected: target.shows, detail: `That is the ${target.name.toLowerCase()}.` })
     };
   },
   scan(item, rng) {
@@ -259,7 +266,7 @@ export const MAKERS = {
       scene: { six: true, gauges: sixPack(state) }, state,
       answer: { type: 'choose', options: options.map((label) => ({ label })) },
       text: right, solution,
-      check: (i) => ({ correct: Number(i) === solution, expected: right, detail: 'Attitude for the picture; vertical speed and altimeter for up or down; turn coordinator and heading for turning.' })
+      why: 'Attitude for the picture; vertical speed and altimeter for up or down; turn coordinator and heading for turning.', check: (i) => ({ correct: Number(i) === solution, expected: right, detail: 'Attitude for the picture; vertical speed and altimeter for up or down; turn coordinator and heading for turning.' })
     };
   }
 };

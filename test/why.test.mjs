@@ -10,7 +10,8 @@ import { makeRng, nextPrompt, whyFor, WHY_MAX } from '../src/drill.js';
 import { newCard, introduce } from '../src/scheduler.js';
 
 // Courses whose every question carries a why line (grow this list per release).
-export const WHY_COURSES = ['emergencies', 'airspace', 'vfr', 'weather', 'aeromed', 'certificates', 'airworthy', 'adm', 'night', 'lightgun', 'radio'];
+export const WHY_COURSES = ['emergencies', 'airspace', 'vfr', 'weather', 'aeromed', 'certificates', 'airworthy', 'adm', 'night', 'lightgun', 'radio',
+  'parts', 'instruments', 'airport', 'aero', 'performance', 'weight', 'compass', 'pitotstatic'];
 
 const T0 = 1_800_000_000_000;
 const cardsFor = (course) => Object.fromEntries(course.items.map((it) => [it.id, { ...introduce(newCard(it.id), T0 - 86_400_000), due: T0 - 1000 }]));

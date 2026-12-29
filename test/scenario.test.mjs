@@ -42,6 +42,12 @@ for (const [id, min] of Object.entries(SCENARIO_COURSES)) {
     }
   });
 
+  test(`the right choice is not usually the longest one: ${id}`, async () => {
+    const { SCENARIOS } = await import(`../src/courses/${id}/scenarios.js`);
+    const longest = SCENARIOS.filter((s) => s.right.length > Math.max(...s.wrong.map((w) => w.length))).map((s) => s.id);
+    assert.ok(longest.length <= Math.ceil(SCENARIOS.length / 3), `right answer longest in ${longest.length} of ${SCENARIOS.length}: ${longest}`);
+  });
+
   test(`scenario level with nothing met teaches a card first: ${id}`, () => {
     const lv = course.levels.find((l) => l.kind === 'scenario');
     const p = nextPrompt(course, {}, { levelId: lv.id, rng: makeRng(5), now: T0 });

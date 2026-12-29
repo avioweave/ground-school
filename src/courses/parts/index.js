@@ -198,6 +198,9 @@ export const MISS = {
   bracing: "A strut braces a wing from outside; a cantilever wing has no outside braces, only spars inside.",
   entry: "Some trainers have a door on each side of the cabin; others have a canopy that slides back."
 };
+// Every card's one-line MISS text is also its why line (shown after a miss when a question has none of its own).
+for (const it of ITEMS) if (MISS[it.id]) it.why = MISS[it.id];
+
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 // A 3D scene (src/lib/plane3d.js spec) wrapped for the page: { plane: spec }.
 function P(spec) { return { plane: spec }; }
@@ -347,7 +350,7 @@ const HANDS = {
       hint: `Press 1-${pics.length}.`, scene,
       answer: { type: 'choose', options: pics.map((p, k) => ({ label: `Picture ${k + 1}`, scene: pedalsOnly({ yaw: p.yaw }, null), size: 120 })) },
       text: `Picture ${ans + 1} (${words[side]})`, solution: ans,
-      check: (i) => ({ correct: Number(i) === ans, expected: `Picture ${ans + 1} (${words[side]})`, detail: MISS[item.id] })
+      why: MISS[item.id], check: (i) => ({ correct: Number(i) === ans, expected: `Picture ${ans + 1} (${words[side]})`, detail: MISS[item.id] })
     };
   },
   turn: (item, rng) => {

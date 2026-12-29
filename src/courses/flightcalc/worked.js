@@ -4,8 +4,10 @@
 const between = (rng, lo, hi, step = 1) => lo + step * Math.floor(rng() * (Math.floor((hi - lo) / step) + 1));
 const r1 = (n) => Math.round(n * 10) / 10;
 export function tripFuelProblem(rng) {
-  const gs = between(rng, 80, 170, 5), d = between(rng, 40, 220, 1), gph = between(rng, 60, 140, 5) / 10;
-  const t = Math.round((60 * d) / gs), leg = r1((gph * t) / 60), res = r1(gph / 2), total = r1(leg + res);
+  // Not exactly 30 minutes: then the trip fuel would equal the reserve and the last step could be copied.
+  let gs, d, gph, t;
+  do { gs = between(rng, 80, 170, 5); d = between(rng, 40, 220, 1); gph = between(rng, 60, 140, 5) / 10; t = Math.round((60 * d) / gs); } while (t === 30);
+  const leg = r1((gph * t) / 60), res = r1(gph / 2), total = r1(leg + res);
   const min = (v) => `${v} min`, gal = (v) => `${Number(v).toFixed(1)} gal`;
   return {
     title: 'Trip fuel, day VFR',

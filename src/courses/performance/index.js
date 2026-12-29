@@ -81,15 +81,32 @@ export const ITEMS = [
   I('climb', 'ROC', 'Climb chart', 'charts', 'Reading a climb chart',
     'Find the pressure altitude along the bottom, go up to the line for the temperature, then left to read the rate of climb. Higher and hotter means a lower rate of climb. Fictional chart.', { d: 'climb' }, 'Altitude up to the temperature line, then across')
 ];
+// One plain line on why, shown after a miss (the item texts' sources: PHAK FAA-H-8083-25C chapter 11, FAA-P-8740-2).
+const WHY = {
+  "isa": "The standard atmosphere at sea level is 15 °C and 29.92 inHg; performance charts are built on it.",
+  "lapse-p": "Low in the atmosphere pressure falls about 1 inch of mercury for each 1,000 ft of climb.",
+  "pa-def": "Pressure altitude is what the altimeter reads with 29.92 set: height above the standard datum plane.",
+  "da-def": "Density altitude is pressure altitude corrected for nonstandard temperature; the airplane performs as if there.",
+  "da-hhh": "High elevation, heat and humidity all thin the air, so density altitude goes up and performance down.",
+  "da-effect": "Thin air means less power, thrust and lift: longer takeoff and landing, weaker climb.",
+  "da-ias": "You fly the same indicated airspeeds, but true airspeed and groundspeed are higher, so you need more runway.",
+  "humid": "Humid air is less dense; the FAA pamphlet suggests adding 10 percent to the takeoff distance.",
+  "weight": "A heavier airplane needs more speed and accelerates slower: +10% weight, at least +21% takeoff distance.",
+  "headwind": "A headwind means lift-off airspeed comes at a lower groundspeed, so the run is shorter.",
+  "tailwind": "A tailwind means lift-off airspeed needs a higher groundspeed, so the run is much longer.",
+  "speed": "Distance grows with the square of speed: 1.1 × 1.1 = 1.21, about 21 percent more.",
+  "surface": "Charts assume a paved, level, dry runway; grass, gravel, mud, snow or water all lengthen the roll."
+};
+for (const it of ITEMS) if (WHY[it.id]) it.why = WHY[it.id];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 
 // ---------------- prompts ----------------
-function choose(item, { q, right, wrong, scene = null, detail = item.text, hint }, rng) {
+function choose(item, { q, right, wrong, scene = null, detail = item.text, why = detail && detail.length <= 120 ? detail : item.why, hint }, rng) {
   const opts = shuffle(rng, uniq([right, ...shuffle(rng, uniq(wrong).filter((w) => w !== right))]).slice(0, 4));
   const ans = opts.indexOf(right);
   return { label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene,
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
-    check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
+    why, check: (i) => ({ correct: Number(i) === ans, expected: right, detail }) };
 }
 const cases = (rng, list) => pick(rng, list);
 /** Numeric options: wrong values that differ from the right one by at least `gap`. */
