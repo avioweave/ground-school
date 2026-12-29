@@ -48,6 +48,8 @@ export default {
   intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required)
   renderScene(container, scene, { size, thumb }) { ... },            // draws a scene
   keysLine: 'optional one-line key help under the drill',
+  speakNote: 'optional: the note under Speak mode (audio courses)',
+  placeholders: { listen, word, letter },   // optional: typed-answer hints for audio courses
   sources: [ { title, url } ]                                        // at least one
 };
 ```
@@ -256,6 +258,8 @@ The browser test reads page state through `window.groundSchool`:
 
 - `state.course`, `state.flow` (`intro`, `key`, `keys`, `choose`, `typed`, `interactive`), `state.prompt` (with `solution`), `state.answered`, `state.serial` (goes up with each new prompt), `state.tool` (the mounted tool handle)
 - `?seed=N` repeats the same drill; `?dev` shows dev courses
+- with `?seed=N`, rounds (the break card) and "All caught up" are off, so a long test never stops at a break card; add `&breaks` to test them (`state.round`, `state.roundCard` is `'break'` or `'caught-up'`)
+- `?pack=<id>` loads another training pack (see [BUILD-YOUR-OWN.md](BUILD-YOUR-OWN.md))
 
 ### Testing your course
 

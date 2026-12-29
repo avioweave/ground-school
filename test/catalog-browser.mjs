@@ -62,7 +62,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base);
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
 
   // ---- landing -> catalog
   const lg = await page.$$eval('#course-cards .course-card', (els) => els.map((e) => [e.dataset.course, e.querySelector('.cc-group')?.textContent]));
@@ -152,7 +152,8 @@ try {
   // ---- filter across all groups, and carried into a group
   await go(page, '#/catalog');
   let filterOk = true; const filterBad = [];
-  for (const f of Object.keys(STATUS_LABELS)) {
+  // Only statuses that have courses get a filter button (no course may be "building" right now).
+  for (const f of Object.keys(STATUS_LABELS).filter((x) => counts[x])) {
     await page.click(`#catalog-view [data-filter="${f}"]`);
     const r = await page.evaluate(() => ({
       shown: [...document.querySelectorAll('#catalog-view .cat-card')].map((c) => c.dataset.status),
@@ -280,7 +281,7 @@ try {
 
   // ---- direct load of a notes URL, and the catalog CTA count
   await page.goto(base + '#/catalog/aerobatics');
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   check('a notes URL loads directly', (await view(page)).view === 'notes' && (await page.textContent('#notes-title')) === 'Aerobatics');
   check('no page errors', !errors.length, errors.join(' | '));
 } finally {

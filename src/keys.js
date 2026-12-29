@@ -2,7 +2,7 @@
 //
 // keyAction({key, ctrl, inInput, inOtherControl, onButton, answered, mode,
 //            flow, started, paused, inputEmpty})
-//   -> 'help' | 'reveal' | 'got-it' | 'key:<key>' | 'submit' | 'tool:<key>' | 'start' | 'pause' | 'intro:<char>' | 'intro:skip' | 'resume' | 'replay' | 'next' | 'answer:<char>'
+//   -> 'help' | 'round-continue' | 'round-done' | 'reveal' | 'got-it' | 'key:<key>' | 'submit' | 'tool:<key>' | 'start' | 'pause' | 'intro:<char>' | 'intro:skip' | 'resume' | 'replay' | 'next' | 'answer:<char>'
 //      | 'choose:1'..'choose:4' | null
 // null means "let the browser do its normal thing" (type the key, submit the
 // form, press the focused button).
@@ -13,6 +13,9 @@
 // canReveal: a one-key question is waiting ('?' shows its answer instead of the cheat sheet).
 // flow: 'intro' (an intro card: practice; its key moves on, Space skips), 'quick' (one keystroke answers a single letter or digit), 'choose',
 // 'typed' (longer answers, Enter submits) or 'speak'.
+// 'break' (the card at the end of a round: Enter keeps going, Esc is done for now) and
+// 'caught-up' (nothing is due: Esc is done for now; the Extra practice button is the only way on).
+// Neither ever scores.
 export function keyAction({ key, ctrl = false, inInput = false, inOtherControl = false, onButton = false,
   answered = false, mode = 'listen-type', flow = 'quick', started = true, paused = false, helpOpen = false,
   canReveal = false, visual = false, inputEmpty = true }) {
@@ -20,6 +23,11 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
   // ? on a waiting one-key question shows its answer; otherwise the cheat sheet.
   if (key === '?' && !inInput) return canReveal && started && !paused && !answered && !helpOpen ? 'reveal' : 'help';
   if (helpOpen) return key === 'Escape' ? 'help' : null;
+  if (flow === 'break' || flow === 'caught-up') {
+    if (key === 'Escape') return 'round-done';
+    if (onButton && (key === 'Enter' || key === ' ')) return null;
+    return flow === 'break' && key === 'Enter' && !inInput ? 'round-continue' : null;
+  }
   if (key === 'Escape') {
     if (!started) return null;
     return paused ? 'resume' : 'pause';

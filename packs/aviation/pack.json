@@ -1,0 +1,54 @@
+{
+  "$comment": "The aviation pack: AvioWeave Ground School. It points at the existing folders (src/courses, data/catalog.json, assets/courses, audio) so in-flight course branches need no moves. Paths are relative to this file.",
+  "id": "aviation",
+  "title": "AvioWeave Ground School",
+  "brand": {
+    "name": "AvioWeave",
+    "accent": "Weave",
+    "product": "Ground School"
+  },
+  "tagline": "Free study for student pilots, right in your browser: pick a course and drill it until it sticks.",
+  "description": "Free, interactive study for student pilots in your browser: the radio alphabet by ear, the six flight instruments, and more courses on the way.",
+  "palette": {
+    "--l-bg": "#051525",
+    "--l-card": "#0d263e",
+    "--l-line": "#214358",
+    "--l-accent": "#20def2"
+  },
+  "catalog": "../../data/catalog.json",
+  "courses": "../../src/courses/index.js",
+  "art": "../../assets/courses/",
+  "voices": "../../audio/",
+  "storage": {
+    "id": "avioweave-ground-school",
+    "format": "avioweave-ground-school-progress"
+  },
+  "about": [
+    "Pilots and controllers say tree, fower, fife and niner so numbers survive a noisy radio. Letters are written ALFA and JULIETT so every speaker says them the same way.",
+    "Sources are FAA public-domain handbooks and regulations. Charts, airports and frequencies in the courses are fictional and not for navigation. This is a study aid, not an official training source."
+  ],
+  "credits": [
+    {
+      "what": "Recorded voices",
+      "who": "Kokoro-82M, an open speech model, stock voices",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Flight instrument drawings",
+      "who": "AvioWeave Cockpit (vendored)",
+      "license": "MIT"
+    },
+    {
+      "what": "Course art",
+      "who": "Lewis Moten"
+    }
+  ],
+  "docs": "https://github.com/lewismoten/avioweave-ground-school/blob/main/docs/BUILD-YOUR-OWN.md",
+  "meta": {
+    "url": "https://lewismoten.github.io/avioweave-ground-school/",
+    "image": "https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg",
+    "imageWidth": 1280,
+    "imageHeight": 640,
+    "imageAlt": "AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards"
+  }
+}

@@ -231,6 +231,9 @@ export const LEVELS = [
 export const course = {
   id: 'phonetic',
   title: 'Phonetic alphabet and numbers',
+  wordsMissingNote: 'Spell it out in words this time (for example "bravo", "niner").',
+  speakNote: 'Say the radio word (fower) or the plain word (four); either counts.',
+  placeholders: { listen: 'N123AB or November one two tree alfa bravo', word: 'For example N123AB', letter: 'For example November one two tree alfa bravo' },
   summary: 'Hear and say the radio spelling alphabet, numbers, callsigns, frequencies, headings, altitudes and squawk codes.',
   items: ITEMS,
   levels: LEVELS,

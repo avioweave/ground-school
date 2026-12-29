@@ -1,7 +1,8 @@
 // The Course catalog (#/catalog) and one notes page per idea (#/catalog/<id>).
-// Data: data/catalog.json through src/courses/curriculum.js. The catalog may
+// Data: the pack's catalog through src/catalog-data.js. The catalog may
 // scroll (it is a catalog); course views still must fit the screen.
-import { catalogGroups, ideaById, STATUS_LABELS, STATUS_ORDER, IDEAS } from './courses/curriculum.js';
+import { catalogGroups, ideaById, STATUS_LABELS, STATUS_ORDER, IDEAS, text } from './catalog-data.js';
+import { progressBar } from './progress-view.js';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -48,7 +49,7 @@ function artNode(card, sizes) {
 
 const CARD_SIZES = '(max-width: 580px) calc(100vw - 32px), (max-width: 920px) calc(50vw - 30px), (max-width: 1240px) calc(33vw - 30px), 360px';
 
-function catalogCard(card) {
+function catalogCard(card, progressFor) {
   const li = el('li');
   li.dataset.status = card.status;
   const art = el('article', 'course-card cat-card' + (card.status === 'released' ? '' : ' dim') + (card.status === 'bonus' ? ' is-bonus' : ''));
@@ -68,7 +69,10 @@ function catalogCard(card) {
   notes.href = catalogHref(card.id);
   notes.setAttribute('aria-label', `Notes: ${card.title}`);
   foot.append(notes);
-  body.append(h, line, foot);
+  body.append(h, line);
+  // Released courses: a slim progress bar and the stage (a checkmark when mastered).
+  if (card.status === 'released' && progressFor) body.append(progressBar(progressFor(card.id), { slim: true }));
+  body.append(foot);
   art.append(body);
   li.append(art);
   return li;
@@ -155,14 +159,13 @@ function bonusBanner(text) {
   return b;
 }
 
-const BONUS_TEXT = 'Made-up fun. Everything here is a joke, not flying advice: no saucers were harmed, and none exist.';
 
 /**
  * Draw the catalog into root. opts: { filter: 'all' | status, group: slug | null, onFilter(status) }.
  * No group: the group cards (or, with a status filter, matching courses from every group).
  * A group: its courses, filtered.
  */
-export function renderCatalog(root, courses, { filter = 'all', group = null, onFilter }) {
+export function renderCatalog(root, courses, { filter = 'all', group = null, onFilter, progressFor = null }) {
   root.innerHTML = '';
   const groups = catalogGroups(courses);
   const all = groups.flatMap((g) => g.cards);
@@ -178,17 +181,17 @@ export function renderCatalog(root, courses, { filter = 'all', group = null, onF
   h1.id = 'catalog-title';
   root.dataset.group = g ? g.slug : '';
   head.append(h1, el('p', 'landing-intro', g ? g.line : group ? `There is no group called “${group}”.` :
-    `Every course idea for Ground School, ${all.length} in ${groups.length} groups: the ones you can open today, the ones being built, and the ones we are thinking about. Each course has a notes page.`));
+    text('catalogIntro', { count: all.length, groups: groups.length })));
   root.append(head);
   if (group && !g) return;
-  if (g?.fiction) root.append(bonusBanner(BONUS_TEXT));
+  if (g?.fiction) root.append(bonusBanner(text('bonusBanner')));
   const scope = g ? g.cards : all;
   root.append(filterBar(scope, filter, onFilter));
 
   if (g) {
     const ul = el('ul', 'course-cards cat-cards');
     ul.setAttribute('aria-label', g.title);
-    for (const c of [...g.cards].sort(byStatus)) if (filter === 'all' || c.status === filter) ul.append(catalogCard(c));
+    for (const c of [...g.cards].sort(byStatus)) if (filter === 'all' || c.status === filter) ul.append(catalogCard(c, progressFor));
     root.append(ul);
     return;
   }
@@ -206,7 +209,7 @@ export function renderCatalog(root, courses, { filter = 'all', group = null, onF
       sec.setAttribute('aria-labelledby', h2.id);
       const ul2 = el('ul', 'course-cards group-cards');
       ul2.append(groupCard(x));
-      sec.append(h2, bonusBanner(BONUS_TEXT), ul2);
+      sec.append(h2, bonusBanner(text('bonusBanner')), ul2);
       root.append(sec);
     }
     return;
@@ -224,9 +227,9 @@ export function renderCatalog(root, courses, { filter = 'all', group = null, onF
     h2.id = 'cat-' + x.slug;
     sec.setAttribute('aria-labelledby', h2.id);
     sec.append(h2);
-    if (x.fiction) sec.append(bonusBanner(BONUS_TEXT));
+    if (x.fiction) sec.append(bonusBanner(text('bonusBanner')));
     const ul = el('ul', 'course-cards cat-cards');
-    for (const c of cards) ul.append(catalogCard(c));
+    for (const c of cards) ul.append(catalogCard(c, progressFor));
     sec.append(ul);
     root.append(sec);
   }
@@ -261,7 +264,7 @@ export function renderNotes(root, id, courses) {
   const art = el('article', 'notes' + (idea.fiction ? ' is-bonus' : ''));
   art.dataset.course = idea.id;
   if (idea.fiction) {
-    const banner = el('p', 'bonus-banner', 'Bonus: made-up fun. None of this is real, and none of it is flying advice.');
+    const banner = el('p', 'bonus-banner', text('bonusNotes'));
     banner.setAttribute('role', 'note');
     art.append(banner);
   }
@@ -299,7 +302,7 @@ export function renderNotes(root, id, courses) {
   }
   left.append(ul);
   if (marked) {
-    left.append(el('p', 'notes-key', '“To be verified when built” marks a real-world fact nobody has checked yet. “Checked” names the current FAA source it was checked against.'));
+    left.append(el('p', 'notes-key', text('factKey')));
   }
   cols.append(left);
 
@@ -329,7 +332,7 @@ export function renderNotes(root, id, courses) {
     if (s.url) { const a = el('a', null, s.title); a.href = s.url; a.rel = 'noopener'; li.append(a); } else li.textContent = s.title;
     sl.append(li);
   }
-  if (!sources.length) sl.append(el('li', null, 'Hands-on guides; no FAA document applies.'));
+  if (!sources.length) sl.append(el('li', null, text('noSources')));
   src.append(sl);
   right.append(src);
   cols.append(right);
@@ -338,4 +341,4 @@ export function renderNotes(root, id, courses) {
   return idea;
 }
 
-export const ALL_IDEA_IDS = IDEAS.map((c) => c.id);
+export const allIdeaIds = () => IDEAS.map((c) => c.id);

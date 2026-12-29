@@ -121,3 +121,21 @@ test('picture courses: one-key answers, interactive tools get arrows and Enter s
   assert.equal(k('?', { ...v, flow: 'interactive', canReveal: true }), 'reveal');
   assert.equal(k('Enter', { ...v, flow: 'interactive', answered: true }), 'next');
 });
+
+test('break card: Enter keeps going, Esc is done for now, nothing else does anything (and nothing scores)', () => {
+  assert.equal(keyAction({ key: 'Enter', flow: 'break' }), 'round-continue');
+  assert.equal(keyAction({ key: 'Escape', flow: 'break' }), 'round-done');
+  assert.equal(keyAction({ key: 'Escape', flow: 'break', paused: true }), 'round-done');
+  for (const key of ['a', 'B', '1', ' ', 'ArrowUp']) assert.equal(keyAction({ key, flow: 'break' }), null, key);
+  for (const key of ['a', 'B', '1', ' ', 'ArrowUp']) assert.equal(keyAction({ key, flow: 'break', visual: true }), null, `picture course: ${key}`);
+  assert.equal(keyAction({ key: 'Enter', flow: 'break', visual: true }), 'round-continue');
+  assert.equal(keyAction({ key: 'Enter', flow: 'break', onButton: true }), null, 'a focused button handles Enter itself');
+  assert.equal(keyAction({ key: '?', flow: 'break' }), 'help');
+});
+
+test('all caught up: Esc is done for now; Enter does not start extra practice by itself', () => {
+  assert.equal(keyAction({ key: 'Escape', flow: 'caught-up' }), 'round-done');
+  assert.equal(keyAction({ key: 'Enter', flow: 'caught-up' }), null);
+  assert.equal(keyAction({ key: 'a', flow: 'caught-up', visual: true }), null);
+  assert.equal(keyAction({ key: 'Enter', flow: 'caught-up', onButton: true }), null);
+});
