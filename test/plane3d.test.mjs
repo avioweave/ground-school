@@ -162,7 +162,11 @@ test('captions say what this trainer is, and the types level compares it with Ne
     assert.match(by[id], /this trainer.*\(left/i); assert.match(by[id], /second trainer.*\(right\)/i);
     const rng = makeRng(9);
     const seen = new Set();
-    for (let i = 0; i < 40; i++) { const pr = makePrompt(id, rng), m = modelOf(pr.scene.plane); seen.add(m); assert.equal(pr.text, BY_TYPE[id][m], `${id} ${m}`); }
+    for (let i = 0; i < 60; i++) {
+      const pr = makePrompt(id, rng);
+      if (pr.kind === 'compare') { assert.ok(pr.scene.plane.compare, `${id}: a compare question shows both trainers`); continue; }   // test/compare.test.mjs
+      const m = modelOf(pr.scene.plane); seen.add(m); assert.equal(pr.text, BY_TYPE[id][m], `${id} ${m}`);
+    }
     assert.deepEqual([...seen].sort(), ['needle', 'spindle'], `${id}: questions show either trainer`);
   }
   // Spindle's cabin has no engine knobs or pedals: the cockpit library's parts are drawn beside it, and the intro says so

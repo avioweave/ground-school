@@ -140,6 +140,8 @@ an on-screen tool, graded with a tolerance). The full reference is [COURSE-API.m
 - No question may contain its answer. The item's name shows only after the answer.
 - Give items (or prompts) a `why`: one plain line, at most 120 characters, shown under the right answer after a
   miss ("Red means stop because ..."). See "`why`: explain a miss" in COURSE-API.md.
+- Two look-alikes are easier to tell apart side by side: a compare question (`kind: 'compare'`,
+  `scene: { compare: [a, b] }`) asks which is which with keys 1 (left) and 2 (right). See "Compare questions".
 - **Never rename an item id after release.** Progress is saved under `<course id>:<item id>`.
 
 On-screen tools (dial, plotter, flight computers) live in `src/tools/<name>/` and are registered in

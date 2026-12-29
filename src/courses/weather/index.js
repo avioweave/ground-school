@@ -196,7 +196,23 @@ function tafPrompt(item, rng) {
   return null;
 }
 
+// Compare questions (docs/COURSE-API.md "Compare questions"): a cloud beside its look-alike, which is which.
+export const LOOKALIKE = { cumulus: ['cumulonimbus', 'altocumulus'], cumulonimbus: ['cumulus'], stratus: ['nimbostratus'], nimbostratus: ['stratus'],
+  altocumulus: ['cumulus', 'cirrus', 'lenticular'], cirrus: ['altocumulus'], lenticular: ['altocumulus'] };
+function cloudCompare(item, rng) {
+  const other = BY_ID.get('c-' + pick(rng, LOOKALIKE[item.cloud]));
+  const ans = rng() < 0.5 ? 0 : 1;
+  const sides = ans === 0 ? [item, other] : [other, item];
+  const text = `${ans === 0 ? 'Left' : 'Right'} (${item.label.toLowerCase()})`;
+  const why = `${item.why} The other one is ${other.label.toLowerCase()}.`.length <= 120 ? `${item.why} The other one is ${other.label.toLowerCase()}.` : item.why;
+  return { kind: 'compare', label: item.label, items: [item.id], question: `Which one is ${item.label.toLowerCase()}?`, hint: 'Press 1 or 2.',
+    scene: { compare: sides.map((s) => ({ cloud: s.cloud, figure: 'cloud-' + s.cloud })) }, why, text, solution: ans,
+    answer: { type: 'choose', options: [{ label: 'Left' }, { label: 'Right' }] },
+    check: (i) => ({ correct: Number(i) === ans, expected: text, detail: why }) };
+}
+
 function skyPrompt(item, rng) {
+  if (item.cloud && rng() < 0.4) return cloudCompare(item, rng);
   if (item.cloud) return choose(item, { q: 'Which cloud is this?', right: item.label, wrong: shuffle(rng, CLOUD_NAMES.filter((n) => n !== item.label)).slice(0, 3), scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud } })(rng);
   if (item.front) return choose(item, { q: 'Which front does this symbol show?', right: item.label, wrong: FRONT_NAMES, scene: { front: item.front }, why: item.text.split(':')[0] + '.' })(rng);
   // spread

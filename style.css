@@ -240,6 +240,10 @@ body.visual .prompt-text.long.miss, body.visual .prompt-text.long.hit, body.visu
 .gauge-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .gauge-area.six { display: grid; grid-template-columns: repeat(3, auto); }
 .gauge-area canvas { display: block; background: #0c1015; border-radius: 12px; }
+.compare { display: flex; gap: 10px; justify-content: center; align-items: flex-start; }
+.compare-side { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.compare-side figcaption { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+.compare-pic > * { max-width: 100%; }
 /* Figure slots (src/figures.js): 4:3 pictures, or a neutral striped placeholder until one arrives. */
 .fig { display: block; max-width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; background: var(--panel-2); }
 .fig-ph { box-sizing: border-box; display: flex; align-items: flex-end; justify-content: flex-end; padding: 8px 10px; border: 1px dashed var(--line);

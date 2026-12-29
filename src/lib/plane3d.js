@@ -10,7 +10,7 @@
 //
 // Scene spec (plain JSON, so it can be cached and unit-tested):
 //   model   'spindle' (default: high wing, struts, fixed gear, doors) | 'needle' (low wing, retractable gear, canopy)
-//   compare true = Spindle on the left half, Needle on the right half, the same camera preset on each (hl/pose apply
+//   compare true = Spindle on the left half, Needle on the right half ('swap' = Needle left, Spindle right), the same camera preset on each (hl/pose apply
 //           to both; arrows, labels, axes and cockpit insets are single-airplane features)
 //   view    camera preset (PRESETS below): 'q-front' | 'q-rear' | 'left' | 'top' | 'front' | 'rear' | 'cockpit' |
 //           'tail' | 'tail-rear' | 'tail-above' | 'wing-rear' | 'nose' | 'gear'
@@ -672,7 +672,8 @@ function makeEngine(THREE, builders, yokeMod) {
     if (drawSpec?.compare) {   // Spindle on the left half, Needle on the right half, the same preset on each
       const half = Math.round(w / 2);
       renderer.setScissorTest(true);
-      for (const [model, x, pw] of [['spindle', 0, half], ['needle', half, w - half]]) {
+      const sides = drawSpec.compare === 'swap' ? ['needle', 'spindle'] : ['spindle', 'needle'];   // 'swap': Needle on the left
+      for (const [model, x, pw] of [[sides[0], 0, half], [sides[1], half, w - half]]) {
         useRig(model);
         aim(drawSpec, pw / h);
         renderer.setScissor(x, 0, pw, h); renderer.setViewport(x, 0, pw, h);

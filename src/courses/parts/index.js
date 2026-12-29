@@ -211,7 +211,7 @@ function choose(item, { q, right, wrong, scene = null, detail, hint }, rng) {
   const opts = shuffle(rng, uniq([right, ...wrong.filter((w) => w !== right)]).slice(0, 4));
   const ans = opts.indexOf(right);
   return {
-    label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene,
+    label: item.label, items: [item.id], question: q, hint: hint || `Press 1-${opts.length}.`, scene, why: detail || MISS[item.id],
     answer: { type: 'choose', options: opts.map((o) => ({ label: o })) }, text: right, solution: ans,
     check: (i) => ({ correct: Number(i) === ans, expected: right, detail: detail || MISS[item.id] })
   };
@@ -442,12 +442,49 @@ const PANEL = {
 // Airplane types: one of the two trainers (picked at random), on its own; the picture shows its kind, the words don't.
 const TYPE_ALT = { wingpos: 'A trainer from the front', gearkind: 'A trainer in flight from the front left', bracing: 'A trainer from the front', entry: 'A trainer from the front left, opened to let people in' };
 function typePrompt(item, rng) {
+  if (rng() < 0.5) return comparePrompt(item, rng);
   const model = rng() < 0.5 ? 'spindle' : 'needle';
   const spec = { model, view: item.view, alt: TYPE_ALT[item.id] };
   if (item.flight) spec.flight = true;
   if (item.pose) spec.pose = item.pose;
   if (item.zoom) spec.zoom = item.zoom;
   return choose(item, { q: item.q, right: item.right(model), wrong: item.options, scene: P(spec) }, rng);
+}
+
+// Compare questions (docs/COURSE-API.md "Compare questions"): both trainers side by side, sides chosen at random
+// (plane3d compare 'swap' puts Needle on the left). Either "which one has X?" (Left or Right) or "what is different?",
+// where the other options are things the two share (one engine, a tail, three wheels on the ground).
+export const COMPARE = {
+  wingpos: { view: 'front', diff: 'Where the wing is attached', which: [['Which of the two has a low wing?', 'needle', 'The low wing is attached below the fuselage; the high wing sits on top of it.'],
+    ['Which of the two has a high wing?', 'spindle', 'The high wing sits on top of the fuselage; the low wing is attached below it.']] },
+  gearkind: { view: 'q-front', flight: true, diff: 'Whether its wheels show in flight', which: [['Both are flying. Which one has retractable gear?', 'needle', 'Retractable gear folds up after takeoff, so no wheels show in flight.'],
+    ['Both are flying. Which one has fixed gear?', 'spindle', 'Fixed gear stays down all the time, so its wheels show in flight.']] },
+  bracing: { view: 'front', diff: 'Outside braces under the wing', which: [['Which one has a cantilever wing (no outside braces)?', 'needle', 'A cantilever wing has no outside braces; spars inside carry the load.'],
+    ['Which one has a strut under each wing?', 'spindle', 'A strut runs from each wing down to the lower fuselage, outside the wing.']] },
+  entry: { view: 'q-front', zoom: 0.55, pose: { doors: 1 }, diff: 'How people get in', which: [['Which one do you climb into under a canopy that slides back?', 'needle', 'The canopy is the clear cover that slides back; the other trainer opens a door on each side.'],
+    ['Which one do you enter through a door on each side?', 'spindle', 'The doors are hinged at the side of the cabin; the other trainer has a sliding canopy.']] }
+};
+const SHARED = ['The number of engines', 'Whether it has a tail', 'The number of wheels on the ground'];
+function comparePrompt(item, rng) {
+  const c = COMPARE[item.id];
+  const swap = rng() < 0.5;
+  const spec = { view: c.view, compare: swap ? 'swap' : true, alt: 'Two trainers side by side' };
+  if (c.flight) spec.flight = true;
+  if (c.pose) spec.pose = c.pose;
+  if (c.zoom) spec.zoom = c.zoom;
+  const base = { kind: 'compare', label: item.label, items: [item.id], scene: P(spec) };
+  if (rng() < 0.65) {
+    const [q, model, why] = c.which[Math.floor(rng() * c.which.length)];
+    const left = swap ? 'needle' : 'spindle';
+    const ans = model === left ? 0 : 1;
+    const text = ans === 0 ? 'Left' : 'Right';
+    return { ...base, question: q, hint: 'Press 1 (left) or 2 (right).', why, text, solution: ans,
+      answer: { type: 'choose', options: [{ label: 'Left' }, { label: 'Right' }] },
+      check: (i) => ({ correct: Number(i) === ans, expected: text, detail: why }) };
+  }
+  const q = c.flight ? 'Both are flying. What is different between them?' : 'What is different between these two trainers?';
+  const wrong = c.flight ? ['The number of engines', 'Whether it has a tail', 'The number of propellers'] : SHARED;
+  return { ...choose(item, { q, right: c.diff, wrong, scene: base.scene, detail: MISS[item.id] }, rng), kind: 'compare' };
 }
 
 export function makePrompt(itemId, rng) {

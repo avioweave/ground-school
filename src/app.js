@@ -1461,11 +1461,34 @@ function sceneSize(scene) {
 // placeholder (src/figures.js, docs/FIGURES.md); everything else is the
 // course's own drawing.
 function paintScene(container, scene, opts) {
+  if (scene && Array.isArray(scene.compare)) { paintCompare(container, scene, opts); return; }
   if (showsFigure(state.course.id, scene)) {
     container.innerHTML = figureHtml(state.course.id, scene.figure, opts);
     return;
   }
   if (state.course.renderScene) state.course.renderScene(container, withoutFigure(scene), opts);
+}
+
+// A compare scene (docs/COURSE-API.md "Compare questions"): two of the
+// course's own scenes side by side, each under a plain caption (Left, Right).
+function paintCompare(container, scene, opts) {
+  container.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'compare';
+  const size = Math.round((opts.size || 280) * (opts.thumb ? 0.5 : 0.62));
+  const captions = scene.captions || ['Left', 'Right'];
+  scene.compare.slice(0, 2).forEach((side, k) => {
+    const fig = document.createElement('figure');
+    fig.className = 'compare-side';
+    const pic = document.createElement('div');
+    pic.className = 'compare-pic';
+    const cap = document.createElement('figcaption');
+    cap.textContent = captions[k] || '';
+    fig.append(pic, cap);
+    wrap.append(fig);
+    if (side) paintScene(pic, side, { ...opts, size });
+  });
+  container.append(wrap);
 }
 
 function drawScene(container, scene, reveal = false) {

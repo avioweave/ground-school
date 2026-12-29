@@ -107,6 +107,29 @@ Rules (`test/why.test.mjs` checks them for every course):
 
 The page waits a little longer after a miss with a why line (about 15 characters a second, up to 4 s more); Enter or **Next** goes on at once. `whyFor(prompt, course, result)` in `src/drill.js` picks the line, so tools such as a test review can show the same text.
 
+### Compare questions (`kind: 'compare'`)
+
+Two similar things side by side; the learner says which is which, or what is different, with one key. Mark the prompt `kind: 'compare'` and give it a scene that shows both:
+
+```js
+{
+  kind: 'compare',
+  question: 'Which one is cumulonimbus?',
+  hint: 'Press 1 or 2.',
+  scene: { compare: [{ cloud: 'cumulus' }, { cloud: 'cumulonimbus' }], captions: ['Left', 'Right'] },  // captions default to Left, Right
+  answer: { type: 'choose', options: [{ label: 'Left' }, { label: 'Right' }] },
+  text: 'Right (cumulonimbus)', solution: 1,
+  why: 'Towering, often with an anvil top: the thunderstorm cloud. The other one is cumulus.',
+  check: (i) => ({ correct: Number(i) === 1, expected: 'Right (cumulonimbus)' })
+}
+```
+
+- `scene.compare` is an array of exactly two of your own scenes. The page draws each one with your `renderScene` at about 60% of the usual size, side by side, with a plain caption under each (a `figure` slot works on either side). For airplanes, use one plane3d scene with `compare: true` or `'swap'` instead: it draws both trainers in one picture (two live 3D pictures cannot share the page).
+- "Which is which" questions answer Left or Right (keys 1 and 2, in that order, not shuffled). Put the right thing on a random side, so "always left" never works. "What is different" questions offer one real difference and things the two share (both have one engine and a tail).
+- Captions and options must not give the answer away: name the thing you ask about in the question, never under the picture. Let `text` point at the side (`Right (cumulonimbus)`).
+- Give each a `why` that says what tells the two apart.
+- `test/compare.test.mjs` lists the courses and items with compare questions (`COMPARE_COURSES`): two sides, 2-4 options, the solution checks, both sides come up, a why line.
+
 ## 4. Answer modes
 
 | `answer.type` | Learner does | `check` receives | Fields |
@@ -221,7 +244,7 @@ Scene spec (plain JSON):
 |---|---|
 | `view` | camera preset: `q-front`, `q-rear`, `left`, `top`, `front`, `rear`, `cockpit` (pilot's eye), `tail`, `tail-rear`, `tail-above`, `wing-rear`, `nose`, `gear` |
 | `hl` | part ids from `PART_MESHES` (fuselage, wing, empennage, hstab, vstab, gear, nosewheel, powerplant, propeller, aileron, elevator, rudder, flaps, trimtab, canopy, cabin, control-wheel): tinted + outlined in the accent #20def2, the rest dimmed |
-| `model` | `'spindle'` (default) or `'needle'` (the second airplane: retractable gear, type comparisons); `compare: true` = both side by side (Spindle left) |
+| `model` | `'spindle'` (default) or `'needle'` (the second airplane: retractable gear, type comparisons); `compare: true` = both side by side (Spindle left); `compare: 'swap'` = Needle left, Spindle right (compare questions vary the sides) |
 | `pose` | airplane state (hangar needle/state.js; Spindle ignores `gear`): `{ controls: { aileron, elevator, rudder } (-1..1), flaps (0..1), trim (-1..1), gear, rpm, lights }` |
 | `loop` | `{ surface: 'aileron' \| 'elevator' \| 'rudder' \| 'flaps' \| 'trim', amp, period }`: the surface moves back and forth |
 | `attitude` | `{ bank, pitch, yaw }` degrees (bank + = right wing down) |

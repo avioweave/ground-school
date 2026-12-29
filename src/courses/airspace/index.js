@@ -199,8 +199,23 @@ export const MAKERS = {
   }
 };
 
+// Compare questions (docs/COURSE-API.md "Compare questions"): two look-alike pieces of the chart side by side.
+export const LOOKALIKE = { 'cls-d': ['cls-e'], 'cls-e': ['cls-d', 'cls-e7'], 'cls-e7': ['cls-e', 'cls-g'], 'cls-c': ['cls-d', 'cls-e'], 'cls-g': ['cls-e7'] };
+function comparePrompt(item, rng) {
+  const other = BY_ID.get(pick(rng, LOOKALIKE[item.id]));
+  const ans = rng() < 0.5 ? 0 : 1;
+  const sides = ans === 0 ? [item, other] : [other, item];
+  const text = `${ans === 0 ? 'Left' : 'Right'} (${item.klass})`;
+  const why = `${item.why} The other arrow is in ${other.klass.replace(/ \(.*\)/, '')}.`.length <= 120 ? `${item.why} The other arrow is in ${other.klass.replace(/ \(.*\)/, '')}.` : item.why;
+  return { kind: 'compare', label: item.label, items: [item.id], question: `Both arrows point into airspace. Which arrow points into ${item.klass}?`, hint: 'Press 1 or 2.',
+    scene: { compare: sides.map((s) => s.scene) }, why, text, solution: ans,
+    answer: { type: 'choose', options: [{ label: 'Left' }, { label: 'Right' }] },
+    check: (i) => ({ correct: Number(i) === ans, expected: text, detail: why }) };
+}
+
 export function makePrompt(itemId, rng) {
   const item = BY_ID.get(itemId);
+  if (LOOKALIKE[itemId] && rng() < 0.3) return comparePrompt(item, rng);
   return MAKERS[itemId] ? MAKERS[itemId](item, rng) : classPrompt(item, rng);
 }
 
