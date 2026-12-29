@@ -9,7 +9,7 @@ import { ROUND_SIZES, roundSize, roundLabel, newRound, noteIntro, noteAnswer, no
   caughtUp, comeBackText, milestones } from './session.js';
 import { courseProgress } from './progress.js';
 import { score } from './scorer.js';
-import { review, newCard, settingsForDifficulty, BOXES, introduce, learn } from './scheduler.js';
+import { review, newCard, settingsForDifficulty, BOXES, introduce, learn, migrateCards } from './scheduler.js';
 import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.js';
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction, keysLineFor, chooseHint } from './keys.js';
@@ -140,7 +140,9 @@ async function init() {
 
   state.store = await openProgressStore({ open: openAnywhere, storage: safeLocalStorage(), appId: pack.storage.id });
   const saved = await state.store.loadAll();
-  state.allCards = saved.cards || {};
+  // Older saves used boxes 0-5; they map forward box for box (src/scheduler.js migrateCard).
+  // Only the copy in memory changes: each card is written back when it is next answered.
+  state.allCards = migrateCards(saved.cards || {}).cards;
   state.settings = { ...DEFAULT_SETTINGS, ...(saved.settings || {}) };
   state.settings.completed = { ...(state.settings.completed || {}) };
   $('store-note').textContent = storeNote(state.store.kind);
@@ -817,7 +819,9 @@ function showRoundCard(kind, nextDue = 0) {
   $('round-title').textContent = kind === 'break' ? 'Time for a break' : 'All caught up';
   $('round-line').textContent = kind === 'break'
     ? `Round done: ${sum.answered} question${sum.answered === 1 ? '' : 's'} in ${title}.`
-    : `You have met everything in ${title} and nothing is due. Come back ${comeBackText(nextDue)}.`;
+    : courseProgress(itemIds(), state.cards).stage === 'mastered'
+      ? `${title} is mastered and nothing is due. A "still remember?" refresh comes ${comeBackText(nextDue)}.`
+      : `You have met everything in ${title} and nothing is due. Come back ${comeBackText(nextDue)}.`;
   const stats = $('round-stats');
   stats.innerHTML = '';
   if (sum.answered) {
@@ -1750,7 +1754,7 @@ function renderGrid(flash = []) {
     b.setAttribute('role', 'listitem');
     b.dataset.id = item.id;
     b.dataset.box = box;
-    const stats = card ? `box ${box} of ${BOXES - 1}, ${card.right} right, ${card.wrong} missed` : 'not seen yet';
+    const stats = card ? `box ${box} of ${BOXES - 1}${box > 5 ? ' (mastered, kept fresh)' : box === 5 ? ' (mastered)' : ''}, ${card.right} right, ${card.wrong} missed` : 'not seen yet';
     const lab = state.course.gridLabel ? state.course.gridLabel(item)
       : { big: item.id, small: capitalize(state.course.spokenWord(item.token)), name: `${item.id}, ${item.word} (${item.say})` };
     b.title = `${lab.name || lab.small}: ${stats}`;
@@ -1833,6 +1837,7 @@ async function onReset() {
 // ---------------------------------------------------------------- test hook
 
 Object.assign(window.groundSchool, { version: VERSION, state, player, pack, showProgress,
+  itemIdsOf: (id) => (COURSES.find((c) => c.id === id)?.items || []).map((i) => i.id),
   // Open a course by id, as a #<id> link does (tests and the console use it).
   selectCourse: (id) => openCourse(id) });
 // Course ids in registry order (dev courses only with ?dev).

@@ -4,16 +4,53 @@
 // slow correct answer keeps it where it is; a miss sends it back to box 1.
 // Higher boxes wait longer before the item comes back. Items that are due,
 // low in the boxes, or often missed are picked more often.
+//
+// Boxes 0-5 are learning (box 5 = mastered, back in 4 days). Boxes 6 and 7
+// keep mastered items fresh: a quick right answer at box 5 waits two weeks,
+// then six weeks. Mastered stays "box 5 or higher", so the longer ladder
+// never demotes anyone.
 
-export const BOXES = 6; // 0 = new, 1..5 = learning to mastered
+export const BOXES = 8; // 0 = new, 1..5 = learning to mastered, 6..7 = keep it fresh
+export const MASTERED_BOX = 5;
+export const TOP_BOX = BOXES - 1;
+const DAY = 24 * 3600e3;
 // Wait before an item in each box is due again, in milliseconds.
-export const INTERVALS = [0, 20e3, 2 * 60e3, 10 * 60e3, 24 * 3600e3, 4 * 24 * 3600e3];
+export const INTERVALS = [0, 20e3, 2 * 60e3, 10 * 60e3, DAY, 4 * DAY, 14 * DAY, 42 * DAY];
+// Saved cards carry the ladder they were written under. Ladder 1 (boxes 0-5,
+// up to 4 days) maps forward box for box: the first six boxes mean the same.
+export const LADDER = 2;
+
+/**
+ * migrateCard(card) -> card on the current ladder (input unchanged).
+ * Old box numbers keep their meaning (box 5 = mastered, due when it was due);
+ * odd values are rounded and clamped, never dropped. Counts, dates and any
+ * other fields are kept as they are.
+ */
+export function migrateCard(card) {
+  if (!card || typeof card !== 'object') return card;
+  const n = Number(card.box);
+  const box = Number.isFinite(n) ? Math.max(0, Math.min(TOP_BOX, Math.round(n))) : 0;
+  if (card.ladder === LADDER && box === card.box) return card;
+  return { ...card, box, ladder: LADDER };
+}
+
+/** migrateCards({key: card}) -> {cards, changed: [keys]}; cards that need no change are the same objects. */
+export function migrateCards(cards) {
+  const out = {};
+  const changed = [];
+  for (const [k, c] of Object.entries(cards || {})) {
+    const m = migrateCard(c);
+    out[k] = m;
+    if (m !== c) changed.push(k);
+  }
+  return { cards: out, changed };
+}
 // Seconds per spoken token that still count as a quick answer.
 export const QUICK_SECONDS_PER_TOKEN = 2.5;
 export const QUICK_SECONDS_BASE = 3;
 
 export function newCard(id) {
-  return { id, box: 0, due: 0, seen: 0, right: 0, wrong: 0, lapses: 0, streak: 0, avgMs: 0, last: 0 };
+  return { id, box: 0, due: 0, seen: 0, right: 0, wrong: 0, lapses: 0, streak: 0, avgMs: 0, last: 0, ladder: LADDER };
 }
 
 /**
@@ -21,7 +58,7 @@ export function newCard(id) {
  * ms: response time; tokens: how many spoken tokens the answer covered.
  */
 export function review(card, { correct, ms = 0, tokens = 1, now = Date.now() }) {
-  const c = { ...card };
+  const c = { ...migrateCard(card) };
   c.seen += 1;
   c.last = now;
   c.avgMs = c.avgMs ? Math.round(c.avgMs * 0.7 + ms * 0.3) : ms;
@@ -46,12 +83,17 @@ export function review(card, { correct, ms = 0, tokens = 1, now = Date.now() }) 
  * first: back to box 1 to practice soon, but not counted as wrong.
  */
 export function learn(card, now = Date.now()) {
-  return { ...card, seen: card.seen + 1, last: now, box: 1, due: now + INTERVALS[1] };
+  return { ...card, seen: card.seen + 1, last: now, box: 1, due: now + INTERVALS[1], ladder: LADDER };
 }
 
-// 0..1 for one card. Box 5 = mastered.
+// 0..1 for one card. Box 5 = mastered (boxes 6-7 count as mastered too).
 export function mastery(card) {
-  return card ? card.box / (BOXES - 1) : 0;
+  return card ? Math.min(MASTERED_BOX, Math.max(0, card.box || 0)) / MASTERED_BOX : 0;
+}
+
+/** True for an item at box 5 or higher. */
+export function isMastered(card) {
+  return !!card && (card.box || 0) >= MASTERED_BOX;
 }
 
 export function poolMastery(cards, ids) {
@@ -66,7 +108,9 @@ export function poolMastery(cards, ids) {
 export function weight(card, now = Date.now()) {
   if (!card || card.box === 0) return 1;
   const overdue = card.due <= now;
-  const weakness = (BOXES - card.box) ** 2;               // 25 .. 1
+  const box = Math.min(card.box, TOP_BOX);
+  // 25 .. 1 while learning; mastered items kept fresh weigh less again.
+  const weakness = box <= MASTERED_BOX ? (MASTERED_BOX + 1 - box) ** 2 : 1 / 2 ** (box - MASTERED_BOX);
   const trouble = 1 + card.lapses + card.wrong / (card.seen || 1) * 3;
   const slow = card.avgMs > 6000 ? 1.5 : 1;
   return (overdue ? 4 : 0.25) * weakness * trouble * slow;

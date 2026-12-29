@@ -24,11 +24,13 @@ Press **Start** once (browsers only allow sound after a click or key press). Fro
 
 ## How the drilling works
 
-Every letter and number has its own place in a set of five boxes (a Leitner system, a simple form of **spaced repetition**):
+Every letter and number has its own place in a ladder of boxes (a Leitner system, a simple form of **spaced repetition**):
 
 - New items arrive a few at a time (five letters, four numbers to begin with), each on an intro card first.
 - A quick, correct answer moves it up a box. A correct but slow answer keeps it where it is. A miss sends it back to box 1.
-- Higher boxes wait longer before the item comes back (20 seconds in box 1, up to four days in box 5).
+- Higher boxes wait longer before the item comes back: 20 seconds in box 1, 2 minutes, 10 minutes, a day, then four days in box 5 (**mastered**).
+- Mastered items keep climbing so they stay mastered: a quick right answer in box 5 waits **two weeks** (box 6), then **six weeks** (box 7). These are "still remember?" refreshes; a miss sends the item back to box 1 like any other miss. The mastery grid draws boxes 6 and 7 in box 5's green with a brighter rim.
+- Progress saved before the longer gaps (boxes 0-5) carries over box for box: nothing is lost and nobody's Mastered status changes. Old export files import the same way.
 - Items that are due, low in the boxes, often missed or slow to answer are picked more often, so your time goes to what you still get wrong. New items come in a few at a time.
 - In a callsign, each letter and digit is graded on its own.
 
@@ -42,7 +44,7 @@ The mastery grid shows every letter and number colored by box. Select a square t
 
 Courses end. Practice runs in **rounds** of 20 questions (the **Round** setting: 10, 20, 40 or no limit). At the end of a round a **break card** shows how many questions you answered, how many new items you learned, how many were right on the first try, and how many items moved up or down, with the course's progress bar. **Enter** keeps going; **Esc** is done for now and goes back to the course list. The card waits as long as you like and scores nothing. Once you have met every item and nothing is due, the course says **All caught up** and when to come back (in about 2 hours, tomorrow); **Extra practice anyway** is there if you want it. A short "nice work" note marks firsts: your first mastered item, a new level, a course learned, practiced or mastered. There are no streak reminders and no timers.
 
-Each course shows a stage, worked out from the spaced-repetition boxes: **Not started**, **Learning** (some items met), **Learned** (every item met), **Practiced** (every item in box 3 or higher) and **Mastered** (every item in box 5), with a percentage (the boxes reached out of the boxes possible). Course cards on the landing page and released cards in the catalog show a slim progress bar and the stage; a mastered course gets a checkmark and the date it was completed. **Progress** (`#/progress`, in the header) shows your overall progress, **Next up** (the first course in teaching order you haven't mastered whose earlier courses are practiced), every course, and **paths**: *Student pilot knowledge (private pilot written)* and *Radio & signals*. Courses not released yet show as coming soon and don't count against a path ("1 of 11 released courses mastered").
+Each course shows a stage, worked out from the spaced-repetition boxes: **Not started**, **Learning** (some items met), **Learned** (every item met), **Practiced** (every item in box 3 or higher) and **Mastered** (every item in box 5 or higher), with a percentage (the boxes reached, up to box 5, out of the boxes possible). A mastered course also says when its next refresh is due (**Refresh in 9 days**), or how many items are due now (**3 due for a refresh**); opening the course asks those first, and the All caught up card names the next refresh. Course cards on the landing page and released cards in the catalog show a slim progress bar and the stage; a mastered course gets a checkmark and the date it was completed. **Progress** (`#/progress`, in the header) shows your overall progress, **Next up** (the first course in teaching order you haven't mastered whose earlier courses are practiced), every course, and **paths**: *Student pilot knowledge (private pilot written)* and *Radio & signals*. Courses not released yet show as coming soon and don't count against a path ("1 of 11 released courses mastered").
 
 ## Your progress
 

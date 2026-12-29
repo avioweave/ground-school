@@ -191,3 +191,93 @@ test('fast answers after the intros do not repeat one item while others wait', (
   for (let i = 1; i < asked.length; i++) assert.notEqual(asked[i], asked[i - 1], asked.join(''));
   assert.ok(new Set(asked).size >= 4, asked.join(''));
 });
+
+// ---------------------------------------------------------------- longer review gaps (ladder 2)
+import { MASTERED_BOX, TOP_BOX, LADDER, migrateCard, migrateCards, isMastered } from '../src/scheduler.js';
+import { courseProgress, refreshText } from '../src/progress.js';
+import { parseImport as parseImport2, exportProgress as exportProgress2 } from '../src/storage.js';
+
+const DAY = 864e5;
+
+test('ladder 2: boxes 6 and 7 wait two weeks and six weeks after the 4-day mastered box', () => {
+  assert.equal(BOXES, 8);
+  assert.equal(MASTERED_BOX, 5);
+  assert.equal(TOP_BOX, 7);
+  assert.deepEqual(INTERVALS.slice(4).map((ms) => ms / DAY), [1, 4, 14, 42]);
+  for (let i = 1; i < INTERVALS.length; i++) assert.ok(INTERVALS[i] > INTERVALS[i - 1], 'intervals grow');
+  let c = { ...newCard('B'), box: 5, seen: 9, introducedAt: 1 };
+  c = review(c, { correct: true, ms: 1000, now: T0 });
+  assert.equal(c.box, 6);
+  assert.equal(c.due, T0 + 14 * DAY);
+  c = review(c, { correct: true, ms: 1000, now: T0 + 14 * DAY });
+  assert.equal(c.box, 7);
+  assert.equal(c.due, T0 + 56 * DAY);
+  c = review(c, { correct: true, ms: 1000, now: T0 + 56 * DAY });
+  assert.equal(c.box, 7, 'stops at the top');
+  assert.equal(c.due, T0 + 98 * DAY);
+  assert.equal(review(c, { correct: false, now: T0 }).box, 1, 'a miss after six weeks still goes back to box 1');
+  assert.equal(review({ ...c, box: 6 }, { correct: true, ms: 60000, now: T0 }).box, 6, 'a slow right answer stays');
+});
+
+test('mastery and difficulty read boxes 6-7 as mastered (no change for existing learners)', () => {
+  for (const box of [5, 6, 7]) {
+    assert.equal(mastery({ box }), 1);
+    assert.equal(isMastered({ box }), true);
+  }
+  assert.equal(mastery({ box: 4 }), 0.8, 'same 0..1 scale as the old 6-box ladder');
+  assert.equal(isMastered({ box: 4 }), false);
+  const due = { ...newCard('A'), seen: 9, right: 9 };
+  assert.ok(weight({ ...due, box: 5, due: T0 - 1 }, T0) > weight({ ...due, box: 6, due: T0 - 1 }, T0));
+  assert.ok(weight({ ...due, box: 6, due: T0 - 1 }, T0) > weight({ ...due, box: 7, due: T0 - 1 }, T0));
+});
+
+test('migration: old box numbers map forward one for one, nothing lost', () => {
+  const old = {};
+  for (let box = 0; box <= 5; box++) old['phonetic:' + 'ABCDEF'[box]] = { id: 'ABCDEF'[box], box, due: T0 + box, seen: 3, right: 2, wrong: 1, lapses: 1, streak: 1, avgMs: 900, last: T0, introducedAt: 7 };
+  old['phonetic:G'] = { id: 'G', box: 9.6, due: 5, seen: 1 };
+  old['phonetic:H'] = { id: 'H', box: -2, due: 5, seen: 1 };
+  old['phonetic:I'] = { id: 'I', box: 'x', seen: 1 };
+  const { cards, changed } = migrateCards(old);
+  assert.equal(Object.keys(cards).length, Object.keys(old).length, 'every card kept');
+  for (let box = 0; box <= 5; box++) {
+    const k = 'phonetic:' + 'ABCDEF'[box];
+    assert.deepEqual(cards[k], { ...old[k], ladder: LADDER }, k + ' keeps its box, due time and counts');
+  }
+  assert.equal(cards['phonetic:G'].box, 7);
+  assert.equal(cards['phonetic:H'].box, 0);
+  assert.equal(cards['phonetic:I'].box, 0);
+  assert.equal(changed.length, 9);
+  assert.equal(old['phonetic:A'].ladder, undefined, 'input unchanged');
+  // Already migrated cards are returned as they are.
+  const again = migrateCards(cards);
+  assert.equal(again.changed.length, 0);
+  assert.equal(again.cards['phonetic:A'], cards['phonetic:A']);
+  // A course mastered on the old ladder is still mastered after migration.
+  const course = Object.fromEntries(['A', 'B'].map((id) => [id, migrateCard({ id, box: 5, seen: 4, introducedAt: 1, due: T0 + DAY, last: T0 })]));
+  assert.equal(courseProgress(['A', 'B'], course, T0).stage, 'mastered');
+  // Import of an old file migrates too; a new file round-trips boxes 6 and 7.
+  const AV = 'avioweave-ground-school-progress';
+  const back = parseImport2(exportProgress2({ cards: { 'phonetic:A': { id: 'A', box: 7, seen: 1 }, 'phonetic:B': { id: 'B', box: 5, seen: 1 } }, settings: {} }, new Date(), AV), AV);
+  assert.equal(back.cards['phonetic:A'].box, 7);
+  assert.equal(back.cards['phonetic:B'].box, 5);
+  assert.equal(back.cards['phonetic:B'].ladder, LADDER);
+});
+
+test('a mastered course says when its next refresh is due and counts items due now', () => {
+  const ids = ['a', 'b', 'c'];
+  const c = (box, due) => ({ box, due, seen: 4, introducedAt: 1, last: T0 - DAY });
+  const p = courseProgress(ids, { a: c(6, T0 + 10 * DAY), b: c(5, T0 + 3 * DAY), c: c(7, T0 + 30 * DAY) }, T0);
+  assert.equal(p.stage, 'mastered');
+  assert.equal(p.percent, 100);
+  assert.equal(p.fresh, 2);
+  assert.equal(p.refreshAt, T0 + 3 * DAY);
+  assert.equal(p.refreshDue, 0);
+  assert.equal(refreshText(p, T0), 'Refresh in 3 days');
+  const due = courseProgress(ids, { a: c(6, T0 - 1), b: c(5, T0 - 5), c: c(7, T0 + 30 * DAY) }, T0);
+  assert.equal(due.refreshDue, 2);
+  assert.equal(due.stage, 'mastered', 'due for a refresh is still mastered');
+  assert.equal(refreshText(due, T0), '2 due for a refresh');
+  const learning = courseProgress(ids, { a: c(4, T0 - 1), b: c(5, T0), c: c(5, T0) }, T0);
+  assert.equal(learning.refreshAt, null);
+  assert.equal(refreshText(learning, T0), '');
+});
