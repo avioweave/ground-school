@@ -921,6 +921,7 @@ function revealAnswer() {
   text.classList.remove('question');
   text.classList.add('reveal');
   $('prompt-hint').textContent = `Press ${item.id}.`;
+  maskGrid();
   if (isListenMode() && !state.playing) playTokens(state.prompt.tokens, false);
 }
 
@@ -1107,6 +1108,7 @@ function newPrompt() {
     updateKeysLine();
     renderVisualPrompt();
     renderStats();
+    maskGrid();
     if (!state.paused) beginPrompt();
     return;
   }
@@ -1150,6 +1152,7 @@ function newPrompt() {
   const v = voiceFor();
   if (!v.startsWith('browser:') && player.manifest) player.preload(v, playbackSettings().speed, p.tokens);
   renderStats();
+  maskGrid();
   if (!state.paused) beginPrompt();
 }
 
@@ -1624,6 +1627,7 @@ function armVisualTimers() {
 function revealVisual() {
   if (state.answered || state.revealed || !isVisual() || state.flow === 'intro') return;
   state.revealed = true;
+  maskGrid();
   const text = $('prompt-text');
   $('prompt-kind').textContent = state.prompt.label;
   text.textContent = 'Answer: ' + state.prompt.text;
@@ -1757,11 +1761,41 @@ function renderGrid(flash = []) {
     const stats = card ? `box ${box} of ${BOXES - 1}${box > 5 ? ' (mastered, kept fresh)' : box === 5 ? ' (mastered)' : ''}, ${card.right} right, ${card.wrong} missed` : 'not seen yet';
     const lab = state.course.gridLabel ? state.course.gridLabel(item)
       : { big: item.id, small: capitalize(state.course.spokenWord(item.token)), name: `${item.id}, ${item.word} (${item.say})` };
-    b.title = `${lab.name || lab.small}: ${stats}`;
-    b.setAttribute('aria-label', `${lab.name || lab.small}: ${stats}`);
-    b.innerHTML = `<b>${escapeHtml(lab.big)}</b><small>${escapeHtml(lab.small)}</small>`;
-    if (!isVisual()) b.addEventListener('click', () => { if (!state.playing) playTokens([item.token], false); });
+    b._tile = { label: `${lab.name || lab.small}: ${stats}`, html: `<b>${escapeHtml(lab.big)}</b><small>${escapeHtml(lab.small)}</small>`, stats };
+    b.addEventListener('click', () => { if (!isVisual() && !state.playing && !gridMasked()) playTokens([item.token], false); });
     grid.append(b);
+  }
+  maskGrid();
+}
+
+// While a question is open the grid shows no labels: a tile's name or subtitle
+// can answer the question ('SORRY / Apologize'), and hiding only the asked
+// item's tile would point at it by its place in the grid (A-Z order). Box
+// colors stay; labels come back once the question is answered or revealed.
+function gridMasked() {
+  return !!(state.prompt && state.view === 'drill' && !state.roundCard && state.flow !== 'intro'
+    && !state.answered && !state.revealed);
+}
+
+function maskGrid() {
+  const masked = gridMasked();
+  const grid = $('grid');
+  grid.classList.toggle('masked', masked);
+  for (const b of grid.children) {
+    const t = b._tile;
+    if (!t) continue;
+    if (masked) {
+      if (b.dataset.masked === '1') continue;
+      b.dataset.masked = '1';
+      b.innerHTML = '<b>?</b><small>&nbsp;</small>';
+      b.title = 'Hidden while a question is open';
+      b.setAttribute('aria-label', `Hidden while a question is open: ${t.stats}`);
+    } else if (b.dataset.masked !== '0') {
+      b.dataset.masked = '0';
+      b.innerHTML = t.html;
+      b.title = t.label;
+      b.setAttribute('aria-label', t.label);
+    }
   }
 }
 

@@ -44,7 +44,7 @@ export default {
   levels: [ { id, title, pool, single: true, make(ctx) { return prompt; } } ],
   autoLevel(cards, rng) { return this.levels[0]; },   // which level "Auto" uses now
   itemById(id) { ... },
-  gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square
+  gridLabel(item) { return { big: 'NESW', small: 'Four points' }; },  // the mastery square (hidden while a question is open)
   intro(itemId) { return { title, text, scene, answer }; },          // the teach card (required)
   renderScene(container, scene, { size, thumb }) { ... },            // draws a scene
   keysLine: 'optional one-line key help under the drill',

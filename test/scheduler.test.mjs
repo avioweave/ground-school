@@ -241,13 +241,14 @@ test('migration: old box numbers map forward one for one, nothing lost', () => {
   assert.equal(Object.keys(cards).length, Object.keys(old).length, 'every card kept');
   for (let box = 0; box <= 5; box++) {
     const k = 'phonetic:' + 'ABCDEF'[box];
-    assert.deepEqual(cards[k], { ...old[k], ladder: LADDER }, k + ' keeps its box, due time and counts');
+    assert.equal(cards[k], old[k], k + ' is kept as it is: same box, due time and counts');
   }
   assert.equal(cards['phonetic:G'].box, 7);
   assert.equal(cards['phonetic:H'].box, 0);
   assert.equal(cards['phonetic:I'].box, 0);
-  assert.equal(changed.length, 9);
-  assert.equal(old['phonetic:A'].ladder, undefined, 'input unchanged');
+  assert.equal(cards['phonetic:G'].ladder, LADDER);
+  assert.deepEqual(changed, ['phonetic:G', 'phonetic:H', 'phonetic:I']);
+  assert.equal(old['phonetic:G'].box, 9.6, 'input unchanged');
   // Already migrated cards are returned as they are.
   const again = migrateCards(cards);
   assert.equal(again.changed.length, 0);
@@ -260,7 +261,7 @@ test('migration: old box numbers map forward one for one, nothing lost', () => {
   const back = parseImport2(exportProgress2({ cards: { 'phonetic:A': { id: 'A', box: 7, seen: 1 }, 'phonetic:B': { id: 'B', box: 5, seen: 1 } }, settings: {} }, new Date(), AV), AV);
   assert.equal(back.cards['phonetic:A'].box, 7);
   assert.equal(back.cards['phonetic:B'].box, 5);
-  assert.equal(back.cards['phonetic:B'].ladder, LADDER);
+  assert.deepEqual(Object.keys(back.cards).sort(), ['phonetic:A', 'phonetic:B']);
 });
 
 test('a mastered course says when its next refresh is due and counts items due now', () => {

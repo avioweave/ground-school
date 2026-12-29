@@ -22,15 +22,17 @@ export const LADDER = 2;
 
 /**
  * migrateCard(card) -> card on the current ladder (input unchanged).
- * Old box numbers keep their meaning (box 5 = mastered, due when it was due);
- * odd values are rounded and clamped, never dropped. Counts, dates and any
+ * Old box numbers keep their meaning (box 5 = mastered, due when it was due),
+ * so a valid card comes back as the same object; odd values are rounded and
+ * clamped, never dropped. Counts, dates and any
  * other fields are kept as they are.
  */
 export function migrateCard(card) {
   if (!card || typeof card !== 'object') return card;
   const n = Number(card.box);
   const box = Number.isFinite(n) ? Math.max(0, Math.min(TOP_BOX, Math.round(n))) : 0;
-  if (card.ladder === LADDER && box === card.box) return card;
+  // Ladder 1 boxes 0-5 mean the same on ladder 2: a valid box needs no change.
+  if (box === card.box) return card;
   return { ...card, box, ladder: LADDER };
 }
 

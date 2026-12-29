@@ -38,7 +38,7 @@ Each prompt makes you pull the answer from memory instead of rereading it (**act
 
 As your mastery grows, difficulty rises: the voices speak faster, the pause between words shrinks, strings get longer and radio static gets heavier. You can also set speed and static yourself.
 
-The mastery grid shows every letter and number colored by box. Select a square to hear it.
+The mastery grid shows every letter and number colored by box. Select a square to hear it. While a question is open the squares show only their color and a **?**: a square's name or subtitle could answer the question, and hiding only the asked item's square would point at it by its place in the grid. The names come back as soon as you answer or press **?**.
 
 ## Breaks and progress
 
