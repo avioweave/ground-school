@@ -125,6 +125,7 @@ python3 -m http.server 8000
 
 ## Changes
 
+- **0.32.1** Weight and balance: the "Too heavy" intro card gets a picture slot (`weight-loading`); it shows the drawing until the picture arrives. No other changes.
 
 
 - **0.30.1** Version fix: the phonetic drill test fix (0.29.2) was tagged after 0.30.0 had already shipped, because main moved while it was being released, and 0.29.3 counted up from 0.29.2 again. This release has the same code with a version number above 0.30.0.
