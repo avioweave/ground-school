@@ -3,14 +3,16 @@
 // controls (control wheel, rudder pedals, throttle, mixture, carburetor heat,
 // trim) do. Plain-language summaries of the FAA handbooks (PHAK chapters 3,
 // 6 and 7; Airplane Flying Handbook chapters 2 and 3). Own words. Every airplane picture is the AvioWeave Hangar's
-// Needle trainer rendered live in 3D (src/lib/plane3d.js): a low-wing trainer with retractable tricycle gear and a
-// sliding canopy. Captions must be true of Needle (test/parts.test.mjs checks NEEDLE_FACTS and banned phrases).
-// Needle's own cabin has no engine knobs, rudder pedals, trim wheel or flap switch: those come from the AvioWeave
+// Spindle trainer rendered live in 3D (src/lib/plane3d.js): a high-wing trainer with a lift strut under each wing,
+// fixed tricycle gear and a cabin door on each side. Captions must be true of Spindle (test/plane3d.test.mjs checks
+// SPINDLE_FACTS and banned phrases). The 'types' level compares it with the hangar's second trainer, Needle (low
+// cantilever wing, retractable gear, sliding canopy), side by side (spec.compare) or one at a time (spec.model).
+// Spindle's own cabin has no engine knobs, rudder pedals, trim wheel or flap switch: those come from the AvioWeave
 // Cockpit library (vendor/avioweave-cockpit, 0.4.0) as separate 3D cockpit parts beside the airplane, driving it
 // (spec.cockpit in src/lib/plane3d.js). Questions show them still (or alone) so motion never gives the answer.
 
 import { mountPlane, planeThumb } from '../../lib/plane3d.js';
-import { NOT_ON_NEEDLE } from '../../lib/plane3d-parts.js';
+import { NOT_ON_SPINDLE } from '../../lib/plane3d-parts.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -38,8 +40,8 @@ export function surfaceResponse(control) {
   }
 }
 
-// ---------------- cockpit parts (avioweave-cockpit 0.4.0 beside Needle) ----------------
-/** The engine knobs (carb heat, throttle, mixture: a fixed-pitch trainer) beside Needle's nose. `move` runs that knob's
+// ---------------- cockpit parts (avioweave-cockpit 0.4.0 beside Spindle) ----------------
+/** The engine knobs (carb heat, throttle, mixture: a fixed-pitch trainer) beside Spindle's nose. `move` runs that knob's
  * loop (intros); questions show them still. `placards: false` hides the engraved names (shape and color only). */
 function engineScene(kind, { move = false, placards = true, only = false } = {}) {
   const still = { throttle: { throttle: 1 }, mixture: { throttle: 0.6, mixture: 0.5 }, carbHeat: { throttle: 0.6, carbHeat: 0 } }[kind];
@@ -66,7 +68,7 @@ export const ITEMS = [
     'The fuselage is the central body of the airplane. It carries the crew, passengers and cargo, and the wings and tail are attached to it.', 'Fuselage',
     { name: 'Fuselage', job: 'Carries the people and cargo; the wings and tail attach to it' }),
   I('wing', 'WING', 'Wing', 'parts', 'The wings: the main lifting surfaces',
-    'The wings are airfoils attached to each side of the fuselage. They are the main lifting surfaces that hold the airplane up in flight. The wing may be mounted on top of the fuselage (high wing), in the middle (mid wing), or below it (low wing, like this trainer). Many high-wing trainers brace each wing with a strut; this low wing needs none.', 'Wing',
+    'The wings are airfoils attached to each side of the fuselage. They are the main lifting surfaces that hold the airplane up in flight. The wing may be mounted on top of the fuselage (high wing), in the middle (mid wing), or below it (low wing). This trainer has a high wing, braced by a strut under each side.', 'Wing',
     { name: 'Wing', job: 'The main lifting surface that holds the airplane up' }),
   I('empennage', 'TAIL', 'Empennage', 'parts', 'The empennage: the whole tail group',
     'The empennage is the entire tail group: the fixed vertical and horizontal stabilizers, and the movable rudder, elevator and trim tabs.', 'Empennage (tail group)',
@@ -78,7 +80,7 @@ export const ITEMS = [
     'The vertical stabilizer, or fin, is the fixed upright part of the tail. It keeps the tail trailing behind the nose, and the rudder is hinged to its back edge.', 'Vertical stabilizer',
     { name: 'Vertical stabilizer', job: 'Fixed upright fin that keeps the tail behind the nose; the rudder hinges on it' }),
   I('gear', 'GEAR', 'Landing gear', 'parts', 'The landing gear',
-    'The landing gear holds the airplane up when parked, taxiing, taking off and landing. Many trainers have tricycle gear: two main wheels and a nosewheel. Gear with the third wheel at the tail is called conventional (tailwheel) gear. This trainer has retractable tricycle gear that folds up in flight; many trainers have fixed gear that stays down.', 'Landing gear',
+    'The landing gear holds the airplane up when parked, taxiing, taking off and landing. Many trainers have tricycle gear: two main wheels and a nosewheel. Gear with the third wheel at the tail is called conventional (tailwheel) gear. This trainer has fixed tricycle gear that stays down; some trainers have retractable gear that folds up in flight.', 'Landing gear',
     { name: 'Landing gear', job: 'Supports the airplane when parked, taxiing, taking off and landing' }),
   I('powerplant', 'ENG', 'Powerplant', 'parts', 'The powerplant: engine and propeller',
     'The powerplant is the engine and the propeller. The engine turns the propeller, which makes thrust; the engine also makes electrical power. A cowling covers the engine to smooth the airflow and help cool it.', 'Powerplant (engine and propeller)',
@@ -119,7 +121,7 @@ export const ITEMS = [
     { scene: P({ view: 'wing-rear', hl: ['aileron'], yoke: 'roll', caption: true, alt: 'The control wheel turned left and right, and the airplane from behind with its ailerons following' }) }),
   I('pedals', 'PED', 'Rudder pedals', 'hands', 'Push a pedal: the nose yaws that way',
     'Pushing the left rudder pedal moves the rudder to the left and yaws the nose to the left. Pushing the right pedal yaws the nose right.', 'Left pedal = rudder left = nose left',
-    { scene: P({ view: 'tail-above', hl: ['rudder'], cockpit: { part: 'pedals', move: 'yaw', set: { yaw: 0 }, still: { yaw: -1 } }, caption: true, alt: 'The rudder pedals pushed left and right beside the tail seen from behind and above, the rudder following' }), note: NOT_ON_NEEDLE['rudder-pedals'] }),
+    { scene: P({ view: 'tail-above', hl: ['rudder'], cockpit: { part: 'pedals', move: 'yaw', set: { yaw: 0 }, still: { yaw: -1 } }, caption: true, alt: 'The rudder pedals pushed left and right beside the tail seen from behind and above, the rudder following' }), note: NOT_ON_SPINDLE['rudder-pedals'] }),
   I('turn', 'TURN', 'What turns the airplane', 'hands', 'Bank to turn',
     'In flight the airplane turns because it is banked: the wings tilt and part of their lift pulls the airplane sideways. You bank with the ailerons. The rudder does not turn the airplane; it keeps the turn coordinated.', 'Bank with the ailerons; the tilted lift turns it',
     { scene: P({ view: 'rear', flight: true, attitude: { bank: 20 }, yoke: { roll: 1 }, caption: true, alt: 'The airplane in flight seen from behind, banked to the right, and the control wheel turned right' }) }),
@@ -129,19 +131,40 @@ export const ITEMS = [
   // engine, trim and taxi controls (PHAK ch. 6 and 7, AFH ch. 2)
   I('throttle', 'THR', 'Throttle', 'panel', 'The throttle sets power',
     'The throttle controls how much fuel and air go into the engine, and so the engine power: push it in for more. It is usually a smooth, round black knob. With a fixed-pitch propeller you see the result on the tachometer (rpm).', 'Engine power (fuel and air into the engine)',
-    { scene: engineScene('throttle', { move: true }), note: NOT_ON_NEEDLE.throttle }),
+    { scene: engineScene('throttle', { move: true }), note: NOT_ON_SPINDLE.throttle }),
   I('mixture', 'MIX', 'Mixture', 'panel', 'The mixture sets fuel to air',
     'The mixture control sets the ratio of fuel to air: in is full rich, all the way out (idle cutoff) stops the engine. It is usually a red knob with a serrated edge. As you climb, the air thins and the mixture gets too rich, so you lean it (less fuel).', 'The fuel-to-air ratio; lean it as you climb',
-    { scene: engineScene('mixture', { move: true }), note: NOT_ON_NEEDLE.throttle }),
+    { scene: engineScene('mixture', { move: true }), note: NOT_ON_SPINDLE.throttle }),
   I('carb', 'HEAT', 'Carburetor heat', 'panel', 'Carburetor heat stops ice',
     'Carburetor heat warms the air before it reaches the carburetor, to keep ice from forming there (it can also melt a little ice already formed). Pull its square-cornered knob out for heat. If ice is possible and you are about to close the throttle, turn the heat on first.', 'Warms the intake air to stop carburetor ice',
-    { scene: engineScene('carbHeat', { move: true }), note: NOT_ON_NEEDLE.throttle }),
+    { scene: engineScene('carbHeat', { move: true }), note: NOT_ON_SPINDLE.throttle }),
   I('trim', 'TRIM', 'Elevator trim', 'panel', 'Trim: set it and relax',
     'Set the attitude and power first, then trim until you no longer hold pressure. If you keep pulling back, you need nose-up trim. Nose-up trim moves the elevator trim tab down: the tab moves opposite to the elevator.', 'Holding back pressure? Trim nose-up',
-    { scene: P({ view: 'tail', hl: ['trimtab'], cockpit: { part: 'trim', move: true, set: { trim: 0 }, still: { trim: 1 } }, caption: true, alt: 'The trim wheel rolled nose up and nose down beside the tail up close, the elevator trim tab following' }), note: NOT_ON_NEEDLE['trim-wheel'] }),
+    { scene: P({ view: 'tail', hl: ['trimtab'], cockpit: { part: 'trim', move: true, set: { trim: 0 }, still: { trim: 1 } }, caption: true, alt: 'The trim wheel rolled nose up and nose down beside the tail up close, the elevator trim tab following' }), note: NOT_ON_SPINDLE['trim-wheel'] }),
   I('steer', 'TAXI', 'Steering on the ground', 'panel', 'Steer with your feet on the ground',
     'On the ground you steer most trainers with the rudder pedals, which turn the nosewheel; the toe brakes tighten a turn and slow you. The control wheel is not for steering: at taxi speed the ailerons and elevator do little for direction.', 'Rudder pedals (and brakes), not the control wheel',
-    { scene: P({ view: 'gear', hl: ['nosewheel'], cockpit: { part: 'pedals', move: 'steer', set: { yaw: 0 }, still: { yaw: 0, brakeRight: 1 } }, caption: true, alt: 'The rudder pedals and toe brakes pressed in turn beside the nosewheel, which steers with the pedals' }) })
+    { scene: P({ view: 'gear', hl: ['nosewheel'], cockpit: { part: 'pedals', move: 'steer', set: { yaw: 0 }, still: { yaw: 0, brakeRight: 1 } }, caption: true, alt: 'The rudder pedals and toe brakes pressed in turn beside the nosewheel, which steers with the pedals' }) }),
+  // airplane types (PHAK ch. 3): this trainer (left) beside the hangar's low-wing trainer (right)
+  I('wingpos', 'HILO', 'High or low wing', 'types', 'High wing or low wing',
+    'A high wing is attached on top of the fuselage, like this trainer\'s (left). A low wing is attached below it, like the second trainer\'s (right). A mid wing sits in between.', 'High wing: on top · low wing: below',
+    { scene: P({ view: 'front', compare: true, hl: ['wing'], alt: 'Two trainers from the front, side by side, their wings highlighted' }),
+      right: (m) => (m === 'spindle' ? 'On top of the fuselage (high wing)' : 'Below the fuselage (low wing)'),
+      options: ['On top of the fuselage (high wing)', 'Below the fuselage (low wing)', 'Through the middle (mid wing)'], view: 'front', q: 'Where is this airplane\'s wing attached?' }),
+  I('gearkind', 'RETR', 'Fixed or retractable gear', 'types', 'Fixed gear or retractable gear',
+    'Fixed gear stays down all the time, like this trainer\'s (left, in flight). Retractable gear folds up after takeoff to cut drag, like the second trainer\'s (right); its pilot lowers it again before landing, and it needs a gear position indicator.', 'Fixed: always down · retractable: folds up',
+    { scene: P({ view: 'q-front', compare: true, flight: true, hl: ['gear'], alt: 'Two trainers in flight, side by side: one with its wheels down, one with no wheels showing' }),
+      right: (m) => (m === 'spindle' ? 'Fixed gear (always down)' : 'Retractable gear (folds up)'),
+      options: ['Fixed gear (always down)', 'Retractable gear (folds up)', 'Floats', 'Skids'], view: 'q-front', flight: true, q: 'This airplane is flying. What kind of landing gear does it have?' }),
+  I('bracing', 'STRT', 'Struts or cantilever', 'types', 'Strut-braced wing or cantilever wing',
+    'Many high-wing airplanes brace each wing with a strut from the wing to the lower fuselage, like this trainer (left). A cantilever wing has no outside bracing: spars inside the wing carry the load, like the second trainer\'s low wing (right).', 'Strut: outside brace · cantilever: none',
+    { scene: P({ view: 'front', compare: true, hl: ['struts'], alt: 'Two trainers from the front, side by side, one with its wing braces highlighted' }),
+      right: (m) => (m === 'spindle' ? 'A strut under each wing' : 'No outside braces (cantilever)'),
+      options: ['A strut under each wing', 'No outside braces (cantilever)', 'Wires between two wings'], view: 'front', q: 'How is this airplane\'s wing held to the fuselage?' }),
+  I('entry', 'DOOR', 'Doors or canopy', 'types', 'Cabin doors or a canopy',
+    'This trainer has a cabin door on each side, hinged at its front edge, each with a window (left). The second trainer has a clear canopy that slides back to let you climb in (right).', 'Doors: hinged at the side · canopy: slides back',
+    { scene: P({ view: 'q-front', zoom: 0.55, compare: true, pose: { doors: 1 }, alt: 'Two trainers from the front left, side by side, both opened to let people in' }),
+      right: (m) => (m === 'spindle' ? 'Through a door on each side' : 'Under a canopy that slides back'),
+      options: ['Through a door on each side', 'Under a canopy that slides back', 'Through a door at the back'], view: 'q-front', zoom: 0.6, pose: { doors: 1 }, q: 'How do people get into this airplane?' })
 ];
 // One short sentence shown after a miss (intro texts are longer than a miss screen allows at 1280x700).
 export const MISS = {
@@ -169,7 +192,11 @@ export const MISS = {
   mixture: "The mixture sets fuel to air. The air thins as you climb, so lean it (less fuel).",
   carb: "Carburetor heat warms the intake air to stop ice. If ice is possible, turn it on before closing the throttle.",
   trim: "Set attitude and power, then trim away the pressure. Holding back pressure means nose-up trim.",
-  steer: "Steer on the ground with the rudder pedals (nosewheel) and brakes, not the control wheel."
+  steer: "Steer on the ground with the rudder pedals (nosewheel) and brakes, not the control wheel.",
+  wingpos: "High wing: attached on top of the fuselage. Low wing: attached below it. Mid wing: in between.",
+  gearkind: "Fixed gear stays down; retractable gear folds up in flight and must be lowered before landing.",
+  bracing: "A strut braces a wing from outside; a cantilever wing has no outside braces, only spars inside.",
+  entry: "Some trainers have a door on each side of the cabin; others have a canopy that slides back."
 };
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 // A 3D scene (src/lib/plane3d.js spec) wrapped for the page: { plane: spec }.
@@ -302,7 +329,7 @@ const HANDS = {
       wrong: ['Rolls left, left wing down', 'Rolls right, right wing down', 'Nose goes up', 'Nose goes down'], scene: wheelScene({ roll: turn === 'right' ? 1 : -1 }) }, rng);
   },
   pedals: (item, rng) => {
-    // The cockpit library's pedals (a separate 3D part: Needle's cabin has none). Seen from behind, so left is left.
+    // The cockpit library's pedals (a separate 3D part: Spindle's cabin has none). Seen from behind, so left is left.
     const side = rng() < 0.5 ? 'left' : 'right';
     const r = surfaceResponse(`pedal-${side}`), yaw = side === 'right' ? 1 : -1;
     if (rng() < 0.5) {
@@ -346,7 +373,7 @@ const HANDS = {
   }
 };
 
-// The engine knobs are the cockpit library's plungers (a separate 3D part beside Needle's nose), always still in
+// The engine knobs are the cockpit library's plungers (a separate 3D part beside Spindle's nose), always still in
 // questions. "Which knob is it?" hides the placards: pilots find these knobs by shape and color.
 const whichKnob = (item, kind, rng) => choose(item, { q: `Pilots find engine knobs by feel and look. Which of these knobs is usually the ${{ throttle: 'throttle', mixture: 'mixture control', carbHeat: 'carburetor heat' }[kind]}?`,
   right: KNOB_LOOK[kind], wrong: Object.values(KNOB_LOOK), scene: engineScene(kind, { placards: false, only: true }),
@@ -412,6 +439,17 @@ const PANEL = {
   }
 };
 
+// Airplane types: one of the two trainers (picked at random), on its own; the picture shows its kind, the words don't.
+const TYPE_ALT = { wingpos: 'A trainer from the front', gearkind: 'A trainer in flight from the front left', bracing: 'A trainer from the front', entry: 'A trainer from the front left, opened to let people in' };
+function typePrompt(item, rng) {
+  const model = rng() < 0.5 ? 'spindle' : 'needle';
+  const spec = { model, view: item.view, alt: TYPE_ALT[item.id] };
+  if (item.flight) spec.flight = true;
+  if (item.pose) spec.pose = item.pose;
+  if (item.zoom) spec.zoom = item.zoom;
+  return choose(item, { q: item.q, right: item.right(model), wrong: item.options, scene: P(spec) }, rng);
+}
+
 export function makePrompt(itemId, rng) {
   const item = BY_ID.get(itemId);
   if (!item) throw new Error('unknown item ' + itemId);
@@ -421,6 +459,7 @@ export function makePrompt(itemId, rng) {
   }
   if (item.group === 'axes') return axisPrompt(item, rng);
   if (item.group === 'hands') return HANDS[itemId](item, rng);
+  if (item.group === 'types') return typePrompt(item, rng);
   return PANEL[itemId](item, rng);
 }
 
@@ -430,29 +469,30 @@ function introFor(item) {
   return { title: item.title, text: item.note ? `${item.text} (${item.note})` : item.text, scene, answer: item.answer };
 }
 
-const GROUP_IDS = ['parts', 'surfaces', 'axes', 'hands', 'panel'];
+const GROUP_IDS = ['parts', 'surfaces', 'axes', 'hands', 'panel', 'types'];
 const POOLS = Object.fromEntries(GROUP_IDS.map((g) => [g, ITEMS.filter((i) => i.group === g).map((i) => i.id)]));
 
 export const course = {
   id: 'parts',
   kind: 'visual',
   title: 'Airplane parts and what each control does',
-  summary: 'The main parts of a typical trainer, the control surfaces, the three axes, and what the control wheel, rudder pedals, throttle, mixture, carburetor heat and trim do, shown on a live 3D model of a low-wing trainer; a study aid in plain words.',
+  summary: 'The main parts of a typical trainer, the control surfaces, the three axes, and what the control wheel, rudder pedals, throttle, mixture, carburetor heat and trim do, shown on a live 3D model of a high-wing trainer, and how it differs from a low-wing trainer with retractable gear; a study aid in plain words.',
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
-  startSet: { parts: 3, surfaces: 2, axes: 2, hands: 2, panel: 2 },
+  startSet: { parts: 3, surfaces: 2, axes: 2, hands: 2, panel: 2, types: 2 },
   levels: [
     { id: 'parts', title: 'Main parts', pool: 'parts', single: true, make: (ctx) => makePrompt(ctx.pick('parts').id, ctx.rng) },
     { id: 'surfaces', title: 'Control surfaces', pool: 'surfaces', single: true, make: (ctx) => makePrompt(ctx.pick('surfaces').id, ctx.rng) },
     { id: 'axes', title: 'The three axes', pool: 'axes', single: true, make: (ctx) => makePrompt(ctx.pick('axes').id, ctx.rng) },
     { id: 'hands', title: 'Wheel and pedals', pool: 'hands', single: true, make: (ctx) => makePrompt(ctx.pick('hands').id, ctx.rng) },
-    { id: 'panel', title: 'Engine, trim, taxi', pool: 'panel', single: true, make: (ctx) => makePrompt(ctx.pick('panel').id, ctx.rng) }
+    { id: 'panel', title: 'Engine, trim, taxi', pool: 'panel', single: true, make: (ctx) => makePrompt(ctx.pick('panel').id, ctx.rng) },
+    { id: 'types', title: 'Airplane types', pool: 'types', single: true, make: (ctx) => makePrompt(ctx.pick('types').id, ctx.rng) }
   ],
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) { return introFor(BY_ID.get(itemId)); },
-  // Every airplane picture is the 3D Needle model (src/lib/plane3d.js); thumbnails are cached stills from it.
+  // Every airplane picture is the 3D Spindle model (Needle beside it or alone in 'types'); thumbnails are cached stills.
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene || !scene.plane) return;

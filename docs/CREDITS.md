@@ -30,7 +30,7 @@ Software and models:
 
 - **Kokoro-82M** by hexgrad, text-to-speech model, **Apache-2.0**. The four voices are stock voices shipped in the same Apache-2.0 repository; they are not copies of real people. The model card says it was trained on permissive and public-domain audio, including CC BY data (Koniwa `tnc`, CC BY 3.0; SIWIS, CC BY 4.0). https://huggingface.co/hexgrad/Kokoro-82M
 - **anywhere-store** v0.1.0, browser storage library, MIT. Vendored copy in `vendor/anywhere-store/` with its license.
-- **AvioWeave Hangar** v0.8.1, the 3D Needle trainer, MIT, same author. Vendored copy in `vendor/avioweave-hangar/` (`npm install && npm run sync-hangar`), loaded only by courses that show an airplane. https://github.com/lewismoten/avioweave-hangar
+- **AvioWeave Hangar** v0.10.0, the 3D Spindle (high-wing, default) and Needle (low-wing, retractable gear) trainers, MIT, same author. Vendored copy in `vendor/avioweave-hangar/` (`npm install && npm run sync-hangar`), loaded only by courses that show an airplane. https://github.com/lewismoten/avioweave-hangar
 - **three.js** r170 (0.170.0), 3D rendering, MIT. Vendored `vendor/three/three.module.min.js` with its license, mapped by the import map in `index.html` (no CDN). https://threejs.org
 - **AvioWeave Cockpit** v0.4.0, flight instrument gauges and the 3D cockpit controls (control wheel, engine knobs, rudder pedals, trim wheel, flap switch), MIT. Vendored copy in `vendor/avioweave-cockpit/` (`npm run sync-cockpit -- --ref v0.4.0`), for courses that show instruments or cockpit controls. https://github.com/lewismoten/avioweave-cockpit
 - Clip encoding with ffmpeg (libopus, libmp3lame). Speech check with faster-whisper. Neither ships with the site.

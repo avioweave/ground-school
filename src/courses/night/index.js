@@ -6,7 +6,7 @@
 // and 91.209, AIM 2-1-4, 2-1-8, 2-1-9, 4-3-24, 8-1-5 and 8-1-6, PHAK
 // FAA-H-8083-25C chapters 7 and 17 and the Airplane Flying Handbook FAA-H-8083-3C
 // chapter 11. Drawings are made live as SVG (./draw.js); the other airplane is the
-// real 3D Needle (src/lib/plane3d.js) at night, only its own lights showing.
+// real 3D trainer (Spindle, src/lib/plane3d.js) at night, only its own lights showing.
 
 import { sceneHtml } from './draw.js';
 import { mountPlane, planeThumb } from '../../lib/plane3d.js';
@@ -39,7 +39,7 @@ export const DIRECTIONS = {
 };
 const DIR_ANSWERS = Object.values(DIRECTIONS).map((d) => d.answer);
 const DISTS = [220, 260, 320];
-/** Another airplane (Needle) at night: only its own lights, seen from `az` around it (0 = from dead ahead of it). */
+/** Another airplane (the Spindle trainer) at night: only its own lights, seen from `az` around it (0 = from dead ahead of it). */
 export const nightPlane = (az, el = 4, dist = 260, extra = {}) => ({ plane: { night: true, blink: true, flight: true, from: { az, el, dist }, alt: "Another airplane's lights in the dark", ...extra } });
 const dirScene = (rng, key) => { const d = DIRECTIONS[key]; return nightPlane(pick(rng, d.az), pick(rng, d.el), pick(rng, DISTS)); };
 
@@ -81,19 +81,19 @@ export const ITEMS = [
   // ---- other airplanes: which way is it going? (AFH 3C ch. 11, figure 11-4)
   I('see-toward', 'traffic', 'G R', 'Red on your right, green on your left', 'Red on your right, green on your left: coming toward you',
     'Red is on the airplane\'s own left wingtip, green on its right. If you see both, with red on YOUR right and green on your left, you are looking at its nose: it is coming toward you, maybe on a collision course. Act now.',
-    'Coming toward you', nightPlane(0, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night, nose toward you, its red and green wingtip lights lit' }), 'dir:toward'),
+    'Coming toward you', nightPlane(0, 8, 160, { night: 'moon', blink: false, alt: 'The trainer at night, nose toward you, its red and green wingtip lights lit' }), 'dir:toward'),
   I('see-away', 'traffic', 'W', 'White light only', 'Only the white tail light: going away from you',
     'The white light on the tail shines backward. If you see it but neither wingtip color, you are behind the airplane: it is going away from you, the way you are facing.',
-    'Going away from you', nightPlane(180, 10, 160, { night: 'moon', blink: false, alt: 'Needle at night from behind, its white tail light lit' }), 'dir:away'),
+    'Going away from you', nightPlane(180, 10, 160, { night: 'moon', blink: false, alt: 'The trainer at night from behind, its white tail light lit' }), 'dir:away'),
   I('see-l2r', 'traffic', 'G', 'Green light only', 'Only the green light: crossing from your left to your right',
     'Green is on the right wingtip and shines forward and to the right. Seeing green but no red or white means you are off the airplane\'s right side, so its nose points to your right: it is crossing from your left to your right.',
-    'Crossing from your left to your right', nightPlane(90, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night from its right side, its green wingtip light lit' }), 'dir:l2r'),
+    'Crossing from your left to your right', nightPlane(90, 8, 160, { night: 'moon', blink: false, alt: 'The trainer at night from its right side, its green wingtip light lit' }), 'dir:l2r'),
   I('see-r2l', 'traffic', 'R', 'Red light only', 'Only the red light: crossing from your right to your left',
     'Red is on the left wingtip and shines forward and to the left. Seeing red but no green or white means you are off the airplane\'s left side, so its nose points to your left: it is crossing from your right to your left.',
-    'Crossing from your right to your left', nightPlane(270, 8, 160, { night: 'moon', blink: false, alt: 'Needle at night from its left side, its red wingtip light lit' }), 'dir:r2l'),
+    'Crossing from your right to your left', nightPlane(270, 8, 160, { night: 'moon', blink: false, alt: 'The trainer at night from its left side, its red wingtip light lit' }), 'dir:r2l'),
   I('see-beacon', 'traffic', 'BCN', 'The flashing beacon', 'The flashing red beacon: an airplane is there',
     'The anti-collision light flashes and shows all round (AIM 4-3-24: beacons or strobes, red or white; this airplane has a red beacon on top of the tail). It says an airplane is there, not which way it is going: read the steady wingtip and tail lights for that.',
-    'It shows an airplane is there; the steady lights show its way', nightPlane(315, 14, 160, { night: 'moon', blink: false, alt: 'Needle at night, its position lights and red beacon lit' }),
+    'It shows an airplane is there; the steady lights show its way', nightPlane(315, 14, 160, { night: 'moon', blink: false, alt: 'The trainer at night, its position lights and red beacon lit' }),
     [(rng) => ({ q: 'The red light on top of this airplane\'s tail flashes. What does that light tell you?', right: 'An airplane is there, not which way it goes', wrong: ['It is coming toward you', 'It is going away from you', 'It is about to land'], scene: dirScene(rng, pick(rng, Object.keys(DIRECTIONS))) }),
       () => ({ q: 'At night, which lights show which way another airplane is going?', right: 'The steady wingtip and tail lights', wrong: ['The flashing anti-collision beacon', 'The cabin lights', 'The landing light alone'] }),
       () => ({ q: 'You see a flashing red light far away, and no steady lights yet. What do you know?', right: 'An airplane is there, not which way it goes', wrong: ['It is coming toward you', 'It is crossing from your left', 'It is an airport beacon'] })]),
@@ -318,7 +318,7 @@ export const course = {
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;
-    if (scene.plane) {   // the real 3D Needle (night: only its own lights)
+    if (scene.plane) {   // the real 3D trainer (night: only its own lights)
       const width = thumb ? Math.min(size, 140) : Math.round(size * 1.15), height = Math.round(width * 0.7);
       (thumb ? planeThumb : mountPlane)(container, scene.plane, { width, height });
       return;

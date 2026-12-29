@@ -4,8 +4,10 @@
 // load left for fuel, weight shift). Plain-language summary of PHAK chapter 10
 // and the Weight & Balance Handbook. The airplane November 123AB and all its
 // numbers are fictional: never use them for a real airplane. The side view is the
-// 3D trainer (Needle); its arms are example numbers placed at Needle's real seats,
-// bench, baggage area and wing tanks, measured from the firewall.
+// 3D trainer (Spindle, high wing); its arms are example numbers placed at Spindle's
+// real seats, rear bench, baggage area and wing, measured from a datum on the engine
+// cowling 10 inches ahead of the firewall (the arms and limits are unchanged from
+// the low-wing version; only the datum moved so they land on this airplane's seats).
 
 import { sceneHtml, profileSvg, PROFILE_VIEW } from './draw.js';
 import { planeComposite } from '../../lib/plane3d.js';
@@ -31,8 +33,9 @@ export function loaded(rows) {
 export const cgShift = (w, dist, total) => (w * dist) / total;
 
 /**
- * The trainer used in every problem: example numbers, not real figures. Datum = the firewall. The arms sit where the
- * 3D model (Needle) has them: front seats 66 in, rear bench 98 in, baggage behind the bench 115 in, wing tanks 63 in.
+ * The trainer used in every problem: example numbers, not real figures. Datum = a line through the engine cowling,
+ * 10 in ahead of the firewall. The arms sit where the 3D model (Spindle) has them: front seats 66 in, rear bench 98 in,
+ * baggage behind the bench 115 in, fuel 63 in (inside the wing's chord, over the cabin).
  */
 export const PLANE = {
   name: 'November 123AB', emptyWeight: 1500, emptyArm: 57.0, maxWeight: 2400, cgFwd: 56.0, cgAft: 64.0,
@@ -49,12 +52,12 @@ export function limitsVerdict({ weight, cg }, plane = PLANE) {
 // ---------------- items ----------------
 const I = (id, short, label, group, title, text, answer, scene, extra = {}) => ({ id, short, label, group, title, text, answer, scene, ...extra });
 const ST = PLANE.stations, RANGE = [PLANE.cgFwd, PLANE.cgAft];
-const FULL_PROFILE = { view: 'profile', items: [{ arm: ST.fuel, label: 'fuel', y: 0.95 }, { arm: ST.front, label: 'front seats' }, { arm: ST.rear, label: 'rear bench' }, { arm: ST.baggage, label: 'baggage' }] };
+const FULL_PROFILE = { view: 'profile', items: [{ arm: ST.fuel, label: 'fuel', y: 2.38 }, { arm: ST.front, label: 'front seats' }, { arm: ST.rear, label: 'rear bench' }, { arm: ST.baggage, label: 'baggage' }] };
 const STD_CARDS = [{ big: '6', small: 'lb per gallon\navgas' }, { big: '6.8', small: 'lb per gallon\njet fuel' }, { big: '7.5', small: 'lb per gallon\noil' }, { big: '8.35', small: 'lb per gallon\nwater' }];
 export const ITEMS = [
   // terms
   I('datum', 'DTM', 'Datum', 'terms', 'The datum: where measuring starts',
-    'The datum is an imaginary vertical line (or plane) that every arm is measured from. The manufacturer chooses it, so it differs between airplanes; it may be at the nose or even ahead of it. On this trainer the example datum is the firewall.', 'The line all arms are measured from',
+    'The datum is an imaginary vertical line (or plane) that every arm is measured from. The manufacturer chooses it, so it differs between airplanes; it may be at the nose or even ahead of it. On this trainer the example datum is a line through the engine cowling, 10 inches ahead of the firewall.', 'The line all arms are measured from',
     FULL_PROFILE),
   I('arm', 'ARM', 'Arm', 'terms', 'Arm: distance from the datum',
     'An arm is the horizontal distance, in inches, from the datum to an item\'s center of gravity. It is plus (+) aft of the datum and minus (−) forward of it.', 'Inches from the datum; + aft, − forward',
@@ -99,7 +102,7 @@ export const ITEMS = [
     { view: 'profile', items: [{ arm: ST.baggage, label: 'bags', hl: true }, { arm: ST.front, label: 'front' }], range: RANGE, arrow: { from: ST.baggage, to: ST.front }, cg: 66, cgTo: 62 }),
   I('burn', 'BURN', 'Fuel burn', 'balance', 'Burning fuel changes weight',
     'In flight, burning fuel is normally the only weight change, and the airplane gets lighter and performs better. Most small airplanes carry fuel in the wings near the CG, so burning it moves the CG only a little.', 'Lighter; CG moves only a little',
-    { view: 'profile', items: [{ arm: ST.fuel, label: 'wing fuel', hl: true, y: 0.95 }], range: RANGE, cg: 60 }),
+    { view: 'profile', items: [{ arm: ST.fuel, label: 'wing fuel', hl: true, y: 2.38 }], range: RANGE, cg: 60 }),
   I('lateral', 'SIDE', 'Side-to-side balance', 'balance', 'Uneven fuel: a heavy wing',
     'Weight should match left and right. Feeding the engine from one side\'s tanks only makes that side lighter and the other wing heavy; holding it level with trim or pressure adds drag.', 'One wing heavy; trim or hold it, more drag',
     { view: 'lateral' }),

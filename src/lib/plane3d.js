@@ -1,20 +1,26 @@
-// plane3d.js - one shared three.js scene of the AvioWeave Hangar's Needle trainer for every course that shows an
-// airplane. Courses never draw cartoon airplanes: they describe a scene and this module renders the real model.
+// plane3d.js - one shared three.js scene of the AvioWeave Hangar's trainers for every course that shows an airplane.
+// Courses never draw cartoon airplanes: they describe a scene and this module renders the real model. The default
+// airplane is Spindle (a high-wing trainer with lift struts, fixed tricycle gear and a cabin door each side); Needle
+// (a low-wing trainer with retractable gear and a sliding canopy) is the second airplane, for retractable gear and for
+// comparing the two types (`model: 'needle'`, or `compare: true` for both side by side).
 //
 //   import { mountPlane, planeThumb } from '../../lib/plane3d.js';
 //   mountPlane(container, { view: 'q-front', hl: ['fuselage'], alt: 'Airplane, one part highlighted' }, { width, height });
 //   planeThumb(container, scene, { width, height });   // a cached still (img) from the same renderer
 //
 // Scene spec (plain JSON, so it can be cached and unit-tested):
+//   model   'spindle' (default: high wing, struts, fixed gear, doors) | 'needle' (low wing, retractable gear, canopy)
+//   compare true = Spindle on the left half, Needle on the right half, the same camera preset on each (hl/pose apply
+//           to both; arrows, labels, axes and cockpit insets are single-airplane features)
 //   view    camera preset (PRESETS below): 'q-front' | 'q-rear' | 'left' | 'top' | 'front' | 'rear' | 'cockpit' |
 //           'tail' | 'tail-rear' | 'tail-above' | 'wing-rear' | 'nose' | 'gear'
 //   hl      course part ids (src/lib/plane3d-parts.js PART_MESHES): tinted + outlined in the site accent, rest dimmed
-//   pose    Needle state (hangar state.js): { controls: { aileron, elevator, rudder }, flaps, trim, gear, rpm, lights }
+//   pose    the airplane's state (hangar needle/state.js; Spindle takes the same fields and ignores gear): { controls: { aileron, elevator, rudder }, flaps, trim, gear, rpm, lights }
 //   loop    { surface: 'aileron' | 'elevator' | 'rudder' | 'flaps' | 'trim', amp, period }  a short back-and-forth
 //   attitude { bank, pitch, yaw } degrees (bank + = right wing down, pitch + = nose up, yaw + = nose right)
 //   axis    'longitudinal' | 'lateral' | 'vertical': a line through the center of gravity, with a curved arrow
 //   swing   { deg, period }: rock the airplane around `axis` (its control surface moves with it)
-//   flight  true = in the air: gear up, propeller turning, no ground
+//   flight  true = in the air: propeller turning, no ground (Needle: gear up; Spindle's gear is fixed)
 //   yoke    the AvioWeave Cockpit's 3D control wheel, driving Needle's elevator and ailerons through the same loop:
 //           'pitch' (pulled back, centered, pushed forward), 'roll' (left, right) or { pitch, roll } (eases from center to
 //           there and back). Shown as an inset beside the airplane; `yokeOnly: true` shows the wheel alone.
@@ -61,7 +67,7 @@
 // WebGL renderer and one canvas for the whole page: it moves into whichever container shows a scene; thumbnails are
 // stills copied out of it. Render on demand: frames only run while a scene moves, the canvas is on the page and the
 // tab is visible; prefers-reduced-motion shows still frames. No WebGL = a plain text note, the course still works.
-import { PART_MESHES, resolvePart, regionOf } from './plane3d-parts.js';
+import { PART_MESHES_BY_MODEL, resolvePart, regionOf } from './plane3d-parts.js';
 
 export const ACCENT = 0x20def2;
 export const BACKGROUND = 0x1b3a52;   // between the site's card (#0d263e) and border (#214358) blues, lighter for contrast
@@ -101,6 +107,25 @@ export const SURFACES = ['aileron', 'elevator', 'rudder', 'flaps', 'trim'];
 const AXIS_SURFACE = { longitudinal: 'aileron', lateral: 'elevator', vertical: 'rudder' };
 /** Needle's center of gravity (hangar balance.js, one occupant, full fuel): the pivot for `attitude`. */
 export const NEEDLE_CG = { x: 0, y: 1.1557, z: -1.2216 };
+/** Spindle's center of gravity (hangar spindle/balance.js, one occupant, full fuel). */
+export const SPINDLE_CG = { x: 0, y: 1.6634, z: -1.6717 };
+export const MODELS3D = ['spindle', 'needle'];
+export const DEFAULT_MODEL = 'spindle';
+export const CG_BY_MODEL = { spindle: SPINDLE_CG, needle: NEEDLE_CG };
+/** Which airplane a spec draws ('spindle' unless it asks for 'needle'). */
+export const modelOf = (spec) => (spec && spec.model === 'needle' ? 'needle' : DEFAULT_MODEL);
+/** Spindle sits higher (its wing is on top of the cabin) and its tail is farther aft: the presets aimed for it. */
+const SPINDLE_AIM = {   // Spindle: 11 m span (Needle 10 m), the wing 1 m higher, the tail 0.5 m farther aft
+  'q-front': { target: [0, 1.4, -0.1], dist: 16.5 }, 'q-rear': { target: [0, 1.6, 0.4], dist: 17 }, left: { target: [0, 1.5, 0.15] },
+  top: { target: [0, 1.4, 0.15], dist: 20 }, front: { target: [0, 1.45, 0], dist: 13.5 }, rear: { target: [0, 1.5, 0], dist: 13.5 },
+  cockpit: { eye: [-0.27, 2.05, -1.3], target: [-0.27, 1.72, -3.8] },
+  'left-close': { target: [0, 1.6, 0.6], dist: 12.5 }, tail: { target: [0, 1.95, 3.5], dist: 10 }, 'tail-rear': { target: [0, 2.0, 3.8], dist: 9 },
+  'tail-above': { target: [0, 1.9, 3.8], dist: 7.2 }, 'wing-rear': { target: [0, 1.8, -0.8], dist: 17 }, nose: { target: [0, 1.4, -2.9], dist: 9.5 },
+  gear: { target: [0, 0.95, -1.7], dist: 14 },
+};
+export const PRESETS_BY_MODEL = { needle: PRESETS, spindle: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, { ...v, ...(SPINDLE_AIM[k] || {}) }])) };
+/** The camera preset for a spec on its airplane. */
+export const presetFor = (spec) => { const P = PRESETS_BY_MODEL[modelOf(spec)]; return P[spec && spec.view] || P['q-front']; };
 
 // ------------------------------------------------------------------ projection (pure, unit-tested)
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -109,7 +134,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 /** The camera for `spec` at an aspect ratio: { eye, target, up, fov } (same numbers the renderer uses; preset views only, not `from`). */
 export function cameraFor(spec, aspect) {
-  const p = PRESETS[spec.view] || PRESETS['q-front'];
+  const p = presetFor(spec);
   if (p.eye) return { eye: p.eye, target: p.target, up: [0, 1, 0], fov: p.fov || 28 };
   const d = norm(p.dir), dist = p.dist * Math.max(1, 1.43 / aspect) * (spec.zoom || 1);
   return { eye: [p.target[0] + d[0] * dist, p.target[1] + d[1] * dist, p.target[2] + d[2] * dist], target: p.target, up: p.up || [0, 1, 0], fov: p.fov || 28 };
@@ -118,11 +143,12 @@ export function cameraFor(spec, aspect) {
 export function attitudePoint(spec, pt) {
   const a = { bank: 0, pitch: 0, yaw: 0, ...(spec.attitude || {}) }, r = Math.PI / 180;
   const ax = a.pitch * r, ay = -a.yaw * r, az = -a.bank * r;
-  let [x, y, z] = sub(pt, [NEEDLE_CG.x, NEEDLE_CG.y, NEEDLE_CG.z]);
+  const C = CG_BY_MODEL[modelOf(spec)];
+  let [x, y, z] = sub(pt, [C.x, C.y, C.z]);
   [x, y] = [x * Math.cos(az) - y * Math.sin(az), x * Math.sin(az) + y * Math.cos(az)];   // Rz first
   [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)];   // then Rx
   [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)];  // then Ry
-  return [x + NEEDLE_CG.x, y + NEEDLE_CG.y, z + NEEDLE_CG.z];
+  return [x + C.x, y + C.y, z + C.z];
 }
 /** Where model point `pt` ([x, y, z] metres) appears in a width x height picture of `spec`: { x, y } pixels. */
 export function projectPoint(spec, width, height, pt) {
@@ -152,15 +178,19 @@ let enginePromise = null, engine = null, loadError = null;
 const stats = { loads: 0, renders: 0, stills: 0, mounts: 0, loadMs: null, firstRenderMs: null, error: null, software: null, slow: false };
 export const plane3dStats = () => ({ ...stats, ready: !!engine, canvases: engine ? 1 : 0, live: engine?.liveKey() || null, highlighted: engine?.highlighted() || [] });
 
-/** Load three.js + Needle and build the shared scene (once). Resolves to the engine API. */
+/** Load three.js + the hangar's trainers and build the shared scene (once). Resolves to the engine API. */
 export function loadPlane3d() {
   if (enginePromise) return enginePromise;
   const t0 = performance.now();
   stats.loads++;
   enginePromise = (async () => {
-    const [THREE, { buildNeedle }, { cg }, yokeMod] = await Promise.all([
-      import('three'), import(HANGAR + 'models/needle/needle.js'), import(HANGAR + 'models/needle/balance.js'), import(COCKPIT + 'yoke.js')]);
-    engine = makeEngine(THREE, buildNeedle, cg({ occupants: 1, fuel: 'full' }), yokeMod);
+    const [THREE, { buildNeedle }, { cg }, { buildSpindle }, { cg: spindleCg }, yokeMod] = await Promise.all([
+      import('three'), import(HANGAR + 'models/needle/needle.js'), import(HANGAR + 'models/needle/balance.js'),
+      import(HANGAR + 'models/spindle/spindle.js'), import(HANGAR + 'models/spindle/balance.js'), import(COCKPIT + 'yoke.js')]);
+    engine = makeEngine(THREE, {
+      spindle: { build: () => buildSpindle({ level: 'high', levels: ['high'], mode: 'sim', registration: false }), cg: spindleCg({ occupants: 1, fuel: 'full' }) },
+      needle: { build: () => buildNeedle({ level: 'high', levels: ['high'], mode: 'sim', jacks: false }), cg: cg({ occupants: 1, fuel: 'full' }) },
+    }, yokeMod);
     stats.loadMs = Math.round(performance.now() - t0);
     return engine;
   })().catch((e) => { loadError = e; stats.error = String(e?.message || e); enginePromise = null; throw e; });
@@ -168,7 +198,7 @@ export function loadPlane3d() {
 }
 export const getPlane3d = () => engine;
 
-function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
+function makeEngine(THREE, builders, yokeMod) {
   const canvas = document.createElement('canvas');
   canvas.className = 'plane3d-canvas';
   // alpha: so a `transparent` still can sit on a course drawing (every other scene paints its own background)
@@ -196,53 +226,59 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   let slow = software, frameMs = [];
   stats.software = software;
 
-  // Needle at the high level only (realistic 'sim' mode), hung from a pivot at its center of gravity so attitude and
-  // the axes turn about the CG.
-  const plane = buildNeedle({ level: 'high', levels: ['high'], mode: 'sim', jacks: false });
-  const CG = new THREE.Vector3(0, cgPoint.y, cgPoint.z);
-  const pivot = new THREE.Group(); pivot.position.copy(CG); scene.add(pivot);
-  const inner = new THREE.Group(); inner.position.copy(CG).negate(); pivot.add(inner);
-  inner.add(plane.group);
-  const level = plane.levels.high.group;
+  // Each airplane at the high level only (realistic 'sim' mode), hung from its own pivot at its center of gravity so
+  // attitude and the axes turn about the CG. Spindle is built at load; Needle the first time a scene asks for it.
+  const rigs = {};
+  const SKIP = new Set(['prop-disc', 'prop-heat-ring']);   // the blur disc and heater ring: not the part's outline
+  function rigFor(model) {
+    if (rigs[model]) return rigs[model];
+    const b = builders[model], plane = b.build();
+    const CG = new THREE.Vector3(0, b.cg.y, b.cg.z);
+    const pivot = new THREE.Group(); pivot.position.copy(CG); scene.add(pivot);
+    const inner = new THREE.Group(); inner.position.copy(CG).negate(); pivot.add(inner);
+    inner.add(plane.group);
+    const level = plane.levels.high.group;
+    level.traverse((m) => { if (m.name === 'registration') m.visible = false; });   // plain paint: no tail number on either airplane
+    // every mesh of the high level, with its names (own + ancestors) and rest-pose box, for the part table
+    scene.updateMatrixWorld(true);
+    const meshes = [], records = [];
+    level.traverse((m) => {
+      if (!m.isMesh || SKIP.has(m.name)) return;
+      const names = [];
+      for (let o = m; o && o !== level; o = o.parent) if (o.name) names.push(o.name);
+      const box = new THREE.Box3().setFromObject(m), c = new THREE.Vector3(), s = new THREE.Vector3();
+      box.getCenter(c); box.getSize(s);
+      meshes.push(m);
+      records.push({ names, named: !!m.name, parentName: m.parent?.name || '', center: { x: c.x, y: c.y, z: c.z }, size: { x: s.x, y: s.y, z: s.z } });
+    });
+    pivot.visible = false;
+    return (rigs[model] = { model, plane, CG, pivot, inner, level, meshes, records, dark: false, keep: new Map(), hidden: [] });
+  }
+  let rig = rigFor(DEFAULT_MODEL);   // the airplane the current scene draws
+  const plane = rig.plane;
   const ground = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshBasicMaterial({ color: 0x163246 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, (plane.groundY ?? 0) - 0.005, 0.2); scene.add(ground);
-
-  // every mesh of the high level, with its names (own + ancestors) and rest-pose box, for the part table
-  scene.updateMatrixWorld(true);
-  const meshes = [], records = [];
-  const SKIP = new Set(['prop-disc', 'prop-heat-ring']);   // the blur disc and heater ring: not the part's outline
-  level.traverse((m) => {
-    if (!m.isMesh || SKIP.has(m.name)) return;
-    const names = [];
-    for (let o = m; o && o !== level; o = o.parent) if (o.name) names.push(o.name);
-    const box = new THREE.Box3().setFromObject(m), c = new THREE.Vector3(), s = new THREE.Vector3();
-    box.getCenter(c); box.getSize(s);
-    meshes.push(m);
-    records.push({ names, named: !!m.name, parentName: m.parent?.name || '', center: { x: c.x, y: c.y, z: c.z }, size: { x: s.x, y: s.y, z: s.z } });
-  });
 
   // night (lights only): every part of the airframe drawn in the sky's own color (it still hides the lights behind it),
   // the clear light covers and the propeller blur hidden; the lamps and their halos are left as they are
   const nightMat = new THREE.MeshBasicMaterial({ color: NIGHT_BACKGROUND, toneMapped: false });
   const lampPart = (m) => /-lens$/.test(m.name);
-  const nightKeep = new Map();   // mesh -> { material, visible }
-  let darkNow = false;
-  const nightHidden = [];
   function setDark(on) {
-    if (on && darkNow) { for (const m of nightHidden) m.visible = false; return; }   // update() may show the blur again
-    if (on === darkNow) return;
-    darkNow = on;
-    nightHidden.length = 0;
-    if (on) {
-      level.traverse((m) => {
-        if (!m.isMesh || lampPart(m) || m.userData.overlay) return;
-        nightKeep.set(m, { material: m.material, visible: m.visible });
-        if (/-cover$/.test(m.name) || /prop-(disc|heat-ring)/.test(m.name) || m.material?.transparent) { m.visible = false; nightHidden.push(m); }
-        else m.material = nightMat;
-      });
-    } else {
-      for (const [m, k] of nightKeep) { m.material = k.material; m.visible = k.visible; }
-      nightKeep.clear();
+    for (const r of Object.values(rigs)) {
+      if (on && r.dark) { for (const m of r.hidden) m.visible = false; continue; }   // update() may show the blur again
+      if (on === r.dark) continue;
+      r.dark = on; r.hidden.length = 0;
+      if (on) {
+        r.level.traverse((m) => {
+          if (!m.isMesh || lampPart(m) || m.userData.overlay) return;
+          r.keep.set(m, { material: m.material, visible: m.visible });
+          if (/-cover$/.test(m.name) || /prop-(disc|heat-ring)/.test(m.name) || m.material?.transparent) { m.visible = false; r.hidden.push(m); }
+          else m.material = nightMat;
+        });
+      } else {
+        for (const [m, k] of r.keep) { m.material = k.material; m.visible = k.visible; }
+        r.keep.clear();
+      }
     }
   }
 
@@ -277,12 +313,15 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     return lineMats.get(k);
   }
   let overlays = [], hlIds = [], hlDim = 1, nightDim = 1;
-  function highlight(ids = []) {
+  function highlight(ids = [], models = [rig.model]) {
     for (const o of overlays) o.parent?.remove(o);
     overlays = [];
     hlIds = [...ids];
+    const names = [];
+    for (const model of models) {
+    const { meshes, records } = rigFor(model);
     const hits = new Map();
-    for (const id of ids) for (const h of resolvePart(id, records)) hits.set(h.index + keyOf(h.clip), h);
+    for (const id of ids) if (PART_MESHES_BY_MODEL[model][id]) for (const h of resolvePart(id, records, model)) hits.set(h.index + keyOf(h.clip), h);   // compare: a part only one airplane has
     for (const { index, clip } of hits.values()) {
       const m = meshes[index];
       if (!m.geometry.attributes.normal) continue;
@@ -293,13 +332,15 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
         m.add(o); overlays.push(o);
       }
     }
+    names.push(...[...hits.values()].map((h) => meshes[h.index].name || meshes[h.index].parent?.name || '(unnamed)'));
+    }
     hlDim = ids.length ? 0.68 : 1;
     for (const [l, v] of LIGHT) l.intensity = v * hlDim * nightDim;
-    return [...hits.values()].map((h) => meshes[h.index].name || meshes[h.index].parent?.name || '(unnamed)');
+    return names;
   }
 
   // axes through the CG (they turn with the airplane: body axes), with a double-headed curved arrow
-  const axisGroup = new THREE.Group(); pivot.add(axisGroup);
+  const axisGroup = new THREE.Group(); rig.pivot.add(axisGroup);
   const axisMat = new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false, depthTest: false, transparent: true, opacity: 0.95 });
   const arcMat = new THREE.MeshBasicMaterial({ color: 0xffd25a, toneMapped: false });
   const own = [];   // geometries made here, disposed with the engine
@@ -337,7 +378,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
 
   // force arrows (spec.arrows): a shaft and a cone head, drawn over the airplane; body arrows ride on the pivot
   const arrowBody = new THREE.Group(), arrowWorld = new THREE.Group();
-  pivot.add(arrowBody); arrowWorld.position.copy(CG); scene.add(arrowWorld);
+  rig.pivot.add(arrowBody); arrowWorld.position.copy(rig.CG); scene.add(arrowWorld);
   let arrowKey = '', arrowJunk = [];
   function setArrows(list = []) {
     const key = JSON.stringify(list);
@@ -565,12 +606,26 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     }
     return { st, att };
   }
+  /** The airplanes a spec draws: [model] or both for compare. */
+  const modelsOf = (spec) => (spec?.compare ? ['spindle', 'needle'] : [modelOf(spec)]);
+  function useRig(model) {
+    rig = rigFor(model);
+    for (const r of Object.values(rigs)) r.pivot.visible = r === rig;
+    if (axisGroup.parent !== rig.pivot) rig.pivot.add(axisGroup);
+    if (arrowBody.parent !== rig.pivot) rig.pivot.add(arrowBody);
+    arrowWorld.position.copy(rig.CG);
+  }
   function apply(spec, t, dt, still) {
     drawSpec = spec;
     const { st, att } = stateAt(spec, t, still);
-    const view = plane.update(st, dt);
-    // three.js: nose -z; bank right = right wing (+x) down = rotate about z negative; nose up = +x rotation; nose right = -y
-    pivot.rotation.set(att.pitch * DEG, -att.yaw * DEG, -att.bank * DEG, 'YXZ');
+    let view = null;
+    for (const model of modelsOf(spec)) {
+      const r = rigFor(model);
+      view = r.plane.update(st, dt);
+      // three.js: nose -z; bank right = right wing (+x) down = rotate about z negative; nose up = +x rotation; nose right = -y
+      r.pivot.rotation.set(att.pitch * DEG, -att.yaw * DEG, -att.bank * DEG, 'YXZ');
+    }
+    useRig(modelsOf(spec)[0]);
     ground.visible = false;   // a ground disc read as a dark half-moon behind the model; the plain background is cleaner
     // night: a dark sky and an unlit airframe (only its own lights show); 'moon' leaves a faint silhouette
     scene.background = spec.transparent ? null : spec.night ? nightBg : dayBg;
@@ -590,7 +645,8 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   }
   let captionEl = null;
   function aim(spec, aspect) {
-    const p = PRESETS[spec.view] || PRESETS['q-front'];
+    const p = presetFor({ ...spec, model: rig.model });
+    const CG = rig.CG;
     camera.fov = p.fov || 28; camera.aspect = aspect; camera.near = 0.1; camera.far = 200;
     if (spec.from) {   // a viewer somewhere around the airplane (any distance): zoom so it fills the picture
       const look = spec.from.look || [0, 0, 0], tgt = new THREE.Vector3(CG.x + look[0], CG.y + look[1], CG.z + look[2]);
@@ -611,8 +667,27 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   }
   let drawSpec = null;
   function draw(w, h) {
-    level.updateMatrixWorld(true);
-    for (const c of clipPlanes) c.world.copy(c.local).applyMatrix4(level.matrixWorld);
+    rig.level.updateMatrixWorld(true);
+    for (const c of clipPlanes) c.world.copy(c.local).applyMatrix4(rig.level.matrixWorld);
+    if (drawSpec?.compare) {   // Spindle on the left half, Needle on the right half, the same preset on each
+      const half = Math.round(w / 2);
+      renderer.setScissorTest(true);
+      for (const [model, x, pw] of [['spindle', 0, half], ['needle', half, w - half]]) {
+        useRig(model);
+        aim(drawSpec, pw / h);
+        renderer.setScissor(x, 0, pw, h); renderer.setViewport(x, 0, pw, h);
+        renderer.render(scene, camera);
+      }
+      // a thin darker line between the two pictures
+      const keep = renderer.getClearColor(new THREE.Color()), keepA = renderer.getClearAlpha();
+      renderer.setScissor(half - 1, 0, 2, h); renderer.setViewport(half - 1, 0, 2, h);
+      renderer.setClearColor(0x0b1e2c, 1); renderer.clear(true, false, false); renderer.setClearColor(keep, keepA);
+      renderer.setViewport(0, 0, w, h);
+      renderer.setScissorTest(false);
+      useRig('spindle');
+      stats.renders++;
+      return;
+    }
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, w, h);
     const withYoke = drawSpec?.yoke && yoke;
@@ -676,7 +751,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     captionEl = null;
     if (spec.caption && (spec.yoke || needsCockpitParts(spec))) { captionEl = document.createElement('div'); captionEl.className = 'plane3d-caption'; holder.append(captionEl); }
     setSize(w, h);
-    highlight(spec.hl || []);
+    highlight(spec.hl || [], modelsOf(spec));
     t0 = performance.now(); lastT = 0;
     const still = stillOnly();
     apply(spec, 0, 0, still);
@@ -688,10 +763,10 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   /** Words beside 3D points and a corner note, as page text over the canvas (projected with the current camera). */
   function placeLabels(holder, spec, w, h) {
     for (const el of holder.querySelectorAll('.plane3d-label, .plane3d-note')) el.remove();
-    pivot.updateMatrixWorld(true);
+    rig.pivot.updateMatrixWorld(true);
     for (const l of spec.labels || []) {
       const v = new THREE.Vector3(...l.at);
-      if (l.frame === 'world') v.add(CG); else v.applyMatrix4(pivot.matrixWorld);
+      if (l.frame === 'world') v.add(rig.CG); else v.applyMatrix4(rig.pivot.matrixWorld);
       v.project(camera);
       const el = document.createElement('span');
       el.className = 'plane3d-label';
@@ -709,7 +784,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   function still(spec, w, h) {
     const keep = { ...size };
     setSize(w, h);
-    highlight(spec.hl || []);
+    highlight(spec.hl || [], modelsOf(spec));
     apply(spec, 0, 0, true);
     aim(spec, w / h);
     draw(w, h);
@@ -717,7 +792,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     stats.stills++;
     if (live) {
       setSize(keep.w || w, keep.h || h);
-      highlight(live.hl || []);
+      highlight(live.hl || [], modelsOf(live));
       apply(live, lastT, 0, stillOnly());
       setArrows(live.arrows || []);
       aim(live, (keep.w || w) / (keep.h || h));
@@ -734,7 +809,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     yoke?.dispose();
     for (const P of Object.values(parts)) P.api.dispose();
     ground.geometry.dispose();
-    level.traverse((m) => {
+    for (const r of Object.values(rigs)) r.level.traverse((m) => {
       if (!m.isMesh && !m.isSprite) return;
       m.geometry?.dispose?.();
       for (const mat of [].concat(m.material || [])) { for (const v of Object.values(mat)) if (v?.isTexture) v.dispose(); mat.dispose(); }
@@ -744,16 +819,18 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     canvas.remove();
     live = null; liveHolder = null;
   }
-  /** The part table resolved against this model: part id -> mesh names (tests and the report). */
-  function partTable() {
-    const out = {};
-    for (const id of Object.keys(PART_MESHES)) out[id] = [...new Set(resolvePart(id, records).map(({ index, clip }) => {
+  /** The part table resolved against a model: part id -> mesh names (tests and the report). */
+  function partTable(model = DEFAULT_MODEL) {
+    const out = {}, { meshes, records } = rigFor(model);
+    for (const id of Object.keys(PART_MESHES_BY_MODEL[model])) out[id] = [...new Set(resolvePart(id, records, model).map(({ index, clip }) => {
       const m = meshes[index]; return (m.name || `${m.parent?.name}/(unnamed)`) + (clip ? ` (z ${clip.z} ${clip.at})` : '');
     }))];
     return out;
   }
   return {
-    THREE, renderer, canvas, scene, camera, plane, pivot, CG, records, show, still, highlight, addInset, requestRender, dispose, partTable,
+    THREE, renderer, canvas, scene, camera, plane, get pivot() { return rig.pivot; }, get CG() { return rig.CG; }, get records() { return rig.records; },
+    planeFor: (model) => rigFor(model).plane, recordsFor: (model) => rigFor(model).records, activeModel: () => rig.model,
+    show, still, highlight, addInset, requestRender, dispose, partTable,
     loadCockpitParts, partsLoaded: () => !!cockpitMods, cockpitPart: (name) => parts[name]?.api || null, partInsetKey: () => partInsetKey, partCaption: () => partCaption,
     pose(state) { if (!live) return; live = { ...live, pose: state }; liveKey = JSON.stringify(live); requestRender(); },
     view(name) { if (!live) return; live = { ...live, view: name }; requestRender(); },
@@ -764,7 +841,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     yokeState: () => ({ ...yokeNow }),
     highlighted: () => [...hlIds],
     /** How much of each outside light the last frame's camera saw (0..1), e.g. { navLeft: 1, tail: 0 }. */
-    lightsSeen: () => ({ ...(plane.levels?.high?.view?.lightSeen || plane.view?.lightSeen || {}) }),
+    lightsSeen: () => ({ ...(rig.plane.levels?.high?.view?.lightSeen || rig.plane.view?.lightSeen || {}) }),
     regionOf,
   };
 }

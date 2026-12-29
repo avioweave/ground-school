@@ -51,7 +51,7 @@
     "url": "https://github.com/lewismoten/avioweave-ground-school/issues"
   },
   "devDependencies": {
-    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.8.1",
+    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.10.0",
     "three": "0.170.0"
   }
 }

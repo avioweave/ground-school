@@ -116,7 +116,10 @@ export function cardsSvg(cards, size = 280) {
 
 // ------------------------------------------------------------------ the 3D trainer in these pictures
 const SMOKE_LABEL = { oil: 'thick black smoke: oil', fuel: 'bright orange flames: fuel', cabin: 'smoke in the cabin', start: 'fire at the intake while starting' };
-const EXHAUST = [-0.25, 0.8, -2.75], INTAKE = [-0.32, 1.1, -3.5], CABIN = [0, 1.85, -1.0];
+// Spindle (the course airplane) model points: the exhaust stack under the cowling, the air inlet beside the spinner,
+// the cabin, and the engine cowling's left side (spinner z -3.6 to the firewall z -2.62, y 0.9 to 1.6).
+const EXHAUST = [-0.2, 0.9, -2.9], INTAKE = [-0.25, 1.42, -3.58], CABIN = [0, 1.7, -1.4];
+const COWL = [[-0.45, 1.05, -3.35], [-0.5, 1.15, -3.1], [-0.52, 1.1, -2.85], [-0.5, 1.3, -3.2], [-0.52, 1.35, -2.95], [-0.5, 1.25, -2.72]];
 const box = (w, h, x, y) => [Math.round(x), Math.round(y), Math.round(w), Math.round(h)];
 const svgPx = (inner, W, H) => `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif" style="display:block">${inner}</svg>`;
 
@@ -125,7 +128,8 @@ function smokeFg(kind, spec, W, H, labels) {
   const k = W / 322, P = (pt) => projectPoint(spec, W, H, pt);
   let s = '';
   if (kind === 'oil') { const e = P(EXHAUST); for (let i = 0; i < 7; i++) s += `<circle cx="${(e.x + i * 24 * k).toFixed(1)}" cy="${(e.y - i * 3 * k).toFixed(1)}" r="${((6 + i * 3) * k).toFixed(1)}" fill="#1b1b1b" opacity="${(0.88 - i * 0.08).toFixed(2)}"/>`; }
-  if (kind === 'fuel') { const e = P(EXHAUST); for (let i = 0; i < 6; i++) { const x = e.x + i * 20 * k, y = e.y + 2 * k, h = (13 + i * 2) * k, l = (20 + i * 2) * k; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(l / 2).toFixed(1)} ${(-h).toFixed(1)} ${l.toFixed(1)} ${(-h / 3).toFixed(1)} q${(-l / 2).toFixed(1)} ${(h / 2).toFixed(1)} ${(-l).toFixed(1)} ${(h / 3).toFixed(1)}Z" fill="${i % 2 ? '#ff8c1a' : '#ffc21a'}" stroke="#d65a00" stroke-width="${(0.8 * k).toFixed(1)}"/>`; } }
+  // fuel fire: flames from the engine cowling itself (licking up and back over it in the airflow), never along the belly
+  if (kind === 'fuel') COWL.forEach((pt, i) => { const e = P(pt), x = e.x, y = e.y, h = (15 + (i % 3) * 4) * k, l = (12 + (i % 2) * 5) * k; s += `<path d="M${(x - 5 * k).toFixed(1)} ${y.toFixed(1)} q${(l * 0.2).toFixed(1)} ${(-h * 0.8).toFixed(1)} ${l.toFixed(1)} ${(-h).toFixed(1)} q${(-l * 0.25).toFixed(1)} ${(h * 0.55).toFixed(1)} ${(-l * 0.1 + 10 * k).toFixed(1)} ${h.toFixed(1)}Z" fill="${i % 2 ? '#ff8c1a' : '#ffc21a'}" stroke="#d65a00" stroke-width="${(0.8 * k).toFixed(1)}" opacity="0.95"/>`; });
   if (kind === 'cabin') { const c = P(CABIN); for (let i = 0; i < 6; i++) s += `<circle cx="${(c.x - 18 * k + i * 8 * k).toFixed(1)}" cy="${(c.y + 4 * k - (i % 3) * 5 * k).toFixed(1)}" r="${((6 + (i % 3) * 2) * k).toFixed(1)}" fill="#8a8a8a" opacity="0.75"/>`; }
   if (kind === 'start') { const n = P(INTAKE); for (let i = 0; i < 5; i++) { const x = n.x - 2 * k - i * 5 * k, y = n.y + 4 * k; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(-7 * k).toFixed(1)} ${(-16 * k).toFixed(1)} ${(-13 * k).toFixed(1)} ${(-3 * k).toFixed(1)} q${(6 * k).toFixed(1)} ${(4 * k).toFixed(1)} ${(13 * k).toFixed(1)} ${(3 * k).toFixed(1)}Z" fill="${i % 2 ? '#ff8c1a' : '#ffc21a'}" stroke="#d65a00" stroke-width="${(0.8 * k).toFixed(1)}"/>`; } }
   if (labels) s += `<text x="${W / 2}" y="${(H - 12 * k).toFixed(1)}" font-size="${(13 * k).toFixed(1)}" text-anchor="middle" font-weight="700" fill="${INK}">${esc(SMOKE_LABEL[kind])}</text>`;
