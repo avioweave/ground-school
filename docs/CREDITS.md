@@ -2,6 +2,7 @@
 
 Facts come from these sources; all wording in this project is our own.
 
+- FAA, *Airman Knowledge Testing Matrix*, revised 9/25/26 (Practice written test format: PAR Private Pilot Airplane, 60 questions, allotted time 2.0 hours, passing score 70; the PAR time was cut from 2.5 to 2.0 hours on April 24, 2023; tests with ACS codes print them on the Airman Knowledge Test Report). https://www.faa.gov/training_testing/testing/testing_matrix
 - FAA, *Aeronautical Information Manual*, chapter 4 section 2: 4-2-7 Phonetic Alphabet, 4-2-8 Figures, 4-2-9 Altitudes and Flight Levels, 4-2-10 Directions. https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25B, chapter 8, Flight Instruments (six instruments course; current revision FAA-H-8083-25C). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapters 4, 5 and 6, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 5 (aerodynamics course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak

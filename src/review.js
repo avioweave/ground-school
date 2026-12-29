@@ -16,6 +16,7 @@ export const REVIEW_HASH = '#/review';
 
 /** '#/review' | '#/review/group/<slug>' | '#/review/course/<id>' -> scope, else null. */
 export function reviewRoute(hash) {
+  if (/^#\/review\/misses\/?$/.test(hash || '')) return { kind: 'list' };
   const m = /^#\/review(?:\/(group|course)\/([^/]+))?\/?$/.exec(hash || '');
   if (!m) return null;
   return m[1] ? { kind: m[1], id: decodeURIComponent(m[2]) } : { kind: 'all' };
@@ -23,6 +24,7 @@ export function reviewRoute(hash) {
 
 export function reviewHash(scope) {
   if (!scope || scope.kind === 'all') return REVIEW_HASH;
+  if (scope.kind === 'list') return `${REVIEW_HASH}/misses`;
   return `${REVIEW_HASH}/${scope.kind}/${encodeURIComponent(scope.id)}`;
 }
 
@@ -126,5 +128,6 @@ export function longestRun(plan) {
 /** Short label for a scope: "Everything you've started", a group or a course title. */
 export function scopeLabel(scope, { groupTitle = (s) => s, courseTitle = (s) => s } = {}) {
   if (!scope || scope.kind === 'all') return 'Everything you\u2019ve started';
+  if (scope.kind === 'list') return 'Your test misses';
   return scope.kind === 'group' ? groupTitle(scope.id) : courseTitle(scope.id);
 }

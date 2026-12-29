@@ -285,6 +285,119 @@ async function pretestChecks(t) {
   check('pretest: each card shows "Guess first" with options, grid hidden, fits 1280x700 and 1440x760', problems.length === 0, problems.slice(0, 6).join(' | '));
   // Enter = no idea: straight to the lesson.
   check('pretest: no page errors', page.errors.length === 0, page.errors.join(' | '));
+  await examChecks(t);
+}
+
+/** Answer the open test question, right or wrong on purpose. */
+async function answerExam(page, right) {
+  const st = await page.evaluate(() => {
+    const s = window.groundSchool.state, p = s.prompt;
+    const n = p.answer?.type === 'choose' ? p.answer.options.length : (s.choices || []).length;
+    return { flow: s.flow, item: p.items[0], text: p.text, solution: p.solution, keys: p.solutionKeys, serial: s.serial, n,
+      other: p.answer?.type === 'keys' ? (p.answer.choices || []).filter((c) => c && c.id !== p.solution).map((c) => (c.keys || [c.key])[0])[0] : null };
+  });
+  if (right) return answerRight(page);
+  if (st.flow === 'choose') await page.keyboard.press(String(((Number(st.solution) + 1) % Math.max(2, st.n)) + 1));
+  else if (st.flow === 'quick') await page.keyboard.press(String(st.item).toLowerCase() === 'z' ? 'y' : 'z');
+  else if (st.flow === 'key') await page.keyboard.press(String(st.solution).toLowerCase() === 'z' ? 'y' : 'z');
+  else if (st.flow === 'keys') await page.keyboard.press(st.other || 'Enter');
+  else if (st.flow === 'typed') { await page.waitForFunction(() => document.activeElement.id === 'answer'); await page.keyboard.type('qqq'); await page.keyboard.press('Enter'); }
+  else return { ...st, skipped: true };
+  return st;
+}
+
+// ---- 4. group quiz and practice written test
+async function examChecks(t) {
+  const { check } = t;
+  const page = await t.newPage({ viewport: { width: 1280, height: 700 } }, { clock: false });
+  await page.goto(t.base);
+  await appReady(page);
+  const home = await page.evaluate(() => ({
+    quizzes: [...document.querySelectorAll('.group-test')].map((a) => a.dataset.group),
+    written: document.querySelector('.landing-exam[data-exam="written"]')?.getAttribute('href') || ''
+  }));
+  check('exam: a Quiz link on every group with a released course, saucer included', home.quizzes.length >= 8 && home.quizzes.includes('saucer'), JSON.stringify(home.quizzes));
+  check('exam: home page links the Practice written test', home.written === '#/exam/written', home.written);
+
+  await page.click('.group-test[data-group="airports"]');
+  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start');
+  const start = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, btn: document.getElementById('round-continue').textContent, plan: window.groundSchool.state.exam.plan }));
+  check('exam: start card names the group quiz and waits for Start', /^Group quiz: /.test(start.title) && /Start the test/.test(start.btn), JSON.stringify(start.title));
+  check('exam: group quiz has 20 questions from the group\'s courses', start.plan.length === 20 && new Set(start.plan.map((e) => e.course)).size >= 2, start.plan.map((e) => e.course).join(','));
+  check('exam: the start card fits 1280x700', (await fits(page)).ok);
+  if (t.shots) await page.screenshot({ path: `${t.shots}/quiz-start-1280.png` });
+  const cardsBefore = await page.evaluate(() => JSON.stringify(window.groundSchool.state.allCards));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.groundSchool.state.exam?.begun && window.groundSchool.state.prompt && !window.groundSchool.state.roundCard);
+  const problems = [];
+  let wrong = 0, n = 0, fitBad = '';
+  for (let i = 0; i < 30; i++) {
+    const ok = await page.waitForFunction(() => { const s = window.groundSchool.state; return s.view === 'exam' || (s.exam && s.prompt && !s.answered && s.flow !== 'intro' && !s.roundCard); }, null, { timeout: 15000 }).then(() => true, () => false);
+    if (!ok) { problems.push('stuck at ' + i); break; }
+    const v = await page.evaluate(() => {
+      const s = window.groundSchool.state;
+      return { view: s.view, flow: s.flow, panel: document.getElementById('exam-progress').textContent, panelShown: getComputedStyle(document.getElementById('exam-panel')).display !== 'none', grid: getComputedStyle(document.getElementById('grid')).display, serial: s.serial };
+    });
+    if (v.view === 'exam') break;
+    if (!/^Question \d+ of 20$/.test(v.panel) || !v.panelShown) problems.push(`panel "${v.panel}" ${v.panelShown}`);
+    if (i === 0) {
+      await page.keyboard.press('?');
+      if ((await page.evaluate(() => window.groundSchool.state.view)) !== 'drill' || (await page.evaluate(() => window.groundSchool.state.revealed))) problems.push('? opened help or revealed during the test');
+      for (const [w, h] of [[1280, 700], [1440, 760]]) { await page.setViewportSize({ width: w, height: h }); const f = await fits(page); if (!f.ok) fitBad += ` ${w}x${h} ${JSON.stringify(f)}`; }
+      await page.setViewportSize({ width: 1280, height: 700 });
+      if (t.shots) await page.screenshot({ path: `${t.shots}/quiz-question-1280.png` });
+    }
+    const right = i % 3 !== 0;   // every third on purpose wrong
+    const a = await answerExam(page, right);
+    if (a.skipped) { problems.push('cannot answer flow ' + a.flow); break; }
+    n += 1;
+    if (!right) wrong += 1;
+    // Nothing is shown about right or wrong.
+    const shown = await page.evaluate(() => ({ fb: document.getElementById('feedback').textContent.trim(), marks: document.querySelectorAll('#choice-area .right, #choice-area .wrong, #choice-area .hint').length, hint: document.getElementById('prompt-hint').textContent }));
+    if (shown.fb || shown.marks) problems.push(`feedback shown at ${i}: ${JSON.stringify(shown)}`);
+    await page.waitForFunction((s) => window.groundSchool.state.serial > s || window.groundSchool.state.view === 'exam', v.serial, { timeout: 15000 }).catch(() => problems.push('no advance at ' + i));
+  }
+  check('exam: every question untimed, no feedback, no cheat sheet, panel counts', problems.length === 0, problems.slice(0, 6).join(' | '));
+  check('exam: questions fit 1280x700 and 1440x760', !fitBad, fitBad);
+  await page.waitForSelector('#exam-view:not([hidden]) #exam-score');
+  const res = await page.evaluate(() => ({
+    percent: Number(document.getElementById('exam-score').dataset.percent), pass: document.getElementById('exam-score').dataset.pass,
+    misses: document.querySelectorAll('#exam-misses .exam-miss').length, missText: document.querySelector('#exam-misses .exam-miss')?.textContent || '',
+    areas: [...document.querySelectorAll('#exam-areas .exam-area')].map((li) => li.dataset.group + ':' + li.querySelector('.exam-count').textContent),
+    hist: window.groundSchool.state.settings.examHistory?.[0], cards: JSON.stringify(window.groundSchool.state.allCards)
+  }));
+  const expect = Math.floor((n - wrong) / n * 100);
+  check('exam: scored at the end, 70% to pass', res.percent === expect && res.pass === String(expect >= 70), `${res.percent} vs ${expect} pass ${res.pass}`);
+  check('exam: one entry per miss with your answer and the answer', res.misses === wrong && /Your answer: .+ · Answer: .+/.test(res.missText), `${res.misses}/${wrong} ${res.missText.slice(0, 120)}`);
+  check('exam: misses grouped by subject area (group and course names)', res.areas.length >= 1 && res.areas.some((a) => /missed \d+ of \d+/.test(a)), res.areas.join(' | '));
+  check('exam: result kept in this browser', res.hist && res.hist.key === 'quiz:airports' && res.hist.percent === res.percent, JSON.stringify(res.hist));
+  check('exam: the test did not change any card', res.cards === cardsBefore);
+  if (t.shots) await page.screenshot({ path: `${t.shots}/quiz-result-1280.png`, fullPage: true });
+  await page.click('#exam-send');
+  await page.waitForFunction(() => location.hash === '#/review/misses' && window.groundSchool.state.review);
+  const rv = await page.evaluate(() => ({ scope: window.groundSchool.state.review.scope.kind, n: window.groundSchool.state.review.plan.length }));
+  check('exam: "Send misses to review" starts a review of exactly the misses', rv.scope === 'list' && rv.n === wrong, JSON.stringify(rv));
+
+  // Practice written: 60 from real courses, the real format shown as information only.
+  await page.evaluate(() => { location.hash = '#/exam/written'; });
+  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'written');
+  const w = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, info: document.getElementById('exam-start-info')?.textContent || '', plan: window.groundSchool.state.exam.plan.map((e) => e.course), fiction: window.groundSchool.courseIds }));
+  check('exam: Practice written has 60 questions, none from the made-up course', w.plan.length === 60 && !w.plan.includes('saucer'), `${w.plan.length} ${w.plan.includes('saucer')}`);
+  check('exam: shows the real test\'s format as information (60 questions, 2 hours, 70%), no clock', /60 questions/.test(w.info) && /2 hours/.test(w.info) && /no clock/i.test(w.info), w.info);
+  check('exam: the written start card fits 1280x700', (await fits(page)).ok);
+  if (t.shots) await page.screenshot({ path: `${t.shots}/written-start-1280.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.groundSchool.state.exam && window.groundSchool.state.view === 'landing');
+  check('exam: Esc on the start card leaves without a result', true);
+  // The bonus group's quiz says it is made up.
+  await page.click('.group-test[data-group="saucer"]');
+  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start');
+  check('exam: the saucer quiz is labeled made-up', /made-up/i.test(await page.textContent('#round-title')), await page.textContent('#round-title'));
+  // A group page in the catalog links its quiz.
+  await page.evaluate(() => { location.hash = '#/catalog/group/weather'; });
+  await page.waitForSelector('#catalog-view:not([hidden]) #group-quiz');
+  check('exam: the catalog group page links its Group quiz', (await page.getAttribute('#group-quiz', 'href')) === '#/quiz/weather');
+  check('exam: no page errors', page.errors.length === 0, page.errors.join(' | '));
 }
 
 const document_masked = (t) => /^\?\s*$/.test(t.trim());

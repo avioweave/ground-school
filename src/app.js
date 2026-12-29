@@ -16,7 +16,8 @@ import { keyAction, keysLineFor, chooseHint } from './keys.js';
 import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
 import { makeRng, nextPrompt, promptFor, makeChoices, courseMastery, tokensToText, unlockedLevels, whyFor } from './drill.js';
-import { reviewRoute, reviewHash, reviewPool, planReview, dueCount, scopeLabel, REVIEW_HASH } from './review.js';
+import { reviewRoute, reviewHash, reviewPool, planReview, dueCount, scopeLabel, interleave, REVIEW_HASH } from './review.js';
+import { examRoute, examHash, historyKey, examPlan, scoreExam, areaReport, addHistory, lastResult, QUIZ_LENGTH, PASS_PERCENT } from './exam.js';
 import { workedHtml } from './lib/worked.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
@@ -100,6 +101,8 @@ const state = {
   extra: false,       // "Extra practice anyway" after All caught up, for this visit to the course
   roundCard: null,    // 'break' | 'caught-up' | 'review-done' | 'review-empty' while the round card shows
   review: null,       // a mixed review session (src/review.js): {scope, label, plan, index, ...}
+  exam: null,         // a group quiz or practice written test (src/exam.js): {test, title, plan, index, answers, begun}
+  reviewList: null,   // misses sent from a test to review (#/review/misses)
   breaks: BREAKS
 };
 
@@ -133,7 +136,7 @@ const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecogni
 const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const isVisual = () => state.course.kind === 'visual';
 // Timed practice is a course setting; review sessions are always untimed.
-const timedPractice = () => !!state.settings.timed && !state.review;
+const timedPractice = () => !!state.settings.timed && !state.review && !state.exam;
 
 // ---------------------------------------------------------------- setup
 
@@ -182,6 +185,7 @@ async function init() {
   // tests load ?seed=N and start in the course view.
   const page = catalogRoute(location.hash);
   if (page) showPage(page);
+  else if (examRoute(location.hash)) openExam(examRoute(location.hash));
   else if (reviewRoute(location.hash)) startReview(reviewRoute(location.hash));
   else if (progressRoute(location.hash)) showProgress();
   else showView(routed || params.has('seed') ? 'drill' : 'landing');
@@ -244,7 +248,7 @@ function applyPack() {
 let catalogFilter = 'all';
 let catalogGroup = null;
 let catalogScroll = 0;
-const PAGE_VIEWS = ['landing', 'catalog', 'notes', 'progress'];
+const PAGE_VIEWS = ['landing', 'catalog', 'notes', 'progress', 'exam'];
 
 const progressFor = () => makeProgressFor(COURSES, state.allCards, state.settings.completed);
 
@@ -254,6 +258,26 @@ function drawCatalog() {
     drawCatalog();
     $('catalog-view').querySelector(`[data-filter="${f}"]`)?.focus({ preventScroll: true });
   } });
+  // A group page: its quiz and review, under the title.
+  if (catalogGroup && groupsWithCourses().some((g) => g.slug === catalogGroup)) {
+    const h1 = $('catalog-title');
+    const p = document.createElement('p');
+    p.className = 'exam-actions group-actions';
+    const qz = document.createElement('a');
+    qz.className = 'group-test';
+    qz.id = 'group-quiz';
+    qz.href = examHash({ kind: 'quiz', id: catalogGroup });
+    qz.textContent = 'Group quiz';
+    p.append(qz);
+    if (reviewCounts({ kind: 'group', id: catalogGroup }).met) {
+      const rv = document.createElement('a');
+      rv.className = 'group-test';
+      rv.href = reviewHash({ kind: 'group', id: catalogGroup });
+      rv.textContent = 'Review';
+      p.append(rv);
+    }
+    h1?.insertAdjacentElement('afterend', p);
+  }
 }
 
 // The catalog (#/catalog), one group (#/catalog/group/<slug>) or one idea's
@@ -305,6 +329,18 @@ function renderLanding() {
   daily.hidden = !all.met;
   daily.href = REVIEW_HASH;
   daily.textContent = all.due ? `Daily review (${all.due} due)` : 'Daily review';
+  const ex = $('landing-exams');
+  ex.innerHTML = '';
+  for (const e of packExams()) {
+    const a = document.createElement('a');
+    a.href = examHash({ kind: 'exam', id: e.id });
+    a.className = 'landing-exam';
+    a.dataset.exam = e.id;
+    const last = lastResult(state.settings.examHistory, historyKey({ kind: 'exam', id: e.id }));
+    a.textContent = e.title + (last ? ` (last ${last.percent}%)` : '');
+    if (e.line) a.title = e.line;
+    ex.append(' · ', a);
+  }
   daily.title = all.due ? `${all.due} item${all.due === 1 ? '' : 's'} due across the courses you have started` : 'Nothing is due: a mix of your weakest items';
   for (const g of groups) {
     const sec = document.createElement('section');
@@ -325,6 +361,16 @@ function renderLanding() {
       rv.textContent = gc.due ? `Review (${gc.due} due)` : 'Review';
       rv.setAttribute('aria-label', `Review ${g.title}` + (gc.due ? `, ${gc.due} due` : ''));
       h.append(rv);
+    }
+    if (g.cards.some((c) => c.released)) {   // a mixed group quiz over the group's released courses
+      const qz = document.createElement('a');
+      qz.className = 'group-test';
+      qz.href = examHash({ kind: 'quiz', id: g.slug });
+      qz.dataset.group = g.slug;
+      const last = lastResult(state.settings.examHistory, historyKey({ kind: 'quiz', id: g.slug }));
+      qz.textContent = last ? `Quiz (last ${last.percent}%)` : 'Quiz';
+      qz.setAttribute('aria-label', `Group quiz: ${g.title}` + (g.fiction ? ' (made-up fun)' : ''));
+      h.append(qz);
     }
     const list = document.createElement('ul');
     list.className = 'course-cards';
@@ -451,9 +497,13 @@ function landingCard(c) {
 }
 
 function onHashChange() {
+  const ex = examRoute(location.hash);
+  if (ex) { openExam(ex); return; }
+  const wasExam = !!state.exam;
+  endExam();
   const rv = reviewRoute(location.hash);
   if (rv) { startReview(rv); return; }
-  const wasReview = !!state.review;
+  const wasReview = !!state.review || wasExam;
   endReview();
   const page = catalogRoute(location.hash);
   if (page) { showPage(page); return; }
@@ -581,8 +631,18 @@ function reviewCounts(scope) {
 // already met, due first, then the weakest, mixed across courses. Each
 // question shows in its own course's view and updates the same boxes.
 function startReview(scope) {
-  const pool = reviewPool(COURSES, state.allCards, scope, reviewGroupOf);
-  const plan = planReview(pool, { rng });
+  syncCards();
+  let pool, plan;
+  if (scope.kind === 'list') {
+    // Misses sent from a test: exactly those items (met by now), interleaved.
+    const want = new Set((state.reviewList || []).map((e) => `${e.course}:${e.id}`));
+    pool = reviewPool(COURSES, state.allCards, { kind: 'all' }).filter((e) => want.has(`${e.course}:${e.id}`));
+    if (!pool.length) { scope = { kind: 'all' }; pool = reviewPool(COURSES, state.allCards, scope); }
+    plan = scope.kind === 'list' ? interleave(pool).map((e) => ({ course: e.course, id: e.id, due: true })) : planReview(pool, { rng });
+  } else {
+    pool = reviewPool(COURSES, state.allCards, scope, reviewGroupOf);
+    plan = planReview(pool, { rng });
+  }
   stopPlayback();
   clearTimers();
   state.review = { scope, label: reviewLabel(scope), plan, index: 0, answered: 0, firstTry: 0, start: {}, courses: new Set() };
@@ -628,6 +688,13 @@ function updateReviewBadge() {
   b.title = `Review: ${r.label}`;
 }
 
+// The open course's cards, fresh from all cards (after a test sends misses to review).
+function syncCards() {
+  const prefix = state.course.id + ':';
+  state.cards = {};
+  for (const [k, c] of Object.entries(state.allCards)) if (k.startsWith(prefix)) state.cards[k.slice(prefix.length)] = c;
+}
+
 // The next question of the session: switch to its course, then ask that item.
 function reviewPrompt() {
   const r = state.review;
@@ -639,6 +706,241 @@ function reviewPrompt() {
     r.plan.splice(r.index, 1); // nothing can ask it (should not happen): drop it
   }
   return null;
+}
+
+// ---------------------------------------------------------------- group quizzes and the practice written test
+
+const realCourses = () => COURSES.filter((c) => !c.fiction);
+const groupsWithCourses = () => landingSections(COURSES).groups.filter((g) => g.cards.some((c) => c.released));
+const packExams = () => (Array.isArray(pack.exams) ? pack.exams : []);
+
+/** What a test covers: {title, short, courses, length, pass, line, info, note, fiction, weights}. null if unknown. */
+function examSpec(test) {
+  if (test.kind === 'quiz') {
+    const g = groupsWithCourses().find((x) => x.slug === test.id);
+    if (!g) return null;
+    const courses = COURSES.filter((c) => reviewGroupOf(c.id) === g.slug);
+    return { title: `Group quiz: ${g.title}`, short: 'Group quiz', courses, length: QUIZ_LENGTH, pass: PASS_PERCENT, fiction: !!g.fiction,
+      line: `${Math.min(QUIZ_LENGTH, courses.reduce((n, c) => n + c.items.length, 0))} questions mixed from ${courses.length} course${courses.length === 1 ? '' : 's'} in ${g.title}.`,
+      info: g.fiction ? text('consideringFiction') : '', note: '', weights: null };
+  }
+  const e = packExams().find((x) => x.id === test.id);
+  if (!e) return null;
+  const courses = realCourses().filter((c) => !e.weights || (e.weights[c.id] ?? 0) > 0);
+  return { title: e.title, short: e.title, courses, length: e.length || 60, pass: e.pass || PASS_PERCENT, fiction: false,
+    line: e.line || '', info: e.info || '', note: e.weightsNote || '', weights: e.weights || null };
+}
+
+// #/quiz/<group> or #/exam/<id>: a start card first; nothing is asked until Start.
+function openExam(test) {
+  endReview();
+  const spec = examSpec(test);
+  stopPlayback();
+  clearTimers();
+  if (!spec) { location.hash = ''; return; }
+  const plan = examPlan(spec.courses, state.allCards, { length: spec.length, weights: spec.weights, rng });
+  state.exam = { test, spec, plan, index: 0, answers: [], begun: false, startedAt: 0 };
+  document.body.classList.add('exam');
+  $('course-review').hidden = true;
+  $('exam-title').textContent = spec.short + (spec.fiction ? ' (made-up fun)' : '');
+  $('exam-info').textContent = spec.info;
+  state.paused = false;
+  state.pausedByView = false;
+  showView('drill');
+  showRoundCard('exam-start');
+  document.title = pageTitle(pack, spec.title);
+}
+
+function endExam() {
+  if (!state.exam) return;
+  state.exam = null;
+  document.body.classList.remove('exam', 'exam-start');
+  updateCourseReview();
+}
+
+function beginExam() {
+  const x = state.exam;
+  x.begun = true;
+  x.startedAt = Date.now();
+  document.body.classList.remove('exam-start');
+  hideRoundCard();
+  newPrompt();
+  if (!state.started) start();
+}
+
+// Every item is asked as if met (a stand-in card), so the learner's own cards never change during a test.
+function examCards(course) {
+  return Object.fromEntries(course.items.map((it) => [it.id, { id: it.id, box: 2, due: 0, seen: 1, right: 1, wrong: 0, lapses: 0, introducedAt: 1 }]));
+}
+
+function examPrompt() {
+  const x = state.exam;
+  while (x.index < x.plan.length) {
+    const e = x.plan[x.index];
+    if (state.course.id !== e.course) { loadCourse(e.course); renderGrid(); }
+    const p = promptFor(state.course, examCards(state.course), e.id, { rng });
+    if (p) return p;
+    x.plan.splice(x.index, 1);
+  }
+  return null;
+}
+
+function updateExamPanel() {
+  const x = state.exam;
+  if (!x) return;
+  $('exam-progress').textContent = `Question ${Math.min(x.index + 1, x.plan.length)} of ${x.plan.length}`;
+}
+
+// The given answer in words, for the miss list.
+function givenText(p, given) {
+  if (given === '' || given == null) return 'no answer';
+  if (p.answer?.type === 'choose') return String(p.answer.options?.[Number(given)]?.label ?? given);
+  if (p.answer?.type === 'keys') return String((p.answer.choices || []).find((c) => c && c.id === given)?.label ?? given);
+  if (p.answer?.type === 'interactive') return 'your setting on the tool';
+  if (state.choices && /^\d+$/.test(String(given)) && state.flow === 'choose') return String(state.choices[Number(given)] ?? given);
+  return String(given);
+}
+
+// One answer in a test: kept for the end, nothing shown now, no box changes.
+function recordExamAnswer(result, given) {
+  const x = state.exam;
+  const p = state.prompt;
+  x.answers.push({
+    course: state.course.id, id: p.items[0], correct: !!result.correct,
+    question: String(p.question || p.topic || p.label || ''), right: String(p.text ?? ''), label: String(p.label || ''),
+    given: givenText(p, given), why: result.correct ? '' : whyFor(p, state.course, result)
+  });
+  x.index += 1;
+  $('prompt-hint').textContent = 'Answer saved.';
+  later(250, () => newPrompt());
+}
+
+function finishExam() {
+  const x = state.exam;
+  const sc = scoreExam(x.answers, x.spec.pass);
+  const key = historyKey(x.test);
+  const prev = lastResult(state.settings.examHistory, key);
+  state.settings.examHistory = addHistory(state.settings.examHistory, { key, at: Date.now(), percent: sc.percent, correct: sc.correct, total: sc.total, pass: sc.pass });
+  saveSettings();
+  stopPlayback();
+  clearTimers();
+  x.done = { score: sc, prev };
+  renderExamResult();
+  showView('exam');
+  scrollTo(0, 0);
+}
+
+function renderExamResult() {
+  const x = state.exam;
+  const { score: sc, prev } = x.done;
+  const root = $('exam-view');
+  root.innerHTML = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const nav = el('nav', 'cat-top');
+  const back = el('a', 'cat-back', '← Courses');
+  back.href = '#';
+  nav.append(back);
+  root.append(nav);
+  const head = el('div', 'landing-head exam-head');
+  const h1 = el('h1', null, x.spec.title + (x.spec.fiction ? ' (made-up fun)' : ''));
+  h1.id = 'exam-result-title';
+  head.append(h1);
+  const big = el('p', 'exam-score ' + (sc.pass ? 'pass' : 'fail'));
+  big.id = 'exam-score';
+  big.dataset.percent = String(sc.percent);
+  big.dataset.pass = String(sc.pass);
+  big.append(el('b', null, sc.percent + '%'), ' ', el('span', null, sc.pass ? 'Pass' : `Not yet: ${sc.passMark}% to pass`));
+  head.append(big);
+  head.append(el('p', 'landing-intro', `${sc.correct} of ${sc.total} right · untimed` + (prev ? ` · last time ${prev.percent}%` : '')));
+  if (x.spec.info) head.append(el('p', 'exam-note', x.spec.info));
+  root.append(head);
+
+  const misses = x.answers.filter((a) => !a.correct);
+  const actions = el('p', 'exam-actions');
+  if (misses.length) {
+    const send = el('button', 'primary', `Send ${misses.length} miss${misses.length === 1 ? '' : 'es'} to review`);
+    send.type = 'button';
+    send.id = 'exam-send';
+    send.addEventListener('click', () => sendMissesToReview(misses));
+    actions.append(send);
+  }
+  const again = el('a', 'exam-again', 'Take it again');
+  again.href = examHash(x.test);
+  again.id = 'exam-again';
+  again.addEventListener('click', (e) => { e.preventDefault(); openExam(x.test); });
+  actions.append(' ', again);
+  root.append(actions);
+
+  // Subject areas: like the knowledge test report's list of areas missed, with our group and course names.
+  const groups = landingSections(COURSES).groups;
+  const report = areaReport(x.answers, {
+    groupOf: reviewGroupOf, groupTitle: (g) => groups.find((y) => y.slug === g)?.title || g,
+    courseTitle: (c) => COURSES.find((y) => y.id === c)?.title || c, groupOrder: (g) => groups.findIndex((y) => y.slug === g)
+  });
+  const areas = el('section', 'exam-areas card-ish');
+  areas.id = 'exam-areas';
+  areas.append(el('h2', 'prog-h2', 'By subject area'));
+  areas.append(el('p', 'prog-sub', (pack.examReport || 'Your answers by group and course.') + (x.spec.note ? ' ' + x.spec.note : '')));
+  const ul = el('ul', 'exam-area-list');
+  for (const a of report) {
+    const li = el('li', 'exam-area' + (a.missed ? ' missed' : ''));
+    li.dataset.group = a.group;
+    li.append(el('b', null, a.title), ' ', el('span', 'exam-count', a.missed ? `missed ${a.missed} of ${a.total}` : `all ${a.total} right`));
+    const cl = el('ul', 'exam-area-courses');
+    for (const c of a.courses) {
+      const ci = el('li', c.missed ? 'missed' : '');
+      ci.dataset.course = c.course;
+      ci.append(el('span', null, c.title), ' ', el('span', 'exam-count', c.missed ? `missed ${c.missed} of ${c.total}` : `${c.total} right`));
+      cl.append(ci);
+    }
+    li.append(cl);
+    ul.append(li);
+  }
+  areas.append(ul);
+  root.append(areas);
+
+  const ms = el('section', 'exam-misses');
+  ms.id = 'exam-misses';
+  ms.append(el('h2', 'prog-h2', misses.length ? `Your misses (${misses.length})` : 'No misses'));
+  const ol = el('ol', 'exam-miss-list');
+  for (const a of misses) {
+    const li = el('li', 'exam-miss card-ish');
+    li.dataset.course = a.course;
+    li.append(el('p', 'exam-miss-course', COURSES.find((c) => c.id === a.course)?.title || a.course));
+    li.append(el('p', 'exam-miss-q', a.question));
+    const ans = el('p', 'exam-miss-a');
+    ans.append('Your answer: ', el('span', 'bad', a.given), ' · Answer: ', el('b', 'ok', a.right || a.label));
+    li.append(ans);
+    if (a.why) li.append(el('p', 'exam-miss-why', 'Why: ' + a.why));
+    ol.append(li);
+  }
+  ms.append(ol);
+  root.append(ms);
+  const hist = (state.settings.examHistory || []).filter((h) => h.key === historyKey(x.test)).slice(0, 8);
+  if (hist.length > 1) {
+    const hs = el('p', 'prog-sub exam-history');
+    hs.id = 'exam-history';
+    hs.textContent = 'Results in this browser: ' + hist.map((h) => `${h.percent}% (${new Date(h.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`).join(' · ');
+    root.append(hs);
+  }
+}
+
+// Misses go to review: each missed item becomes due now (met ones keep their box;
+// ones never met count as met now, since the miss list just showed the answer).
+function sendMissesToReview(misses) {
+  const now = Date.now();
+  const byCourse = new Map();
+  for (const a of misses) {
+    const k = `${a.course}:${a.id}`;
+    const old = state.allCards[k];
+    const card = old && (old.introducedAt || old.seen) ? { ...old, due: now } : { ...(old || newCard(a.id)), introducedAt: now, due: now };
+    state.allCards[k] = card;
+    if (!byCourse.has(a.course)) byCourse.set(a.course, []);
+    byCourse.get(a.course).push(card);
+  }
+  for (const [cid, cards] of byCourse) persist(state.store.saveCards(cid, cards));
+  state.reviewList = misses.map((a) => ({ course: a.course, id: a.id }));
+  location.hash = reviewHash({ kind: 'list' });
 }
 
 function fillVoices() {
@@ -735,16 +1037,17 @@ function onKey(e) {
     onButton: !!t.closest?.('button, label.file-btn'),
     answered: state.answered,
     mode: state.settings.mode,
-    flow: state.flow === 'review-done' ? 'break' : state.flow === 'review-empty' ? 'caught-up' : state.flow,
+    flow: state.flow === 'review-done' || state.flow === 'exam-start' ? 'break' : state.flow === 'review-empty' ? 'caught-up' : state.flow,
     started: state.started,
     paused: state.paused,
     helpOpen: state.view === 'help',
-    canReveal: state.view === 'drill' && !state.revealed && (state.flow === 'quick' || (isVisual() && ['key', 'keys', 'choose', 'interactive'].includes(state.flow))),
+    canReveal: !state.exam && state.view === 'drill' && !state.revealed && (state.flow === 'quick' || (isVisual() && ['key', 'keys', 'choose', 'interactive'].includes(state.flow))),
     visual: isVisual(),
     inputEmpty: $('answer').value.trim() === '',
     choices: choiceCount()
   });
   if (!action) return;
+  if (state.exam && (action === 'help' || action === 'reveal')) { e.preventDefault(); return; } // no cheat sheet or answers during a test
   e.preventDefault();
   if (action === 'help') showView(state.view === 'help' ? 'drill' : 'help');
   else if (action === 'round-continue') continueRound();
@@ -779,6 +1082,7 @@ function showView(view) {
   $('catalog-view').hidden = view !== 'catalog';
   $('notes-view').hidden = view !== 'notes';
   $('progress-view').hidden = view !== 'progress';
+  $('exam-view').hidden = view !== 'exam';
   $('drill-view').hidden = view !== 'drill';
   $('about-view').hidden = view !== 'about';
   $('help-view').hidden = view !== 'help';
@@ -909,6 +1213,11 @@ function snapshot() {
 // Before each new prompt: the end of a round shows the break card; a course
 // with everything learned and nothing due shows "All caught up".
 function roundGate() {
+  if (state.exam) {
+    if (!state.exam.begun) { showRoundCard('exam-start'); return true; }
+    if (state.exam.index >= state.exam.plan.length) { finishExam(); return true; }
+    return false;
+  }
   if (state.review) {
     if (state.review.index >= state.review.plan.length) { showRoundCard('review-done'); return true; }
     return false;
@@ -936,8 +1245,11 @@ function showRoundCard(kind, nextDue = 0) {
   state.answered = false;
   state.tool?.destroy();
   state.tool = null;
-  $('round-continue').innerHTML = kind === 'review-done' ? 'Another review <kbd>Enter</kbd>' : 'Keep going <kbd>Enter</kbd>';
+  $('round-continue').innerHTML = kind === 'review-done' ? 'Another review <kbd>Enter</kbd>' : kind === 'exam-start' ? 'Start the test <kbd>Enter</kbd>' : 'Keep going <kbd>Enter</kbd>';
+  $('round-done').innerHTML = kind === 'exam-start' ? 'Not now <kbd>Esc</kbd>' : 'Done for now <kbd>Esc</kbd>';
+  $('round-foot').hidden = false;
   if (kind.startsWith('review')) { fillReviewCard(kind); return; }
+  if (kind === 'exam-start') { fillExamStart(); return; }
   const sum = roundSummary(state.round, state.cards);
   const title = state.course.title;
   $('round-title').textContent = kind === 'break' ? 'Time for a break' : 'All caught up';
@@ -982,6 +1294,49 @@ function showRoundCard(kind, nextDue = 0) {
   renderGrid();
 }
 
+// Before a test: what it covers and the rules. Enter starts it, Esc leaves.
+function fillExamStart() {
+  const x = state.exam;
+  const sp = x.spec;
+  $('round-title').textContent = sp.title + (sp.fiction ? ' (made-up fun)' : '');
+  $('round-line').textContent = sp.line;
+  const stats = $('round-stats');
+  stats.innerHTML = '';
+  const met = x.plan.filter((e) => state.allCards[`${e.course}:${e.id}`]).length;
+  for (const [n, label, key] of [[x.plan.length, 'questions', 'questions'], [new Set(x.plan.map((e) => e.course)).size, 'courses', 'courses'],
+    [sp.pass + '%', 'to pass', 'pass'], [met, 'you have met', 'met']]) {
+    const li = document.createElement('li');
+    li.dataset.stat = key;
+    const b = document.createElement('b');
+    b.textContent = n;
+    const span = document.createElement('span');
+    span.textContent = label;
+    li.append(b, span);
+    stats.append(li);
+  }
+  stats.hidden = false;
+  const box = $('round-progress');
+  box.innerHTML = '';
+  const rules = document.createElement('p');
+  rules.className = 'round-line exam-rules';
+  rules.textContent = 'No clock. No answers are shown until the end, and the test does not change your progress. ' +
+    (met < x.plan.length ? 'It can include cards you have not met yet. ' : '') + 'Your misses can go to review afterwards.';
+  box.append(rules);
+  if (sp.info) { const i = document.createElement('p'); i.className = 'round-line exam-note'; i.id = 'exam-start-info'; i.textContent = sp.info; box.append(i); }
+  const prev = lastResult(state.settings.examHistory, historyKey(x.test));
+  if (prev) { const h = document.createElement('p'); h.className = 'round-line'; h.textContent = `Last time: ${prev.percent}% (${prev.correct} of ${prev.total}).`; box.append(h); }
+  $('round-notes').innerHTML = '';
+  $('round-notes').hidden = true;
+  $('round-continue').hidden = false;
+  $('round-extra').hidden = true;
+  document.querySelector('#drill-view .drill').hidden = true;
+  $('round-card').hidden = false;
+  $('round-card').dataset.kind = 'exam-start';
+  $('round-foot').hidden = true;
+  document.body.classList.add('exam-start'); // no course header or answer settings until the test starts
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+
 // The end of a review session (or nothing to review yet): what moved, and another round.
 function fillReviewCard(kind) {
   const r = state.review;
@@ -1024,6 +1379,7 @@ function fillReviewCard(kind) {
   document.querySelector('#drill-view .drill').hidden = true;
   $('round-card').hidden = false;
   $('round-card').dataset.kind = kind;
+  $('round-foot').hidden = false;
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   renderGrid();
 }
@@ -1031,6 +1387,7 @@ function fillReviewCard(kind) {
 // Enter on the break card, or "Extra practice anyway" after All caught up.
 function continueRound(extra = false) {
   if (!state.roundCard) return;
+  if (state.roundCard === 'exam-start') { beginExam(); return; }
   if (state.roundCard === 'review-done') { startReview(state.review.scope); if (!state.started) start(); return; }
   if (state.roundCard === 'review-empty') return;
   if (extra) state.extra = true;
@@ -1180,7 +1537,10 @@ function choiceCount() {
 }
 // The keys line follows the screen: intro cards say how to go on; choices name their real count.
 function updateKeysLine() {
-  $('keys-line').textContent = keysLineFor(baseKeysLine(), { visual: isVisual(), flow: state.flow, choices: choiceCount() });
+  let line = keysLineFor(baseKeysLine(), { visual: isVisual(), flow: state.flow, choices: choiceCount() });
+  // A test shows no answers: drop "?: ..." from the keys line.
+  if (state.exam) line = line.split(' · ').filter((part) => !/^\?:/.test(part.trim())).join(' · ') + ' · No answers until the end';
+  $('keys-line').textContent = line;
 }
 
 function hintFor() {
@@ -1271,7 +1631,12 @@ function newPrompt() {
   state.revealed = false;
   state.introDone = false;
   const last = state.prompt && state.prompt.items.length === 1 ? state.prompt.items[0] : null;
-  if (state.review) {
+  if (state.exam) {
+    const ep = examPrompt();
+    if (!ep) { finishExam(); return; }
+    state.prompt = ep;
+    updateExamPanel();
+  } else if (state.review) {
     const rp = reviewPrompt();
     if (!rp) { showRoundCard('review-done'); return; }
     state.prompt = rp;
@@ -1533,6 +1898,7 @@ function finish(result, given, { timedOut = false } = {}) {
   result.timedOut = timedOut;
   result.learning = learning;
   state.answered = true;
+  if (state.exam) { recordExamAnswer(result, given); return; }
   const ms = elapsedMs();
   const p = state.prompt;
   // Grade each item: missed tokens count against their item.
@@ -1807,6 +2173,7 @@ function chooseVisual(choice) {
   const p = state.prompt;
   const result = state.flow === 'keys' ? p.check(choice) : p.check(Number(choice));
   if (state.revealed && !result.correct) { $('prompt-hint').textContent = 'That one is not it. Pick the highlighted answer.'; return; }
+  if (state.exam) { $('choice-area').querySelector(`[data-choice="${CSS.escape(String(choice))}"]`)?.classList.add('picked'); finish(result, choice); return; }
   for (const b of $('choice-area').querySelectorAll('button')) {
     const c = b.dataset.choice;
     if (isRightChoice(c)) b.classList.add('right');
