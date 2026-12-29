@@ -1006,6 +1006,33 @@
    "art": true
   },
   {
+   "id": "airworthy",
+   "title": "Airworthiness & documents",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "Inspections, required equipment, and the papers on board.",
+   "notes": "inspections, required equipment, documents",
+   "cover": [
+    "The documents that must be on board",
+    "The required inspections and when they come due",
+    "Required equipment for day and night flight",
+    "Inoperative equipment: what you can fly with",
+    "Airworthiness directives",
+    "Reading the maintenance logbooks"
+   ],
+   "related": [
+    "vfr",
+    "mechanic",
+    "ownership"
+   ],
+   "sources": [
+    "14 CFR Part 91",
+    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
+   ],
+   "group": "airports",
+   "art": true
+  },
+  {
    "id": "charts",
    "title": "Chart symbols",
    "section": "private-pilot",
@@ -1198,33 +1225,6 @@
    ],
    "sources": [
     "Airplane Flying Handbook (FAA-H-8083-3)",
-    "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
-   ],
-   "group": "airports",
-   "art": true
-  },
-  {
-   "id": "airworthy",
-   "title": "Airworthiness & documents",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "Inspections, required equipment, and the papers on board.",
-   "notes": "inspections, required equipment, documents",
-   "cover": [
-    "The documents that must be on board",
-    "The required inspections and when they come due",
-    "Required equipment for day and night flight",
-    "Inoperative equipment: what you can fly with",
-    "Airworthiness directives",
-    "Reading the maintenance logbooks"
-   ],
-   "related": [
-    "vfr",
-    "mechanic",
-    "ownership"
-   ],
-   "sources": [
-    "14 CFR Part 91",
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
    "group": "airports",

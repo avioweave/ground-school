@@ -35,6 +35,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 25 | Magnetic compass: variation, deviation, turning and acceleration errors | `compass` | done | released v0.27.0 |
 | 26 | Pitot-static system: what each instrument uses, blockages, alternate static | `pitotstatic` | done | released v0.29.0 |
 | 27 | Pilot certificates & privileges: certificate types, ratings, medicals, currency, discovery flight | `certificates` | done | released v0.31.0 |
+| 28 | Airworthiness & documents: ARROW, required equipment, inspections, inoperative equipment | `airworthy` | done | released v0.32.0 |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
@@ -83,7 +84,6 @@ More of what the private pilot knowledge test and checkride ask.
 | Airport operations | `airportops` | Airports & Rules | Considering | yes |
 | Preflight info | `notams` | Airports & Rules | Considering | yes |
 | Preflight inspection & checklists | `preflight` | Airports & Rules | Considering | yes |
-| Airworthiness & documents | `airworthy` | Airports & Rules | Considering | yes |
 | Weather hazards | `weatherhazards` | Weather | Considering | yes |
 | Checkride oral prep | `oral` | Test Prep | Considering | yes |
 

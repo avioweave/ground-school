@@ -32,8 +32,9 @@ import emergencies from './emergencies/index.js';
 import compass from './compass/index.js';
 import pitotstatic from './pitotstatic/index.js';
 import certificates from './certificates/index.js';
+import airworthy from './airworthy/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, emergencies, aeromed, adm, night, compass, pitotstatic, certificates];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
