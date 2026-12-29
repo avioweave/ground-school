@@ -19,15 +19,6 @@ import { suite, standalone, appReady, selectCourse, frames } from './lib/harness
 import { promptInfo, leaksInView, hasAnswer } from './leak-rule.mjs';
 import { pickerCourses } from './fit-browser.mjs';
 import { roundTripCourse } from './platform-browser.mjs';
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const [base = 'http://127.0.0.1:8000/', shots = '', ...only] = process.argv.slice(2);
-if (shots) mkdirSync(shots, { recursive: true });
-let passed = 0, failed = 0;
-const check = (n, c, x = '') => { if (c) { passed++; console.log('ok   ' + n); } else { failed++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const COURSE_IDS = ['phonetic', 'instruments', 'parts', 'airport', 'plotter', 'vor', 'airspace', 'aero', 'performance', 'weight', 'weather', 'radio', 'vfr', 'emergencies', 'aeromed', 'adm', 'night'];
-const PER_LEVEL = 12;
 
 // Everything the rule needs, read from the page while the question waits.
 const readQuestion = (page) => page.evaluate(() => {

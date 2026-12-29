@@ -129,49 +129,6 @@ export async function fitCourse(t, cid, { exhaustive = t.exhaustive } = {}) {
       const make = lv.make;
       lv.make = function (ctx) {
         const it = window.__fitItem;
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-try {
-  // Every course in the picker, so a new course is checked without editing this file.
-  const first = await browser.newPage();
-  await first.goto(base + '?seed=' + SEED); // course view; the landing page is exempt
-  await first.evaluate(() => window.groundSchool.ready);
-  const courseIds = await first.$$eval('#course option', (o) => o.map((x) => x.value));
-  await first.close();
-  check(`the picker lists courses (${courseIds.join(', ')})`, courseIds.length >= 9);
-  for (const cid of only.length ? only : courseIds) {
-    const ctx = await browser.newContext({ viewport: SIZES[0], deviceScaleFactor: 1 });
-    await ctx.addInitScript(MOCKS);
-    const page = await ctx.newPage();
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(base + '?seed=' + SEED);
-    await page.waitForFunction(() => window.groundSchool, null, { timeout: 30000 }).catch(() => console.log("     (no window.groundSchool after 30 s; page errors: " + errors.join(" | ") + ")"));
-    await page.evaluate(() => window.groundSchool.ready);
-    await page.selectOption('#course', cid);
-    await page.waitForFunction((c) => window.groundSchool.state.course.id === c, cid);
-    // Every item met; every level's pick() can be steered to one item.
-    const plan = await page.evaluate(async () => {
-      const s = window.groundSchool.state;
-      const { poolIds } = await import(new URL('src/drill.js', location.href).href);
-      for (const item of s.course.items) {
-        const c = { id: item.id, box: 2, due: 0, seen: 3, right: 3, wrong: 0, lapses: 0, streak: 3, avgMs: 900, last: 0, introducedAt: 1 };
-        s.cards[item.id] = c;
-        s.allCards[`${s.course.id}:${item.id}`] = c;
-      }
-      const single = (lv) => lv.single ?? (lv.id === 'letters' || lv.id === 'digits');
-      return {
-        visual: s.course.kind === 'visual',
-        levels: s.course.levels.map((lv) => ({ id: lv.id, single: single(lv), items: single(lv) ? poolIds(s.course, lv.pool) : [] }))
-      for (const lv of s.course.levels) {
-        if (lv.__fitWrapped) continue;
-        const make = lv.make;
-        lv.make = function (ctx) {
-          const it = window.__fitItem;
-          if (!it) return make.call(this, ctx);
-          let used = false;
-          return make.call(this, { ...ctx, pick(pool) { if (!used) { used = true; return s.course.itemById(it); } return ctx.pick(pool); } });
-        };
-        lv.__fitWrapped = true;
         if (!it) return make.call(this, ctx);
         let used = false;
         return make.call(this, { ...ctx, pick(pool) { if (!used) { used = true; return s.course.itemById(it); } return ctx.pick(pool); } });

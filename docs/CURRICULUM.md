@@ -32,6 +32,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 22 | Aeromedical factors | `aeromed` | done | released v0.22.0 |
 | 23 | Decision making & risk | `adm` | done | released v0.16.0 |
 | 24 | Night flying | `night` | done | released v0.24.0 |
+| 25 | Magnetic compass: variation, deviation, turning and acceleration errors | `compass` | done | released v0.27.0 |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
@@ -74,7 +75,6 @@ More of what the private pilot knowledge test and checkride ask.
 | Idea | id | Group | Status | Art |
 |---|---|---|---|---|
 | Pitot-static & gyros | `pitotstatic` | The Cockpit | Considering | yes |
-| Magnetic compass | `compass` | The Cockpit | Considering | yes |
 | Chart symbols | `charts` | Navigation & Charts | Considering | yes |
 | Pilotage & dead reckoning | `pilotage` | Navigation & Charts | Considering | yes |
 | GPS navigation | `gps` | Navigation & Charts | Considering | yes |

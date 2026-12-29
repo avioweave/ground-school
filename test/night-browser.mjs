@@ -29,6 +29,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '?seed=23');
+  await page.waitForFunction(() => window.groundSchool);
   await page.evaluate(() => window.groundSchool.ready);
   check('night course is in the picker', (await page.$$eval('#course option', (o) => o.map((x) => x.value))).includes('night'));
   await page.selectOption('#course', 'night');

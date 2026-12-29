@@ -98,12 +98,12 @@ test('vendored cockpit gauges (for instrument scenes) are v0.3.0 with the six pl
   assert.match(lib, /export function renderGauges/);
 });
 
-test('docs: the course contract and curriculum are present and list 24 courses', () => {
+test('docs: the course contract and curriculum are present and list 25 courses', () => {
   const api = readFileSync(new URL('../docs/COURSE-API.md', import.meta.url), 'utf8');
   for (const m of ['`key`', '`keys`', '`choose`', '`typed`', '`interactive`', 'Intro cards', 'Scheduler hooks', 'test hooks']) assert.ok(api.includes(m), m);
   const cur = readFileSync(new URL('../docs/CURRICULUM.md', import.meta.url), 'utf8');
   const rows = cur.split('\n').filter((l) => /^\| \d+ \|/.test(l));
-  assert.equal(rows.length, 24); // 20 original rows + systems, aeromed, adm, night (v0.10.0)
+  assert.equal(rows.length, 25); // 20 original rows + systems, aeromed, adm, night (v0.10.0), compass
 });
 
 test('static hosting: .nojekyll is present, so folders starting with _ (like _example) are served', () => {
