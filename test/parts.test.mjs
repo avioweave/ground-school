@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import course, { ITEMS, makePrompt, AXES, surfaceResponse, WHEEL_CHOICES, MISS } from '../src/courses/parts/index.js';
+import course, { ITEMS, makePrompt, AXES, surfaceResponse, WHEEL_CHOICES, MISS, KNOB_LOOK } from '../src/courses/parts/index.js';
 import { COURSES } from '../src/courses/index.js';
 import { makeRng } from '../src/drill.js';
 
@@ -53,7 +53,8 @@ test('every prompt accepts its solution and rejects a wrong answer', () => {
         const n = p.answer.options.length;
         assert.ok(n >= 2 && n <= 4, item.id);
         assert.equal(new Set(p.answer.options.map((o) => o.label)).size, n, item.id + ' distinct');
-        assert.equal(p.answer.options[p.solution].label, p.text);
+        const o = p.answer.options[p.solution];
+        if (o.scene) assert.ok(p.text.startsWith(o.label + ' ('), item.id + ': picture answer'); else assert.equal(o.label, p.text);
         assert.equal(p.check((p.solution + 1) % n).correct, false, item.id);
       } else {
         assert.equal(p.answer.type, 'keys');
@@ -80,17 +81,78 @@ test('a highlighted group never has one of its own pieces as a wrong option', ()
   }
 });
 
-test('intro cards: the 3D model (or words only where the model has no such part), no brand names, no emoji', () => {
-  const textOnly = ['throttle', 'mixture', 'carb'];
+test('intro cards: the 3D model, with the cockpit library\'s parts beside it where Needle has none; no brand names, no emoji', () => {
+  const PART = { throttle: 'engine', mixture: 'engine', carb: 'engine', pedals: 'pedals', steer: 'pedals', trim: 'trim', flaps: 'flaps' };
   for (const item of ITEMS) {
     const intro = course.intro(item.id);
     assert.ok(intro.title && intro.text && intro.answer, item.id);
-    if (textOnly.includes(item.id)) assert.equal(intro.scene, null, item.id);
-    else assert.ok(intro.scene?.plane?.view, item.id);
+    assert.ok(intro.scene?.plane?.view, item.id);
+    if (PART[item.id]) {
+      const c = intro.scene.plane.cockpit;
+      assert.equal(c?.part, PART[item.id], item.id);
+      assert.ok(c.move, `${item.id}: the intro moves the part (Needle follows)`);
+      assert.ok(!intro.scene.plane.cockpitOnly, `${item.id}: shown beside the airplane`);
+      assert.ok(!intro.scene.plane.loop, `${item.id}: the part drives the surface, no separate loop`);
+    }
     assert.ok(!/[\u{1F000}-\u{1FFFF}]/u.test(JSON.stringify(intro)), item.id);
   }
+  // the engine knob each intro moves
+  assert.deepEqual(['throttle', 'mixture', 'carb'].map((id) => course.intro(id).scene.plane.cockpit.move), ['throttle', 'mixture', 'carbHeat']);
+  assert.equal(course.intro('steer').scene.plane.cockpit.move, 'steer', 'toe brakes in the taxi intro');
   const all = JSON.stringify(ITEMS) + JSON.stringify(course.sources) + course.summary;
   assert.ok(!/cessna|piper|beech|cirrus|diamond|mooney|skyhawk|cherokee|garmin/i.test(all));
+});
+
+test('cockpit parts in questions: still (or the pedals alone easing out), never answering by motion or placard', () => {
+  const rng = makeRng(44);
+  const seen = new Set();
+  for (let r = 0; r < 120; r++) for (const item of ITEMS) {
+    const p = makePrompt(item.id, rng);
+    const scenes = [p.scene, ...(p.answer.options || []).map((o) => o.scene)].filter(Boolean);
+    for (const sc of scenes) {
+      const sp = sc.plane, c = sp.cockpit;
+      assert.ok(!sp.caption, `${item.id}: no caption in a question`);
+      if (!c) continue;
+      seen.add(`${item.id}:${c.part}`);
+      assert.ok(!c.move || (c.move === 'to' && c.part === 'pedals' && sp.cockpitOnly), `${item.id}: only the pedals alone may ease out (${c.move})`);
+      if (c.part === 'trim') assert.ok(sp.cockpitOnly, 'trim-tab question: the wheel alone (the tab would answer it)');
+      if (c.part === 'flaps') assert.ok(c.set.deg === 0 && c.set.command === 1, 'switch DOWN, flaps not moved yet');
+    }
+    if (/Which of these knobs/.test(p.question)) {
+      assert.equal(p.scene.plane.cockpit.placards, false, 'which-knob: no placards, shape and color only');
+      assert.ok(p.scene.plane.cockpitOnly);
+      assert.ok(Object.values(KNOB_LOOK).includes(p.text));
+    }
+    if (item.id === 'pedals' && p.answer.options?.[0]?.scene) {
+      const yaws = p.answer.options.map((o) => o.scene.plane.cockpit.set.yaw);
+      assert.deepEqual([...yaws].sort(), [-1, 0, 1]);
+      const rud = p.scene.plane.pose.controls.rudder;
+      assert.equal(Math.sign(yaws[p.solution]), Math.sign(rud), 'the right picture pushes the pedal on the rudder\'s side (+ = right)');
+      assert.ok(!p.scene.plane.cockpit, 'the question picture has no pedals');
+    }
+    if (item.id === 'pedals' && p.scene?.plane?.cockpitOnly) {
+      const yaw = p.scene.plane.cockpit.set.yaw;
+      assert.equal(p.text, yaw > 0 ? 'Nose right' : 'Nose left', 'right pedal forward = nose right (23.779(a)(1))');
+    }
+    if (item.id === 'trim' && p.scene?.plane?.cockpit) {
+      const t = p.scene.plane.cockpit.set.trim;
+      assert.equal(p.text, t > 0 ? 'Down' : 'Up', 'nose-up trim = tab trailing edge down');
+      assert.match(p.question, t > 0 ? /nose-up/ : /nose-down/);
+    }
+    if (item.id === 'steer' && p.scene) assert.deepEqual(p.scene.plane.cockpit.set, { yaw: 1 }, 'tighter turn: full pedal, toe brakes untouched');
+    if (item.id === 'steer' && /How do you steer/.test(p.question)) assert.equal(p.scene, null, 'no pedals in the "how do you steer" picture');
+  }
+  for (const k of ['throttle:engine', 'mixture:engine', 'carb:engine', 'pedals:pedals', 'steer:pedals', 'adverse:pedals', 'trim:trim', 'flaps:flaps']) assert.ok(seen.has(k), k);
+});
+
+test('knob looks follow 14 CFR 23.781 shapes (and the usual colors)', () => {
+  assert.match(KNOB_LOOK.throttle, /smooth, round/); assert.match(KNOB_LOOK.throttle, /black/);
+  assert.match(KNOB_LOOK.mixture, /red/); assert.match(KNOB_LOOK.mixture, /serrated/);
+  assert.match(KNOB_LOOK.carbHeat, /square/);
+  const by = Object.fromEntries(ITEMS.map((i) => [i.id, i.text]));
+  assert.match(by.throttle, /smooth, round black knob/);
+  assert.match(by.mixture, /red knob with a serrated edge/); assert.match(by.mixture, /idle cutoff/);
+  assert.match(by.carb, /square-cornered knob out for heat/);
 });
 
 test('questions never label the highlighted part', () => {

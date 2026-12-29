@@ -14,9 +14,11 @@ JavaScript modules, no dependencies, no build step, and every gauge can be impor
 
 **Live demo:** https://lewismoten.github.io/avioweave-cockpit/ (any current browser; nothing to install)
 
-> Status: 0.3.0. 29 gauges (round instruments, radios, engine and electrical gauges, switches, an autopilot panel,
+> Status: 0.4.0. 29 gauges (round instruments, radios, engine and electrical gauges, switches, an autopilot panel,
 > a glass flight display and a moving map), seven ready-made layouts, a demo with a pretend flight and a 3D
-> airplane, and a 3D control wheel (yoke) model for three.js scenes. Tested with unit tests and a headless browser test (see Tests). It draws pictures of instruments for
+> airplane, and modular 3D cockpit controls for three.js scenes: a control wheel (yoke), throttle / propeller /
+> mixture / carburetor heat plungers, a flap switch or floor lever, an elevator trim wheel and rudder pedals with
+> toe brakes. Tested with unit tests and a headless browser test (see Tests). It draws pictures of instruments for
 > games and simulators; it is **not** for real navigation.
 
 | Classic trainer | Glass trainer |
@@ -68,13 +70,15 @@ does. On the page you can:
   *Remove selected*; **Size and JSON** sets an exact size or edits the config (a mistake shows a plain message and
   keeps the old dashboard).
 - **3D**: switch it off, or pick another camera (chase, high, wingtip). It loads only when shown.
-- **Control wheel (3D)** (the button beside the title): the 3D yoke in front of a panel edge. Move it with the
-  Pitch and Roll sliders, the arrow keys or a gamepad's left stick, or press **Animate** to watch it pull back,
-  center, push forward, center, then turn left and right. The small view shows the Needle's elevator and ailerons
-  moving with it, and a caption says what is happening. See [3D control wheel (yoke)](#3d-control-wheel-yoke).
+- **Cockpit controls (3D)** (the button beside the title): a small modular console: the 3D yoke, the engine
+  knobs, the flap switch (or a floor lever), the trim wheel on a pedestal and the rudder pedals, mounted on a panel
+  section. Move each with its slider, the keyboard or a gamepad, or press its **Animate**. The small view shows the
+  Needle's elevator, ailerons, rudder, flaps, trim tab and propeller following them, and one line per part says
+  what it does. See [3D control wheel (yoke)](#3d-control-wheel-yoke) and
+  [3D cockpit parts](#3d-cockpit-parts-plungers-flaps-trim-pedals).
 
 Add `?preset=glass-trainer` (or any preset name) to the address to start with another layout, `?flat=1` for no 3D,
-`?view=yoke` (or `#yoke`) to open the control wheel.
+`?view=controls` (or `#controls`; the 0.3.0 `?view=yoke` / `#yoke` still work) to open the 3D controls.
 
 ## Install
 
@@ -755,10 +759,142 @@ Pure helpers (`./three/yoke-state`, no three.js): `YOKE`, `yokeState`, `travelFo
 `surfaceControls({ pitch, roll, yaw })`, `surfaceDirections`, `explainControls` (the demo's caption),
 `yokeSequenceAt(t)` and `YOKE_SEQUENCE` (the Animate loop).
 
-Rudder pedals are planned as a sibling model with the same shape (`kind: 'pedals'`, an axis `yaw`, `controls()`);
-`surfaceControls` already takes `yaw` for the rudder. A physical yoke (the sibling
+The rudder pedals (0.4.0, below) add the rudder to the same shape: `pedals.controls(yoke.controls())`. A physical yoke (the sibling
 [AvioWeave Yoke](https://github.com/lewismoten/avioweave-yoke) library) could drive the model the same way the
 demo's sliders do; it is not wired up here.
+
+## 3D cockpit parts (plungers, flaps, trim, pedals)
+
+![The demo's 3D console: yoke, engine knobs, flap switch, trim wheel on the pedestal and rudder pedals, with the Needle following](docs/controls.png)
+
+| Engine knobs (carb heat, throttle, prop, mixture) | Flap switch at 20 | Left rudder, left toe brake |
+| --- | --- | --- |
+| ![Gray square carb heat, black smooth throttle pulled out, blue scalloped prop and red serrated mixture knobs with engraved placards](docs/controls-engine.png) | ![The airfoil-shaped flap switch tab with UP/DN placards and its 0-10-20-30 indicator pointing at 20](docs/controls-flaps.png) | ![The left pedal forward and tipped by its toe brake, the right pedal back; the trim wheel in the pedestal](docs/controls-pedals.png) |
+
+Cockpit controls built once and reused in different airplanes (the AvioWeave cockpits are modular): each part has a
+builder (three.js passed in, never imported) and a pure state file (no three.js) with its sizes, signs, captions
+and Animate loop, so apps and node tests share the same math. Every part has three levels of detail ('high',
+'medium', 'low', or 'auto' by camera distance), PBR materials, named anchors, `set(...)`, `caption()`, `lodStats()`
+and `dispose()`, and small engraved placards (white-filled capitals cut into a dark plate, drawn by a built-in stroke
+font, so there is no font file) where real ones exist: THROTTLE, PROP, MIXTURE, CARB HEAT, FLAPS, UP, DN, 0 10 20 30,
+TRIM, NOSE DN, NOSE UP. No brand marks anywhere. Model space is the yoke's: meters, x = the pilot's right, y = up,
+z = toward the pilot; each part says where its panel, floor or firewall is.
+
+```js
+import * as THREE from 'three';
+import { buildEngineControls } from '@lewismoten/avioweave-cockpit/three/engine-controls';
+import { buildPlunger } from '@lewismoten/avioweave-cockpit/three/plunger';
+import { buildFlapControl } from '@lewismoten/avioweave-cockpit/three/flap-control';
+import { buildTrimWheel } from '@lewismoten/avioweave-cockpit/three/trim-wheel';
+import { buildRudderPedals } from '@lewismoten/avioweave-cockpit/three/rudder-pedals';
+
+const engine = buildEngineControls(THREE, { carbHeat: true });   // carb heat, throttle, prop, mixture
+const flaps = buildFlapControl(THREE, { style: 'switch' });       // or 'lever'
+const trim = buildTrimWheel(THREE);
+const pedals = buildRudderPedals(THREE);
+// place each group on your panel / pedestal / floor, then every frame:
+engine.set({ throttle: 0.8, mixture: 1 });     // 1 = pushed in
+flaps.setTarget(20); flaps.step(dt);           // the switch runs the motor to 20 and centers
+trim.set(0.2);                                 // + = nose up
+pedals.set({ yaw: -0.3, brakeLeft: 0.5 });     // + yaw = right pedal forward
+airplane.update({
+  controls: pedals.controls(yoke.controls()),  // { elevator, aileron, rudder }
+  flaps: flaps.flaps(), trim: trim.value, rpm: engine.rpm(),
+});
+```
+
+**Push-pull plungers** (`./three/plunger`, `buildPlunger(THREE, { kind })`; numbers in `./three/plunger-state`).
+One number per knob, `0 .. 1`, **1 = pushed fully in**: throttle in = full throttle, out = idle; prop in = high rpm,
+out = low rpm; mixture in = full rich, all the way out = idle cutoff (the engine stops); carb heat in = cold (off),
+out = hot. Source: 14 CFR 23.779(b)(1), "Motion and effect of cockpit controls" (as it read before Amendment 23-64
+of 2017, the basis most trainers were certificated to): power forward to increase thrust, propeller forward to
+increase rpm, mixture forward or upward for rich, carburetor heat forward or upward for cold. Each kind is told apart
+by **shape and color**, because pilots find these knobs by feel: 14 CFR 23.781(b)'s figure gives the shapes (power:
+smooth and round; rpm: fluted/scalloped; mixture: round with points, here serrations; carburetor heat: square-
+cornered) and the long-standing industry colors are black throttle, blue propeller, red mixture (a convention, not
+a Part 23 rule); carb heat is a smaller light-gray square knob. The mixture also has a center lock button and a
+knurled vernier collar.
+
+| Kind | Knob (typical) | Stroke | Shape, color |
+| --- | --- | --- | --- |
+| throttle | 3.8 cm across, 2.6 cm deep | 8 cm | smooth round, black |
+| prop | 3.5 cm, 2.4 cm | 7.5 cm | six scallops, blue |
+| mixture | 3.2 cm, 2.4 cm | 7.5 cm | 18 serrations, lock button, vernier collar, red |
+| carbHeat | 2.5 cm square, 2 cm | 6 cm | square-cornered, light gray |
+
+All typical light-trainer sizes (not one type's): a 1/4 inch (6.35 mm) shaft through a 5/8 inch threaded panel
+bushing (9 mm proud) and a 7/8 inch hex nut; fully in, the knob's back stays 12 mm off the bushing (4.5 mm for the
+mixture's collar). `buildEngineControls` lines them up 7 cm apart in the order 14 CFR 23.777(d) asks for: throttle,
+propeller, mixture from left to right, with carb heat to the left of the throttle (the same paragraph's panel
+placement); `prop: false` drops the propeller control for a fixed-pitch trainer. `engine.rpm()` is the demo's
+made-up teaching curve: 700 rpm idle, a governor between 2,100 (prop out) and 2,700 (in), 0 at idle cutoff, about
+100 rpm lost with full carb heat (the drop the Pilot's Handbook, chapter 7, tells you to look for).
+
+**Flap control** (`./three/flap-control`, `buildFlapControl(THREE, { style })`; numbers in `./three/flap-state`).
+Positions 0, 10, 20 and 30 degrees. `style: 'switch'`: an electric flap switch on the panel whose tab is
+airfoil-shaped, as 14 CFR 23.781(a)'s figure asks for the flap control, moving UP / center (hold) / DOWN in a
+vertical slot (23.779(a)(2): up for flaps up, down for flaps down), with an indicator beside it whose pointer shows
+where the flaps are (0 at the top, 30 at the bottom). `setTarget(deg)` is a preselect: the switch goes DOWN or UP,
+the motor runs (typical 3.75°/s, 0 to 30 in 8 s) and the switch centers on arrival; `command(-1 | 0 | 1)` holds it.
+`style: 'lever'`: a manual floor lever between the seats, 32 cm long, pulled up through four detents on a notched
+quadrant engraved 0 10 20 30 (lever angle = flap angle x 4/3, 40° at full), with a release button in its end; it
+always rests in a detent. 23.777(f) puts flap controls centrally or right of the throttle, which is where the demo
+mounts both. `flaps.flaps()` is `0 .. 1` for a Hangar model.
+
+**Elevator trim wheel** (`./three/trim-wheel`, `buildTrimWheel(THREE)`; `./three/trim-state`). `trim -1 .. 1`, + = nose
+up, the Hangar's sign. 23.779(a)(2): trim controls rotate the way the airplane should rotate, so the wheel's top
+rolls aft (toward the pilot) for nose up; the pointer beside it moves aft toward NOSE UP. The tab moves the other way
+to the elevator it trims (nose-up trim = tab trailing edge down, Pilot's Handbook chapter 6, Trim Tabs). Typical
+sizes: a 22 cm wheel, 2.5 cm wide, 36 ridges, standing 3.6 cm out of an 18.2 cm slot in a pedestal cover, half a
+turn each way from neutral.
+
+**Rudder pedals** (`./three/rudder-pedals`, `buildRudderPedals(THREE)`; `./three/pedal-state`). `yaw -1 .. 1`
+(+ = right pedal forward = nose right, 23.779(a)(1)); the pedals are linked, one forward as the other comes back.
+Toe brakes `brakeLeft` / `brakeRight 0 .. 1` tip only their own pedal's top forward (up to 16°, about 3.3 cm at the
+toe), pushing a small brake cylinder; one brake alone turns the airplane on the ground (differential braking,
+Airplane Flying Handbook chapter 2). Typical sizes: pedals 8.5 x 15 cm, 32 cm apart, 8 cm of travel each way at the
+pedal face, hanging from a cross tube on brackets off the firewall. `pedals.controls(base)` adds the rudder to the
+yoke's `{ elevator, aileron, rudder }`, so a Hangar airplane's rudder (and nose wheel) follows.
+
+**Clearances** (measured on the meshes by `test/cockpit-parts.test.mjs` over the full travel, every level): plunger
+shafts stay 1 mm inside the bushing bore and 2 cm into the panel at full out, knobs never reach the bushing; the
+flap switch's stem stays inside its slot and the tab 4.6 mm off the bezel; the floor lever stays 15 mm above its
+cover; the trim wheel clears its slot edges by 1.9 mm beyond a 1 mm margin at every angle; the pedals' moving parts
+stay 8.8 cm above the floor and 8.5 cm off the firewall in every yaw and brake combination.
+
+**Levels of detail** (triangles / draw calls, not counting the placards, 12 triangles each):
+
+| Part | high | medium | low |
+| --- | --- | --- | --- |
+| throttle | 4,352 / 4 | 1,264 / 4 | 584 / 4 |
+| prop | 4,856 / 5 | 1,228 / 5 | 476 / 5 |
+| mixture | 5,688 / 8 | 1,916 / 7 | 820 / 7 |
+| carb heat | 2,924 / 5 | 700 / 5 | 372 / 5 |
+| flap switch | 1,222 / 11 | 466 / 11 | 274 / 11 |
+| flap lever | 2,048 / 8 | 528 / 8 | 288 / 8 |
+| trim wheel | 3,976 / 9 | 1,476 / 9 | 416 / 9 |
+| rudder pedals | 1,448 / 31 | 704 / 25 | 344 / 17 |
+
+`'auto'` switches to medium at 1.2 m and low at 3 m (pedals: 1.6 m / 4 m). The lower levels keep every shape cue (the
+scallops, serrations and square corners) and drop only segments and small details.
+
+**Using them in another app** (Ground School, the designer, a game): vendor `src/` (as `npm run sync-cockpit` does)
+or install the package, then import only the parts a lesson needs, for example
+
+```js
+// Ground School, level "Wheel and pedals"
+import { buildYoke } from './vendor/avioweave-cockpit/src/three/yoke.js';
+import { buildRudderPedals } from './vendor/avioweave-cockpit/src/three/rudder-pedals.js';
+// level "Engine, trim, taxi"
+import { buildEngineControls } from './vendor/avioweave-cockpit/src/three/engine-controls.js';
+import { buildTrimWheel } from './vendor/avioweave-cockpit/src/three/trim-wheel.js';
+import { buildFlapControl } from './vendor/avioweave-cockpit/src/three/flap-control.js';
+// captions and signs without three.js (quizzes, text)
+import { explainPlunger, engineRpm } from './vendor/avioweave-cockpit/src/three/plunger-state.js';
+import { explainPedals } from './vendor/avioweave-cockpit/src/three/pedal-state.js';
+```
+
+Shared helpers: `./three/part-kit` (textures, placards, level switching) and `./three/label-font` (the stroke font).
 
 ## Files
 
@@ -768,7 +904,8 @@ demo/
   main.js             wires the demo: presets, layout controls, dialog, knobs -> flight, hints, 3D on demand
   sim.js              the pretend flight (checklist events, autopilot, compass/gyro, left-turning tendency)
   scene3d.js          the 3D view (three.js + vendored hangar), loaded only when shown
-  yoke3d.js           the Control wheel view: the yoke, sliders/keys/gamepad/Animate, the Needle inset
+  yoke3d.js           the Cockpit controls view: the console of 3D parts, sliders/keys/gamepad/Animate, the
+                      Needle inset
   model-state.js      cockpit state -> the 3D model's state (switches, buses, lights)
   drag.js             drag a gauge onto another to swap; click to select (knobs are left to the cockpit)
   explain.js          the "click a gauge" card
@@ -786,6 +923,13 @@ src/
   nav.js              CDI, compass errors, gyro drift, bearings (pure math)
   three/yoke.js       the 3D control wheel (takes THREE as an argument)
   three/yoke-state.js its sizes, travel, signs, captions and Animate loop (pure math)
+  three/plunger.js    push-pull engine knobs (throttle, prop, mixture, carb heat); plunger-state.js its math
+  three/engine-controls.js  the knobs lined up in the 23.777(d) order; engine rpm
+  three/flap-control.js     electric flap switch or manual floor lever; flap-state.js its math
+  three/trim-wheel.js       elevator trim wheel in a pedestal cover; trim-state.js its math
+  three/rudder-pedals.js    rudder pedals with toe brakes; pedal-state.js its math
+  three/part-kit.js   shared: textures, engraved placards, geometry helpers, level switching
+  three/label-font.js the single-stroke capital font for the placards (pure)
   draw/dial.js        dial face, panels, ticks, arcs, needles, text
   draw/controls.js    knobs, buttons, switches
   draw/rose.js        turning compass card, CDI dots
@@ -795,7 +939,8 @@ src/
   gauges/all.js       every gauge (opt-in)
   gauges/index.js     0.1.0 compatibility: registry + all gauges registered
   gauges/<type>.js    one file per gauge
-test/                 unit tests (*.test.mjs), fake canvas, browser-demo.mjs, browser-yoke.mjs
+test/                 unit tests (*.test.mjs), fake canvas, browser-demo.mjs, browser-yoke.mjs,
+                      browser-console.mjs
 docs/                 screenshots for this README
 ```
 
@@ -825,8 +970,17 @@ the deviation card, the airport, the waypoints and the map are made up.
     action of the propeller, P-factor (asymmetric loading).
   - **Chapter 6, Flight Controls**: flaps and trim tabs; the elevator and ailerons and which way they move with
     the control wheel.
+  - **Chapter 7, Aircraft Systems** (again, for the 3D parts): full rich, leaning and the idle cutoff that stops the
+    engine; carburetor heat and the rpm drop when it is applied.
 - Federal Aviation Administration, **Airplane Flying Handbook**, FAA-H-8083-3C, chapter 3 (Basic Flight
-  Maneuvers): pulling back raises the nose, turning the wheel banks the airplane.
+  Maneuvers): pulling back raises the nose, turning the wheel banks the airplane; chapter 2 (Ground Operations):
+  taxiing with the rudder pedals and differential braking.
+- **14 CFR Part 23** as it read before Amendment 23-64 (2017), e.g. the
+  [2014 edition](https://www.govinfo.gov/content/pkg/CFR-2014-title14-vol1/pdf/CFR-2014-title14-vol1-sec23-779.pdf):
+  23.777 (control locations: throttle, propeller, mixture from left to right; carb heat left of the throttle; flaps
+  central or right of the throttle), 23.779 (motion and effect: right pedal forward for nose right, flaps up for up,
+  trim rotates the way the airplane rotates, power/propeller/mixture forward to increase, carb heat forward for cold),
+  23.781 (the flap knob's airfoil shape and the powerplant knob shapes). Read 2026-12-28.
 - Federal Aviation Administration, **Instrument Flying Handbook**, FAA-H-8083-15B
   ([PDF](https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf)):
   - **Chapter 5, Flight Instruments**: magnetic compass errors, gyroscopic instruments and their power sources,
@@ -846,8 +1000,20 @@ Handbooks read 2026-12-27/28.
 ```sh
 npm test                          # unit tests, no browser (node --test test/*.test.mjs)
 node test/browser-demo.mjs URL    # the demo in headless Chromium with Playwright (prints N passed, M failed)
-node test/browser-yoke.mjs URL [out-dir] [--swiftshader]   # the Control wheel view (real GPU by default)
+node test/browser-yoke.mjs URL [out-dir] [--swiftshader]   # the wheel in the 3D view (real GPU by default)
+node test/browser-console.mjs URL [out-dir] [--swiftshader]   # every part of the 3D console
 ```
+
+`test/cockpit-parts.test.mjs` checks each part's state math (signs, ranges, detents, the flap motor's timing and
+preselect, captions, Animate loops, the engine rpm) and measures the meshes: knob sizes, travel at the knob face,
+flap switch tilt and indicator, lever swing, trim wheel size and exposure, pedal size, spacing, travel and toe
+brakes, nothing crossing its panel / slot / floor / firewall over the full travel at every level, the placards'
+text and letter height, the levels and dispose. `browser-console.mjs` drives every part with its real slider keys,
+the keyboard and a faked gamepad, plays each part's Animate, and measures both the part's mesh and the Needle (prop
+rpm and blur disc, flap trailing edges down, trim tab down against its elevator for nose up, rudder trailing edge to
+the pedal's side, toe brakes on their own side); it saves screenshots of the console, each plunger in and out, the
+flap switch at 0/10/20/30 and held DOWN, the floor lever, the pedals with left rudder and the left brake, the trim
+wheel and the Needle inset.
 
 `test/yoke.test.mjs` checks the yoke's signs (pull back = elevator up, roll left = left aileron up), state math and
 Animate loop, and measures the meshes: width across the grips, column size, travel, the turn, clearance between the
@@ -870,6 +1036,13 @@ readings) for checking by eye that no needle hides a label.
 
 ## Changes
 
+- **0.4.0**: modular 3D cockpit parts (`./three/plunger`, `./three/engine-controls`, `./three/flap-control`,
+  `./three/trim-wheel`, `./three/rudder-pedals`, each with a pure `*-state` file): throttle / propeller / mixture /
+  carb heat plungers told apart by shape and color, the 23.777(d) knob order, an electric flap switch with an airfoil
+  tab and indicator or a manual floor lever with detents, an elevator trim wheel with NOSE DN / NOSE UP pointer,
+  rudder pedals with toe brakes whose `controls()` adds the rudder to the yoke's; engraved placards, three levels
+  each. The demo's 3D view becomes a small console (Cockpit controls (3D)) with a slider, keys, gamepad and an
+  Animate per part, and the Needle's rudder, flaps, trim tab and propeller follow too.
 - **0.3.0**: a 3D control wheel (yoke) for three.js (`./three/yoke`, `./three/yoke-state`): ram's-horn grips with
   finger contours, hub with a blank placard, push-to-talk and trim switches, column with boot and collar, real
   travel (16 cm, a quarter turn each way), three levels of detail, `setPitch`/`setRoll`/`controls()`/anchors. The

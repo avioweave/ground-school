@@ -55,7 +55,7 @@ for (const course of COURSES) {
 
 test('the sweep reaches the picture-option questions of every course that has them', () => {
   const withPictures = COURSES.filter((c) => [...sweep(c).kinds].some((k) => k.endsWith('+pictures'))).map((c) => c.id).sort();
-  assert.deepEqual(withPictures, ['airport', 'airspace', 'lightgun', 'vor']);
+  assert.deepEqual(withPictures, ['airport', 'airspace', 'lightgun', 'parts', 'vor']);
 });
 
 test('the rule catches the v0.9.0 airport leak (heading = sign name)', () => {

@@ -18,7 +18,19 @@
 //   yoke    the AvioWeave Cockpit's 3D control wheel, driving Needle's elevator and ailerons through the same loop:
 //           'pitch' (pulled back, centered, pushed forward), 'roll' (left, right) or { pitch, roll } (eases from center to
 //           there and back). Shown as an inset beside the airplane; `yokeOnly: true` shows the wheel alone.
-//   caption true = a one-line caption of what the controls do (cockpit explainControls); intros only, never questions
+//   cockpit the AvioWeave Cockpit's other 3D controls (0.4.0), drawn beside the airplane through addInset() and driving
+//           it with the same hook-up as the cockpit demo (rudder from the pedals, trim, flaps, rpm from the knobs):
+//           { part: 'engine' | 'pedals' | 'trim' | 'flaps', set: { ...state }, move, still, placards }
+//             engine  set { throttle, mixture, carbHeat } (1 = pushed in); move 'throttle' | 'mixture' | 'carbHeat' runs
+//                     that knob's Animate loop; placards: false hides THROTTLE / MIXTURE / CARB HEAT (shape + color only)
+//             pedals  set { yaw, brakeLeft, brakeRight }; move 'yaw' (left, right), 'steer' (the demo loop with the toe
+//                     brakes) or 'to' (eases from even to `set` and back)
+//             trim    set { trim } (+ = nose up); move true = roll nose up, nose down and back
+//             flaps   set { deg, command } (the switch: -1 UP, 0 center, +1 DN); move true = 0, 10, 20, 30, then up
+//           `still` = the state for still frames of a moving scene (default `set`). `cockpitOnly: true` shows the part
+//           alone (no airplane).
+//   caption true = a one-line caption of what the controls do (cockpit explainControls / the part's own caption);
+//           intros only, never questions
 //   alt     text for screen readers (never the answer in a question)
 //   night   true = a dark night sky, the airframe unlit: only Needle's own lights show (default lights: position lights
 //           and the anti-collision beacon; strobes off). 'moon' = the same with a faint moonlit airframe (intros).
@@ -49,6 +61,9 @@ export function eyeFrom(from, c = { x: 0, y: 0, z: 0 }) {
 export const nightLights = (spec) => ({ nav: true, beacon: true, strobe: false, landing: false, taxi: false, panel: false, ...(spec.pose?.lights || {}) });
 const HANGAR = new URL('../../vendor/avioweave-hangar/src/', import.meta.url).href;
 const COCKPIT = new URL('../../vendor/avioweave-cockpit/src/three/', import.meta.url).href;
+/** Does this scene need the cockpit library's 0.4.0 parts (loaded on first use only)? */
+export const needsCockpitParts = (spec) => !!(spec && spec.cockpit && spec.cockpit.part);
+export const COCKPIT_PARTS = ['engine', 'pedals', 'trim', 'flaps'];
 
 /** Camera presets: direction from the target (normalized here), distance in metres at a 1.43 aspect, target, up. */
 export const PRESETS = {
@@ -272,11 +287,12 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   // optional second objects (e.g. the cockpit library's yoke) in an inset, driven by the same pose loop
   const insets = new Set();
   /** addInset({ object, camera, rect: { x, y, w, h } (0..1 of the canvas, from the bottom left), drive(state, view) }) */
-  function addInset({ object, camera: cam, rect = { x: 0.68, y: 0.04, w: 0.3, h: 0.42 }, drive = null, background = 0x10263a }) {
+  //   aim(camera, aspect) (optional) places the camera for the inset's aspect before each render
+  function addInset({ object, camera: cam, rect = { x: 0.68, y: 0.04, w: 0.3, h: 0.42 }, drive = null, aim: aimFn = null, background = 0x10263a }) {
     const s = new THREE.Scene(); s.background = new THREE.Color(background);
     s.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2), object);
     const c = cam || new THREE.PerspectiveCamera(35, 1, 0.01, 50);
-    const inset = { scene: s, object, camera: c, rect, drive };
+    const inset = { scene: s, object, camera: c, rect, drive, aim: aimFn };
     insets.add(inset); requestRender();
     return () => { insets.delete(inset); s.remove(object); requestRender(); };
   }
@@ -311,6 +327,123 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     return { pitch: (set.pitch || 0) * k, roll: (set.roll || 0) * k };
   }
 
+  // ---- the cockpit library's 0.4.0 parts (engine knobs, rudder pedals, trim wheel, flap switch): built once on first
+  // use, each with its own backdrop and lights, shown through addInset() beside the airplane (or alone)
+  let cockpitMods = null, cockpitPromise = null;
+  const parts = {};   // part name -> { api, rig, fit: { center, radius }, dir }
+  function loadCockpitParts() {
+    if (cockpitMods) return Promise.resolve(cockpitMods);
+    cockpitPromise ||= Promise.all(['engine-controls', 'rudder-pedals', 'trim-wheel', 'flap-control', 'plunger-state', 'pedal-state', 'trim-state', 'flap-state']
+      .map((f) => import(COCKPIT + f + '.js'))).then(([eng, ped, trim, flap, plS, peS, trS, flS]) => (cockpitMods = { ...eng, ...ped, ...trim, ...flap, ...plS, ...peS, ...trS, ...flS }));
+    return cockpitPromise;
+  }
+  const PANEL_GRAY = 0x59616b;
+  function backdrop(rig, w, h, at) {   // a matte panel / floor / firewall behind a part
+    const m = new THREE.Mesh(geo(new THREE.PlaneGeometry(w, h)), new THREE.MeshStandardMaterial({ color: PANEL_GRAY, roughness: 0.85 }));
+    own.push(m.material); at(m); rig.add(m); return m;
+  }
+  function ensurePart(name) {
+    if (parts[name] || !cockpitMods) return parts[name] || null;
+    const M = cockpitMods, rig = new THREE.Group();
+    const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-0.6, 1, 1.2);
+    const rim = new THREE.DirectionalLight(0xdfe9ff, 1.1); rim.position.set(0.8, 0.6, 0.4);
+    rig.add(new THREE.HemisphereLight(0xeef4ff, 0x404040, 1.2), key, rim);
+    let api, dir;
+    const opts = { level: 'high', levels: ['high'] };
+    if (name === 'engine') {
+      // a fixed-pitch trainer: carb heat, throttle, mixture (14 CFR 23.777(d) order); no propeller control
+      api = M.buildEngineControls(THREE, { ...opts, carbHeat: true, prop: false });
+      backdrop(rig, 3, 2, (m) => { m.position.set(0, 0, -0.0015); });
+      dir = [-0.3, 0.3, 1];
+    } else if (name === 'pedals') {
+      api = M.buildRudderPedals(THREE, opts);
+      backdrop(rig, 4, 4, (m) => { m.rotation.x = -Math.PI / 2; m.position.set(0, -0.001, 1); });   // floor
+      backdrop(rig, 4, 3, (m) => { m.material.color.set(0x3b4148); m.position.set(0, 1, -0.001); });   // firewall
+      dir = [-0.62, 0.5, 0.8];   // from behind and to the left, where the pilot sits: one pedal ahead of the other reads clearly
+    } else if (name === 'trim') {
+      api = M.buildTrimWheel(THREE, opts);
+      backdrop(rig, 4, 4, (m) => { m.rotation.x = -Math.PI / 2; m.position.set(0, -0.0065, 0); });
+      dir = [-0.75, 0.75, 0.5];
+    } else if (name === 'flaps') {
+      api = M.buildFlapControl(THREE, { ...opts, style: 'switch' });
+      backdrop(rig, 3, 2, (m) => { m.position.set(0, 0, -0.0035); });
+      dir = [-0.3, 0.25, 1];
+    } else return null;
+    rig.add(api.group);
+    // what to frame (metres, the part's model space): the visible part, not shafts behind the panel or the wheel under
+    // the cover (a bounding box of the whole group framed them far too small)
+    const FIT = { engine: [[0, 0.012, 0.03], 0.1], pedals: [[0, 0.2, 0.14], 0.27], trim: [[0, 0.01, 0.005], 0.105], flaps: [[0.008, 0, 0.012], 0.055] }[name];
+    const sphere = new THREE.Sphere(new THREE.Vector3(...FIT[0]), FIT[1]);
+    const labels = [api.label, ...Object.values(api.labels || {}), ...Object.values(api.parts || {}).map((p) => p.label)].filter(Boolean);
+    parts[name] = { api, rig, center: sphere.center.clone(), radius: sphere.radius, dir: new THREE.Vector3(...dir).normalize(), labels };
+    return parts[name];
+  }
+  /** The part's state at time t for a spec.cockpit setting (still = the still frame). */
+  function partStateAt(c, t, still) {
+    const M = cockpitMods, set = c.set || {};
+    const ease = still ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 3);
+    if (still || !c.move) return { ...(still && c.still ? c.still : set) };
+    if (c.part === 'engine') return { ...set, [c.move]: M.plungerSequenceAt(c.move, t).value };
+    if (c.part === 'pedals') {
+      if (c.move === 'steer') { const p = M.pedalSequenceAt(t); return { yaw: p.yaw, brakeLeft: p.brakeLeft, brakeRight: p.brakeRight }; }
+      if (c.move === 'yaw') return { yaw: Math.sin((2 * Math.PI * t) / 4), brakeLeft: 0, brakeRight: 0 };
+      return { yaw: (set.yaw || 0) * ease, brakeLeft: (set.brakeLeft || 0) * ease, brakeRight: (set.brakeRight || 0) * ease };
+    }
+    if (c.part === 'trim') return { trim: M.trimSequenceAt(t).trim };
+    if (c.part === 'flaps') {   // the demo's preselect loop, replayed from the start of the cycle (the motor is stateful)
+      const L = M.FLAP_SEQUENCE_LENGTH, u = t % L, step = 0.05;
+      let st = M.flapState({ style: 'switch', deg: 0 });
+      for (let x = 0; x < u; x += step) { const goal = M.flapSequenceTarget(x).target; if (goal !== st.target && Math.abs(goal - st.deg) > 1e-6) st = M.flapState({ ...st, target: goal, command: 0 }); st = M.stepFlaps(st, Math.min(step, u - x)); }
+      return { deg: st.deg, command: st.command, target: st.target };
+    }
+    return { ...set };
+  }
+  let partNow = null, partCaption = '';
+  /** Pose the part for a spec at t and fold it into Needle's state (the cockpit demo's hook-up). */
+  function driveParts(spec, st, t, still) {
+    const c = spec.cockpit, P = ensurePart(c.part);
+    if (!P) return;
+    const s = partStateAt(c, t, still), api = P.api, M = cockpitMods;
+    for (const l of P.labels) l.mesh.visible = c.placards !== false;
+    if (c.part === 'engine') {
+      api.set({ throttle: 0, mixture: 1, carbHeat: 1, ...s });
+      st.rpm = api.rpm();
+      partCaption = M.explainPlunger(c.move || c.focus || 'throttle', api.state[c.move || c.focus || 'throttle']);
+    } else if (c.part === 'pedals') {
+      api.set({ yaw: 0, brakeLeft: 0, brakeRight: 0, ...s });
+      st.controls = api.controls(st.controls);   // pedals.controls(yoke.controls())
+      partCaption = api.caption();
+    } else if (c.part === 'trim') {
+      api.set(s.trim ?? 0);
+      st.trim = api.value;
+      partCaption = api.caption();
+    } else if (c.part === 'flaps') {
+      api.set({ deg: s.deg ?? 0, command: s.command ?? 0, target: s.target ?? null });
+      st.flaps = api.flaps();
+      partCaption = api.caption();
+    }
+    partNow = c.part;
+  }
+  // the one inset showing the current scene's part: right `PART_SHARE` of the canvas, or all of it (cockpitOnly)
+  const PART_SHARE = { engine: 0.46, pedals: 0.44, trim: 0.42, flaps: 0.38 };
+  let partInset = null, partInsetKey = null;
+  function syncPartInset(spec) {
+    const c = spec?.cockpit, P = c && ensurePart(c.part);
+    const key = P ? c.part + (spec.cockpitOnly ? ':only' : ':side') : null;
+    if (key === partInsetKey) return;
+    partInset?.remove(); partInset = null; partInsetKey = key;
+    if (!P) return;
+    const f = spec.cockpitOnly ? 1 : PART_SHARE[c.part] || 0.42;
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+    const remove = addInset({ object: P.rig, camera: cam, rect: { x: 1 - f, y: 0, w: f, h: 1 }, background: 0x10263a,
+      aim: (camera, aspect) => {
+        const half = Math.min(15 * DEG, Math.atan(Math.tan(15 * DEG) * aspect)), dist = (P.radius * 1.04) / Math.sin(half);
+        camera.aspect = aspect; camera.position.copy(P.center).addScaledVector(P.dir, dist); camera.lookAt(P.center);
+        camera.near = Math.max(0.005, dist - P.radius * 3); camera.far = dist + P.radius * 6; camera.updateProjectionMatrix();
+      } });
+    partInset = { remove, rect: { x: 1 - f, y: 0, w: f, h: 1 } };
+  }
+
   // ---- applying a scene spec at time t (seconds)
   let live = null, liveHolder = null, liveKey = null, t0 = 0, lastT = 0, raf = 0;
   const DEG = Math.PI / 180;
@@ -332,6 +465,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
       yoke.setPitch(yokeNow.pitch); yoke.setRoll(yokeNow.roll);
       Object.assign(st.controls, yoke.controls());   // the airplane follows the wheel
     }
+    if (needsCockpitParts(spec) && cockpitMods) driveParts(spec, st, t, still);
     if (spec.swing && spec.axis) {
       const per = spec.swing.period || 3, deg = spec.swing.deg ?? 14;
       const s = still ? 0.8 : Math.sin((2 * Math.PI * t) / per), rate = still ? 0.8 : Math.cos((2 * Math.PI * t) / per);
@@ -356,8 +490,12 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     nightDim = spec.night === 'moon' ? 0.09 : spec.night ? 0 : 1;
     for (const [l, v] of LIGHT) l.intensity = v * hlDim * nightDim;
     for (const [k, g] of Object.entries(AXES)) g.visible = spec.axis === k;
+    syncPartInset(needsCockpitParts(spec) ? spec : null);
     for (const i of insets) i.drive?.(st, view);
-    if (captionEl && spec === live && spec.caption && yokeMod) captionEl.textContent = yokeMod.explainControls(yokeNow);
+    if (captionEl && spec === live && spec.caption) {
+      if (needsCockpitParts(spec)) captionEl.textContent = partCaption;
+      else if (spec.yoke && yokeMod) captionEl.textContent = yokeMod.explainControls(yokeNow);
+    }
   }
   let captionEl = null;
   function aim(spec, aspect) {
@@ -387,7 +525,14 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     renderer.setViewport(0, 0, w, h);
     const withYoke = drawSpec?.yoke && yoke;
     if (withYoke && drawSpec.yokeOnly) { aimYoke(w / h); renderer.render(yokeScene, yokeCam); stats.renders++; return; }
-    if (withYoke) {   // side by side: the airplane on the left 60 %, the control wheel on the right 40 %
+    const side = partInset && needsCockpitParts(drawSpec) ? partInset : null;
+    if (side && !drawSpec.cockpitOnly) {   // the airplane on the left, the cockpit part (an inset) on the right
+      const pw = w - Math.round(side.rect.w * w);
+      aim(drawSpec, pw / h);
+      renderer.setScissorTest(true); renderer.setScissor(0, 0, pw, h); renderer.setViewport(0, 0, pw, h);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+    } else if (side) { /* the part alone: only its inset below */ } else if (withYoke) {   // side by side: the airplane on the left 60 %, the control wheel on the right 40 %
       const pw = Math.round(w * 0.6), yw = w - pw;
       aim(drawSpec, pw / h);
       renderer.setScissorTest(true);
@@ -401,7 +546,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     for (const i of insets) {
       const r = i.rect, x = Math.round(r.x * w), y = Math.round(r.y * h), iw = Math.round(r.w * w), ih = Math.round(r.h * h);
       renderer.setScissorTest(true); renderer.setScissor(x, y, iw, ih); renderer.setViewport(x, y, iw, ih);
-      i.camera.aspect = iw / ih; i.camera.updateProjectionMatrix();
+      if (i.aim) i.aim(i.camera, iw / ih); else { i.camera.aspect = iw / ih; i.camera.updateProjectionMatrix(); }
       renderer.render(i.scene, i.camera);
       renderer.setScissorTest(false);
     }
@@ -413,7 +558,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     renderer.setSize(w, h, true);
     size = { w, h };
   }
-  const animated = (spec) => !!(spec && (spec.loop || spec.swing || spec.yoke || (spec.night && spec.blink)));
+  const animated = (spec) => !!(spec && (spec.loop || spec.swing || spec.yoke || spec.cockpit?.move || (spec.night && spec.blink)));
   const stillOnly = () => reducedMotion() || slow;
   function frame(now) {
     raf = 0;
@@ -437,7 +582,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     holder.textContent = '';
     holder.append(canvas);
     captionEl = null;
-    if (spec.caption && spec.yoke) { captionEl = document.createElement('div'); captionEl.className = 'plane3d-caption'; holder.append(captionEl); }
+    if (spec.caption && (spec.yoke || needsCockpitParts(spec))) { captionEl = document.createElement('div'); captionEl.className = 'plane3d-caption'; holder.append(captionEl); }
     setSize(w, h);
     highlight(spec.hl || []);
     t0 = performance.now(); lastT = 0;
@@ -473,6 +618,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
     for (const m of [...fillMats.values(), ...lineMats.values(), axisMat, arcMat, ground.material, nightMat]) m.dispose();
     for (const g of own) g.dispose();
     yoke?.dispose();
+    for (const P of Object.values(parts)) P.api.dispose();
     ground.geometry.dispose();
     level.traverse((m) => {
       if (!m.isMesh && !m.isSprite) return;
@@ -494,6 +640,7 @@ function makeEngine(THREE, buildNeedle, cgPoint, yokeMod) {
   }
   return {
     THREE, renderer, canvas, scene, camera, plane, pivot, CG, records, show, still, highlight, addInset, requestRender, dispose, partTable,
+    loadCockpitParts, partsLoaded: () => !!cockpitMods, cockpitPart: (name) => parts[name]?.api || null, partInsetKey: () => partInsetKey, partCaption: () => partCaption,
     pose(state) { if (!live) return; live = { ...live, pose: state }; liveKey = JSON.stringify(live); requestRender(); },
     view(name) { if (!live) return; live = { ...live, view: name }; requestRender(); },
     liveKey: () => liveKey,
@@ -541,11 +688,12 @@ export function mountPlane(container, spec, { width = 320, height = 224 } = {}) 
       if (stats.firstRenderMs == null) stats.firstRenderMs = Math.round(performance.now() - t + (stats.loadMs || 0));
     } catch (err) { stats.error = String(err?.message || err); fallback(box); }
   };
-  if (engine) go(engine);
+  const ready = (e) => (needsCockpitParts(spec) ? e.loadCockpitParts().then(() => e) : e);
+  if (engine && (!needsCockpitParts(spec) || engine.cockpitPart(spec.cockpit.part) || engine.partsLoaded?.())) go(engine);
   else {
     box.classList.add('plane3d-loading');
     box.textContent = 'Loading the 3D airplane…';
-    loadPlane3d().then((e) => { box.classList.remove('plane3d-loading'); go(e); }, () => fallback(box));
+    loadPlane3d().then(ready).then((e) => { box.classList.remove('plane3d-loading'); go(e); }, () => fallback(box));
   }
   return box;
 }
@@ -560,7 +708,7 @@ export function planeThumb(container, spec, { width = 120, height = 84 } = {}) {
   const put = (url) => { const img = new Image(width, height); img.alt = ''; img.src = url; box.textContent = ''; box.append(img); };
   if (thumbs.has(key)) { put(thumbs.get(key)); return box; }
   const render = () => {
-    thumbQueue = thumbQueue.then(() => loadPlane3d()).then((e) => new Promise((r) => setTimeout(r, 0)).then(() => {
+    thumbQueue = thumbQueue.then(() => loadPlane3d()).then((e) => (needsCockpitParts(spec) ? e.loadCockpitParts().then(() => e) : e)).then((e) => new Promise((r) => setTimeout(r, 0)).then(() => {
       if (!box.isConnected) return;
       if (!thumbs.has(key)) thumbs.set(key, e.still(spec, width, height));
       put(thumbs.get(key));

@@ -87,10 +87,13 @@ test('dial tool: bearing math and the tool contract', () => {
   assert.equal(TOOLS.dial, dial);
 });
 
-test('vendored cockpit gauges (for instrument scenes) are v0.3.0 with the six plus the VOR', () => {
+test('vendored cockpit gauges (for instrument scenes) are v0.4.0 with the six plus the VOR and the 3D controls', () => {
   const v = readFileSync(new URL('../vendor/avioweave-cockpit/VERSION.md', import.meta.url), 'utf8');
-  assert.match(v, /Version: 0\.3\.0/);
+  assert.match(v, /Version: 0\.4\.0/);
   assert.ok(existsSync(new URL('../vendor/avioweave-cockpit/src/three/yoke.js', import.meta.url)), '3D control wheel (yoke)');
+  for (const f of ['engine-controls', 'plunger', 'plunger-state', 'rudder-pedals', 'pedal-state', 'trim-wheel', 'trim-state', 'flap-control', 'flap-state']) {
+    assert.ok(existsSync(new URL(`../vendor/avioweave-cockpit/src/three/${f}.js`, import.meta.url)), f);
+  }
   for (const g of ['airspeed', 'attitude', 'altimeter', 'turn-coordinator', 'heading', 'vertical-speed', 'vor']) {
     assert.ok(existsSync(new URL(`../vendor/avioweave-cockpit/src/gauges/${g}.js`, import.meta.url)), g);
   }

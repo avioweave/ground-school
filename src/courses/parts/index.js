@@ -5,6 +5,9 @@
 // 6 and 7; Airplane Flying Handbook chapters 2 and 3). Own words. Every airplane picture is the AvioWeave Hangar's
 // Needle trainer rendered live in 3D (src/lib/plane3d.js): a low-wing trainer with retractable tricycle gear and a
 // sliding canopy. Captions must be true of Needle (test/parts.test.mjs checks NEEDLE_FACTS and banned phrases).
+// Needle's own cabin has no engine knobs, rudder pedals, trim wheel or flap switch: those come from the AvioWeave
+// Cockpit library (vendor/avioweave-cockpit, 0.4.0) as separate 3D cockpit parts beside the airplane, driving it
+// (spec.cockpit in src/lib/plane3d.js). Questions show them still (or alone) so motion never gives the answer.
 
 import { mountPlane, planeThumb } from '../../lib/plane3d.js';
 import { NOT_ON_NEEDLE } from '../../lib/plane3d-parts.js';
@@ -34,6 +37,26 @@ export function surfaceResponse(control) {
     default: throw new Error('unknown control ' + control);
   }
 }
+
+// ---------------- cockpit parts (avioweave-cockpit 0.4.0 beside Needle) ----------------
+/** The engine knobs (carb heat, throttle, mixture: a fixed-pitch trainer) beside Needle's nose. `move` runs that knob's
+ * loop (intros); questions show them still. `placards: false` hides the engraved names (shape and color only). */
+function engineScene(kind, { move = false, placards = true, only = false } = {}) {
+  const still = { throttle: { throttle: 1 }, mixture: { throttle: 0.6, mixture: 0.5 }, carbHeat: { throttle: 0.6, carbHeat: 0 } }[kind];
+  const cockpit = { part: 'engine', focus: kind, set: { throttle: 0.6, mixture: 1, carbHeat: 1 }, placards };
+  if (move) Object.assign(cockpit, { move: kind, still });
+  if (only) return P({ view: 'cockpit', cockpit: { ...cockpit, set: { throttle: 1, mixture: 1, carbHeat: 1 } }, cockpitOnly: true, alt: 'Three engine control knobs on the panel, seen from the pilot\'s seat, with no names on them' });
+  return P({ view: 'nose', hl: ['propeller'], cockpit, caption: move, alt: move ? 'The engine knobs beside the airplane\'s nose, one knob pulled out and pushed in, the propeller following'
+    : 'The engine knobs on the panel beside the airplane\'s nose' });
+}
+/** The rudder pedals alone, from the pilot's seat (questions: still, or easing from even to `set` and back). */
+const pedalsOnly = (set, move = 'to') => P({ view: 'cockpit', cockpit: { part: 'pedals', set, move }, cockpitOnly: true, alt: 'The two foot pedals seen from behind, where the pilot sits' });
+/** Knob descriptions for "which knob is it?" (14 CFR 23.781 shapes; black/red are the usual colors, a convention). */
+export const KNOB_LOOK = {
+  throttle: 'The smooth, round black knob',
+  mixture: 'The red knob with a serrated edge',
+  carbHeat: 'The small square-cornered gray knob'
+};
 
 // ---------------- items ----------------
 const I = (id, short, label, group, title, text, answer, extra = {}) => ({ id, short, label, group, title, text, answer, ...extra });
@@ -72,7 +95,8 @@ export const ITEMS = [
     { name: 'Rudder', job: 'Yaw (nose left and right)' }),
   I('flaps', 'FLAP', 'Flaps', 'surfaces', 'Flaps: more lift and more drag',
     'Flaps are on the trailing edge of each wing, between the fuselage and about midway out. When extended, both move down together. They add lift and drag, so the airplane can fly slower and descend more steeply, as on an approach to land.', 'Flaps',
-    { name: 'Flap', job: 'More lift and drag, for slower flight and a steeper approach' }),
+    { name: 'Flap', job: 'More lift and drag, for slower flight and a steeper approach',
+      scene: P({ view: 'wing-rear', hl: ['flaps'], cockpit: { part: 'flaps', move: true, set: { deg: 0 }, still: { deg: 20 } }, caption: true, alt: 'The flap switch run down notch by notch and back up beside the wings seen from behind, the flaps following' }) }),
   I('trimtab', 'TAB', 'Trim tab', 'surfaces', 'Trim tabs take the pressure off',
     'A trim tab is a small hinged surface on the trailing edge of a control surface, set from the cockpit. It holds the control surface where you want it, so you do not have to keep pushing or pulling. Most trainers have one on the elevator.', 'Trim tab',
     { name: 'Trim tab', job: 'Relieves the pressure you would otherwise hold on the controls' }),
@@ -95,29 +119,29 @@ export const ITEMS = [
     { scene: P({ view: 'wing-rear', hl: ['aileron'], yoke: 'roll', caption: true, alt: 'The control wheel turned left and right, and the airplane from behind with its ailerons following' }) }),
   I('pedals', 'PED', 'Rudder pedals', 'hands', 'Push a pedal: the nose yaws that way',
     'Pushing the left rudder pedal moves the rudder to the left and yaws the nose to the left. Pushing the right pedal yaws the nose right.', 'Left pedal = rudder left = nose left',
-    { scene: P({ view: 'tail-above', hl: ['rudder'], loop: { surface: 'rudder', amp: 0.9, period: 2.8 }, alt: 'The tail from behind and above, the rudder swinging left and right' }) }),
+    { scene: P({ view: 'tail-above', hl: ['rudder'], cockpit: { part: 'pedals', move: 'yaw', set: { yaw: 0 }, still: { yaw: -1 } }, caption: true, alt: 'The rudder pedals pushed left and right beside the tail seen from behind and above, the rudder following' }), note: NOT_ON_NEEDLE['rudder-pedals'] }),
   I('turn', 'TURN', 'What turns the airplane', 'hands', 'Bank to turn',
     'In flight the airplane turns because it is banked: the wings tilt and part of their lift pulls the airplane sideways. You bank with the ailerons. The rudder does not turn the airplane; it keeps the turn coordinated.', 'Bank with the ailerons; the tilted lift turns it',
-    { scene: P({ view: 'rear', flight: true, attitude: { bank: 20 }, alt: 'The airplane in flight seen from behind, banked to the right' }) }),
+    { scene: P({ view: 'rear', flight: true, attitude: { bank: 20 }, yoke: { roll: 1 }, caption: true, alt: 'The airplane in flight seen from behind, banked to the right, and the control wheel turned right' }) }),
   I('adverse', 'ADV', 'Adverse yaw', 'hands', 'Adverse yaw: rudder with aileron',
     'When you roll with the ailerons, the rising wing has more drag, so the nose first swings away from the turn. This is adverse yaw. Add rudder in the direction of the turn to keep the nose pointed where you are going.', 'Nose swings away from the turn; add rudder toward the turn',
     { scene: P({ view: 'rear', flight: true, attitude: { bank: -14 }, pose: { controls: { aileron: -0.7 } }, hl: ['aileron'], alt: 'The airplane in flight seen from behind, rolling left with the ailerons' }) }),
   // engine, trim and taxi controls (PHAK ch. 6 and 7, AFH ch. 2)
   I('throttle', 'THR', 'Throttle', 'panel', 'The throttle sets power',
-    'The throttle controls how much fuel and air go into the engine, and so the engine power. With a fixed-pitch propeller you see the result on the tachometer (rpm).', 'Engine power (fuel and air into the engine)',
-    { scene: null, note: NOT_ON_NEEDLE.throttle }),
+    'The throttle controls how much fuel and air go into the engine, and so the engine power: push it in for more. It is usually a smooth, round black knob. With a fixed-pitch propeller you see the result on the tachometer (rpm).', 'Engine power (fuel and air into the engine)',
+    { scene: engineScene('throttle', { move: true }), note: NOT_ON_NEEDLE.throttle }),
   I('mixture', 'MIX', 'Mixture', 'panel', 'The mixture sets fuel to air',
-    'The mixture control sets the ratio of fuel to air. As you climb, the air thins and the mixture gets too rich, so you lean it (less fuel). Follow the airplane\'s handbook for how to lean.', 'The fuel-to-air ratio; lean it as you climb',
-    { scene: null, note: NOT_ON_NEEDLE.throttle }),
+    'The mixture control sets the ratio of fuel to air: in is full rich, all the way out (idle cutoff) stops the engine. It is usually a red knob with a serrated edge. As you climb, the air thins and the mixture gets too rich, so you lean it (less fuel).', 'The fuel-to-air ratio; lean it as you climb',
+    { scene: engineScene('mixture', { move: true }), note: NOT_ON_NEEDLE.throttle }),
   I('carb', 'HEAT', 'Carburetor heat', 'panel', 'Carburetor heat stops ice',
-    'Carburetor heat warms the air before it reaches the carburetor, to keep ice from forming there (it can also melt a little ice already formed). If ice is possible and you are about to close the throttle, turn the heat on first.', 'Warms the intake air to stop carburetor ice',
-    { scene: null, note: NOT_ON_NEEDLE.throttle }),
+    'Carburetor heat warms the air before it reaches the carburetor, to keep ice from forming there (it can also melt a little ice already formed). Pull its square-cornered knob out for heat. If ice is possible and you are about to close the throttle, turn the heat on first.', 'Warms the intake air to stop carburetor ice',
+    { scene: engineScene('carbHeat', { move: true }), note: NOT_ON_NEEDLE.throttle }),
   I('trim', 'TRIM', 'Elevator trim', 'panel', 'Trim: set it and relax',
     'Set the attitude and power first, then trim until you no longer hold pressure. If you keep pulling back, you need nose-up trim. Nose-up trim moves the elevator trim tab down: the tab moves opposite to the elevator.', 'Holding back pressure? Trim nose-up',
-    { scene: P({ view: 'tail', hl: ['trimtab'], loop: { surface: 'trim', amp: 1, period: 3.2 }, alt: 'The tail up close, the elevator trim tab moving' }) }),
+    { scene: P({ view: 'tail', hl: ['trimtab'], cockpit: { part: 'trim', move: true, set: { trim: 0 }, still: { trim: 1 } }, caption: true, alt: 'The trim wheel rolled nose up and nose down beside the tail up close, the elevator trim tab following' }), note: NOT_ON_NEEDLE['trim-wheel'] }),
   I('steer', 'TAXI', 'Steering on the ground', 'panel', 'Steer with your feet on the ground',
     'On the ground you steer most trainers with the rudder pedals, which turn the nosewheel; the toe brakes tighten a turn and slow you. The control wheel is not for steering: at taxi speed the ailerons and elevator do little for direction.', 'Rudder pedals (and brakes), not the control wheel',
-    { scene: P({ view: 'gear', hl: ['nosewheel'], loop: { surface: 'rudder', amp: 1, period: 3 }, alt: 'The nosewheel turning with the rudder' }) })
+    { scene: P({ view: 'gear', hl: ['nosewheel'], cockpit: { part: 'pedals', move: 'steer', set: { yaw: 0 }, still: { yaw: 0, brakeRight: 1 } }, caption: true, alt: 'The rudder pedals and toe brakes pressed in turn beside the nosewheel, which steers with the pedals' }) })
 ];
 // One short sentence shown after a miss (intro texts are longer than a miss screen allows at 1280x700).
 export const MISS = {
@@ -221,8 +245,10 @@ const EXTRA = {
   // still pictures: the motion would show the answer
   aileron: (item, rng) => choose(item, { q: 'How do the two ailerons move when you turn the control wheel?', right: 'Opposite to each other',
     wrong: ['Both up together', 'Both down together', 'Only the one on the low wing moves'], scene: partScene('aileron') }, rng),
-  flaps: (item, rng) => choose(item, { q: 'When the pilot extends the flaps, the flaps on both wings:', right: 'Move down together',
-    wrong: ['Move opposite to each other', 'Move up together', 'Fold back into the fuselage'], scene: partScene('flaps') }, rng),
+  // the flap switch has just gone DOWN (flaps still at 0): the wings have not moved yet, so the picture can't answer it
+  flaps: (item, rng) => choose(item, { q: 'The pilot puts the flap switch down to extend the flaps. The flaps on both wings:', right: 'Move down together',
+    wrong: ['Move opposite to each other', 'Move up together', 'Fold back into the fuselage'],
+    scene: P({ ...partScene('flaps').plane, cockpit: { part: 'flaps', set: { deg: 0, command: 1 } }, alt: 'The flap switch beside the wings seen from behind and above, one part highlighted' }) }, rng),
   // no picture: highlighting the tab would point at the answer
   trimtab: (item, rng) => choose(item, { q: 'Where is a trim tab found?', right: 'On the trailing edge of a control surface',
     wrong: ['On the leading edge of the wing', 'On the propeller', 'Under the fuselage'] }, rng),
@@ -276,16 +302,26 @@ const HANDS = {
       wrong: ['Rolls left, left wing down', 'Rolls right, right wing down', 'Nose goes up', 'Nose goes down'], scene: wheelScene({ roll: turn === 'right' ? 1 : -1 }) }, rng);
   },
   pedals: (item, rng) => {
-    // The pedals are not modeled: the picture is the rudder itself, deflected (seen from behind, so left is left).
+    // The cockpit library's pedals (a separate 3D part: Needle's cabin has none). Seen from behind, so left is left.
     const side = rng() < 0.5 ? 'left' : 'right';
-    const r = surfaceResponse(`pedal-${side}`);
-    const scene = P({ view: 'tail-above', hl: ['rudder'], pose: { controls: { rudder: side === 'right' ? 0.9 : -0.9 } }, alt: 'The tail from behind and above, the rudder deflected to one side' });
+    const r = surfaceResponse(`pedal-${side}`), yaw = side === 'right' ? 1 : -1;
     if (rng() < 0.5) {
-      return choose(item, { q: 'A rudder pedal is pushed and the rudder moves as shown (seen from behind and above). Which way does the nose yaw?', right: `Nose ${r.nose}`,
-        wrong: ['Nose left', 'Nose right', 'Nose up', 'Nose down'], scene }, rng);
+      // the pedals alone (like the control-wheel questions): the airplane would show the answer
+      return choose(item, { q: 'The rudder pedals move as shown (seen from behind, where the pilot sits). Which way does the nose yaw?', right: `Nose ${r.nose}`,
+        wrong: ['Nose left', 'Nose right', 'Nose up', 'Nose down'], scene: pedalsOnly({ yaw }) }, rng);
     }
-    return choose(item, { q: 'The rudder has moved as shown (seen from behind and above). Which rudder pedal is pushed?', right: `The ${side} pedal`,
-      wrong: ['The left pedal', 'The right pedal', 'Both pedals together', 'Neither pedal'], scene }, rng);
+    // the rudder deflected (still); pick the pedals that did it from three still pictures of the pedals alone
+    const scene = P({ view: 'tail-above', hl: ['rudder'], pose: { controls: { rudder: yaw * 0.9 } }, alt: 'The tail from behind and above, the rudder deflected to one side' });
+    const pics = shuffle(rng, [{ id: 'left', yaw: -1 }, { id: 'right', yaw: 1 }, { id: 'even', yaw: 0 }]);
+    const ans = pics.findIndex((p) => p.id === side);
+    const words = { left: 'left pedal forward', right: 'right pedal forward', even: 'pedals even' };
+    return {
+      label: item.label, items: [item.id], question: 'The rudder has moved as shown (seen from behind and above). Which picture shows the pedals (seen from behind, where the pilot sits)?',
+      hint: `Press 1-${pics.length}.`, scene,
+      answer: { type: 'choose', options: pics.map((p, k) => ({ label: `Picture ${k + 1}`, scene: pedalsOnly({ yaw: p.yaw }, null), size: 120 })) },
+      text: `Picture ${ans + 1} (${words[side]})`, solution: ans,
+      check: (i) => ({ correct: Number(i) === ans, expected: `Picture ${ans + 1} (${words[side]})`, detail: MISS[item.id] })
+    };
   },
   turn: (item, rng) => {
     const scene = neutral('rear', { attitude: { bank: 20 } });
@@ -300,39 +336,51 @@ const HANDS = {
     if (rng() < 0.5) {
       const turn = rng() < 0.5 ? 'left' : 'right';
       return choose(item, { q: `You roll into a ${turn} bank with the ailerons and no rudder. Which way does the nose first swing?`, right: 'Away from the turn',
-        wrong: ['Into the turn', 'Straight up', 'It does not swing'], scene: neutral('rear', { attitude: { bank: turn === 'right' ? 14 : -14 }, pose: { controls: { aileron: turn === 'right' ? 0.7 : -0.7 } } }),
+        wrong: ['Into the turn', 'Straight up', 'It does not swing'], scene: neutral('rear', { attitude: { bank: turn === 'right' ? 14 : -14 }, yoke: { roll: turn === 'right' ? 0.8 : -0.8 } }),
         detail: 'The rising wing has more lift and drag, so the nose swings away from the turn. Rudder toward the turn fixes it.' }, rng);
     }
+    // the pedals even (no rudder yet) beside the airplane rolling right with the ailerons: the picture asks, it doesn't answer
     return choose(item, { q: 'What do you use to stop adverse yaw while rolling into a turn?', right: 'Rudder in the direction of the turn',
-      wrong: ['Rudder away from the turn', 'More elevator back pressure', 'Less power'] }, rng);
+      wrong: ['Rudder away from the turn', 'More elevator back pressure', 'Less power'],
+      scene: neutral('rear', { attitude: { bank: 14 }, pose: { controls: { aileron: 0.7 } }, cockpit: { part: 'pedals', set: { yaw: 0 } }, alt: 'The airplane in flight seen from behind, rolling right, and the rudder pedals even' }) }, rng);
   }
 };
 
-// The engine controls are not modeled in Needle's cabin: these ask in words only (no picture).
+// The engine knobs are the cockpit library's plungers (a separate 3D part beside Needle's nose), always still in
+// questions. "Which knob is it?" hides the placards: pilots find these knobs by shape and color.
+const whichKnob = (item, kind, rng) => choose(item, { q: `Pilots find engine knobs by feel and look. Which of these knobs is usually the ${{ throttle: 'throttle', mixture: 'mixture control', carbHeat: 'carburetor heat' }[kind]}?`,
+  right: KNOB_LOOK[kind], wrong: Object.values(KNOB_LOOK), scene: engineScene(kind, { placards: false, only: true }),
+  detail: 'Throttle: smooth, round and usually black. Mixture: usually red with a serrated edge. Carburetor heat: square-cornered.' }, rng);
 const PANEL = {
   throttle: (item, rng) => {
-    if (rng() < 0.5) {
+    const k = pick(rng, ['what', 'tach', 'which']);
+    if (k === 'which') return whichKnob(item, 'throttle', rng);
+    if (k === 'what') {
       return choose(item, { q: 'What does the throttle control?', right: 'Engine power (fuel and air into the engine)',
-        wrong: ['The ratio of fuel to air', 'Warm air for the carburetor', 'The elevator trim'] }, rng);
+        wrong: ['The ratio of fuel to air', 'Warm air for the carburetor', 'The elevator trim'], scene: engineScene('throttle') }, rng);
     }
     return choose(item, { q: 'In an airplane with a fixed-pitch propeller, which gauge shows what the throttle is doing?', right: 'The tachometer (rpm)',
-      wrong: ['The airspeed indicator', 'The fuel gauge', 'The heading indicator'] }, rng);
+      wrong: ['The airspeed indicator', 'The fuel gauge', 'The heading indicator'], scene: engineScene('throttle') }, rng);
   },
   mixture: (item, rng) => {
-    if (rng() < 0.5) {
+    const k = pick(rng, ['what', 'lean', 'which']);
+    if (k === 'which') return whichKnob(item, 'mixture', rng);
+    if (k === 'what') {
       return choose(item, { q: 'What does the mixture control set?', right: 'The ratio of fuel to air',
-        wrong: ['Engine power (fuel and air into the engine)', 'Warm air for the carburetor', 'The elevator trim'] }, rng);
+        wrong: ['Engine power (fuel and air into the engine)', 'Warm air for the carburetor', 'The elevator trim'], scene: engineScene('mixture') }, rng);
     }
     return choose(item, { q: 'You climb to a high cruising altitude. The air is thinner, so the mixture is now too rich. What do you do?', right: 'Lean the mixture (less fuel)',
-      wrong: ['Make the mixture richer', 'Pull the carburetor heat', 'Trim nose-down'] }, rng);
+      wrong: ['Make the mixture richer', 'Pull the carburetor heat', 'Trim nose-down'], scene: engineScene('mixture') }, rng);
   },
   carb: (item, rng) => {
-    if (rng() < 0.5) {
+    const k = pick(rng, ['what', 'when', 'which']);
+    if (k === 'which') return whichKnob(item, 'carbHeat', rng);
+    if (k === 'what') {
       return choose(item, { q: 'What does the carburetor heat control do?', right: 'Warms the intake air to stop carburetor ice',
-        wrong: ['Heats the cabin', 'Sets the fuel-to-air ratio', 'Warms the engine oil'] }, rng);
+        wrong: ['Heats the cabin', 'Sets the fuel-to-air ratio', 'Warms the engine oil'], scene: engineScene('carbHeat') }, rng);
     }
     return choose(item, { q: 'Carburetor ice is possible and you are about to close the throttle for a long descent. When should carburetor heat go on?', right: 'Before you close the throttle',
-      wrong: ['Only after the engine runs rough', 'Never with the throttle closed', 'Only on the ground'] }, rng);
+      wrong: ['Only after the engine runs rough', 'Never with the throttle closed', 'Only on the ground'], scene: engineScene('carbHeat') }, rng);
   },
   trim: (item, rng) => {
     const k = pick(rng, ['need', 'tab', 'why']);
@@ -344,8 +392,9 @@ const PANEL = {
     if (k === 'tab') {
       const up = rng() < 0.5;
       const r = surfaceResponse(up ? 'trim-nose-up' : 'trim-nose-down');
-      return choose(item, { q: `You roll the trim wheel to ${up ? 'nose-up' : 'nose-down'}. Which way does the elevator trim tab (highlighted) move?`, right: DIR[r.trimTab],
-        wrong: ['Up', 'Down', 'It does not move'], scene: P({ view: 'tail', hl: ['trimtab'], alt: 'The tail up close, one part highlighted' }),
+      // the trim wheel alone, rolled that way (still): the tab beside it would show the answer
+      return choose(item, { q: `You roll the trim wheel to ${up ? 'nose-up' : 'nose-down'} as shown. Which way does the elevator trim tab's trailing edge move?`, right: DIR[r.trimTab],
+        wrong: ['Up', 'Down', 'It does not move'], scene: P({ view: 'cockpit', cockpit: { part: 'trim', set: { trim: up ? 1 : -1 } }, cockpitOnly: true, alt: 'The trim wheel on its pedestal, seen from the pilot\'s seat' }),
         detail: 'The tab moves opposite to the way it pushes the elevator: tab down pushes the elevator up, and the nose comes up.' }, rng);
     }
     return choose(item, { q: 'When do you trim?', right: 'After setting attitude and power, until no pressure is needed',
@@ -356,8 +405,10 @@ const PANEL = {
       return choose(item, { q: 'How do you steer a typical tricycle-gear trainer while taxiing?', right: 'Rudder pedals (and brakes)',
         wrong: ['Turn the control wheel', 'The ailerons', 'The throttle alone'] }, rng);
     }
+    // full right pedal, no brakes yet, the nosewheel steered right: the toe brakes are there, untouched
     return choose(item, { q: 'With full rudder pedal already in, you need a tighter taxi turn. What helps?', right: 'Brake on the inside of the turn',
-      wrong: ['Turn the control wheel further', 'Extend the flaps', 'Pull the mixture'] }, rng);
+      wrong: ['Turn the control wheel further', 'Extend the flaps', 'Pull the mixture'],
+      scene: P({ view: 'gear', hl: ['nosewheel'], cockpit: { part: 'pedals', set: { yaw: 1 } }, alt: 'The rudder pedals beside the nosewheel, one pedal pushed fully forward' }) }, rng);
   }
 };
 

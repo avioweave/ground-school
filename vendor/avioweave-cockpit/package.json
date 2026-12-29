@@ -1,6 +1,6 @@
 {
   "name": "@lewismoten/avioweave-cockpit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "AvioWeave Cockpit. Part of the AvioWeave family of browser-based flight simulator peripherals.",
   "type": "module",
   "main": "src/index.js",
@@ -43,6 +43,17 @@
     "./dial": "./src/draw/dial.js",
     "./three/yoke": "./src/three/yoke.js",
     "./three/yoke-state": "./src/three/yoke-state.js",
+    "./three/plunger": "./src/three/plunger.js",
+    "./three/plunger-state": "./src/three/plunger-state.js",
+    "./three/engine-controls": "./src/three/engine-controls.js",
+    "./three/flap-control": "./src/three/flap-control.js",
+    "./three/flap-state": "./src/three/flap-state.js",
+    "./three/trim-wheel": "./src/three/trim-wheel.js",
+    "./three/trim-state": "./src/three/trim-state.js",
+    "./three/rudder-pedals": "./src/three/rudder-pedals.js",
+    "./three/pedal-state": "./src/three/pedal-state.js",
+    "./three/part-kit": "./src/three/part-kit.js",
+    "./three/label-font": "./src/three/label-font.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -66,7 +77,11 @@
     "moving-map",
     "three.js",
     "yoke",
-    "control-wheel"
+    "control-wheel",
+    "throttle",
+    "flaps",
+    "trim-wheel",
+    "rudder-pedals"
   ],
   "author": "Lewis Moten",
   "license": "MIT",

@@ -3,6 +3,7 @@
 // wrong on purpose), visits every level, checks intros come first, a "?" reveal
 // counts as learning, an idle question is never scored, and nothing scrolls at
 // 1440x760 or 1280x700. Every airplane picture is the 3D Needle model (src/lib/plane3d.js): one shared canvas,
+// with the cockpit library's engine knobs, pedals, trim wheel and flap switch drawn beside it where Needle has none,
 // real pixels drawn, no labels; a second page with WebGL turned off shows the text note and still answers.
 // Saves screenshots.
 //
@@ -44,11 +45,13 @@ const LEVELS = [['parts', 6], ['surfaces', 5], ['axes', 4], ['hands', 7], ['pane
       const st = await snap(page);
       if (st.flow === 'intro') {
         introduced.add(st.item);
-        const textOnly = ['throttle', 'mixture', 'carb'].includes(st.item);
-        if (textOnly) check(`intro ${st.item}: words only (not on the model)`, (await page.$$eval('#gauge-area .plane3d', (s) => s.length)) === 0);
-        else {
-          const ok3d = await page.waitForFunction(() => { const c = document.querySelector('#gauge-area .plane3d canvas'); return c && c.width > 0; }, null, { timeout: 15000 }).then(() => true, () => false);
-          check(`intro ${st.item} shows the 3D model`, ok3d);
+        const ok3d = await page.waitForFunction(() => { const c = document.querySelector('#gauge-area .plane3d canvas'); return c && c.width > 0; }, null, { timeout: 15000 }).then(() => true, () => false);
+        check(`intro ${st.item} shows the 3D model`, ok3d);
+        // Needle's cabin has no engine knobs, pedals, trim wheel or flap switch: the cockpit library's part is drawn beside it
+        const part = { throttle: 'engine', mixture: 'engine', carb: 'engine', pedals: 'pedals', steer: 'pedals', trim: 'trim', flaps: 'flaps' }[st.item];
+        if (part) {
+          const got = await page.evaluate(async () => { const m = await import('./src/lib/plane3d.js'); const e = m.getPlane3d(); return { key: e?.partInsetKey(), cap: document.querySelector('#gauge-area .plane3d-caption')?.textContent || '' }; });
+          check(`intro ${st.item}: the ${part} cockpit part beside the airplane, with its caption`, got.key === `${part}:side` && got.cap.length > 10, JSON.stringify(got));
         }
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/parts-1440-intro.png` }); }
         await sleep(120); await page.keyboard.press('Enter');

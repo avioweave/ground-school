@@ -177,7 +177,7 @@ the hangar, vendored, loaded lazily on the first airplane scene). Do not draw ai
 low-wing trainer with retractable tricycle gear, a sliding canopy, two side-by-side front seats and no wing struts
 (`NEEDLE_FACTS` in `src/lib/plane3d-parts.js`): captions must be true of it. Where common trainers differ (high wing,
 struts, fixed gear, cabin doors), say so in words (`NOT_ON_NEEDLE` has ready sentences); never draw a fake part. A part
-the model lacks (engine knobs, rudder pedals, trim wheel) is words only, flagged for a hangar follow-up.
+the model lacks in its cabin (engine knobs, rudder pedals, trim wheel, flap switch) comes from the AvioWeave Cockpit library (v0.4.0) as a separate 3D cockpit part beside the airplane (`cockpit` below), never drawn onto Needle; say "shown as a cockpit part" (`NOT_ON_NEEDLE`).
 
 ```js
 import { mountPlane, planeThumb } from '../../lib/plane3d.js';
@@ -203,9 +203,12 @@ Scene spec (plain JSON):
 | `night` | `true` = a dark night sky with the airframe drawn in the sky's color (it still hides lights behind it): only Needle's own lights show, position lights + beacon by default, each only into its real sector (red left / green right forward through 110°, white tail 140° aft). `'moon'` = the same with a faint moonlit airframe (intro cards) |
 | `blink` | with `night`: the beacon flashes at its real rate in live scenes (still frames show it lit) |
 | `from` | `{ az, el, dist }`: the viewer's place around the airplane (az degrees clockwise from its nose: 0 ahead of it, 90 off its right wingtip, 180 behind, 270 off its left wingtip; el above; dist metres from the CG). Overrides `view`; the camera zooms so the airplane fills the picture (`fit` = half-width in metres, default 7.5). `eyeFrom(from, cg)` is exported for tests |
+| `yoke` | the cockpit library's 3D control wheel beside the airplane, driving its elevator and ailerons: `'pitch'`, `'roll'` or `{ pitch, roll }`; `yokeOnly: true` = the wheel alone |
+| `cockpit` | a cockpit part beside the airplane (drawn with `addInset()`), driving it the way the cockpit demo does: `{ part: 'engine' \| 'pedals' \| 'trim' \| 'flaps', set, move, still, placards }`. engine `set { throttle, mixture, carbHeat }` (1 = in; carb heat, throttle, mixture: no propeller knob), `move: '<knob>'` runs that knob's loop, `placards: false` hides the engraved names; pedals `set { yaw, brakeLeft, brakeRight }`, `move: 'yaw' \| 'steer' \| 'to'`; trim `set { trim }` (+ = nose up), `move: true`; flaps `set { deg, command }` (switch -1 UP / 0 / +1 DN), `move: true`. `still` = the still frame of a moving scene. `cockpitOnly: true` = the part alone |
+| `caption` | intros only: one line of what the control does (the yoke's or the part's own caption) |
 | `alt` | screen-reader text; in questions it must not name the answer |
 
-Rules: questions show the highlighted part with **no label** (the alt text never names it); a moving surface may
+Rules: a cockpit part in a question is still (or alone, easing out, when its motion is what the question describes): it must never answer by moving the airplane or by its placard. Questions show the highlighted part with **no label** (the alt text never names it); a moving surface may
 show in "what does it do" questions but not when the motion is the answer. One WebGL renderer and canvas per page
 (it moves between scenes; thumbnails are cached stills from it); frames run only while something moves, the canvas
 is on the page and the tab is visible; `prefers-reduced-motion` shows still frames; no WebGL = a plain text note and

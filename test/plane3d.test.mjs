@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { PART_MESHES, NOT_ON_NEEDLE, NEEDLE_FACTS, resolvePart } from '../src/lib/plane3d-parts.js';
-import { PRESETS, SURFACES } from '../src/lib/plane3d.js';
+import { PRESETS, SURFACES, COCKPIT_PARTS } from '../src/lib/plane3d.js';
 import course, { ITEMS, MISS, makePrompt } from '../src/courses/parts/index.js';
 import { makeRng } from '../src/drill.js';
 
@@ -77,6 +77,7 @@ test('scene specs: known presets, part ids and surfaces', () => {
     assert.ok(PRESETS[sp.view], sp.view);
     for (const id of sp.hl || []) assert.ok(PART_MESHES[id], id);
     if (sp.loop) assert.ok(SURFACES.includes(sp.loop.surface), sp.loop.surface);
+    if (sp.cockpit) assert.ok(COCKPIT_PARTS.includes(sp.cockpit.part), sp.cockpit.part);
     assert.ok(!('labels' in sp) && !('label' in sp), 'no labels on the model');
   }
 });
@@ -113,9 +114,57 @@ test('captions say how Needle differs from common trainers, in words', () => {
   assert.match(by.wing, /low wing, like this trainer/);
   assert.match(by.wing, /high wing/); assert.match(by.wing, /strut/);
   assert.match(by.gear, /retractable/); assert.match(by.gear, /fixed gear/);
-  for (const id of ['throttle', 'mixture', 'carb']) {
-    assert.equal(course.intro(id).scene, null, `${id}: no fake picture`);
-    assert.match(by[id], /not modeled/);
+  // Needle's cabin has no engine knobs or pedals: the cockpit library's parts are drawn beside it, and the intro says so
+  for (const id of ['throttle', 'mixture', 'carb', 'pedals', 'trim']) {
+    assert.ok(course.intro(id).scene.plane.cockpit, `${id}: the cockpit part, not a fake on the model`);
+    assert.match(by[id], /no (engine knobs|rudder pedals|trim wheel) modeled; .*shown as a cockpit part/);
   }
   for (const s of Object.values(NOT_ON_NEEDLE)) assert.ok(s.length < 140 && /this trainer/i.test(s), s);
+});
+
+// ---- the cockpit library's 0.4.0 parts drawn beside Needle (spec.cockpit): built in node, captions true of them
+test('cockpit parts: the vendored builders make the parts the course uses, and their state matches the course', async () => {
+  const THREE = await import('three');
+  const C = '../vendor/avioweave-cockpit/src/three/';
+  const { buildEngineControls } = await import(C + 'engine-controls.js');
+  const { buildRudderPedals } = await import(C + 'rudder-pedals.js');
+  const { buildTrimWheel } = await import(C + 'trim-wheel.js');
+  const { buildFlapControl } = await import(C + 'flap-control.js');
+  const { explainPlunger, engineRpm, PLUNGER_KINDS } = await import(C + 'plunger-state.js');
+  const { explainPedals } = await import(C + 'pedal-state.js');
+  const opts = { level: 'high', levels: ['high'] };
+  const engine = buildEngineControls(THREE, { ...opts, carbHeat: true, prop: false });
+  assert.deepEqual(engine.order, ['carbHeat', 'throttle', 'mixture'], 'fixed-pitch trainer: no propeller knob');
+  assert.ok(Object.values(engine.parts).every((p) => p.label?.mesh), 'placards exist (hidden for which-knob questions)');
+  // the knob looks the course teaches (KNOB_LOOK) are the library's shapes and colors
+  assert.equal(PLUNGER_KINDS.throttle.shape, 'smooth'); assert.equal(PLUNGER_KINDS.throttle.colorName, 'black');
+  assert.equal(PLUNGER_KINDS.mixture.shape, 'ribbed'); assert.equal(PLUNGER_KINDS.mixture.colorName, 'red');
+  assert.equal(PLUNGER_KINDS.carbHeat.shape, 'square');
+  // rpm the intros feed Needle: idle turns, full throttle more, idle cutoff stops it, carb heat drops it a little
+  engine.set({ throttle: 0, mixture: 1, carbHeat: 1 }); const idle = engine.rpm();
+  engine.set({ throttle: 1 }); const full = engine.rpm();
+  engine.set({ mixture: 0 }); assert.equal(engine.rpm(), 0, 'idle cutoff stops the engine');
+  engine.set({ mixture: 1, carbHeat: 0 }); assert.ok(engine.rpm() < full && engine.rpm() > full - 150, 'carb heat: a small rpm drop');
+  assert.ok(idle > 0 && full > idle);
+  assert.match(explainPlunger('throttle', 1), /full power/); assert.match(explainPlunger('mixture', 0), /engine stops/);
+  assert.match(explainPlunger('carbHeat', 0), /hot air/); assert.equal(engineRpm({ throttle: 1, hasProp: false }), full);
+  // pedals: + yaw = right pedal forward = rudder right (Needle's + rudder = nose right); toe brakes tip only their pedal
+  const ped = buildRudderPedals(THREE, opts);
+  ped.set({ yaw: 1 });
+  assert.deepEqual(ped.controls({ elevator: 0.2, aileron: -0.3 }), { elevator: 0.2, aileron: -0.3, rudder: 1 });
+  assert.ok(ped.state.rightForward > 0 && ped.state.leftForward < 0);
+  ped.set({ yaw: 0, brakeLeft: 1 }); assert.ok(ped.state.leftBrakeDeg > 0 && ped.state.rightBrakeDeg === 0);
+  assert.match(explainPedals({ yaw: -1 }), /nose yaws left/); assert.match(explainPedals({ brakeRight: 1 }), /turns the airplane right/);
+  // trim: + = nose up, tab trailing edge down; Needle's elevator follows trim a little (its trimElevatorDeg), so the caption is true
+  const trim = buildTrimWheel(THREE, opts);
+  trim.set(1); assert.equal(trim.value, 1); assert.equal(trim.state.tab, 'down');
+  assert.match(trim.caption(), /tab goes down/);
+  const { LIMITS } = await import('../vendor/avioweave-hangar/src/models/needle/state.js');
+  assert.ok(LIMITS.trimElevatorDeg > 0, 'Needle holds the elevator up with nose-up trim (caption: "it holds the elevator up")');
+  assert.equal(LIMITS.flapDeg, 30, 'Needle flaps 0..1 = 0..30 degrees, as the flap switch indicator reads');
+  // flap switch: DOWN with the flaps still up is the "move down together" question picture (nothing moved yet)
+  const flaps = buildFlapControl(THREE, { ...opts, style: 'switch' });
+  flaps.set({ deg: 0, command: 1 }); assert.equal(flaps.flaps(), 0); assert.ok(flaps.state.switchTilt < 0, 'tab tipped down');
+  flaps.set({ deg: 20, command: 0 }); assert.match(flaps.caption(), /Flaps 20/); assert.ok(Math.abs(flaps.flaps() - 2 / 3) < 1e-9);
+  for (const p of [engine, ped, trim, flaps]) p.dispose();
 });

@@ -13,8 +13,11 @@ export const NEEDLE_FACTS = {
   tail: 'conventional',        // fixed horizontal stabilizer with an elevator (not a stabilator), fin and rudder
   trimTab: 'left elevator',
   propeller: 'two-blade',
-  engineControls: false,       // the cabin has no throttle, mixture or carburetor heat knobs modeled
-  rudderPedals: false,         // not modeled in the cabin
+  engineControls: false,       // the cabin has no throttle, mixture or carburetor heat knobs modeled (courses show the
+                               // avioweave-cockpit plungers as a separate 3D part beside the airplane: spec.cockpit)
+  rudderPedals: false,         // not modeled in the cabin (the cockpit library's pedals are shown as a separate part)
+  trimWheel: false,            // likewise; the trim tab on the elevator is modeled
+  flapSwitch: false,           // likewise
   controlWheels: 'static',     // two control wheels in the cabin, not animated (they do not follow the controls)
 };
 
@@ -57,11 +60,12 @@ export const NOT_ON_NEEDLE = {
   tailwheel: 'This trainer has tricycle gear (a nosewheel); conventional gear has a small wheel at the tail instead.',
   'cabin-door': 'This trainer has a sliding canopy; many trainers have a door on each side of the cabin.',
   stabilator: 'This trainer has a fixed horizontal stabilizer with an elevator; some airplanes pivot the whole tail (a stabilator).',
-  'rudder-pedals': 'The rudder pedals are not modeled in this trainer\'s cabin yet.',
-  throttle: 'The engine controls (throttle, mixture, carburetor heat) are not modeled in this trainer\'s cabin yet.',
-  mixture: 'The engine controls (throttle, mixture, carburetor heat) are not modeled in this trainer\'s cabin yet.',
-  'carb-heat': 'The engine controls (throttle, mixture, carburetor heat) are not modeled in this trainer\'s cabin yet.',
-  'trim-wheel': 'The trim wheel is not modeled in this trainer\'s cabin yet; the trim tab on the elevator is.',
+  'rudder-pedals': 'This trainer\'s cabin has no rudder pedals modeled; the pedals are shown as a cockpit part beside it.',
+  throttle: 'This trainer\'s cabin has no engine knobs modeled; they are shown as a cockpit part beside it.',
+  mixture: 'This trainer\'s cabin has no engine knobs modeled; they are shown as a cockpit part beside it.',
+  'carb-heat': 'This trainer\'s cabin has no engine knobs modeled; they are shown as a cockpit part beside it.',
+  'trim-wheel': 'This trainer\'s cabin has no trim wheel modeled; it is shown as a cockpit part beside the trim tab it moves.',
+  'flap-switch': 'This trainer\'s cabin has no flap switch modeled; it is shown as a cockpit part beside the wings.',
   'control-wheel-motion': 'The control wheels in this trainer\'s cabin do not move yet; the surfaces they move are shown instead.',
 };
 
