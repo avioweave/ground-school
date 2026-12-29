@@ -1,6 +1,6 @@
 {
   "name": "@lewismoten/avioweave-ground-school",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
@@ -24,7 +24,8 @@
     "render-voices": "python3 scripts/render_voices.py",
     "manifest": "python3 scripts/render_voices.py --manifest",
     "listen-check": "python3 scripts/listen_check.py",
-    "sync-cockpit": "node scripts/sync-cockpit.mjs"
+    "sync-cockpit": "node scripts/sync-cockpit.mjs",
+    "sync-hangar": "node scripts/sync-hangar.mjs"
   },
   "keywords": [
     "avioweave",
@@ -44,5 +45,9 @@
   "homepage": "https://lewismoten.github.io/avioweave-ground-school/",
   "bugs": {
     "url": "https://github.com/lewismoten/avioweave-ground-school/issues"
+  },
+  "devDependencies": {
+    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.8.1",
+    "three": "0.170.0"
   }
 }

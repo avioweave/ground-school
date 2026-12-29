@@ -14,9 +14,9 @@ JavaScript modules, no dependencies, no build step, and every gauge can be impor
 
 **Live demo:** https://lewismoten.github.io/avioweave-cockpit/ (any current browser; nothing to install)
 
-> Status: 0.2.1. 29 gauges (round instruments, radios, engine and electrical gauges, switches, an autopilot panel,
+> Status: 0.3.0. 29 gauges (round instruments, radios, engine and electrical gauges, switches, an autopilot panel,
 > a glass flight display and a moving map), seven ready-made layouts, a demo with a pretend flight and a 3D
-> airplane. Tested with unit tests and a headless browser test (see Tests). It draws pictures of instruments for
+> airplane, and a 3D control wheel (yoke) model for three.js scenes. Tested with unit tests and a headless browser test (see Tests). It draws pictures of instruments for
 > games and simulators; it is **not** for real navigation.
 
 | Classic trainer | Glass trainer |
@@ -68,8 +68,13 @@ does. On the page you can:
   *Remove selected*; **Size and JSON** sets an exact size or edits the config (a mistake shows a plain message and
   keeps the old dashboard).
 - **3D**: switch it off, or pick another camera (chase, high, wingtip). It loads only when shown.
+- **Control wheel (3D)** (the button beside the title): the 3D yoke in front of a panel edge. Move it with the
+  Pitch and Roll sliders, the arrow keys or a gamepad's left stick, or press **Animate** to watch it pull back,
+  center, push forward, center, then turn left and right. The small view shows the Needle's elevator and ailerons
+  moving with it, and a caption says what is happening. See [3D control wheel (yoke)](#3d-control-wheel-yoke).
 
-Add `?preset=glass-trainer` (or any preset name) to the address to start with another layout, `?flat=1` for no 3D.
+Add `?preset=glass-trainer` (or any preset name) to the address to start with another layout, `?flat=1` for no 3D,
+`?view=yoke` (or `#yoke`) to open the control wheel.
 
 ## Install
 
@@ -77,7 +82,7 @@ The package name is **`@lewismoten/avioweave-cockpit`**. It is plain ES modules 
 also copy the `src/` folder into your project, or install straight from GitHub (it is not on the npm registry):
 
 ```sh
-npm install github:lewismoten/avioweave-cockpit#v0.2.1
+npm install github:lewismoten/avioweave-cockpit#v0.3.0
 ```
 
 ```js
@@ -687,6 +692,74 @@ and `npm install && npm run sync-hangar` copies it into `demo/vendor/avioweave-h
 `test/hangar-sync.test.mjs` fails if the copy and the installed package differ. three.js r170
 (`demo/vendor/three.module.min.js`, MIT, `three-LICENSE`) comes through an import map in `index.html`.
 
+## 3D control wheel (yoke)
+
+![The 3D control wheel pulled back and turned left in the demo, with the Needle's elevator up and left aileron up](docs/yoke.png)
+
+A generic light-trainer control wheel as a three.js model, for 3D cockpits and lessons: a ram's-horn wheel with two
+molded grips (finger contours, pebble-grain matte plastic), a satin center hub with a blank placard (no brand), a
+push-to-talk button and an electric trim rocker on the left grip, a painted 32 mm column tube that is worn to bare
+steel where it slides through the boot, a rubber boot and a bezel collar on the panel. Pull it back or push it
+forward (pitch) and turn it (roll); it tells you what the airplane's control surfaces do.
+
+```js
+import * as THREE from 'three';
+import { buildYoke } from '@lewismoten/avioweave-cockpit/three/yoke';   // or a vendored src/three/yoke.js
+
+const yoke = buildYoke(THREE, { level: 'high' });
+scene.add(yoke.group);            // model space: meters, x = pilot's right, y = up, z = toward the pilot
+yoke.group.position.copy(panelHole);   // columnBase (the origin) = where the column meets the panel face
+
+yoke.setPitch(1);                 // pulled fully back: nose up
+yoke.setRoll(-0.5);               // turned halfway left: roll left
+airplane.update({ controls: yoke.controls() });   // an AvioWeave Hangar model follows: { elevator, aileron, rudder }
+```
+
+three.js is passed in, never imported, so the 2D dashboard loads without it and any three.js copy works (built and
+tested with r170). Nothing in `index.js` or `core.js` pulls in the 3D code.
+
+**Signs** (the ones a pilot feels; Hangar models use the same): `pitch` +1 = pulled fully back = elevator trailing
+edge **up** = nose up; -1 = pushed fully forward = elevator down. `roll` -1 = turned fully left = **left aileron up,
+right aileron down** = roll left; +1 = the opposite. The FAA *Pilot's Handbook of Aeronautical Knowledge* (chapter 6,
+Flight Controls) and *Airplane Flying Handbook* (FAA-H-8083-3C, chapter 3) describe these motions.
+
+**Sizes and travel** (`YOKE` in `src/three/yoke-state.js`): 38 cm across the grips (a 15 inch wheel), grips rising
+12.5 cm above the hub center, a 3.2 cm column tube (1 1/4 inch), 16 cm of column travel (9 cm back, 7 cm forward of
+neutral; the hub sits 24 cm from the panel face at neutral), and a quarter turn (90°) each way. The handbooks give
+no dimensions: these are typical light-trainer measurements (two-seat and four-seat trainer wheels), not any one
+airplane's numbers. A geometry test measures them on the meshes and checks the column clears the boot lip by
+0.5 mm and the wheel stays 12.5 cm clear of the collar face at full forward over the whole travel.
+
+**Levels of detail**: three built levels that share materials and colors (lower levels drop only geometry):
+
+| Level | Triangles | Draw calls | Used from (level `'auto'`) |
+| --- | --- | --- | --- |
+| high | 15,484 | 18 | 0 m |
+| medium | 4,896 | 15 | 1.6 m |
+| low | 1,148 | 10 | 4 m |
+
+A control wheel is always seen from close by, inside a cockpit, so it has no far-outline or dot stage like the
+Hangar's vehicles (the airplane's own levels cover it from outside).
+
+**API** (`buildYoke(THREE, options)`): options `level` ('high' | 'medium' | 'low' | 'auto'), `levels`, `colors`
+`{ grip, hub, placard, button, collar }`, `pitch`, `roll`. Returns:
+
+- `group` (add it to your scene), `kind: 'yoke'`, `axes: ['pitch', 'roll']`, `dims` (= `YOKE`)
+- `setPitch(-1..1)`, `setRoll(-1..1)`, `set({ pitch, roll })`, `state` → `{ pitch, roll, travel (m, + = toward the
+  pilot), rollDeg, wheelAngle (rad) }`
+- `controls()` → `{ elevator, aileron, rudder }` for a Hangar model's `update({ controls })`
+- `anchors`: `gripLeft`, `gripRight` (move with the wheel; put hands here), `hub`, `columnBase` (the panel point)
+- `setLevel(level)`, `level`, `update(camera)` (for `'auto'`), `lodStats()`, `levels`, `materials`, `dispose()`
+
+Pure helpers (`./three/yoke-state`, no three.js): `YOKE`, `yokeState`, `travelFor`, `wheelAngleFor`,
+`surfaceControls({ pitch, roll, yaw })`, `surfaceDirections`, `explainControls` (the demo's caption),
+`yokeSequenceAt(t)` and `YOKE_SEQUENCE` (the Animate loop).
+
+Rudder pedals are planned as a sibling model with the same shape (`kind: 'pedals'`, an axis `yaw`, `controls()`);
+`surfaceControls` already takes `yaw` for the rudder. A physical yoke (the sibling
+[AvioWeave Yoke](https://github.com/lewismoten/avioweave-yoke) library) could drive the model the same way the
+demo's sliders do; it is not wired up here.
+
 ## Files
 
 ```
@@ -695,6 +768,7 @@ demo/
   main.js             wires the demo: presets, layout controls, dialog, knobs -> flight, hints, 3D on demand
   sim.js              the pretend flight (checklist events, autopilot, compass/gyro, left-turning tendency)
   scene3d.js          the 3D view (three.js + vendored hangar), loaded only when shown
+  yoke3d.js           the Control wheel view: the yoke, sliders/keys/gamepad/Animate, the Needle inset
   model-state.js      cockpit state -> the 3D model's state (switches, buses, lights)
   drag.js             drag a gauge onto another to swap; click to select (knobs are left to the cockpit)
   explain.js          the "click a gauge" card
@@ -710,6 +784,8 @@ src/
   state.js            the state fields and mergeState
   presets.js          the ready-made layouts
   nav.js              CDI, compass errors, gyro drift, bearings (pure math)
+  three/yoke.js       the 3D control wheel (takes THREE as an argument)
+  three/yoke-state.js its sizes, travel, signs, captions and Animate loop (pure math)
   draw/dial.js        dial face, panels, ticks, arcs, needles, text
   draw/controls.js    knobs, buttons, switches
   draw/rose.js        turning compass card, CDI dots
@@ -719,7 +795,7 @@ src/
   gauges/all.js       every gauge (opt-in)
   gauges/index.js     0.1.0 compatibility: registry + all gauges registered
   gauges/<type>.js    one file per gauge
-test/                 unit tests (*.test.mjs), fake canvas, browser-demo.mjs
+test/                 unit tests (*.test.mjs), fake canvas, browser-demo.mjs, browser-yoke.mjs
 docs/                 screenshots for this README
 ```
 
@@ -747,7 +823,10 @@ the deviation card, the airport, the waypoints and the map are made up.
     electrical system, ammeter and voltmeter, vacuum system.
   - **Chapter 5, Aerodynamics of Flight**: left-turning tendencies: torque reaction, spiral slipstream, gyroscopic
     action of the propeller, P-factor (asymmetric loading).
-  - **Chapter 6, Flight Controls**: flaps and trim tabs.
+  - **Chapter 6, Flight Controls**: flaps and trim tabs; the elevator and ailerons and which way they move with
+    the control wheel.
+- Federal Aviation Administration, **Airplane Flying Handbook**, FAA-H-8083-3C, chapter 3 (Basic Flight
+  Maneuvers): pulling back raises the nose, turning the wheel banks the airplane.
 - Federal Aviation Administration, **Instrument Flying Handbook**, FAA-H-8083-15B
   ([PDF](https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf)):
   - **Chapter 5, Flight Instruments**: magnetic compass errors, gyroscopic instruments and their power sources,
@@ -767,7 +846,16 @@ Handbooks read 2026-12-27/28.
 ```sh
 npm test                          # unit tests, no browser (node --test test/*.test.mjs)
 node test/browser-demo.mjs URL    # the demo in headless Chromium with Playwright (prints N passed, M failed)
+node test/browser-yoke.mjs URL [out-dir] [--swiftshader]   # the Control wheel view (real GPU by default)
 ```
+
+`test/yoke.test.mjs` checks the yoke's signs (pull back = elevator up, roll left = left aileron up), state math and
+Animate loop, and measures the meshes: width across the grips, column size, travel, the turn, clearance between the
+column and the boot and between the wheel and the collar at every pitch/roll step, and the levels.
+`browser-yoke.mjs` opens the view from the dashboard, moves the wheel with the real slider keys, the arrow keys, a
+faked gamepad stick and Animate, and measures the Needle's elevator and aileron meshes (world positions against the
+centered pose) for the right direction at every step; it saves screenshots (3/4, pulled back, pushed forward,
+rolled, the Needle inset).
 
 Unit tests cover the dial math, every gauge at the extremes of everything it reads, options merging, the knobs and
 buttons (hit testing in dial and frame units, every control's effect), the CDI and compass math, the presets, the
@@ -782,6 +870,11 @@ readings) for checking by eye that no needle hides a label.
 
 ## Changes
 
+- **0.3.0**: a 3D control wheel (yoke) for three.js (`./three/yoke`, `./three/yoke-state`): ram's-horn grips with
+  finger contours, hub with a blank placard, push-to-talk and trim switches, column with boot and collar, real
+  travel (16 cm, a quarter turn each way), three levels of detail, `setPitch`/`setRoll`/`controls()`/anchors. The
+  demo gets a Control wheel view with sliders, arrow keys, gamepad and an Animate loop, and the Needle's elevator
+  and ailerons follow it.
 - **0.2.1**: hangar v0.6.5 vendored (split avionics buses: each AVIONICS switch drives its own bus on the 3D model;
   lights follow their switches and the master); glass trainer gets a fifth row (switch row, trim, key) and fills the
   window; a person who turns the elevator trim knob keeps the trim ("trim: you") until the preset or layout changes,

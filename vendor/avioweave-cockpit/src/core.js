@@ -6,7 +6,7 @@
 //   import altimeter from '@lewismoten/avioweave-cockpit/gauges/altimeter';
 //   mount(el, { columns: 2, gauges: ['airspeed', 'altimeter'] }, { gauges: [airspeed, altimeter] });
 
-export const VERSION = '0.2.1';      // keep in step with package.json
+export const VERSION = '0.3.0';      // keep in step with package.json
 
 export { Cockpit, mount } from './cockpit.js';
 export { normalizeConfig, swapGauges, parseAspect, ConfigError } from './config.js';

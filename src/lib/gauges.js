@@ -1,5 +1,5 @@
 // Shared helper for courses that show flight instruments: draws gauges from the vendored
-// AvioWeave Cockpit library (v0.2.1) into canvases. Browser only. Courses call renderGauges from their renderScene.
+// AvioWeave Cockpit library (v0.3.0) into canvases. Browser only. Courses call renderGauges from their renderScene.
 import { drawGauge } from '../../vendor/avioweave-cockpit/src/gauges/registry.js';
 import airspeed from '../../vendor/avioweave-cockpit/src/gauges/airspeed.js';
 import attitude from '../../vendor/avioweave-cockpit/src/gauges/attitude.js';
