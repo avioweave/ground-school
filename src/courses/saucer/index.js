@@ -18,6 +18,8 @@ export const SAUCER = { rimLights: 16, legs: 3, hoverM: 2.2, trimM: 1, tiltMax: 
 // ---------------- scenes (plain JSON for src/lib/saucer3d.js)
 const S = (view, state, extra = {}) => ({ saucer: { view, state, ...extra } });
 const FIELD = { ground: true };
+// A figure slot sits at the TOP level of a scene (beside `saucer`), where the page looks for it: the delivered
+// picture replaces the 3D drawing on that intro card (src/figures.js showsFigure).
 export const SCENES = {
   lights: S('rim', { lights: 'all-on', ringSpin: 0 }, { hl: ['pods'], pad: true, alt: 'The saucer on its pad, every rim light lit' }),
   lightsQ: S('rim', { lights: 'all-on', ringSpin: 0 }, { pad: true, alt: 'The saucer on its pad, rim lights lit' }),
@@ -38,14 +40,14 @@ export const SCENES = {
   tiltLeftQ: S('rear', { hover: 1, move: { x: -1, z: 0 }, lights: 'chase' }, { ...FIELD, t: 0.1, alt: 'The saucer hovering, seen from behind' }),
   level: S('side', { hover: 1, move: { x: 0, z: 0 }, lights: 'pulse' }, { ...FIELD, alt: 'The saucer hovering level' }),
   corner: S('map', { lights: 'chase' }, { loop: 'corner', ...FIELD, arrows: [{ from: [0, 0.3, 14], to: [0, 0.3, -4], noHead: true, color: '#ffd25a' }, { from: [0, 0.3, -4], to: [18, 0.3, -4], color: '#ffd25a' }], alt: 'From high above: the saucer flies ahead, stops, and goes off square to the right' }),
-  guests: S('dome', { hover: 1, lights: 'greeting' }, { guests: 4, ...FIELD, zoom: 1.35, figure: 'saucer-apology', alt: 'The saucer with four guests aboard' }),
+  guests: { ...S('dome', { hover: 1, lights: 'greeting' }, { guests: 4, ...FIELD, zoom: 1.35, alt: 'The saucer with four guests aboard' }), figure: 'saucer-apology' },
   legsDown: S('low', { hover: 1, legs: 1, lights: 'all-on' }, { hl: ['legs'], pad: true, alt: 'The saucer hovering over its pad, all three legs down' }),
   legsUpQ: S('low', { hover: 1, legs: 0, lights: 'all-on' }, { pad: true, alt: 'The saucer hovering low over its pad' }),
   pad: S('quarter', { lights: 'all-on' }, { loop: 'land', pad: true, alt: 'The saucer settling onto the middle of its round pad, every light lit' }),
   padQ: S('wide', { lights: 'all-on', hover: 1, trim: 1 }, { at: [-6, 7], zoom: 1.2, follow: false, pad: true, alt: 'The saucer hovering near a round pad' }),
   barn: S('farm', { lights: 'off', ringSpin: 0 }, { at: [20, 15], night: true, barn: { at: [8, 4] }, ...FIELD, alt: 'At night: the saucer parked behind a barn, lights off' }),
   barnQ: S('farm', { hover: 1, lights: 'chase' }, { at: [10, -16], night: true, barn: { at: [8, 4] }, ...FIELD, alt: 'A saucer arriving at a farm at night' }),
-  starlight: S('side', { lights: 'pulse' }, { night: true, pad: true, figure: 'saucer-starlight', alt: 'The saucer on its pad on a clear, starry night' }),
+  starlight: { ...S('side', { lights: 'pulse' }, { night: true, pad: true, alt: 'The saucer on its pad on a clear, starry night' }), figure: 'saucer-starlight' },
   clearNight: S('side', { hover: 1, lights: 'pulse' }, { night: true, ...FIELD, alt: 'The saucer hovering on a clear night' }),
 };
 

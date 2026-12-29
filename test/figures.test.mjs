@@ -86,6 +86,23 @@ test('every figure a course uses is in the manifest', () => {
   }
 });
 
+test('a figure slot sits at the top level of its scene, where the page looks for it', () => {
+  // saucer v0.40.x nested `figure` inside `{ saucer: {...} }`: the delivered picture never showed.
+  const nested = (o, top, out) => {
+    if (!o || typeof o !== 'object') return;
+    if (!top && typeof o.figure === 'string') out.push(o.figure);
+    for (const v of Object.values(o)) nested(v, false, out);
+  };
+  for (const c of COURSES) {
+    if (!c.items || !c.intro) continue;
+    for (const it of c.items) {
+      const out = [];
+      nested(c.intro(it.id)?.scene, true, out);
+      assert.deepEqual(out, [], `${c.id}/${it.id}: figure ${out.join(', ')} is nested inside the scene`);
+    }
+  }
+});
+
 test('placeholder never shows the slot title or alt (no answer leaks)', () => {
   for (const f of FIGURES) {
     const html = figureHtml(f.course, f.slot, { size: 280, reveal: false });
