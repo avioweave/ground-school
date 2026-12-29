@@ -60,7 +60,12 @@ test('the "Future ideas" block of docs/CURRICULUM.md is generated from the catal
 
 test('every registered course has a curriculum row (so its card sits in order)', () => {
   const ids = new Set(CURRICULUM.map((r) => r.id));
-  for (const c of COURSES) assert.ok(ids.has(c.id), `${c.id} missing from the curriculum section of data/catalog.json and docs/CURRICULUM.md`);
+  for (const c of COURSES) {
+    if (c.fiction) assert.equal(IDEAS.find((i) => i.id === c.id)?.section, 'bonus', `${c.id}: a made-up course lives in the bonus section`);
+    else assert.ok(ids.has(c.id), `${c.id} missing from the curriculum section of data/catalog.json and docs/CURRICULUM.md`);
+  }
+  // fiction: true exactly for the registered courses of the made-up bonus section
+  for (const c of COURSES) assert.equal(!!c.fiction, IDEAS.find((i) => i.id === c.id)?.section === 'bonus', c.id);
 });
 
 test('statuses and sections: released is derived, never typed; bonus lives only in the bonus section', () => {
@@ -113,17 +118,26 @@ test('art: true exactly when both 2:1 images exist; every art file maps to an id
 
 test('landing cards: released from the registry, planned otherwise, unknown released courses appended', () => {
   const cards = catalog(COURSES);
-  assert.equal(cards.length, CURRICULUM.length);
+  const bonus = COURSES.filter((c) => c.fiction);
+  assert.equal(cards.length, CURRICULUM.length + bonus.length);
   for (const card of cards) {
     const course = COURSES.find((c) => c.id === card.id);
     assert.equal(card.released, !!course, card.id);
     if (course) assert.equal(card.title, course.title);
   }
+  // a released made-up course keeps its own bonus group, art and one-line summary, marked as fiction
+  for (const b of bonus) {
+    const card = cards.find((c) => c.id === b.id), idea = IDEAS.find((i) => i.id === b.id);
+    assert.equal(card.groupSlug, idea.group, b.id);
+    assert.equal(card.fiction, true, b.id);
+    assert.equal(card.line, idea.summary, b.id);
+    assert.equal(!!card.art, !!idea.art, b.id);
+  }
   const extra = { id: 'renamed', title: 'Renamed course', summary: 'First sentence. Second one.', items: [] };
   const more = catalog([...COURSES, extra]);
-  assert.equal(more.length, CURRICULUM.length + 1);
-  assert.deepEqual({ ...more.at(-1), course: null }, { id: 'renamed', number: CURRICULUM.length + 1, released: true,
-    title: 'Renamed course', line: 'First sentence.', art: null, group: '', groupSlug: '', course: null });
+  assert.equal(more.length, cards.length + 1);
+  assert.deepEqual({ ...more.at(-1), course: null }, { id: 'renamed', number: cards.length + 1, released: true,
+    title: 'Renamed course', line: 'First sentence.', art: null, group: '', groupSlug: '', fiction: false, course: null });
   assert.ok(catalog([]).every((c) => !c.released));
 });
 
@@ -133,7 +147,9 @@ test('catalog sections: seed order, curriculum split by derived status, every id
   const cards = secs.flatMap((s) => s.cards);
   assert.equal(cards.length, IDEAS.length);
   assert.deepEqual(new Set(cards.map((c) => c.id)), new Set(IDEAS.map((c) => c.id)));
-  assert.deepEqual(secs[0].cards.map((c) => c.id).sort(), COURSES.map((c) => c.id).sort());
+  assert.deepEqual(secs[0].cards.map((c) => c.id).sort(), COURSES.filter((c) => !c.fiction).map((c) => c.id).sort());
+  // a released made-up course stays in the bonus section, shown as released
+  for (const c of COURSES.filter((x) => x.fiction)) assert.equal(secs.find((s) => s.id === 'bonus').cards.find((k) => k.id === c.id)?.status, 'released', c.id);
   for (const c of cards) assert.equal(c.label, STATUS_LABELS[c.status]);
   // A building course moves to Released by itself once it is registered.
   const fake = { id: 'parts', title: 'Parts (test)', summary: 'x.', items: [] };
@@ -237,7 +253,8 @@ test('home page: big cards by category (released first), considering ideas by ca
   const { landingSections } = await import('../src/courses/curriculum.js');
   const home = landingSections(COURSES);
   const big = home.groups.flatMap((g) => g.cards.map((c) => c.id));
-  assert.deepEqual([...big].sort(), CURRICULUM.map((r) => r.id).sort());
+  assert.deepEqual([...big].sort(), [...CURRICULUM.map((r) => r.id), ...COURSES.filter((c) => c.fiction).map((c) => c.id)].sort());
+  for (const g of home.groups) assert.equal(g.fiction, !!GROUPS.find((x) => x.slug === g.slug).fiction, g.slug);
   assert.ok(home.groups.every((g) => g.cards.length));
   const order = GROUPS.map((g) => g.slug);
   assert.ok(home.groups.every((g, i) => !i || order.indexOf(g.slug) > order.indexOf(home.groups[i - 1].slug)));

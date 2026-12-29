@@ -54,7 +54,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     id: e.dataset.course, tag: e.tagName.toLowerCase(), href: e.getAttribute('href'), disabled: e.getAttribute('aria-disabled'),
     title: e.querySelector('h3')?.textContent, group: e.closest('.home-group')?.dataset.group, status: e.querySelector('.cc-status')?.textContent, img: !!e.querySelector('img'),
     placeholder: !!e.querySelector('.cc-placeholder'), tab: e.tabIndex })));
-  check(`one card per curriculum row, by category, released first (${cards.length})`, cards.length === expected.length && cards.length === CURRICULUM.length &&
+  check(`one card per curriculum row, by category, released first (${cards.length})`, cards.length === expected.length && cards.length === CURRICULUM.length + COURSES.filter((c) => c.fiction).length &&
     cards.every((c, i) => c.id === expected[i].id && c.group === expected[i].group), cards.map((c) => c.id).join());
   const heads = await page.$$eval('#course-cards .home-group', (els) => els.map((e) => [e.dataset.group, e.querySelector('h2 a').textContent, e.querySelector('h2 a').getAttribute('href')]));
   check(`category headings in group order, each linking to its group page (${heads.length})`, heads.length === HOME.groups.length &&
@@ -107,7 +107,10 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   const files = ['640', '1280'].flatMap((d) => readdirSync(new URL(`../assets/courses/${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
   const stray = files.filter((f) => !known.has(f.split('/')[1].replace(/\.webp$/, '')));
   check(`every image file belongs to a known course id or group cover (${files.length} files)`, files.length > 0 && !stray.length, stray.join());
-  check('future ideas have no card', !cards.some((c) => FUTURE_IDEAS.some((f) => f.id === c.id)));
+  check('future ideas have no card (a released made-up course has one, in its bonus group)', !cards.some((c) => FUTURE_IDEAS.some((f) => f.id === c.id) && !COURSES.some((k) => k.id === c.id && k.fiction)));
+  const bonusHome = await page.$$eval('#course-cards .home-group.bonus', (gs) => gs.map((g) => ({ slug: g.dataset.group, note: g.querySelector('.idea-fiction')?.textContent || '', ids: [...g.querySelectorAll('.course-card')].map((c) => c.dataset.course) })));
+  const fictionIds = COURSES.filter((c) => c.fiction).map((c) => c.id);
+  check('released made-up courses sit in a dashed bonus group that says it is made up', fictionIds.length ? bonusHome.length === 1 && bonusHome[0].slug === 'saucer' && /made-up/i.test(bonusHome[0].note) && fictionIds.every((id) => bonusHome[0].ids.includes(id)) : !bonusHome.length, JSON.stringify(bonusHome));
   const ph = await page.$$eval('.cc-placeholder', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }));
   check('placeholders are 2:1', ph.every((r) => Math.abs(r - 2) < 0.02), ph.join());
 
@@ -117,7 +120,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     await page.waitForTimeout(150);
     const w = await tooWide(page);
     check(`${size.width}x${size.height} landing: nothing wider than the screen`, w.docW <= w.iw && !w.out.length, JSON.stringify(w));
-    const cols = await page.$$eval('#course-cards li', (li) => new Set(li.map((l) => Math.round(l.getBoundingClientRect().left))).size);
+    const cols = await page.$$eval('#course-cards .home-group:not(.bonus) li', (li) => new Set(li.map((l) => Math.round(l.getBoundingClientRect().left))).size);
     const want = size.width <= 580 ? 1 : size.width <= 920 ? 2 : 3;
     check(`${size.width} wide: ${want} column(s)`, cols === want, String(cols));
     if (shots) await page.screenshot({ path: `${shots}/landing-${size.width}x${size.height}.png`, fullPage: size.width < 600 });

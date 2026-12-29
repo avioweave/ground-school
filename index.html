@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg">
 <!-- pack-meta:end -->
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three-addons/" } }</script>
 </head>
 <body class="landing">
 <main id="landing-view" class="landing-view" aria-labelledby="landing-title">
@@ -47,7 +47,7 @@
   <h1><a href="#" id="home-link" class="home-link brand-link" title="All courses"></a></h1>
   <a href="#" id="courses-link" class="courses-link">← Courses</a>
   <a href="#/progress" id="progress-link" class="courses-link">Progress</a>
-  <div class="course-head" aria-live="polite"><span id="course-art" class="course-art" aria-hidden="true"></span><span id="course-title" class="course-title"></span></div>
+  <div class="course-head" aria-live="polite"><span id="course-art" class="course-art" aria-hidden="true"></span><span id="course-title" class="course-title"></span><span id="course-fiction" class="course-fiction" hidden>Made-up fun</span></div>
   <nav class="modes audio-only" role="radiogroup" aria-label="Answer mode" id="modes">
     <button type="button" role="radio" data-mode="listen-type" aria-checked="true">Listen &amp; type</button>
     <button type="button" role="radio" data-mode="listen-choose" aria-checked="false">Listen &amp; choose</button>

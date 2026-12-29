@@ -97,8 +97,11 @@ export function catalog(courses) {
     };
   });
   for (const course of byId.values()) {
+    // a released course from another catalog section (the made-up bonus) keeps its own group and art
+    const idea = IDEAS.find((i) => i.id === course.id), g = idea && GROUP_BY_SLUG.get(idea.group);
     cards.push({ id: course.id, number: cards.length + 1, released: true, title: course.title,
-      line: firstSentence(course.summary), art: null, group: '', groupSlug: '', course });
+      line: idea?.summary || firstSentence(course.summary), art: idea?.art ? artFor(course.id) : null,
+      group: g?.title || '', groupSlug: g ? idea.group : '', fiction: !!g?.fiction, course });
   }
   return cards;
 }
@@ -112,7 +115,7 @@ export function catalog(courses) {
 export function landingSections(courses) {
   const cards = catalog(courses);
   const rank = (c) => (c.released ? 0 : 1);
-  const groups = GROUPS.map((g) => ({ slug: g.slug, title: g.title,
+  const groups = GROUPS.map((g) => ({ slug: g.slug, title: g.title, fiction: !!g.fiction,
     cards: cards.filter((c) => c.groupSlug === g.slug).sort((a, b) => rank(a) - rank(b) || a.number - b.number) }));
   const loose = cards.filter((c) => !GROUP_BY_SLUG.has(c.groupSlug)); // registered with no catalog row yet
   if (loose.length && groups.length) groups[0].cards.push(...loose);

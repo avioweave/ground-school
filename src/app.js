@@ -1,7 +1,7 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 // Topic-free: the training pack (packs/index.json -> pack.json) names the
 // site title, brand, colors, catalog, course registry, art and voices.
-import { setCatalog, catalog, landingSections, text, IDEAS, artFor } from './catalog-data.js';
+import { setCatalog, catalog, landingSections, text, IDEAS, artFor, groupOf } from './catalog-data.js';
 import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
 import { progressRoute, renderProgress, progressBar, makeProgressFor, PROGRESS_HASH } from './progress-view.js';
 import { loadPack, paletteEntries, siteName, pageTitle } from './pack.js';
@@ -290,7 +290,7 @@ function renderLanding() {
   const { groups, considering } = landingSections(COURSES);
   for (const g of groups) {
     const sec = document.createElement('section');
-    sec.className = 'home-group';
+    sec.className = 'home-group' + (g.fiction ? ' bonus' : '');
     sec.dataset.group = g.slug;
     const h = document.createElement('h2');
     h.className = 'home-group-title';
@@ -302,7 +302,14 @@ function renderLanding() {
     list.className = 'course-cards';
     list.setAttribute('aria-label', g.title);
     for (const c of g.cards) list.append(landingCard(c));
-    sec.append(h, list);
+    sec.append(h);
+    if (g.fiction) {   // a released made-up course (the saucer bonus) says so on the home page
+      const note = document.createElement('p');
+      note.className = 'idea-fiction';
+      note.textContent = text('consideringFiction');
+      sec.append(note);
+    }
+    sec.append(list);
     wrap.append(sec);
   }
   renderConsidering(considering);
@@ -469,6 +476,10 @@ function showCourseHeader() {
   } else box.classList.add('placeholder');
   $('course-title').textContent = c.title;
   $('course-title').title = c.title;
+  // a course from a made-up section (the saucer bonus) wears a small tag beside its title
+  const fiction = !!(idea && groupOf(c.id)?.fiction);
+  $('course-fiction').hidden = !fiction;
+  document.body.classList.toggle('fiction', fiction);
 }
 
 // Open a course by id, as a #<id> link does (tests and the console use it).

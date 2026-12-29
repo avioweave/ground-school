@@ -267,7 +267,7 @@ Made-up fun. Nothing in this section is real flying.
 
 | Idea | id | Group | Status | Art |
 |---|---|---|---|---|
-| Flying the saucer | `saucer` | Saucer Academy (bonus) | Bonus | yes |
+| Flying a standard saucer | `saucer` | Saucer Academy (bonus) | Bonus | yes |
 | Saucer glyphs | `glyphs` | Saucer Academy (bonus) | Bonus | yes |
 | Crop circle design | `crop-circles` | Saucer Academy (bonus) | Bonus | yes |
 | Specimen selection | `specimen-selection` | Saucer Academy (bonus) | Bonus | yes |

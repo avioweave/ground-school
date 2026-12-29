@@ -109,3 +109,8 @@ Student, sport, recreational, private, commercial, airline transport pilot and f
 ## Course 28: airworthiness and documents
 
 What must be in the airplane (ARROW: airworthiness certificate, registration, radio license for flights abroad, operating limitations, weight and balance), who is responsible, airworthiness directives, the instruments and equipment required for day and night VFR, the annual, 100-hour, ELT, transponder and altimeter checks, and flying with inoperative equipment (14 CFR 91.213, placards, a minimum equipment list, special flight permits), with go/no-go practice. 21 items, all 1-4 answers. Checked against 14 CFR part 91 as published in the eCFR on 2026-12-11. Not legal advice.
+
+## Bonus: Flying a standard saucer (made up)
+
+Made-up fun from "The Saucer Operator's Handbook (made up)"; none of it is real flying, and the header says so. The preflight walkaround (count the 16 rim lights, polish the dome, ramp up), hovering (straight up on anti-gravity, a normal little bob, anti-gravity trim and its green or orange ring, not wobbling the cows below), getting around (tilt to move, level to stop, the right-angle turn and the apology afterward), landing on the pad with the legs down, parking quietly behind the barn, and fuel (a level teaspoon of starlight, topped up on a clear night). 16 items in five levels plus a Practice flight level, where the live saucer lifts off, hovers, slides, turns square, lowers its legs or settles on the pad and you say what it is doing. All 1-4 answers, each with an intro card first. Every picture is the AvioWeave Hangar's Doily saucer in 3D, with the Saucer Academy alien (AvioWeave People) in the pilot seat once it has loaded.
+

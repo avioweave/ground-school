@@ -223,5 +223,23 @@
     "prompt": "Night view through a small airplane windshield on final approach over completely dark water, only a distant rectangle of runway edge lights and a few shore lights visible, no horizon. No text, no logos.",
     "status": "delivered",
     "alt": "From the cockpit at night: only the runway lights show beyond black water."
+  },
+  {
+    "course": "saucer",
+    "slot": "saucer-starlight",
+    "title": "A teaspoon of starlight",
+    "purpose": "Scene-setting for the made-up fuel card: a saucer is fueled with one level teaspoon of starlight.",
+    "prompt": "Made-up cartoon fun, gentle and friendly: on a clear, starry night beside a round landing pad, a small green cartoon alien pilot in a navy flight suit with orange trim carefully pours one level teaspoon of glittering starlight into a tiny filler cap on the rim of a silver flying saucer; a few sparkles fizz up. No text, no logos, no real places.",
+    "status": "wanted",
+    "alt": "A cartoon alien pours a teaspoon of starlight into a saucer on a starry night."
+  },
+  {
+    "course": "saucer",
+    "slot": "saucer-apology",
+    "title": "Sorry about that turn",
+    "purpose": "Scene-setting for the made-up apology card: after a right-angle turn the pilot apologizes and hands out napkins.",
+    "prompt": "Made-up cartoon fun, gentle and friendly: inside the round cabin of a flying saucer, a small green cartoon alien pilot in a navy flight suit with orange trim bows politely and hands out napkins to four seated, slightly startled passengers (a calm cow among them) while crackers and juice drift sideways through the air. No text, no logos, no real people or places.",
+    "status": "wanted",
+    "alt": "A cartoon alien pilot hands out napkins to startled passengers after a sharp turn."
   }
 ]

@@ -4666,15 +4666,17 @@
   },
   {
    "id": "saucer",
-   "title": "Flying the saucer",
+   "title": "Flying a standard saucer",
    "section": "bonus",
    "status": "bonus",
-   "summary": "Hover, zip, and stop on a dime. No runway needed.",
+   "summary": "Hover, tilt, turn square and land on the pad. No runway needed.",
    "notes": "Flying the saucer",
    "cover": [
-    "The preflight walkaround: count the lights, polish the dome",
-    "Hovering without wobbling the cows below",
+    "The preflight walkaround: count the rim lights, polish the dome",
+    "Hovering without wobbling the cows below: hover, bob and anti-gravity trim",
+    "Tilt to move, and level off to stop",
     "The right-angle turn, and apologizing to passengers afterward",
+    "Landing on the pad with the legs down",
     "Parking quietly behind the barn",
     "Fuel: a teaspoon of starlight goes a long way"
    ],
