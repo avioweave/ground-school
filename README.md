@@ -2,7 +2,7 @@
 
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
-A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 12 performance charts and density altitude, course 14 weather reports, course 15 radio calls and the airport weather recording, course 17 VFR rules, and course 19 emergencies, course 22 aeromedical factors and course 23 decision making and risk, course 24 night flying (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
+A flight-school trainer that runs in your browser. Each course drills one piece of pilot know-how until it sticks. Course 1 teaches the radio spelling alphabet (Alfa, Bravo, Charlie...) and the way pilots and controllers say numbers ("tree", "fife", "niner") by ear. Course 2 teaches the six flight instruments, drawn live, and course 3 the parts of an airplane and what each control does. Course 4 teaches airport signs, markings and lights, course 5 the plotter on a fictional sectional chart, course 8 the VOR needles, course 9 airspace on that chart, course 10 aerodynamics basics, course 11 weight and balance, course 12 performance charts and density altitude, course 14 weather reports, course 15 radio calls and the airport weather recording, course 17 VFR rules, and course 19 emergencies, course 22 aeromedical factors and course 23 decision making and risk, course 24 night flying, course 27 pilot certificates and privileges (numbers follow [docs/CURRICULUM.md](docs/CURRICULUM.md)).
 
 Live: https://lewismoten.github.io/avioweave-ground-school/
 
@@ -124,6 +124,7 @@ python3 -m http.server 8000
 ```
 
 ## Changes
+
 
 - **0.30.1** Version fix: the phonetic drill test fix (0.29.2) was tagged after 0.30.0 had already shipped, because main moved while it was being released, and 0.29.3 counted up from 0.29.2 again. This release has the same code with a version number above 0.30.0.
 - **0.29.3** A first try at fixing the version number below; it counted up from 0.29.2 again by mistake (same code).
@@ -264,6 +265,10 @@ Aeronautical decision-making in plain words: the PAVE, IMSAFE, DECIDE, 3P (with 
 
 Airplane light rules (position, anti-collision and landing lights, lights on the runway), airport beacons, runway, taxiway and obstruction lights, turning runway lights on by radio, night vision (dark adaptation, off-center viewing, red light), night illusions (autokinesis, false horizon, black-hole approach, bright runway lights, road lights) and the night rules (the definition of night, passenger currency, night VFR fuel). 25 items, 1-4 answers, each with an intro card first. The pictures are drawn live as SVG (no airplanes; a level on reading another airplane's lights will use the shared 3D airplane model); the beacon drawings are shared with the airport course. Sources: 14 CFR 1.1, 61.57(b), 91.151 and 91.209; AIM 2-1-4, 2-1-8, 2-1-9, 4-3-24, 8-1-5 and 8-1-6; FAA-H-8083-25C chapter 17; FAA-H-8083-3C chapter 11. Not legal advice. Checked at phone width with taps.
 
+## Course 27: pilot certificates and privileges
+
+Student, sport, recreational, private, commercial, airline transport pilot and flight instructor certificates (what each allows, minimum age and hours), category, class and type ratings, the instrument rating and the tailwheel, complex and high-performance endorsements, the three medical classes, how long a medical lasts, BasicMed, the flight review, passenger and night currency, and what a discovery flight is. 18 items, all 1-4 answers. Checked against 14 CFR part 61 as published in the eCFR on 2026-12-11 (including the 2025 sport pilot changes). Not legal advice.
+
 ## Adding a course
 ## Course 19: emergencies
 
@@ -294,6 +299,7 @@ Facts come from these sources; all wording in this project is our own.
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 17 Aeromedical Factors, and *Airplane Flying Handbook*, FAA-H-8083-3C, chapter 11 Night Operations (night flying course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
 - FAA, *Pilot's Handbook of Aeronautical Knowledge*, FAA-H-8083-25C, chapter 11; *Aviation Weather Handbook*, FAA-H-8083-28B, Table 4-2 and section 8.4; *Density Altitude*, FAA-P-8740-2 (performance course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak
 - FAA, *Airplane Flying Handbook*, FAA-H-8083-3C, chapters 9 and 18; AIM 6-2 and 6-3; 14 CFR 91.207; *Aviation Maintenance Technician Handbook - General*, FAA-H-8083-30B (emergencies course). https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook
+- 14 CFR part 61 (eCFR, 2026-12-11), sections listed in the course's sources (pilot certificates course). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-61
 - FAA, *Pilot/Controller Glossary*. https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/
 - ICAO, radiotelephony spelling alphabet table, from *Annex 10, Volume II* (archived copy). https://web.archive.org/web/20150320140711/http://www.icao.int/Pages/AlphabetRadiotelephony.aspx
 - ICAO, history of Annex 10 and the spelling alphabet. https://icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm

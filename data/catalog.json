@@ -976,6 +976,36 @@
    "art": true
   },
   {
+   "id": "certificates",
+   "title": "Pilot certificates & privileges",
+   "section": "curriculum",
+   "status": "building",
+   "summary": "What each certificate lets you do, plus medicals and currency.",
+   "notes": "student/sport/recreational/private privileges, medical, currency",
+   "cover": [
+    "Student, sport, recreational and private: what each allows",
+    "Medical certificates and the other options",
+    "Flight review",
+    "Passenger currency: takeoffs and landings",
+    "Night currency",
+    {
+     "text": "A private pilot may not pay less than the pro rata share of a flight with passengers",
+     "checked": "14 CFR 61.113(c)",
+     "on": "2026-12-28"
+    }
+   ],
+   "related": [
+    "pathways",
+    "vfr",
+    "for-hire"
+   ],
+   "sources": [
+    "14 CFR Part 61"
+   ],
+   "group": "start",
+   "art": true
+  },
+  {
    "id": "charts",
    "title": "Chart symbols",
    "section": "private-pilot",
@@ -1198,36 +1228,6 @@
     "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)"
    ],
    "group": "airports",
-   "art": true
-  },
-  {
-   "id": "certificates",
-   "title": "Pilot certificates & privileges",
-   "section": "private-pilot",
-   "status": "considering",
-   "summary": "What each certificate lets you do, plus medicals and currency.",
-   "notes": "student/sport/recreational/private privileges, medical, currency",
-   "cover": [
-    "Student, sport, recreational and private: what each allows",
-    "Medical certificates and the other options",
-    "Flight review",
-    "Passenger currency: takeoffs and landings",
-    "Night currency",
-    {
-     "text": "A private pilot may not pay less than the pro rata share of a flight with passengers",
-     "checked": "14 CFR 61.113(c)",
-     "on": "2026-12-28"
-    }
-   ],
-   "related": [
-    "pathways",
-    "vfr",
-    "for-hire"
-   ],
-   "sources": [
-    "14 CFR Part 61"
-   ],
-   "group": "start",
    "art": true
   },
   {
