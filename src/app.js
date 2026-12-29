@@ -1,7 +1,7 @@
 // The page: wires the course, scheduler, player and storage to the UI.
 // Topic-free: the training pack (packs/index.json -> pack.json) names the
 // site title, brand, colors, catalog, course registry, art and voices.
-import { setCatalog, catalog, landingSections, text } from './catalog-data.js';
+import { setCatalog, catalog, landingSections, text, IDEAS, artFor } from './catalog-data.js';
 import { catalogRoute, renderCatalog, renderNotes } from './catalog-view.js';
 import { progressRoute, renderProgress, progressBar, makeProgressFor, PROGRESS_HASH } from './progress-view.js';
 import { loadPack, paletteEntries, siteName, pageTitle } from './pack.js';
@@ -132,8 +132,6 @@ const isVisual = () => state.course.kind === 'visual';
 async function init() {
   applyPack();
   $('version').textContent = VERSION ? 'v' + VERSION : '';
-  for (const c of COURSES) $('course').add(new Option(c.title, c.id));
-  if (params.has('dev')) for (const c of DEV_COURSES) $('course').add(new Option(c.title, c.id));
   const soon = catalog(COURSES).filter((c) => !c.released);
   if (soon.length > 1) $('future').textContent = `${soon.length} more courses, from ${soon[0].title.toLowerCase()} to ${soon.at(-1).title.toLowerCase()}`;
   else if (soon.length === 1) $('future').textContent = soon[0].title.toLowerCase();
@@ -451,11 +449,42 @@ function storeNote(kind) {
   return 'This browser will not keep progress after you close the page. Use Export to keep a copy.';
 }
 
+// The open course's 2:1 art (640 version) and title in the header; a plain
+// placeholder when the course has no art yet. Courses are picked on the home page.
+function showCourseHeader() {
+  const c = state.course;
+  const box = $('course-art');
+  box.innerHTML = '';
+  const idea = IDEAS.find((i) => i.id === c.id);
+  if (idea?.art) {
+    const img = document.createElement('img');
+    const art = artFor(c.id);
+    img.src = art.src;
+    img.width = 640;
+    img.height = 320;
+    img.alt = '';
+    img.decoding = 'async';
+    box.append(img);
+    box.classList.remove('placeholder');
+  } else box.classList.add('placeholder');
+  $('course-title').textContent = c.title;
+  $('course-title').title = c.title;
+}
+
+// Open a course by id, as a #<id> link does (tests and the console use it).
+function openCourse(id) {
+  selectCourse(id);
+  saveSettings();
+  newPrompt();
+  if (location.hash !== '#' + encodeURIComponent(state.course.id)) history.replaceState(null, '', '#' + encodeURIComponent(state.course.id));
+  if (state.view !== 'drill') showView('drill');
+}
+
 function selectCourse(id) {
   state.course = courseById(id);
   if (DEV_COURSES.includes(state.course) && !params.has('dev')) state.course = COURSES[0];
   state.settings.course = state.course.id;
-  $('course').value = state.course.id;
+  showCourseHeader();
   state.cards = {};
   const prefix = state.course.id + ':';
   for (const [k, c] of Object.entries(state.allCards)) if (k.startsWith(prefix)) state.cards[k.slice(prefix.length)] = c;
@@ -525,10 +554,6 @@ function applySettingsToControls() {
 // ---------------------------------------------------------------- events
 
 function wire() {
-  $('course').addEventListener('change', (e) => {
-    selectCourse(e.target.value); saveSettings(); newPrompt();
-    history.replaceState(null, '', '#' + encodeURIComponent(state.course.id));
-  });
   window.addEventListener('hashchange', onHashChange);
   $('modes').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
@@ -1772,6 +1797,10 @@ async function onReset() {
 
 // ---------------------------------------------------------------- test hook
 
-Object.assign(window.groundSchool, { version: VERSION, state, player, pack, showProgress });
+Object.assign(window.groundSchool, { version: VERSION, state, player, pack, showProgress,
+  // Open a course by id, as a #<id> link does (tests and the console use it).
+  selectCourse: (id) => openCourse(id) });
+// Course ids in registry order (dev courses only with ?dev).
+Object.defineProperty(window.groundSchool, 'courseIds', { get() { return [...COURSES, ...(params.has('dev') ? DEV_COURSES : [])].map((c) => c.id); } });
 Object.defineProperty(window.groundSchool, 'prompt', { get() { return state.prompt; } });
 init().then(() => readyDone(true), (err) => { console.error(err); readyFail(err); });

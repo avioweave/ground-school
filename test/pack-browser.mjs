@@ -49,7 +49,7 @@ try {
   await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   const boot = await page.evaluate(() => ({ pack: window.groundSchool.pack.id, title: document.title, brand: document.getElementById('landing-title').textContent,
     intro: document.getElementById('landing-intro').textContent, cards: [...document.querySelectorAll('#course-cards .course-card')].map((c) => [c.dataset.course, c.tagName]),
-    accent: getComputedStyle(document.documentElement).getPropertyValue('--l-accent').trim(), courses: [...document.querySelectorAll('#course option')].map((o) => o.value),
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--l-accent').trim(), courses: window.groundSchool.courseIds,
     img: document.querySelector('.course-card img')?.getAttribute('src'), view: window.groundSchool.state.view }));
   check('starter pack: manifest, title and brand come from pack.json', boot.pack === 'starter' && boot.title === 'Starter Pack' && boot.brand === 'Starter Pack' && /mixing paint/.test(boot.intro), JSON.stringify(boot));
   check('starter pack: its palette is applied', boot.accent === '#f6c90e', boot.accent);
@@ -190,7 +190,7 @@ try {
   await page.click('#progress-link');
   await page.waitForFunction(() => window.groundSchool.state.view === 'progress', null, { timeout: 3000 }).catch(() => {});
   const ap = await page.evaluate(() => ({ next: document.querySelector('#next-up')?.dataset.course, paths: [...document.querySelectorAll('.prog-path')].map((p) => [p.dataset.path, p.querySelector('.prog-path-count').textContent]),
-    rows: document.querySelectorAll('.prog-row').length, released: window.groundSchool.state.course && document.querySelectorAll('#course option').length,
+    rows: document.querySelectorAll('.prog-row').length, released: window.groundSchool.state.course && window.groundSchool.courseIds.length,
     phon: document.querySelector('.prog-row[data-course="phonetic"] .pbar-stage')?.textContent, title: document.title }));
   check('aviation #/progress: Next up is the first course not mastered', ap.next === 'instruments', JSON.stringify(ap));
   check('aviation #/progress: both seeded paths, "X of Y released courses mastered"', ap.paths.length === 2 && ap.paths[0][0] === 'student-pilot' && /^1 of \d+ released courses mastered · \d+ coming soon$/.test(ap.paths[0][1]) && ap.paths[1][0] === 'radio-signals', JSON.stringify(ap.paths));
