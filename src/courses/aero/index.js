@@ -162,11 +162,11 @@ export const MAKERS = {
     { q: 'Behind which aircraft are the wingtip vortices strongest?', right: 'Heavy, clean and slow', wrong: ['Light, with flaps down and fast', 'Light and fast', 'Any aircraft on the ground'] },
     { q: 'What causes wingtip vortices?', right: 'High-pressure air under the wing spilling around the tips to the low pressure on top', wrong: ['Exhaust from the engine', 'The propeller wash only', 'Air rubbing the skin of the wing'] }
   ]), rng),
-  ground: (item, rng) => choose(item, caseOf(rng, [
+  ground: (item, rng) => choose(item, { detail: 'Within a fraction of a wingspan of the ground, induced drag drops: the airplane floats. Climbing out needs more angle of attack.', ...caseOf(rng, [
     { q: 'In the flare, just above the runway, the airplane keeps floating. Why?', right: 'Induced drag drops close to the ground', wrong: ['Parasite drag drops close to the ground', 'The engine makes more power', 'The air near the runway is thinner'], scene: { d: 'ground' } },
     { q: 'An airplane lifts off and climbs out of ground effect. What changes?', right: 'Induced drag goes up and it needs more angle of attack', wrong: ['Induced drag goes down', 'It needs less angle of attack', 'Nothing changes'] },
     { q: 'Where is ground effect strong enough to notice?', right: 'Within a fraction of a wingspan of the surface', wrong: ['Up to about 1,000 ft above the ground', 'Up to about 10 wingspans above the ground', 'Only after the wheels touch'] }
-  ]), rng),
+  ]) }, rng),
   stall: (item, rng) => choose(item, caseOf(rng, [
     { q: 'What makes a wing stall?', right: 'Exceeding the critical angle of attack', wrong: ['Flying below a fixed airspeed', 'The engine stopping', 'Raising the nose above the horizon'], scene: { d: 'stall', aoa: 22 } },
     { q: 'Can a wing stall at a high airspeed, or with the nose low?', right: 'Yes, at any airspeed and any attitude', wrong: ['No, only at low airspeed', 'Only with the nose high', 'Only with the engine at idle'] },
