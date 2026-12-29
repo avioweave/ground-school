@@ -34,7 +34,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 24 | Night flying | `night` | done | released v0.24.0 |
 | 25 | Magnetic compass: variation, deviation, turning and acceleration errors | `compass` | done | released v0.27.0 |
 | 26 | Pitot-static system: what each instrument uses, blockages, alternate static | `pitotstatic` | done | released v0.29.0 |
-| 27 | Pilot certificates & privileges: certificate types, ratings, medicals, currency, discovery flight | `certificates` | integrator | in progress |
+| 27 | Pilot certificates & privileges: certificate types, ratings, medicals, currency, discovery flight | `certificates` | done | released v0.31.0 |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
 
