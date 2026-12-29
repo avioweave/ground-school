@@ -41,7 +41,7 @@ const LEVELS = [['docs', 7], ['equip', 5], ['insp', 5], ['inop', 6]];
       const st = await snap(page);
       if (st.flow === 'intro') {
         introduced.add(st.item);
-        const drawn = await page.$$eval('#gauge-area svg', (s) => s.length);
+        const drawn = await page.$$eval('#gauge-area svg, #gauge-area img.fig', (s) => s.length);
         check(`intro ${st.item} draws its picture live`, drawn >= 1);
         if (!keysLineSeen.intro) { keysLineSeen.intro = true; const kl = await page.textContent('#keys-line'); check('intro card keys line says how to go on, no "1-4" choices', /Enter or Space/.test(kl) && !/1-4/.test(kl), kl); }
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/airworthy-1440-intro.png` }); }

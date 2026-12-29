@@ -80,7 +80,7 @@ async function fill(page, values) {
       const st = await snap(page);
       if (st.flow === 'intro') {
         introduced.add(st.item);
-        check(`intro ${st.item} shows the computer`, (await page.$$eval('#gauge-area svg', (s) => s.length)) >= 1);
+        check(`intro ${st.item} shows the computer (or its delivered picture)`, (await page.$$eval('#gauge-area svg, #gauge-area img.fig', (s) => s.length)) >= 1);
         if (shots && !shotTaken.has('intro-' + level)) { shotTaken.add('intro-' + level); await page.screenshot({ path: `${shots}/e6b-1440-intro-${level}.png` }); }
         await blur(page); await sleep(100); await page.keyboard.press('Enter');
         await page.waitForFunction((s) => window.groundSchool.state.serial > s, st.serial, { timeout: 4000 }).catch(() => {});

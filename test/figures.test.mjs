@@ -99,8 +99,11 @@ test('placeholder never shows the slot title or alt (no answer leaks)', () => {
 });
 
 test('figure-only scenes show the figure; scenes with a drawing keep it until delivered', () => {
-  const w = FIGURES.find((f) => f.status === 'wanted');
+  // With every slot delivered there is no wanted one: a slot not in the manifest behaves the same way.
+  const w = FIGURES.find((f) => f.status === 'wanted') || { course: 'no-course', slot: 'no-slot' };
   assert.equal(showsFigure(w.course, { figure: w.slot }), true);
+  const d = FIGURES.find((f) => f.status === 'delivered');
+  if (d) assert.equal(showsFigure(d.course, { figure: d.slot, cloud: 'x' }), true, 'a delivered picture replaces the drawing');
   assert.equal(showsFigure(w.course, { figure: w.slot, cloud: 'x' }), false);
   assert.equal(showsFigure(w.course, { cloud: 'x' }), false);
   assert.equal(showsFigure(w.course, null), false);

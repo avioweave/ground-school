@@ -42,7 +42,7 @@ const LEVELS = [['planes', 6], ['traffic', 7], ['airport', 4], ['vision', 3], ['
       if (st.flow === 'intro') {
         introduced.add(st.item);
         const hasScene = await page.evaluate((id) => !!window.groundSchool.state.course.intro(id).scene, st.item);
-        const drawn = await page.$$eval('#gauge-area svg, #gauge-area .plane3d', (s) => s.length);
+        const drawn = await page.$$eval('#gauge-area svg, #gauge-area .plane3d, #gauge-area img.fig', (s) => s.length);
         check(`intro ${st.item} draws its picture live (or has none)`, hasScene ? drawn >= 1 : drawn === 0);
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/night-1440-intro.png` }); }
         await sleep(120); await page.keyboard.press('Enter');

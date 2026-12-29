@@ -5,8 +5,8 @@
     "title": "Cumulus clouds",
     "purpose": "Cloud recognition: replaces the drawn cumulus on the intro card and the \"Which cloud is this?\" question.",
     "prompt": "Fair-weather cumulus: separate puffy white heaped clouds with flat, slightly gray bases, blue sky between them, over flat green farmland, seen from the ground near a small rural airfield in midday summer light.",
-    "status": "wanted",
-    "alt": "Separate puffy white clouds with flat bases over farmland."
+    "status": "delivered",
+    "alt": "Separate puffy white clouds with flat bases over green farmland."
   },
   {
     "course": "weather",
@@ -14,7 +14,7 @@
     "title": "Cumulonimbus (thunderstorm cloud)",
     "purpose": "Cloud recognition: the thunderstorm cloud on the intro card and the question.",
     "prompt": "A mature cumulonimbus seen from about 20 miles away: a huge towering cloud with a flat spreading anvil top, a dark base, a gray rain shaft falling under it, late afternoon, open plains below.",
-    "status": "wanted",
+    "status": "delivered",
     "alt": "A towering storm cloud with a flat anvil top and a rain shaft under it."
   },
   {
@@ -23,8 +23,8 @@
     "title": "Stratus layer",
     "purpose": "Cloud recognition: low flat gray layer.",
     "prompt": "A low, flat, featureless gray stratus layer covering the whole sky, its base hiding the tops of low hills and a radio mast, dull even light, a small airfield hangar in the foreground.",
-    "status": "wanted",
-    "alt": "A flat gray cloud layer low over hills, hiding their tops."
+    "status": "delivered",
+    "alt": "A flat gray cloud layer low over an airfield, hiding the hilltops and the top of a radio tower."
   },
   {
     "course": "weather",
@@ -32,8 +32,8 @@
     "title": "Nimbostratus with steady rain",
     "purpose": "Cloud recognition: thick dark layer with steady rain.",
     "prompt": "A thick, dark gray nimbostratus layer with no visible shapes, steady rain falling everywhere and blurring the horizon, wet ramp in the foreground, dim light.",
-    "status": "wanted",
-    "alt": "A thick dark gray sky with steady rain everywhere."
+    "status": "delivered",
+    "alt": "A thick dark gray sky with steady rain falling on a wet ramp and a field."
   },
   {
     "course": "weather",
@@ -41,7 +41,7 @@
     "title": "Altocumulus",
     "purpose": "Cloud recognition: middle-level patches or rolls.",
     "prompt": "Altocumulus: a mid-level sheet of many small rounded white and light-gray cloudlets arranged in rows (a \"mackerel\" pattern), with blue sky showing between them, seen from the ground, morning light.",
-    "status": "wanted",
+    "status": "delivered",
     "alt": "Rows of small rounded cloud patches at middle height, blue sky between."
   },
   {
@@ -50,7 +50,7 @@
     "title": "Cirrus",
     "purpose": "Cloud recognition: high thin wisps of ice crystals.",
     "prompt": "Cirrus: thin, white, wispy streaks and hooked filaments high in a deep blue sky (\"mares' tails\"), no other clouds, seen from the ground over open country.",
-    "status": "wanted",
+    "status": "delivered",
     "alt": "Thin white wispy streaks high in a deep blue sky."
   },
   {
@@ -59,7 +59,7 @@
     "title": "Standing lenticular clouds",
     "purpose": "Cloud recognition: lens-shaped clouds over mountains, a mountain-wave warning.",
     "prompt": "Smooth, lens-shaped standing lenticular clouds, two or three stacked like plates, hovering just downwind of a rocky mountain ridge, clear sky otherwise, late afternoon light, a small mountain airstrip far below.",
-    "status": "wanted",
+    "status": "delivered",
     "alt": "Smooth lens-shaped clouds stacked like plates over a mountain ridge."
   },
   {
@@ -68,8 +68,8 @@
     "title": "Morning fog at a small airport",
     "purpose": "Intro card for \"When fog forms\" (temperature/dew point spread): what fog over an airport looks like.",
     "prompt": "Early-morning radiation fog lying over a small country airport after a clear, calm night: a hangar and a windsock fading into white fog, grass wet with dew, low sun just glowing through, no aircraft markings visible.",
-    "status": "wanted",
-    "alt": "A hangar and a windsock fading into thick morning fog."
+    "status": "delivered",
+    "alt": "A hangar and a windsock fading into thick morning fog over wet grass at sunrise."
   },
   {
     "course": "night",
@@ -77,8 +77,8 @@
     "title": "Approach over dark water at night",
     "purpose": "Scene-setting for the black-hole approach illusion: only runway lights visible beyond black water.",
     "prompt": "View from a small airplane cockpit at night on final approach over a dark lake toward a distant lighted runway; no other lights near the runway, faint stars, no text, no logos, no aircraft branding",
-    "status": "wanted",
-    "alt": "Approach over dark water at night"
+    "status": "delivered",
+    "alt": "From the cockpit at night: black water ahead and only the runway lights in the distance."
   },
   {
     "course": "night",
@@ -86,8 +86,8 @@
     "title": "Shoreline lights and stars",
     "purpose": "Scene-setting for the false-horizon illusion: a sloping line of shore lights that could pass for the horizon.",
     "prompt": "Night view from an airplane window: a dark sea, a gently sloping line of shoreline town lights, stars above blending with the lights, no visible horizon line, no text, no logos",
-    "status": "wanted",
-    "alt": "Shoreline lights and stars"
+    "status": "delivered",
+    "alt": "Through a side window at night: a sloping line of shoreline lights below the stars."
   },
   {
     "course": "night",
@@ -95,8 +95,8 @@
     "title": "Cockpit at night under dim light",
     "purpose": "Scene-setting for protecting night vision: a dim cockpit, a pilot reading a chart with a small dim flashlight.",
     "prompt": "Dim small-airplane cockpit at night, pilot's hands holding a paper chart lit by a small dim flashlight, instrument lights turned low, dark sky outside, no readable instruments, no text, no logos",
-    "status": "wanted",
-    "alt": "Cockpit at night under dim light"
+    "status": "delivered",
+    "alt": "A pilot reads a chart in a dark cockpit by a small dim red flashlight."
   },
   {
     "course": "lightgun",
@@ -104,8 +104,8 @@
     "title": "A controller with the signal light gun",
     "purpose": "Scene-setting for the intro: where light signals come from and why the pilot must look at the tower.",
     "prompt": "Interior of a small airport control tower cab at dusk, a controller aiming a handheld signal light gun out the slanted window toward a small single-engine trainer airplane on a taxiway; no logos, no brand names, no readable text",
-    "status": "wanted",
-    "alt": "A controller with the signal light gun"
+    "status": "delivered",
+    "alt": "A controller in a tower cab holds the signal light gun, looking out at the airfield at dusk."
   },
   {
     "course": "e6b",
@@ -113,8 +113,8 @@
     "title": "Planning a flight with a manual flight computer",
     "purpose": "Scene-setting for the course intro: a student pilot working out times and headings before a flight.",
     "prompt": "Top-down view of a flight-planning table: a generic round slide-rule flight computer with no brand markings, a pencil, a plotter and a folded aeronautical-style chart with no readable place names; warm light; no logos or text",
-    "status": "wanted",
-    "alt": "Planning a flight with a manual flight computer"
+    "status": "delivered",
+    "alt": "A manual flight computer, a plotter, charts, a pencil and coffee on a planning table."
   },
   {
     "course": "flightcalc",
@@ -122,8 +122,8 @@
     "title": "Planning with an electronic flight computer",
     "purpose": "Scene-setting for the course intro: a pocket electronic flight computer used at the planning table.",
     "prompt": "Close-up of a student pilot's hands holding a generic handheld electronic calculator-style flight computer with an LCD and keypad (no brand, no readable text) over a kneeboard and a folded chart; airport hangar softly blurred behind",
-    "status": "wanted",
-    "alt": "Planning with an electronic flight computer"
+    "status": "delivered",
+    "alt": "A pilot holds an electronic flight computer over a chart on a kneeboard."
   },
   {
     "course": "navlog",
@@ -131,8 +131,8 @@
     "title": "A nav log on a kneeboard",
     "purpose": "Scene-setting for the course intro: the nav log the learner fills in, as used in the cockpit.",
     "prompt": "View inside a small training airplane cockpit, a pilot's thigh kneeboard holding a pencil-filled navigation log form (handwriting not readable) and a folded chart, sunlight through the window, no logos or readable text",
-    "status": "wanted",
-    "alt": "A nav log on a kneeboard"
+    "status": "delivered",
+    "alt": "A nav log form on a kneeboard strapped to a pilot's leg in the cockpit."
   },
   {
     "course": "emergencies",
@@ -140,8 +140,8 @@
     "title": "Choosing a field from the air",
     "purpose": "Scene-setting for the forced-landing field choice: what farmland, roads, wires and trees look like from 2,000 ft",
     "prompt": "View from a small airplane's side window at about 2,000 feet over rural farmland: a long smooth hay field, a plowed field, a tree line, a two-lane road with power poles beside it, a small farmhouse; clear afternoon light; no aircraft parts visible, no text, no logos",
-    "status": "wanted",
-    "alt": "Choosing a field from the air"
+    "status": "delivered",
+    "alt": "Farmland seen from the air: long green fields, a road, trees and a farmhouse."
   },
   {
     "course": "emergencies",
@@ -149,8 +149,8 @@
     "title": "Lost over a small town",
     "purpose": "Scene-setting for lost procedures: looking for a landmark such as a water tower with a town name",
     "prompt": "Aerial view at about 1,500 feet of a small American town with a water tower, a river and a railroad line, hazy summer day; the water tower name is blank; no aircraft parts visible, no text, no logos",
-    "status": "wanted",
-    "alt": "Lost over a small town"
+    "status": "delivered",
+    "alt": "A small town seen from the air: a water tower, a river and a railroad beside it."
   },
   {
     "course": "performance",
@@ -158,8 +158,8 @@
     "title": "Hot, high airport",
     "purpose": "Scene-setting for density altitude: a mountain airport on a hot day",
     "prompt": "Wide view of a small mountain airport runway on a hot summer afternoon, heat shimmer above the asphalt, dry hills and high peaks behind, windsock limp; no aircraft, no text, no logos",
-    "status": "wanted",
-    "alt": "Hot, high airport"
+    "status": "delivered",
+    "alt": "A runway at a mountain airport on a hot summer day, a windsock beside it and high peaks behind."
   },
   {
     "course": "weight",
@@ -167,8 +167,8 @@
     "title": "Loading a small airplane",
     "purpose": "Scene-setting for the weight and balance intro: weight is real bags and people, placed in the airplane.",
     "prompt": "A pilot weighing a duffel bag on a bathroom-style scale beside a generic four-seat high-wing training airplane on a sunny ramp, baggage door open, no logos, no registration numbers, no readable text.",
-    "status": "wanted",
-    "alt": "Loading a small airplane"
+    "status": "delivered",
+    "alt": "A pilot weighs a duffel bag on a scale on the ramp, a trainer parked behind."
   },
   {
     "course": "certificates",
@@ -176,8 +176,8 @@
     "title": "A discovery flight",
     "purpose": "Scene-setting for the discovery flight card: a first lesson with an instructor.",
     "prompt": "A smiling adult learner and a flight instructor walking toward a generic small training airplane on an airport ramp in morning light, seen from behind, no logos, no registration numbers, no readable text.",
-    "status": "wanted",
-    "alt": "A discovery flight"
+    "status": "delivered",
+    "alt": "A student and an instructor walk across the ramp toward a trainer at sunset."
   },
   {
     "course": "airworthy",
@@ -185,8 +185,8 @@
     "title": "Checking the paperwork",
     "purpose": "Scene-setting for the documents and inspections level: logbooks and papers are part of every flight.",
     "prompt": "A pilot at a hangar workbench looking through generic maintenance logbooks and a binder, a small airplane blurred in the background, no logos, no readable text.",
-    "status": "wanted",
-    "alt": "Checking the paperwork"
+    "status": "delivered",
+    "alt": "A pilot reads through logbooks and papers at a desk, a trainer outside the window."
   },
   {
     "course": "adm",
@@ -194,8 +194,8 @@
     "title": "Go or no-go",
     "purpose": "Sets the scene for PAVE and external pressures: the decision is made on the ground before walking out.",
     "prompt": "a student pilot standing on a small-airport ramp beside a generic high-wing trainer with no logos or registration, looking at a phone weather briefing while dark clouds build on the horizon; passengers waiting with bags in the background. No text, no brand names.",
-    "status": "wanted",
-    "alt": "Go or no-go"
+    "status": "delivered",
+    "alt": "A pilot checks the weather on a phone on the ramp while passengers wait with bags under dark clouds."
   },
   {
     "course": "adm",
@@ -203,8 +203,8 @@
     "title": "Scud running",
     "purpose": "Shows what lowering clouds over rising terrain look like from the cockpit, for the pitfalls level.",
     "prompt": "View from a small airplane cockpit (generic panel, no logos or readable instruments) flying low under a dark ragged cloud base over wooded hills, the gap between clouds and ridges narrowing ahead. No text.",
-    "status": "wanted",
-    "alt": "Scud running"
+    "status": "delivered",
+    "alt": "From the cockpit: low dark clouds pressing down on forested hills ahead."
   },
   {
     "course": "aeromed",
@@ -212,8 +212,8 @@
     "title": "Supplemental oxygen",
     "purpose": "Scene-setting for the oxygen rule: what using supplemental oxygen in a small airplane looks like.",
     "prompt": "a pilot in a small unpressurized airplane wearing a simple nasal oxygen cannula connected to a portable oxygen bottle, bright sky and distant clouds below. Generic cockpit, no logos, no readable gauges, no text.",
-    "status": "wanted",
-    "alt": "Supplemental oxygen"
+    "status": "delivered",
+    "alt": "A pilot flies above the clouds wearing an oxygen cannula, a small oxygen bottle beside the seat."
   },
   {
     "course": "aeromed",
@@ -221,7 +221,7 @@
     "title": "Black-hole approach",
     "purpose": "Scene-setting for featureless-terrain illusions: an approach over dark water with only runway lights visible.",
     "prompt": "Night view through a small airplane windshield on final approach over completely dark water, only a distant rectangle of runway edge lights and a few shore lights visible, no horizon. No text, no logos.",
-    "status": "wanted",
-    "alt": "Black-hole approach"
+    "status": "delivered",
+    "alt": "From the cockpit at night: only the runway lights show beyond black water."
   }
 ]

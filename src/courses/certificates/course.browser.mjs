@@ -40,7 +40,7 @@ const LEVELS = [['certs', 8], ['ratings', 5], ['medical', 4], ['currency', 5]];
       const st = await snap(page);
       if (st.flow === 'intro') {
         introduced.add(st.item);
-        const drawn = await page.$$eval('#gauge-area svg', (s) => s.length);
+        const drawn = await page.$$eval('#gauge-area svg, #gauge-area img.fig', (s) => s.length);
         check(`intro ${st.item} draws its picture live`, drawn >= 1);
         if (shots && !shotTaken.has('intro')) { shotTaken.add('intro'); await page.screenshot({ path: `${shots}/certificates-1440-intro.png` }); }
         await sleep(120); await page.keyboard.press('Enter');
