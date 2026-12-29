@@ -84,6 +84,6 @@ test('intro cards with pictures for every item', () => {
   for (const item of ITEMS) {
     const intro = course.intro(item.id);
     assert.ok(intro.title && intro.text && intro.scene && intro.answer, item.id);
-    assert.ok(sceneHtml(intro.scene, 200).length > 50, item.id);
+    assert.ok(intro.scene.figure || sceneHtml(intro.scene, 200).length > 50, item.id); // figure: docs/FIGURES.md
   }
 });

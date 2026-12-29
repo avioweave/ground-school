@@ -8,6 +8,7 @@ import { ClipPlayer, browserVoices, speakWithBrowser, playTick } from './audio.j
 import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction } from './keys.js';
 import { toolByName } from './tools/index.js';
+import { showsFigure, withoutFigure, figureHtml } from './figures.js';
 import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText } from './drill.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
@@ -387,7 +388,7 @@ function renderHelp() {
       div.className = 'help-card';
       const pic = document.createElement('div');
       pic.className = 'help-pic';
-      if (intro.scene) state.course.renderScene(pic, intro.scene, { size: 92, thumb: true });
+      if (intro.scene) paintScene(pic, intro.scene, { size: 92, thumb: true, reveal: true });
       div.append(pic);
       const body = document.createElement('div');
       body.innerHTML = `<b>${escapeHtml(intro.title)}</b><p>${escapeHtml(intro.text)}</p>`;
@@ -1023,10 +1024,21 @@ function sceneSize(scene) {
   return innerWidth >= 1400 ? 320 : 280;
 }
 
-function drawScene(container, scene) {
+// A scene with `figure: '<slot>'` shows the delivered picture or a neutral
+// placeholder (src/figures.js, docs/FIGURES.md); everything else is the
+// course's own drawing.
+function paintScene(container, scene, opts) {
+  if (showsFigure(state.course.id, scene)) {
+    container.innerHTML = figureHtml(state.course.id, scene.figure, opts);
+    return;
+  }
+  if (state.course.renderScene) state.course.renderScene(container, withoutFigure(scene), opts);
+}
+
+function drawScene(container, scene, reveal = false) {
   container.innerHTML = '';
   container.classList.toggle('six', !!(scene && scene.six));
-  if (scene && state.course.renderScene) state.course.renderScene(container, scene, { size: sceneSize(scene) });
+  if (scene) paintScene(container, scene, { size: sceneSize(scene), reveal });
 }
 
 function renderVisualPrompt() {
@@ -1045,7 +1057,7 @@ function renderVisualPrompt() {
     const intro = state.course.intro(p.items[0]);
     $('prompt-kind').textContent = 'New: ' + state.course.itemById(p.items[0]).label;
     text.textContent = intro.title;
-    drawScene($('gauge-area'), intro.scene);
+    drawScene($('gauge-area'), intro.scene, true);
     $('feedback').innerHTML = intro.answer ? `<div class="last">Example: <b>${escapeHtml(intro.answer)}</b></div>` : '';
     return;
   }
@@ -1089,7 +1101,7 @@ function renderVisualChoices() {
     if (c.scene) {
       const pic = document.createElement('div');
       pic.className = 'opt-pic';
-      state.course.renderScene(pic, c.scene, { size: c.size || 110, thumb: true });
+      paintScene(pic, c.scene, { size: c.size || 110, thumb: true });
       b.prepend(pic);
     }
     b.addEventListener('click', () => chooseVisual(b.dataset.choice));
