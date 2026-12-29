@@ -6,6 +6,8 @@ import { airportById, AIRPORTS, COLORS } from '../../tools/plotter/chart.js';
 import { mmPerMile } from '../../tools/plotter/geometry.js';
 import { chartSceneSvg, symbolSvg, pointerMarkup } from '../../tools/plotter/scenes.js';
 import { SYMBOLS } from '../../tools/plotter/course.js';
+import { scenarioLevel, metShare } from '../../lib/scenario.js';
+import { SCENARIOS } from './scenarios.js';
 
 const NM = mmPerMile('nm');
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -225,16 +227,19 @@ export const course = {
   title: 'Airspace on the chart',
   summary: 'Airspace classes on a fictional sectional-style chart: the rings, dashes and shading, the numbers printed on them, and what it takes to enter. Not for navigation.',
   items: ITEMS,
-  pools: { shapes: ['cls-c', 'cls-d', 'cls-e', 'cls-e7', 'cls-g', 'cls-b', 'cls-a'], numbers: ['c-inner', 'c-shelf', 'd-box', 'enter-cd', 'enter-b'], all: ITEMS.map((i) => i.id) },
+  pools: { shapes: ['cls-c', 'cls-d', 'cls-e', 'cls-e7', 'cls-g', 'cls-b', 'cls-a'], numbers: ['c-inner', 'c-shelf', 'd-box', 'enter-cd', 'enter-b'], all: ITEMS.map((i) => i.id), scenario: [...new Set(SCENARIOS.flatMap((s) => s.items))] },
   startSet: { shapes: 3, numbers: 2 },
   levels: [
     { id: 'shapes', title: 'Which class?', pool: 'shapes', single: true, make: (ctx) => makePrompt(ctx.pick('shapes').id, ctx.rng) },
-    { id: 'numbers', title: 'Numbers and entry', pool: 'numbers', single: true, make: (ctx) => makePrompt(ctx.pick('numbers').id, ctx.rng) }
+    { id: 'numbers', title: 'Numbers and entry', pool: 'numbers', single: true, make: (ctx) => makePrompt(ctx.pick('numbers').id, ctx.rng) },
+    scenarioLevel(SCENARIOS, { title: 'Scenarios: in or out?', pool: 'scenario' })
   ],
   autoLevel(cards, rng) {
     const met = ['cls-c', 'cls-d'].every((id) => cards[id] && cards[id].introducedAt);
+    if (met && metShare(this, cards) >= 0.5 && rng() < 0.15) return this.levels[2];
     return met && rng() < 0.45 ? this.levels[1] : this.levels[0];
   },
+  introPrompt: (id, ctx) => makePrompt(id, ctx.rng),
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) {

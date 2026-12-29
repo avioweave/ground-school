@@ -6,6 +6,8 @@
 // Management Handbook FAA-H-8083-2A, in our own words. A study aid only.
 
 import { sceneHtml, LIKELIHOOD, SEVERITY, MATRIX } from './draw.js';
+import { scenarioLevel, metShare } from '../../lib/scenario.js';
+import { SCENARIOS } from './scenarios.js';
 
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -392,9 +394,13 @@ export const course = {
     { id: 'models', title: 'Memory aids', pool: 'models', single: true, make: (ctx) => makePrompt(ctx.pick('models').id, ctx.rng) },
     { id: 'attitudes', title: 'Hazardous attitudes', pool: 'attitudes', single: true, make: (ctx) => makePrompt(ctx.pick('attitudes').id, ctx.rng) },
     { id: 'risk', title: 'Weighing risk', pool: 'risk', single: true, make: (ctx) => makePrompt(ctx.pick('risk').id, ctx.rng) },
-    { id: 'pitfalls', title: 'Pitfalls', pool: 'pitfalls', single: true, make: (ctx) => makePrompt(ctx.pick('pitfalls').id, ctx.rng) }
+    { id: 'pitfalls', title: 'Pitfalls', pool: 'pitfalls', single: true, make: (ctx) => makePrompt(ctx.pick('pitfalls').id, ctx.rng) },
+    scenarioLevel(SCENARIOS, { title: 'Scenarios: your call' })
   ],
-  autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
+  // Scenarios join Auto once half the cards are met (each mixes several of them).
+  autoLevel(cards, rng) { const open = this.levels.filter((l) => l.kind !== 'scenario' || metShare(this, cards) >= 0.5); return open[Math.floor(rng() * open.length)]; },
+  // A scenario that needs an unmet card first teaches that card (its intro, then its own question).
+  introPrompt: (id, ctx) => makePrompt(id, ctx.rng),
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) { const it = BY_ID.get(itemId); return { title: it.title, text: it.text, scene: it.scene, answer: it.answer }; },

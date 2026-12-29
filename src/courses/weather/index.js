@@ -4,6 +4,8 @@
 
 import { makeMetar, makeTaf, WX, COVER, OKTAS, windText, visText, layerText, altText, parseTemp } from './metar.js';
 import { reportHtml, cloudSvg, frontSvg, clearanceSvg } from './draw.js';
+import { scenarioLevel, metShare } from '../../lib/scenario.js';
+import { SCENARIOS } from './scenarios.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -288,19 +290,22 @@ export const course = {
   title: 'Weather reports, clouds & VFR minimums',
   summary: 'Decode METARs and TAFs, recognize clouds and front symbols, and know the visibility and cloud-distance rules for flying by sight. Fictional reports; not for flight planning.',
   items: ITEMS,
-  pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
+  pools: { ...POOLS, all: ITEMS.map((i) => i.id), scenario: [...new Set(SCENARIOS.flatMap((s) => s.items))] },
   startSet: { metar: 3, taf: 2, sky: 3, vfr: 2 },
   levels: [
     { id: 'metar', title: 'METAR', pool: 'metar', single: true, make: (ctx) => makePrompt(ctx.pick('metar').id, ctx.rng) },
     { id: 'taf', title: 'TAF', pool: 'taf', single: true, make: (ctx) => makePrompt(ctx.pick('taf').id, ctx.rng) },
     { id: 'sky', title: 'Clouds and fronts', pool: 'sky', single: true, make: (ctx) => makePrompt(ctx.pick('sky').id, ctx.rng) },
-    { id: 'vfr', title: 'VFR minimums', pool: 'vfr', single: true, make: (ctx) => makePrompt(ctx.pick('vfr').id, ctx.rng) }
+    { id: 'vfr', title: 'VFR minimums', pool: 'vfr', single: true, make: (ctx) => makePrompt(ctx.pick('vfr').id, ctx.rng) },
+    scenarioLevel(SCENARIOS, { title: 'Scenarios: go or no-go', pool: 'scenario' })
   ],
   autoLevel(cards, rng) {
     const started = (p) => POOLS[p].some((id) => cards[id] && cards[id].introducedAt);
     if (!started('taf')) return rng() < 0.75 ? this.levels[0] : this.levels[2];
+    if (metShare(this, cards) >= 0.5 && rng() < 0.15) return this.levels[4];
     return this.levels[Math.floor(rng() * 4)];
   },
+  introPrompt: (id, ctx) => makePrompt(id, ctx.rng),
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) { return introFor(BY_ID.get(itemId)); },

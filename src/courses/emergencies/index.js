@@ -11,6 +11,8 @@
 
 import { fieldsSvg, takeoffSvg, smokeSvg, radioSvg, lostSvg, cardsSvg, glideSvg, planeLayers } from './draw.js';
 import { planeComposite } from '../../lib/plane3d.js';
+import { scenarioLevel, metShare } from '../../lib/scenario.js';
+import { SCENARIOS } from './scenarios.js';
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const shuffle = (rng, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -216,8 +218,12 @@ export const course = {
   items: ITEMS,
   pools: { ...POOLS, all: ITEMS.map((i) => i.id) },
   startSet: { engine: 3, fire: 3, help: 2, lost: 2 },
-  levels: [lv('engine', 'When the engine quits'), lv('fire', 'Fire and smoke'), lv('help', 'Radio and the ELT'), lv('lost', 'Lost procedures')],
-  autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
+  levels: [lv('engine', 'When the engine quits'), lv('fire', 'Fire and smoke'), lv('help', 'Radio and the ELT'), lv('lost', 'Lost procedures'),
+    scenarioLevel(SCENARIOS, { title: 'Scenarios: what now?' })],
+  // Scenarios join Auto once half the cards are met (each mixes several of them).
+  autoLevel(cards, rng) { const open = this.levels.filter((l) => l.kind !== 'scenario' || metShare(this, cards) >= 0.5); return open[Math.floor(rng() * open.length)]; },
+  // A scenario that needs an unmet card first teaches that card (its intro, then its own question).
+  introPrompt: (id, ctx) => makePrompt(id, ctx.rng),
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
   intro(itemId) { const i = BY_ID.get(itemId); return { title: i.title, text: i.text, scene: i.scene, answer: i.answer }; },

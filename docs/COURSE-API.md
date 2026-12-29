@@ -130,6 +130,30 @@ Two similar things side by side; the learner says which is which, or what is dif
 - Give each a `why` that says what tells the two apart.
 - `test/compare.test.mjs` lists the courses and items with compare questions (`COMPARE_COURSES`): two sides, 2-4 options, the solution checks, both sides come up, a why line.
 
+### Scenario questions (`kind: 'scenario'`)
+
+A short situation that needs several of the course's facts at once ("3,500 ft, oil pressure dropping, a field 4 miles behind. First move?"), answered 1-4, with a why line. Write them as data and let `src/lib/scenario.js` make the level:
+
+```js
+import { scenarioLevel, metShare } from '../../lib/scenario.js';
+const SCENARIOS = [
+  { id: 'oil-pressure', items: ['partial', 'types', 'field'],          // the cards it draws on (2 or more)
+    q: 'At 3,500 ft, the oil pressure is dropping ... What is your first move?',   // at most 200 characters
+    right: 'Turn toward the field now, while you still have power',       // choices at most 64 characters
+    wrong: ['Press on to the destination', 'Climb and wait', 'Shut the engine down at once'],
+    why: 'Engine trouble that is developing calls for a precautionary landing while power remains (AFH chapter 18).',
+    scene: null }                                                         // optional: any scene of yours
+];
+levels: [ ..., scenarioLevel(SCENARIOS, { title: 'Scenarios: what now?', pool: 'all' }) ],
+autoLevel(cards, rng) { /* leave the scenario level out until metShare(this, cards) >= 0.5 */ },
+introPrompt: (id, ctx) => makePrompt(id, ctx.rng),   // required: teaches an unmet card first
+```
+
+- The level is `single: false`: it uses only cards the learner has met. When a scenario needs an unmet card, the drill calls your `introPrompt(id, ctx)` for that card instead (its intro, then its own question), so a scenario never tests something not yet taught.
+- The scheduler still picks: `ctx.pick(pool)` chooses a card and the level asks a scenario that uses it. A miss or a hit scores every card in `items`.
+- Before the answer the heading says "Scenario"; nothing on screen names the answer. Each scenario has a `why`, sourced like the rest of the course (cite the handbook chapter where it helps). Write only what the FAA sources say; mark anything you could not check in the file's source comment and leave it out until checked.
+- `test/scenario.test.mjs` lists the courses (`SCENARIO_COURSES`): enough scenarios come up, 2+ cards each, four different choices, short text, a why line, an unmet card is taught first, and Auto waits until half the cards are met.
+
 ## 4. Answer modes
 
 | `answer.type` | Learner does | `check` receives | Fields |
