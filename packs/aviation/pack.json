@@ -44,6 +44,12 @@
     }
   ],
   "docs": "https://github.com/avioweave/ground-school/blob/main/docs/BUILD-YOUR-OWN.md",
+  "family": {
+    "url": "https://avioweave.github.io/",
+    "label": "AvioWeave",
+    "title": "AvioWeave: all the libraries",
+    "icon": "../../brand/avioweave-icon-rounded.svg"
+  },
   "meta": {
     "url": "https://avioweave.github.io/ground-school/",
     "image": "https://avioweave.github.io/ground-school/docs/social-preview.jpg",

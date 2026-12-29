@@ -215,6 +215,20 @@ function applyPack() {
   prod.textContent = pack.brand.product || '';
   home.append(prod);
   $('landing-intro').textContent = pack.tagline;
+  // Optional link back to the family the pack belongs to (pack "family": { url, label, icon }).
+  const family = $('family-link');
+  if (pack.family?.url && /^https?:\/\//.test(pack.family.url)) {
+    family.href = pack.family.url;
+    family.title = pack.family.title || pack.family.label || '';
+    family.textContent = '';
+    if (pack.urls?.familyIcon) {
+      const icon = document.createElement('img');
+      Object.assign(icon, { src: pack.urls.familyIcon, alt: '', width: 22, height: 22 });
+      family.append(icon);
+    }
+    family.append(pack.family.label || '');
+    family.hidden = false;
+  }
   $('site-name').textContent = SITE;
   document.title = SITE;
   const about = $('pack-about');

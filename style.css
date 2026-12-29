@@ -591,3 +591,8 @@ a.course-card:focus-visible { outline: 3px solid var(--l-accent); outline-offset
 @media (max-width: 420px) { .idea-thumb { width: 120px; height: 60px; } }
 /* One header line on desktop: the course title gives way (ellipsis) before anything wraps. */
 @media (min-width: 900px) { .top { flex-wrap: nowrap; } .top > * { flex-shrink: 0; } .top > .course-head { flex-shrink: 1; min-width: 0; } }
+
+/* Optional link back to the pack's family (pack "family"), above the landing title. */
+.family-link { display: inline-flex; align-items: center; gap: .4em; font-size: .85rem; text-decoration: none; opacity: .85; }
+.family-link:hover { opacity: 1; text-decoration: underline; }
+.family-link img { border-radius: 4px; }

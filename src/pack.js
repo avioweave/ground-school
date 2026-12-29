@@ -45,6 +45,7 @@ export function validatePack(m) {
 export function resolvePack(manifest, manifestUrl) {
   const urls = {};
   for (const k of PATH_FIELDS) if (manifest[k]) urls[k] = new URL(manifest[k], manifestUrl).href;
+  if (manifest.family?.icon) urls.familyIcon = new URL(manifest.family.icon, manifestUrl).href;
   return { ...manifest, manifestUrl: String(manifestUrl), urls };
 }
 

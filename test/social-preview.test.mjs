@@ -35,7 +35,7 @@ test('social preview: docs/social-preview.jpg is a 1280x640 JPEG and the README 
   };
   assert.deepEqual(size('../docs/social-preview.jpg'), [1280, 640]);
   assert.deepEqual(size('../docs/social-preview-640.jpg'), [640, 320]);
-  assert.match(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /^# AvioWeave Ground School\n\n!\[[^\]]+\]\(docs\/social-preview-640\.jpg\)/);
+  assert.match(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /^(<a href="https:\/\/avioweave\.github\.io\/"><img [^\n]+><\/a>\n\n)?# AvioWeave Ground School\n\n!\[[^\]]+\]\(docs\/social-preview-640\.jpg\)/);
 });
 
 test('social preview: tiles are marked ready only from the course registry (truthful)', () => {

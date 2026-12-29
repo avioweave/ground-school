@@ -70,6 +70,7 @@ Edit `packs/knots/pack.json`. Every path in it is relative to `pack.json` itself
 | `about` | a list of plain paragraphs for the **How it works** page |
 | `credits` | `[{ "what", "who", "license", "url" }]`: who made the art, sounds and data (`what` and `who` are required) |
 | `docs` | optional: the link behind "Build your own training pack" on the How it works page |
+| `family` | optional: `{ "url", "label", "title", "icon" }`, a small link above the home page title back to the family the pack belongs to (`icon` is relative to the pack file) |
 | `meta` | optional: `{ "url", "image", "imageWidth", "imageHeight", "imageAlt" }` for link previews |
 
 ### Make it the default
