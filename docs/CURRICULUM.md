@@ -30,7 +30,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 20 | Practice knowledge test across everything | `practice` | open | |
 | 21 | Engine & aircraft systems | `systems` | open | planned |
 | 22 | Aeromedical factors | `aeromed` | open | planned |
-| 23 | Decision making & risk | `adm` | open | planned |
+| 23 | Decision making & risk | `adm` | done | released v0.16.0 |
 | 24 | Night flying | `night` | open | planned |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
