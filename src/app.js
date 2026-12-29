@@ -61,6 +61,9 @@ function courseById(id) {
 // Rounds and "All caught up" are on for learners. Browser tests load ?seed=N
 // and answer long runs of prompts, so there they are off unless ?breaks is added.
 const BREAKS = !params.has('seed') || params.has('breaks');
+// Guess-before-the-lesson cards (intro.pretest) are off under ?seed= unless &pretest, like breaks,
+// so the course tests that walk intros see the intro first.
+const PRETESTS = !params.has('seed') || params.has('pretest');
 
 const DEFAULT_SETTINGS = {
   course: COURSES[0].id, mode: 'listen-type', level: 'auto', voice: 'mixed', speed: 'auto',
@@ -751,6 +754,7 @@ function onKey(e) {
   else if (action === 'resume') resume();
   else if (action === 'replay') replay();
   else if (action === 'got-it') completeIntro();
+  else if (action === 'pretest-skip') pickPretest(-1);
   else if (action.startsWith('key:')) onAnswerKey(action.slice(4));
   else if (action === 'submit') submitTool();
   else if (action.startsWith('tool:')) state.tool?.key(action.slice(5), e.shiftKey);
@@ -1044,6 +1048,21 @@ function doneForNow() {
   else showView('landing');
 }
 
+// Guess before the lesson: any answer (or Enter/Space: "no idea") shows the intro.
+// Nothing is scored or saved: no box, no miss, the item is still new until its intro is done.
+function pickPretest(i) {
+  if (state.flow !== 'pretest' || !state.started || state.paused) return;
+  const g = state.pretest;
+  g.picked = i;
+  state.flow = 'intro';
+  $('choice-area').hidden = true;
+  $('choice-area').innerHTML = '';
+  updateKeysLine();
+  renderVisualPrompt();
+  maskGrid();
+  beginPrompt();
+}
+
 // Picture-course intro: done when the learner says so.
 function completeIntro() {
   if (state.flow !== 'intro' || !state.started || state.paused) return;
@@ -1131,6 +1150,7 @@ function beginPrompt() {
   if (!state.started || state.paused) return;
   clearTimers();
   if (state.flow === 'intro') { runIntro(); return; }
+  if (state.flow === 'pretest') return; // waits for a guess; no nudges, no timers
   if (isVisual()) { armVisualTimers(); return; }
   if (state.revealed) {
     $('prompt-text').textContent = answerLine(state.course.itemById(state.prompt.items[0]));
@@ -1153,6 +1173,7 @@ function baseKeysLine() {
 }
 // How many options the current choice question shows (picture courses: the prompt's; audio: the drawn choices).
 function choiceCount() {
+  if (state.flow === 'pretest') return state.pretest?.options.length || 4;
   if (state.flow !== 'choose') return 4;
   if (isVisual()) return state.prompt?.answer?.options?.length || 4;
   return state.choices?.length || 4;
@@ -1165,6 +1186,7 @@ function updateKeysLine() {
 function hintFor() {
   if (isVisual()) {
     if (!state.started) return 'Press Start (or Space). It runs by itself after that.';
+    if (state.flow === 'pretest') return 'A guess before the lesson. It is not scored: pick one, or press Enter if you have no idea.';
     if (state.flow === 'intro') return state.course.intro(state.prompt.items[0]).text;
     if (state.prompt.hint) return state.prompt.hint;
     if (state.flow === 'typed') return 'Type it and press Enter.';
@@ -1263,6 +1285,11 @@ function newPrompt() {
   const mode = state.settings.mode;
   const p = state.prompt;
   state.flow = flowFor(p);
+  state.pretest = null;
+  if (state.flow === 'intro' && isVisual() && PRETESTS && !state.review) {
+    const pt = state.course.intro(p.items[0])?.pretest;
+    if (pt && Array.isArray(pt.options) && pt.options.length >= 2) { state.pretest = { ...pt, picked: null }; state.flow = 'pretest'; }
+  }
   $('next').hidden = true;
   $('submit').disabled = false;
   $('prompt-kind').textContent = p.label;
@@ -1276,7 +1303,7 @@ function newPrompt() {
   state.chord = null;
   if (isVisual()) {
     $('type-area').hidden = state.flow !== 'typed';
-    $('choice-area').hidden = state.flow !== 'keys' && state.flow !== 'choose';
+    $('choice-area').hidden = state.flow !== 'keys' && state.flow !== 'choose' && state.flow !== 'pretest';
     $('speak-area').hidden = true;
     updateKeysLine();
     renderVisualPrompt();
@@ -1691,12 +1718,40 @@ function renderVisualPrompt() {
   $('tool-answer').innerHTML = '';
   $('tool-answer').hidden = true;
   $('tool-check').hidden = true;
+  if (state.flow === 'pretest') {
+    // Guess first: the lesson's question with plain options, no picture (an intro picture can carry its name).
+    $('prompt-kind').textContent = 'Guess first';
+    text.textContent = state.pretest.question;
+    drawScene($('gauge-area'), state.pretest.scene || null);
+    $('feedback').innerHTML = '';
+    const area = $('choice-area');
+    area.innerHTML = '';
+    area.className = 'choices options';
+    state.pretest.options.forEach((label, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.choice = String(i);
+      b.innerHTML = `<span class="opt-label">${escapeHtml(label)}</span><kbd>${i + 1}</kbd>`;
+      b.addEventListener('click', () => pickPretest(i));
+      area.append(b);
+    });
+    return;
+  }
   if (state.flow === 'intro') {
     const intro = state.course.intro(p.items[0]);
     $('prompt-kind').textContent = 'New: ' + state.course.itemById(p.items[0]).label;
     text.textContent = intro.title;
     drawScene($('gauge-area'), intro.scene, true);
     $('feedback').innerHTML = intro.answer ? `<div class="last">Example: <b>${escapeHtml(intro.answer)}</b></div>` : '';
+    const g = state.pretest;
+    if (g && g.picked !== null) {
+      // After a guess: what was picked and the right answer, then the lesson. Never scored.
+      const right = g.options[g.answer];
+      const line = g.picked === -1 ? `The answer: <b>${escapeHtml(right)}</b>.`
+        : g.picked === g.answer ? `Good guess: <b>${escapeHtml(right)}</b>.`
+        : `You guessed <b>${escapeHtml(g.options[g.picked])}</b>. The answer: <b>${escapeHtml(right)}</b>.`;
+      $('feedback').innerHTML = `<div class="last guess" id="pretest-result">${line} Not scored.</div>`;
+    }
     return;
   }
   // Before the answer the heading is the topic, never the item's name: a name

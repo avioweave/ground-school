@@ -245,6 +245,14 @@ const GROUPS = ['forces', 'wing', 'drag', 'stall', 'load'];
 const POOLS = Object.fromEntries(GROUPS.map((g) => [g, ITEMS.filter((i) => i.group === g).map((i) => i.id)]));
 const lv = (id, title) => ({ id, title, pool: id, single: true, make: (ctx) => makePrompt(ctx.pick(id).id, ctx.rng) });
 
+// Guess before the lesson (docs/COURSE-API.md "pretest"): one ungraded question shown before these intros.
+export const PRETESTS = {
+  stall: { question: 'Take a guess: what makes a wing stall?', options: ['Flying too slowly', 'Going past its critical angle of attack', 'The engine stopping', 'Carrying too much weight'], answer: 1 },
+  critical: { question: 'Take a guess: in a steep turn, the wing stalls at what angle of attack, compared with level flight?', options: ['A higher angle', 'A lower angle', 'The same angle'], answer: 2 },
+  speed2: { question: 'Take a guess: at the same angle of attack, twice the airspeed gives how much lift?', options: ['The same', 'Twice as much', 'Four times as much', 'Half as much'], answer: 2 },
+  bank60: { question: 'Take a guess: in a level turn at 60 degrees of bank, how much load do the wings carry?', options: ['The same as level flight', '1.5 times', '2 times', '4 times'], answer: 2 }
+};
+
 export const course = {
   id: 'aero',
   kind: 'visual',
@@ -257,7 +265,7 @@ export const course = {
   autoLevel(cards, rng) { return this.levels[Math.floor(rng() * this.levels.length)]; },
   itemById: (id) => BY_ID.get(id) || null,
   gridLabel: (item) => ({ big: item.short, small: item.label }),
-  intro(itemId) { const i = BY_ID.get(itemId); return { title: i.title, text: i.text, scene: i.scene, answer: i.answer }; },
+  intro(itemId) { const i = BY_ID.get(itemId); return { title: i.title, text: i.text, scene: i.scene, answer: i.answer, ...(PRETESTS[itemId] ? { pretest: PRETESTS[itemId] } : {}) }; },
   renderScene(container, scene, { size = 280, thumb = false } = {}) {
     container.innerHTML = '';
     if (!scene) return;

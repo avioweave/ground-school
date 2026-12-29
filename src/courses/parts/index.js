@@ -500,10 +500,19 @@ export function makePrompt(itemId, rng) {
   return PANEL[itemId](item, rng);
 }
 
+// Guess before the lesson (docs/COURSE-API.md "pretest"): one ungraded question shown before these intros.
+export const PRETESTS = {
+  yaw: { question: 'Take a guess: which control swings the nose left and right?', options: ['The ailerons', 'The elevator', 'The rudder', 'The flaps'], answer: 2 },
+  pedals: { question: 'Take a guess: what do the pilot\'s feet move in flight?', options: ['The rudder', 'The flaps', 'The throttle', 'The elevator'], answer: 0 },
+  adverse: { question: 'Take a guess: you roll right with the ailerons alone. Which way does the nose swing first?', options: ['Right, into the turn', 'Left, away from the turn', 'It does not move'], answer: 1 }
+};
+
 function introFor(item) {
   // parts and surfaces: the part highlighted, a control surface moving; axes: the line and the rocking; the rest as set
   const scene = item.axis ? axisScene(item.axis) : item.scene !== undefined ? item.scene : partScene(item.id, { move: true });
-  return { title: item.title, text: item.note ? `${item.text} (${item.note})` : item.text, scene, answer: item.answer };
+  const intro = { title: item.title, text: item.note ? `${item.text} (${item.note})` : item.text, scene, answer: item.answer };
+  if (PRETESTS[item.id]) intro.pretest = PRETESTS[item.id];
+  return intro;
 }
 
 const GROUP_IDS = ['parts', 'surfaces', 'axes', 'hands', 'panel', 'types'];

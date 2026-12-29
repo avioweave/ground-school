@@ -253,8 +253,16 @@ export function makePrompt(itemId, rng) {
 
 // ---------------- intro cards ----------------
 const EX = makeMetar(() => 0.37, 'mixed');
+// Guess before the lesson (docs/COURSE-API.md "pretest"): one ungraded question shown before these intros.
+export const PRETESTS = {
+  'c-cumulonimbus': { question: 'Take a guess: which cloud brings hail, lightning and severe turbulence?', options: ['Cirrus', 'Cumulonimbus', 'Stratus', 'Altocumulus'], answer: 1 },
+  'c-cirrus': { question: 'Take a guess: thin, wispy clouds high in the sky are made of what?', options: ['Water droplets', 'Ice crystals', 'Dust', 'Smoke'], answer: 1 },
+  'c-lenticular': { question: 'Take a guess: smooth, lens-shaped clouds that sit over mountains warn of what?', options: ['Fog', 'Strong turbulence', 'Calm air', 'Hail'], answer: 1 }
+};
+
 function introFor(item) {
   const base = { title: item.title, text: item.text };
+  if (PRETESTS[item.id]) base.pretest = PRETESTS[item.id];
   // figure: a real-world picture slot (docs/FIGURES.md); the drawing shows until it arrives.
   if (item.cloud) return { ...base, scene: { cloud: item.cloud, figure: 'cloud-' + item.cloud }, answer: item.label };
   if (item.front) return { ...base, scene: { front: item.front }, answer: item.label };

@@ -205,6 +205,86 @@ async function reviewChecks(t) {
   await page.waitForFunction(() => window.groundSchool.state.roundCard === 'review-empty');
   check('review: nothing met yet -> "Nothing to review yet"', (await page.textContent('#round-title')) === 'Nothing to review yet');
   check('review: no page errors', page.errors.length === 0, page.errors.join(' | '));
+  await pretestChecks(t);
+}
+
+// ---- 3. guess before the lesson: every course's pretest cards
+async function pretestChecks(t) {
+  const { check } = t;
+  const page = await t.newPage({ viewport: { width: 1280, height: 700 } }, { clock: false });
+  await page.goto(t.base + '#parts');
+  await appReady(page);
+  const list = await page.evaluate(() => {
+    const out = [];
+    for (const id of window.groundSchool.courseIds) {
+      window.groundSchool.selectCourse(id);
+      const c = window.groundSchool.state.course;
+      for (const it of c.items) if (c.intro?.(it.id)?.pretest) out.push({ course: id, item: it.id });
+    }
+    return out;
+  });
+  check(`pretest: found pretest cards (${list.length})`, list.length >= 6, JSON.stringify(list));
+  await page.evaluate(() => { document.activeElement?.blur(); });
+  const problems = [];
+  let shot = false;
+  for (const { course, item } of list) {
+    await selectCourse(page, course);
+    // Everything met except this item, then ask for prompts on its level until its intro comes up.
+    const got = await page.evaluate(({ item }) => {
+      const gs = window.groundSchool, s = gs.state, c = s.course;
+      for (const it of c.items) {
+        const k = `${c.id}:${it.id}`;
+        if (it.id === item) { delete s.cards[it.id]; delete s.allCards[k]; continue; }
+        s.cards[it.id] = s.allCards[k] = { id: it.id, box: 3, due: Date.now() + 864e5, seen: 4, right: 4, wrong: 0, lapses: 0, introducedAt: 1 };
+      }
+      const lv = c.levels.find((l) => (c.pools?.[l.pool] || []).includes(item));
+      const sel = document.getElementById('level');
+      sel.value = lv ? lv.id : 'auto';
+      for (let i = 0; i < 40; i++) {
+        sel.dispatchEvent(new Event('change'));
+        if (s.prompt?.items[0] === item && (s.flow === 'pretest' || s.flow === 'intro')) return s.flow;
+      }
+      return 'never: ' + s.flow + ' ' + s.prompt?.items;
+    }, { item });
+    if (got !== 'pretest') { problems.push(`${course}:${item} flow ${got}`); continue; }
+    if (!(await page.evaluate(() => window.groundSchool.state.started))) await page.click('#play');
+    await page.evaluate(() => document.activeElement?.blur()); // opening a course focuses Play: Enter would pause
+    if (await page.evaluate(() => window.groundSchool.state.paused)) await page.keyboard.press('Escape');
+    const okFlow = await page.waitForFunction(() => window.groundSchool.state.flow === 'pretest', null, { timeout: 5000 }).then(() => true, () => false);
+    if (!okFlow) { problems.push(`${course}:${item} after Start: ${await page.evaluate(() => window.groundSchool.state.flow + ' ' + window.groundSchool.state.prompt?.items)}`); continue; }
+    const v = await page.evaluate(() => ({
+      kind: document.getElementById('prompt-kind').textContent, n: document.querySelectorAll('#choice-area:not([hidden]) button').length,
+      masked: document.getElementById('grid').classList.contains('masked'), keys: document.getElementById('keys-line').textContent
+    }));
+    if (v.kind !== 'Guess first' || v.n < 2 || !v.masked || !/Not scored/.test(v.keys)) problems.push(`${course}:${item} ${JSON.stringify(v)}`);
+    for (const [w, h] of [[1280, 700], [1440, 760]]) {
+      await page.setViewportSize({ width: w, height: h });
+      const f = await fits(page);
+      if (!f.ok) problems.push(`${course}:${item} pretest scrolls at ${w}x${h} ${JSON.stringify(f)}`);
+    }
+    await page.setViewportSize({ width: 1280, height: 700 });
+    if (!shot && t.shots) await page.screenshot({ path: `${t.shots}/pretest-question-1280.png` });
+    await page.keyboard.press('2');
+    const toIntro = await page.waitForFunction(() => window.groundSchool.state.flow === 'intro', null, { timeout: 5000 }).then(() => true, () => false);
+    if (!toIntro) { problems.push(`${course}:${item} key 2 did nothing: ${await page.evaluate(() => { const s = window.groundSchool.state; return JSON.stringify({ flow: s.flow, started: s.started, paused: s.paused, view: s.view, focus: document.activeElement?.id || document.activeElement?.tagName }); })}`); continue; }
+    const after = await page.evaluate((item) => ({ card: window.groundSchool.state.cards[item] || null, result: document.getElementById('pretest-result')?.textContent || '' }), item);
+    if (after.card) problems.push(`${course}:${item} the guess touched the card ${JSON.stringify(after.card)}`);
+    if (!/Not scored/.test(after.result)) problems.push(`${course}:${item} no guess line: "${after.result}"`);
+    for (const [w, h] of [[1280, 700], [1440, 760]]) {
+      await page.setViewportSize({ width: w, height: h });
+      const f = await fits(page);
+      if (!f.ok) problems.push(`${course}:${item} intro after guess scrolls at ${w}x${h} ${JSON.stringify(f)}`);
+    }
+    await page.setViewportSize({ width: 1280, height: 700 });
+    if (!shot && t.shots) { await page.screenshot({ path: `${t.shots}/pretest-intro-1280.png` }); shot = true; }
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((item) => window.groundSchool.state.cards[item]?.introducedAt, item, { timeout: 5000 }).catch(() => {});
+    const card = await page.evaluate((item) => window.groundSchool.state.cards[item] || null, item);
+    if (!card || card.box !== 0 || card.wrong || card.seen) problems.push(`${course}:${item} after Got it: ${JSON.stringify(card)}`);
+  }
+  check('pretest: each card shows "Guess first" with options, grid hidden, fits 1280x700 and 1440x760', problems.length === 0, problems.slice(0, 6).join(' | '));
+  // Enter = no idea: straight to the lesson.
+  check('pretest: no page errors', page.errors.length === 0, page.errors.join(' | '));
 }
 
 const document_masked = (t) => /^\?\s*$/.test(t.trim());

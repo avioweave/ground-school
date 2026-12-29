@@ -15,6 +15,7 @@
 // 'typed' (longer answers, Enter submits) or 'speak'.
 // 'break' (the card at the end of a round: Enter keeps going, Esc is done for now) and
 // 'caught-up' (nothing is due: Esc is done for now; the Extra practice button is the only way on).
+// 'pretest' (picture courses: a guess before an intro; 1-N or Enter/Space, never scored).
 // Neither ever scores.
 export function keyAction({ key, ctrl = false, inInput = false, inOtherControl = false, onButton = false,
   answered = false, mode = 'listen-type', flow = 'quick', started = true, paused = false, helpOpen = false,
@@ -43,6 +44,8 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
     // Picture courses: the intro card waits for Enter/Space ("Got it");
     // keys-flow answers take arrows, Enter and 1-9; choices take 1-4.
     if (flow === 'intro') return key === 'Enter' || key === ' ' ? 'got-it' : null;
+    // A guess before the lesson: 1-N guesses, Enter or Space is "no idea"; either way the lesson shows next.
+    if (flow === 'pretest') return chooseKey(key) ? 'choose:' + key : key === 'Enter' || key === ' ' ? 'pretest-skip' : null;
     if (key === ' ') return null;
     if (answered) return key === 'Enter' && !inInput ? 'next' : null;
     if (inInput) return null;
@@ -87,6 +90,7 @@ export function keyAction({ key, ctrl = false, inInput = false, inOtherControl =
  */
 export function keysLineFor(base, { visual = false, flow = null, choices = 4 } = {}) {
   if (visual && flow === 'intro') return 'Got it: Enter or Space · ?: help · Esc: pause';
+  if (visual && flow === 'pretest') return `Guess: 1-${choices} · No idea: Enter · Not scored · Esc: pause`;
   if (flow === 'choose') return base.replace(/\b1\s*[-–]\s*4\b/g, `1-${choices}`);
   return base;
 }
