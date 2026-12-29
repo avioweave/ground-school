@@ -1,7 +1,7 @@
 // yoke.js - a generic light-trainer control wheel ("yoke") as a three.js model, part of the AvioWeave Cockpit.
 //
 //   import * as THREE from 'three';
-//   import { buildYoke } from '@lewismoten/avioweave-cockpit/three/yoke';
+//   import { buildYoke } from '@avioweave/cockpit/three/yoke';
 //   const yoke = buildYoke(THREE, { level: 'high' });
 //   scene.add(yoke.group);
 //   yoke.setPitch(0.5);            // + = pulled back (nose up)

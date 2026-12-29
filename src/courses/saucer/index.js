@@ -237,7 +237,7 @@ export const course = {
   keysLine: 'Choices: 1-4 · ?: show the answer · Esc: pause',
   sources: [
     { title: "The Saucer Operator's Handbook (made up). Everything in this course is invented for fun; none of it is real flying.", url: '#/catalog/saucer' },
-    { title: 'The saucer is Doily from the AvioWeave Hangar (made-up fun, MIT); the pilot is the Saucer Academy alien from AvioWeave People (MIT)', url: 'https://lewismoten.github.io/avioweave-hangar/' }
+    { title: 'The saucer is Doily from the AvioWeave Hangar (made-up fun, MIT); the pilot is the Saucer Academy alien from AvioWeave People (MIT)', url: 'https://avioweave.github.io/hangar/' }
   ]
 };
 

@@ -294,7 +294,7 @@ export const course = {
   keysLine: 'Drag the computer or use the arrow keys; type answers in the boxes; Enter checks; ? shows the answer.',
   sources: [
     { title: "Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C: Chapter 16 Navigation: Basic Calculations (time, distance, ground speed, fuel consumption), Flight Computers, Wind Triangle or Vector Analysis (Figures 16-19 to 16-22)", url: 'https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/phak/chapter-16-navigation' },
-    { title: 'The on-screen computer is our own design and drawing: its wind side does the same vector arithmetic as the wind triangle in Chapter 16, and its results are tested against computed wind triangles', url: 'https://github.com/lewismoten/avioweave-ground-school' }
+    { title: 'The on-screen computer is our own design and drawing: its wind side does the same vector arithmetic as the wind triangle in Chapter 16, and its results are tested against computed wind triangles', url: 'https://github.com/avioweave/ground-school' }
   ]
 };
 

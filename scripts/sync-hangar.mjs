@@ -23,14 +23,14 @@ for (const f of ['src', 'README.md', 'LICENSE', 'package.json']) cpSync(join(han
 let commit = '';
 try {
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
-  commit = (lock.packages?.['node_modules/@lewismoten/avioweave-hangar']?.resolved || '').split('#')[1] || '';
+  commit = (lock.packages?.['node_modules/@avioweave/hangar']?.resolved || '').split('#')[1] || '';
 } catch { /* no lock file */ }
 writeFileSync(join(to, 'VERSION.md'), [
   '# Vendored AvioWeave Hangar', '',
   'Copied by `npm run sync-hangar` from the installed package. Do not edit these files here: change the hangar',
   'repository, tag a release, bump the version in package.json, then `npm install && npm run sync-hangar`.', '',
   `- Package: ${pkg.name}`, `- Version: ${pkg.version}`, `- Commit: ${commit || 'unknown'}`,
-  '- Source: https://github.com/lewismoten/avioweave-hangar', '- License: MIT (same author)', '',
+  '- Source: https://github.com/avioweave/hangar', '- License: MIT (same author)', '',
 ].join('\n'));
 
 // ---- three.js (only the one minified module file the browser needs, plus its license)

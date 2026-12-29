@@ -1,7 +1,7 @@
 // trim-wheel.js - an elevator trim wheel in a pedestal cover as a three.js model, part of the AvioWeave Cockpit's
 // modular 3D controls.
 //
-//   import { buildTrimWheel } from '@lewismoten/avioweave-cockpit/three/trim-wheel';
+//   import { buildTrimWheel } from '@avioweave/cockpit/three/trim-wheel';
 //   const trim = buildTrimWheel(THREE);
 //   trim.set(0.3);                       // + = nose up (the wheel's top rolls aft, the pointer moves aft)
 //   needle.update({ trim: trim.value }); // an AvioWeave Hangar airplane's trim tab follows

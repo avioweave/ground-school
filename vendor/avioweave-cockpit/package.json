@@ -1,5 +1,5 @@
 {
-  "name": "@lewismoten/avioweave-cockpit",
+  "name": "@avioweave/cockpit",
   "version": "0.4.0",
   "description": "AvioWeave Cockpit. Part of the AvioWeave family of browser-based flight simulator peripherals.",
   "type": "module",
@@ -87,14 +87,14 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lewismoten/avioweave-cockpit.git"
+    "url": "git+https://github.com/avioweave/cockpit.git"
   },
-  "homepage": "https://lewismoten.github.io/avioweave-cockpit/",
+  "homepage": "https://avioweave.github.io/cockpit/",
   "bugs": {
-    "url": "https://github.com/lewismoten/avioweave-cockpit/issues"
+    "url": "https://github.com/avioweave/cockpit/issues"
   },
   "sideEffects": false,
   "devDependencies": {
-    "@lewismoten/avioweave-hangar": "github:lewismoten/avioweave-hangar#v0.6.5"
+    "@avioweave/hangar": "github:avioweave/hangar#v0.6.5"
   }
 }

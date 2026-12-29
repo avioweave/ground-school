@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const PAGES = 'https://lewismoten.github.io/avioweave-ground-school/';
+const PAGES = 'https://avioweave.github.io/ground-school/';
 
 test('social preview: index.html has link-preview tags with absolute Pages URLs', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

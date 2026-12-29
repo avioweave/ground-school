@@ -1,6 +1,6 @@
 // flap-control.js - the wing flap control as a three.js model, part of the AvioWeave Cockpit's modular 3D controls.
 //
-//   import { buildFlapControl } from '@lewismoten/avioweave-cockpit/three/flap-control';
+//   import { buildFlapControl } from '@avioweave/cockpit/three/flap-control';
 //   const flaps = buildFlapControl(THREE, { style: 'switch' });   // or 'lever'
 //   flaps.setTarget(20);                 // preselect: the switch goes DOWN, the motor runs, the switch centers at 20
 //   flaps.step(dt);                      // every frame: moves the flaps (the indicator follows)

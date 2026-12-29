@@ -14,7 +14,7 @@ const list = (dir, only) => files(dir).map((p) => relative(dir, p)).filter((p) =
 const SHIPPED = ['src', 'README.md', 'LICENSE', 'package.json'];
 
 test('the vendored hangar is the tag package.json pins', () => {
-  const want = pkg.devDependencies['@lewismoten/avioweave-hangar'];
+  const want = pkg.devDependencies['@avioweave/hangar'];
   assert.match(want, /#v(\d+\.\d+\.\d+)$/);
   const have = JSON.parse(readFileSync(join(vendored, 'package.json'), 'utf8')).version;
   assert.equal(have, /#v(\d+\.\d+\.\d+)$/.exec(want)[1], `vendored ${have}, package.json wants ${want}: run npm install && npm run sync-hangar`);

@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const REPO = 'https://github.com/lewismoten/avioweave-cockpit.git';
+const REPO = 'https://github.com/avioweave/cockpit.git';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const to = join(root, 'vendor', 'avioweave-cockpit');
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -53,7 +53,7 @@ try {
     'Copied by `npm run sync-cockpit`. Do not edit these files here: change the cockpit repository, tag a release,',
     'then sync again (`npm run sync-cockpit -- --ref vX.Y.Z`).', '',
     `- Package: ${pkg.name}`, `- Version: ${pkg.version}`, `- Ref: ${ref}`, `- Commit: ${commit}`,
-    '- Source: https://github.com/lewismoten/avioweave-cockpit', '',
+    '- Source: https://github.com/avioweave/cockpit', '',
   ].join('\n'));
   console.log(`Copied ${pkg.name} ${pkg.version} (${ref}, ${commit.slice(0, 7)}) into vendor/avioweave-cockpit/`);
 } finally {

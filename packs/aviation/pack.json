@@ -43,10 +43,10 @@
       "who": "Lewis Moten"
     }
   ],
-  "docs": "https://github.com/lewismoten/avioweave-ground-school/blob/main/docs/BUILD-YOUR-OWN.md",
+  "docs": "https://github.com/avioweave/ground-school/blob/main/docs/BUILD-YOUR-OWN.md",
   "meta": {
-    "url": "https://lewismoten.github.io/avioweave-ground-school/",
-    "image": "https://lewismoten.github.io/avioweave-ground-school/docs/social-preview.jpg",
+    "url": "https://avioweave.github.io/ground-school/",
+    "image": "https://avioweave.github.io/ground-school/docs/social-preview.jpg",
     "imageWidth": 1280,
     "imageHeight": 640,
     "imageAlt": "AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards"

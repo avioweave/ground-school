@@ -19,7 +19,7 @@ function fakeLocalStorage() {
 test('package version matches VERSION', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.version, VERSION);
-  assert.equal(pkg.name, '@lewismoten/avioweave-ground-school');
+  assert.equal(pkg.name, '@avioweave/ground-school');
 });
 
 test('localStorage store saves cards per course and settings', async () => {

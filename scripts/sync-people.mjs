@@ -25,7 +25,7 @@ for (const f of PEOPLE_FILES) { mkdirSync(dirname(join(to, f)), { recursive: tru
 let commit = '';
 try {
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
-  commit = (lock.packages?.['node_modules/@lewismoten/avioweave-people']?.resolved || '').split('#')[1] || '';
+  commit = (lock.packages?.['node_modules/@avioweave/people']?.resolved || '').split('#')[1] || '';
 } catch { /* no lock file */ }
 writeFileSync(join(to, 'VERSION.md'), [
   '# Vendored AvioWeave People', '',
@@ -33,7 +33,7 @@ writeFileSync(join(to, 'VERSION.md'), [
   'repository, tag a release, bump the version in package.json, then `npm install && npm run sync-people`.',
   'Only the low detail model (dist/academy-alien-low.glb) is shipped; asking for another detail level fails.', '',
   `- Package: ${pkg.name}`, `- Version: ${pkg.version}`, `- Commit: ${commit || 'unknown'}`,
-  '- Source: https://github.com/lewismoten/avioweave-people', '- License: MIT (same author); where the model came from: ASSETS.md', '',
+  '- Source: https://github.com/avioweave/people', '- License: MIT (same author); where the model came from: ASSETS.md', '',
 ].join('\n'));
 
 // ---- the three.js add-ons the loader imports (same three version as vendor/three/)

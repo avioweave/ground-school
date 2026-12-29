@@ -8,7 +8,7 @@ The site ships two packs:
 
 - **aviation**, the default: AvioWeave Ground School (`packs/aviation/pack.json`)
 - **starter**, a tiny complete example with one course about paint colors (`templates/starter-pack/`). Open it
-  with `?pack=starter`, for example https://lewismoten.github.io/avioweave-ground-school/?pack=starter
+  with `?pack=starter`, for example https://avioweave.github.io/ground-school/?pack=starter
 
 There is no build step and no server code: plain files that any static web host can serve.
 
@@ -23,7 +23,7 @@ and layouts for desktop and phone. **What you write:** `pack.json`, `catalog.jso
 You need git, Python 3 (or any static web server), and Node.js 22.15 or newer for the tests.
 
 ```sh
-git clone https://github.com/lewismoten/avioweave-ground-school.git my-school   # or fork it on GitHub and clone your fork
+git clone https://github.com/avioweave/ground-school.git my-school   # or fork it on GitHub and clone your fork
 cd my-school
 cp -r templates/starter-pack packs/knots          # "knots" is your pack id: lowercase letters, digits, dashes
 ```
@@ -212,7 +212,7 @@ describes a scene as plain data (`{ plane: { view, hl, pose, attitude, ... } }`)
 [COURSE-API.md](COURSE-API.md) ("Airplanes").
 
 - Update the vendored hangar with `npm install && npm run sync-hangar` after changing the
-  `@lewismoten/avioweave-hangar` version in `package.json`; `test/hangar-sync.test.mjs` checks the copy.
+  `@avioweave/hangar` version in `package.json`; `test/hangar-sync.test.mjs` checks the copy.
 - Which hangar model is drawn is set in `src/lib/plane3d.js` (the model module it imports from the hangar), and
   the part names a course can highlight are in `src/lib/plane3d-parts.js`. Using another hangar model means
   changing those two files; there is no pack setting for it yet.

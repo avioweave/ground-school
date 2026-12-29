@@ -1,7 +1,7 @@
 // all.js - every built-in gauge, in one opt-in list. Importing this pulls in all of them (about 29 files); import
-// single gauges instead (e.g. '@lewismoten/avioweave-cockpit/gauges/airspeed') when you need only a few.
+// single gauges instead (e.g. '@avioweave/cockpit/gauges/airspeed') when you need only a few.
 //
-//   import { registerAllGauges } from '@lewismoten/avioweave-cockpit/gauges/all';
+//   import { registerAllGauges } from '@avioweave/cockpit/gauges/all';
 //   registerAllGauges();          // now every built-in type name works in configs
 //
 // (The full entry point, src/index.js, does this for you.)

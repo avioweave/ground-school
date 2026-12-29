@@ -2,7 +2,7 @@
 // of the AvioWeave Cockpit's modular 3D controls.
 //
 //   import * as THREE from 'three';
-//   import { buildPlunger } from '@lewismoten/avioweave-cockpit/three/plunger';
+//   import { buildPlunger } from '@avioweave/cockpit/three/plunger';
 //   const mixture = buildPlunger(THREE, { kind: 'mixture' });
 //   panel.add(mixture.group);          // its panel face is the plane z = 0 of its model space
 //   mixture.set(0.4);                  // 1 = pushed in (full rich), 0 = pulled out (idle cutoff)

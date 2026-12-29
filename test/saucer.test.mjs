@@ -107,7 +107,7 @@ test('saucer: the numbers and part names match the vendored Doily model', async 
 
 test('saucer: the vendored people package and three add-ons are the pinned versions', () => {
   const pkg = JSON.parse(readFileSync(new URL('package.json', ROOT), 'utf8'));
-  const want = /#v(\d+\.\d+\.\d+)$/.exec(pkg.devDependencies['@lewismoten/avioweave-people'])[1];
+  const want = /#v(\d+\.\d+\.\d+)$/.exec(pkg.devDependencies['@avioweave/people'])[1];
   const have = JSON.parse(readFileSync(new URL('vendor/avioweave-people/package.json', ROOT), 'utf8')).version;
   assert.equal(have, want, 'run npm install && npm run sync-people');
   assert.match(readFileSync(new URL('vendor/avioweave-people/src/index.js', ROOT), 'utf8'), new RegExp(`VERSION = '${want.replace(/\./g, '\\.')}'`));

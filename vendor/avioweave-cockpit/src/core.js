@@ -1,9 +1,9 @@
 // core.js - the library WITHOUT any gauge: layout, config, state, mount(), the registry and drawing helpers.
 // Pair it with only the gauges you need so a bundler can leave the rest out:
 //
-//   import { mount, PRESETS } from '@lewismoten/avioweave-cockpit/core';
-//   import airspeed from '@lewismoten/avioweave-cockpit/gauges/airspeed';
-//   import altimeter from '@lewismoten/avioweave-cockpit/gauges/altimeter';
+//   import { mount, PRESETS } from '@avioweave/cockpit/core';
+//   import airspeed from '@avioweave/cockpit/gauges/airspeed';
+//   import altimeter from '@avioweave/cockpit/gauges/altimeter';
 //   mount(el, { columns: 2, gauges: ['airspeed', 'altimeter'] }, { gauges: [airspeed, altimeter] });
 
 export const VERSION = '0.4.0';      // keep in step with package.json

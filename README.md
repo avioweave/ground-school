@@ -4,9 +4,9 @@
 
 A free study site that runs in the browser, and the open-source drill engine behind it. Each course teaches one topic. Every new item is taught on an intro card before it is tested, questions wait as long as you need, spaced repetition brings back what you miss, and progress stays in your browser. The engine doesn't know what it is teaching: the aviation school (25 released courses for student pilots, from the radio alphabet by ear to night flying) is one **pack**, and you can build your own school on any topic with the same code. It's plain files with no build step.
 
-Live: https://lewismoten.github.io/avioweave-ground-school/ (the example pack: [`?pack=starter`](https://lewismoten.github.io/avioweave-ground-school/?pack=starter))
+Live: https://avioweave.github.io/ground-school/ (the example pack: [`?pack=starter`](https://avioweave.github.io/ground-school/?pack=starter))
 
-**See the family together:** [AvioWeave Sim](https://github.com/lewismoten/avioweave-sim) is a browser sim where you drive and fly a real county (Warren County, Virginia). Live demo: https://lewismoten.github.io/avioweave-sim/
+**See the family together:** [AvioWeave Sim](https://github.com/avioweave/sim) is a browser sim where you drive and fly a real county (Warren County, Virginia). Live demo: https://avioweave.github.io/sim/ All AvioWeave libraries: https://github.com/avioweave and https://avioweave.github.io/
 
 ![The drill at 1440x760: a question waiting for a key, with the mastery grid](docs/screenshots/1440-question.png)
 
@@ -15,7 +15,7 @@ Live: https://lewismoten.github.io/avioweave-ground-school/ (the example pack: [
 You need git, Python 3 (or any static web server) and Node.js 22.15 or newer for the tests (some unit tests use `module.registerHooks`).
 
 ```sh
-git clone https://github.com/lewismoten/avioweave-ground-school.git my-school   # or fork it on GitHub first
+git clone https://github.com/avioweave/ground-school.git my-school   # or fork it on GitHub first
 cd my-school
 cp -r templates/starter-pack packs/knots        # your pack id: lowercase letters, digits, dashes
 ```

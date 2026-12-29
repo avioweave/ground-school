@@ -154,7 +154,7 @@ export const course = {
     container.append(c);
     drawArrow(c, scene.arrow, size);
   },
-  sources: [{ title: 'Example course: no outside facts', url: 'https://lewismoten.github.io/avioweave-ground-school/' }]
+  sources: [{ title: 'Example course: no outside facts', url: 'https://avioweave.github.io/ground-school/' }]
 };
 
 export function makePrompt(itemId, rng) {

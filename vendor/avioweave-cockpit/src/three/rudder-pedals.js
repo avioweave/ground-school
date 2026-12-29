@@ -1,7 +1,7 @@
 // rudder-pedals.js - a pair of rudder pedals with toe brakes as a three.js model, part of the AvioWeave Cockpit's
 // modular 3D controls.
 //
-//   import { buildRudderPedals } from '@lewismoten/avioweave-cockpit/three/rudder-pedals';
+//   import { buildRudderPedals } from '@avioweave/cockpit/three/rudder-pedals';
 //   const pedals = buildRudderPedals(THREE);
 //   pedals.set({ yaw: -0.5, brakeLeft: 0.7 });   // left pedal forward (nose left), left toe brake on
 //   needle.update({ controls: pedals.controls(yoke.controls()) });   // adds the rudder to the yoke's controls
