@@ -46,7 +46,7 @@ try {
 
   // ---- the starter pack boots from its own manifest
   await page.goto(base + '?pack=starter');
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   const boot = await page.evaluate(() => ({ pack: window.groundSchool.pack.id, title: document.title, brand: document.getElementById('landing-title').textContent,
     intro: document.getElementById('landing-intro').textContent, cards: [...document.querySelectorAll('#course-cards .course-card')].map((c) => [c.dataset.course, c.tagName]),
     accent: getComputedStyle(document.documentElement).getPropertyValue('--l-accent').trim(), courses: [...document.querySelectorAll('#course option')].map((o) => o.value),
@@ -61,7 +61,7 @@ try {
 
   // ---- a round of 10 ends on the break card
   await page.goto(base + '?pack=starter&seed=4&breaks#colors');
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   await page.selectOption('#round', '10');
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press('Space');
@@ -155,7 +155,7 @@ try {
     }
   });
   await page.goto(base + '?pack=starter#/progress');
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   // The page reloaded from storage: re-seed and redraw the Progress view.
   await page.evaluate(() => {
     const s = window.groundSchool.state, now = Date.now();
@@ -170,7 +170,7 @@ try {
 
   // ---- aviation pack: header link, #/progress with both paths, Next up, card bars
   await page.goto(base + '?seed=3#phonetic');
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   const av = await page.evaluate(() => ({ pack: window.groundSchool.pack.id, title: document.title, home: document.getElementById('home-link').textContent, link: document.getElementById('progress-link')?.getAttribute('href') }));
   check('aviation is the default pack; header has a Progress link', av.pack === 'aviation' && av.title === 'AvioWeave Ground School' && av.home === 'AvioWeave Ground School' && av.link === '#/progress', JSON.stringify(av));
   for (const size of SIZES) {
@@ -204,7 +204,7 @@ try {
   }
   await page.setViewportSize(SIZES[1]);
   await page.goto(base);
-  await page.evaluate(() => window.groundSchool.ready);
+  await page.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await page.evaluate(() => window.groundSchool.ready);
   const bars = await page.evaluate(() => [...document.querySelectorAll('#course-cards a.course-card')].map((c) => !!c.querySelector('.pbar-wrap')));
   check('aviation landing: every released card has a progress bar', bars.length > 1 && bars.every(Boolean), JSON.stringify(bars));
   await page.goto(base + '#/catalog/group/start');
@@ -217,7 +217,7 @@ try {
   const pp = await phone.newPage();
   pp.on('pageerror', (e) => errors.push(e.message));
   await pp.goto(base + '?pack=starter&seed=5&breaks#colors');
-  await pp.evaluate(() => window.groundSchool.ready);
+  await pp.waitForFunction(() => window.groundSchool?.ready, null, { timeout: 30000 }); await pp.evaluate(() => window.groundSchool.ready);
   await pp.evaluate(() => { const s = window.groundSchool.state; s.started = true; s.round.answered = 20; s.round.start = { red: 0 }; s.round.learned = ['red']; });
   await pp.evaluate(() => document.getElementById('level').dispatchEvent(new Event('change')));
   await pp.waitForFunction(() => window.groundSchool.state.roundCard === 'break', null, { timeout: 3000 }).catch(() => {});
