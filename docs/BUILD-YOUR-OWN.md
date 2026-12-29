@@ -162,6 +162,9 @@ sent anywhere.
 - Review gaps: `INTERVALS` in `src/scheduler.js` (20 s, 2 min, 10 min, 1 day, 4 days, 2 weeks, 6 weeks). A school
   that wants different gaps edits that one array; keep `MASTERED_BOX` (5) so saved progress keeps its meaning.
 - **Progress** (`#/progress`, in the header): overall progress, **Next up**, every course, and your `paths`.
+- **Mixed review** works for every pack with no setup: Daily review on the home page, a Review link per group
+  (your catalog's `groups`) and a Review button per course. `REVIEW_SIZE` (18) in `src/review.js` sets the session
+  length. It asks each item through the level's `ctx.pick()`, so levels that build prompts from `ctx.pick` are reviewable as they are.
 - **Export progress** saves a JSON file (tagged with your `storage.format`); **Import** loads it in any browser.
 
 **Certificates:** the engine has no printable completion certificate yet. What exists is the Mastered stage with

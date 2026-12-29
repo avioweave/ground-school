@@ -15,7 +15,8 @@ import { openProgressStore, exportProgress, parseImport } from './storage.js';
 import { keyAction, keysLineFor, chooseHint } from './keys.js';
 import { toolByName } from './tools/index.js';
 import { showsFigure, withoutFigure, figureHtml } from './figures.js';
-import { makeRng, nextPrompt, makeChoices, courseMastery, tokensToText, unlockedLevels, whyFor } from './drill.js';
+import { makeRng, nextPrompt, promptFor, makeChoices, courseMastery, tokensToText, unlockedLevels, whyFor } from './drill.js';
+import { reviewRoute, reviewHash, reviewPool, planReview, dueCount, scopeLabel, REVIEW_HASH } from './review.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -93,7 +94,8 @@ const state = {
   pausedByView: false,
   round: newRound(),  // this round's answers (src/session.js)
   extra: false,       // "Extra practice anyway" after All caught up, for this visit to the course
-  roundCard: null,    // 'break' | 'caught-up' while the round card shows
+  roundCard: null,    // 'break' | 'caught-up' | 'review-done' | 'review-empty' while the round card shows
+  review: null,       // a mixed review session (src/review.js): {scope, label, plan, index, ...}
   breaks: BREAKS
 };
 
@@ -126,6 +128,8 @@ const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecogni
 // Touch screens have no keys to press: quick answers go through a one-letter box.
 const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const isVisual = () => state.course.kind === 'visual';
+// Timed practice is a course setting; review sessions are always untimed.
+const timedPractice = () => !!state.settings.timed && !state.review;
 
 // ---------------------------------------------------------------- setup
 
@@ -174,6 +178,7 @@ async function init() {
   // tests load ?seed=N and start in the course view.
   const page = catalogRoute(location.hash);
   if (page) showPage(page);
+  else if (reviewRoute(location.hash)) startReview(reviewRoute(location.hash));
   else if (progressRoute(location.hash)) showProgress();
   else showView(routed || params.has('seed') ? 'drill' : 'landing');
 }
@@ -290,6 +295,13 @@ function renderLanding() {
   wrap.innerHTML = '';
   landingProgress = progressFor();
   const { groups, considering } = landingSections(COURSES);
+  // Daily review: everything started, due first.
+  const all = reviewCounts({ kind: 'all' });
+  const daily = $('daily-review');
+  daily.hidden = !all.met;
+  daily.href = REVIEW_HASH;
+  daily.textContent = all.due ? `Daily review (${all.due} due)` : 'Daily review';
+  daily.title = all.due ? `${all.due} item${all.due === 1 ? '' : 's'} due across the courses you have started` : 'Nothing is due: a mix of your weakest items';
   for (const g of groups) {
     const sec = document.createElement('section');
     sec.className = 'home-group' + (g.fiction ? ' bonus' : '');
@@ -300,6 +312,16 @@ function renderLanding() {
     a.href = '#/catalog/group/' + encodeURIComponent(g.slug);
     a.textContent = g.title;
     h.append(a);
+    const gc = reviewCounts({ kind: 'group', id: g.slug });
+    if (gc.met) {   // review this group: only shown once something in it is met
+      const rv = document.createElement('a');
+      rv.className = 'group-review';
+      rv.href = reviewHash({ kind: 'group', id: g.slug });
+      rv.dataset.group = g.slug;
+      rv.textContent = gc.due ? `Review (${gc.due} due)` : 'Review';
+      rv.setAttribute('aria-label', `Review ${g.title}` + (gc.due ? `, ${gc.due} due` : ''));
+      h.append(rv);
+    }
     const list = document.createElement('ul');
     list.className = 'course-cards';
     list.setAttribute('aria-label', g.title);
@@ -425,6 +447,10 @@ function landingCard(c) {
 }
 
 function onHashChange() {
+  const rv = reviewRoute(location.hash);
+  if (rv) { startReview(rv); return; }
+  const wasReview = !!state.review;
+  endReview();
   const page = catalogRoute(location.hash);
   if (page) { showPage(page); return; }
   if (state.view === 'catalog' && !catalogGroup) catalogScroll = scrollY;
@@ -433,7 +459,7 @@ function onHashChange() {
   const course = courseFromHash();
   if (!course) { showView('landing'); return; }
   const fromPage = PAGE_VIEWS.includes(state.view);
-  if (course !== state.course) {
+  if (course !== state.course || wasReview) {
     state.pausedByView = false;
     selectCourse(course.id);
     saveSettings();
@@ -494,9 +520,21 @@ function openCourse(id) {
 }
 
 function selectCourse(id) {
+  if (state.review) endReview();
+  loadCourse(id);
+  state.settings.course = state.course.id;
+  // A new course (or the same one picked again): a fresh round.
+  state.round = newRound();
+  state.extra = false;
+  hideRoundCard();
+  renderGrid();
+}
+
+// The course-specific parts of the page (header, levels, sources, grid):
+// selectCourse, and each question of a review session from another course.
+function loadCourse(id) {
   state.course = courseById(id);
   if (DEV_COURSES.includes(state.course) && !params.has('dev')) state.course = COURSES[0];
-  state.settings.course = state.course.id;
   showCourseHeader();
   state.cards = {};
   const prefix = state.course.id + ':';
@@ -518,12 +556,85 @@ function selectCourse(id) {
   $('keys-line').textContent = baseKeysLine();
   document.querySelector('.grid-hint').hidden = isVisual();
   $('speak-note').textContent = state.course.speakNote || 'Say it out loud, then check what was heard.';
-  // A new course (or the same one picked again): a fresh round.
-  state.round = newRound();
-  state.extra = false;
-  hideRoundCard();
-  renderGrid();
+  updateCourseReview();
   renderHelp();
+}
+
+// ---------------------------------------------------------------- mixed review
+
+const reviewGroupOf = (id) => groupOf(id)?.slug || null;
+const reviewLabel = (scope) => scopeLabel(scope, {
+  groupTitle: (slug) => landingSections(COURSES).groups.find((g) => g.slug === slug)?.title || slug,
+  courseTitle: (id) => COURSES.find((c) => c.id === id)?.title || id
+});
+/** Items met and due in a scope, for the entry buttons. */
+function reviewCounts(scope) {
+  const pool = reviewPool(COURSES, state.allCards, scope, reviewGroupOf);
+  return { met: pool.length, due: dueCount(pool) };
+}
+
+// #/review[/group/<slug>|/course/<id>]: a short, untimed session of items
+// already met, due first, then the weakest, mixed across courses. Each
+// question shows in its own course's view and updates the same boxes.
+function startReview(scope) {
+  const pool = reviewPool(COURSES, state.allCards, scope, reviewGroupOf);
+  const plan = planReview(pool, { rng });
+  stopPlayback();
+  clearTimers();
+  state.review = { scope, label: reviewLabel(scope), plan, index: 0, answered: 0, firstTry: 0, start: {}, courses: new Set() };
+  document.body.classList.add('reviewing');
+  $('course-review').hidden = true;
+  $('level').disabled = true;
+  state.extra = false;
+  state.round = newRound();
+  state.paused = false;
+  state.pausedByView = false;
+  if (!plan.length) {
+    showView('drill');
+    showRoundCard('review-empty');
+  } else {
+    showView('drill');
+    newPrompt();
+  }
+  document.title = pageTitle(pack, 'Review');
+  updateReviewBadge();
+}
+
+function endReview() {
+  if (!state.review) return;
+  state.review = null;
+  document.body.classList.remove('reviewing');
+  $('level').disabled = false;
+  $('review-badge').hidden = true;
+  updateCourseReview();
+}
+
+// The course header's Review button: shown once something in the course is met.
+function updateCourseReview() {
+  $('course-review').hidden = !!state.review || !reviewPool([state.course], state.allCards).length;
+}
+
+function updateReviewBadge() {
+  const r = state.review;
+  const b = $('review-badge');
+  b.hidden = !r;
+  if (!r) return;
+  const n = Math.min(r.index + 1, r.plan.length);
+  b.textContent = r.plan.length ? `Review ${n}/${r.plan.length}` : 'Review';
+  b.title = `Review: ${r.label}`;
+}
+
+// The next question of the session: switch to its course, then ask that item.
+function reviewPrompt() {
+  const r = state.review;
+  while (r.index < r.plan.length) {
+    const e = r.plan[r.index];
+    if (state.course.id !== e.course) { loadCourse(e.course); renderGrid(); }
+    const p = promptFor(state.course, state.cards, e.id, { rng });
+    if (p) return p;
+    r.plan.splice(r.index, 1); // nothing can ask it (should not happen): drop it
+  }
+  return null;
 }
 
 function fillVoices() {
@@ -580,6 +691,7 @@ function wire() {
   $('timed').addEventListener('change', (e) => { state.settings.timed = e.target.checked; saveSettings(); if (state.started && !state.paused && !state.answered) beginPrompt(); });
   $('round').addEventListener('change', (e) => { state.settings.round = roundSize(e.target.value); saveSettings(); });
   $('round-continue').addEventListener('click', () => continueRound());
+  $('course-review').addEventListener('click', () => { location.hash = reviewHash({ kind: 'course', id: state.course.id }); });
   $('round-extra').addEventListener('click', () => continueRound(true));
   $('round-done').addEventListener('click', doneForNow);
   $('next').addEventListener('click', () => {
@@ -619,7 +731,7 @@ function onKey(e) {
     onButton: !!t.closest?.('button, label.file-btn'),
     answered: state.answered,
     mode: state.settings.mode,
-    flow: state.flow,
+    flow: state.flow === 'review-done' ? 'break' : state.flow === 'review-empty' ? 'caught-up' : state.flow,
     started: state.started,
     paused: state.paused,
     helpOpen: state.view === 'help',
@@ -777,6 +889,7 @@ function markIntroduced(id) {
   state.cards[id] = card;
   state.allCards[`${state.course.id}:${id}`] = card;
   persist(state.store.saveCards(state.course.id, [card]));
+  updateCourseReview();
 }
 
 // ---------------------------------------------------------------- rounds and breaks
@@ -791,6 +904,10 @@ function snapshot() {
 // Before each new prompt: the end of a round shows the break card; a course
 // with everything learned and nothing due shows "All caught up".
 function roundGate() {
+  if (state.review) {
+    if (state.review.index >= state.review.plan.length) { showRoundCard('review-done'); return true; }
+    return false;
+  }
   if (!state.breaks) return false;
   if (state.started && roundDone(state.round, roundSize(state.settings.round))) { showRoundCard('break'); return true; }
   if (!state.extra) {
@@ -814,6 +931,8 @@ function showRoundCard(kind, nextDue = 0) {
   state.answered = false;
   state.tool?.destroy();
   state.tool = null;
+  $('round-continue').innerHTML = kind === 'review-done' ? 'Another review <kbd>Enter</kbd>' : 'Keep going <kbd>Enter</kbd>';
+  if (kind.startsWith('review')) { fillReviewCard(kind); return; }
   const sum = roundSummary(state.round, state.cards);
   const title = state.course.title;
   $('round-title').textContent = kind === 'break' ? 'Time for a break' : 'All caught up';
@@ -858,9 +977,57 @@ function showRoundCard(kind, nextDue = 0) {
   renderGrid();
 }
 
+// The end of a review session (or nothing to review yet): what moved, and another round.
+function fillReviewCard(kind) {
+  const r = state.review;
+  let up = 0, down = 0;
+  for (const [k, b0] of Object.entries(r.start)) {
+    const b1 = state.allCards[k]?.box || 0;
+    if (b1 > b0) up += 1;
+    else if (b1 < b0) down += 1;
+  }
+  $('round-title').textContent = kind === 'review-done' ? 'Review done' : 'Nothing to review yet';
+  $('round-line').textContent = kind === 'review-done'
+    ? `${r.answered} question${r.answered === 1 ? '' : 's'} from ${r.courses.size} course${r.courses.size === 1 ? '' : 's'} · ${r.label}.`
+    : `Review asks only what you have already met. Start a course in ${r.label === reviewLabel({ kind: 'all' }) ? 'any group' : r.label} first, then come back.`;
+  const stats = $('round-stats');
+  stats.innerHTML = '';
+  if (kind === 'review-done') {
+    for (const [n, label, key] of [[r.answered, 'questions answered', 'answered'], [r.firstTry, 'right on the first try', 'first-try'],
+      [up, 'items moved up', 'up'], [down, 'items moved down', 'down']]) {
+      const li = document.createElement('li');
+      li.dataset.stat = key;
+      const b = document.createElement('b');
+      b.textContent = n;
+      const span = document.createElement('span');
+      span.textContent = label;
+      li.append(b, span);
+      stats.append(li);
+    }
+  }
+  stats.hidden = kind !== 'review-done';
+  const left = reviewCounts(r.scope).due;
+  $('round-progress').innerHTML = '';
+  const note = document.createElement('p');
+  note.className = 'round-line review-left';
+  note.textContent = kind === 'review-done' ? (left ? `${left} more due in this review's scope.` : 'Nothing else is due here right now.') : '';
+  $('round-progress').append(note);
+  $('round-notes').innerHTML = '';
+  $('round-notes').hidden = true;
+  $('round-continue').hidden = kind !== 'review-done';
+  $('round-extra').hidden = true;
+  document.querySelector('#drill-view .drill').hidden = true;
+  $('round-card').hidden = false;
+  $('round-card').dataset.kind = kind;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  renderGrid();
+}
+
 // Enter on the break card, or "Extra practice anyway" after All caught up.
 function continueRound(extra = false) {
   if (!state.roundCard) return;
+  if (state.roundCard === 'review-done') { startReview(state.review.scope); if (!state.started) start(); return; }
+  if (state.roundCard === 'review-empty') return;
   if (extra) state.extra = true;
   state.round = newRound();
   state.paused = false;
@@ -892,7 +1059,7 @@ function armNoAnswerTimers() {
   // The quiet spell starts when the word has finished playing (clips can take a while to
   // arrive); tests wait for this before idling.
   state.waitingSerial = state.serial;
-  if (!state.settings.timed) {
+  if (!timedPractice()) {
     // Untimed: nudge, never score.
     later(NUDGE_REPLAY_MS, () => { if (!state.answered && !state.revealed && isListenMode()) playTokens(p.tokens, true); });
     later(NUDGE_HINT_MS, () => { if (!state.answered && !state.revealed) $('prompt-hint').textContent = 'Press ? for the answer.'; });
@@ -967,7 +1134,7 @@ function beginPrompt() {
   if (state.revealed) {
     $('prompt-text').textContent = answerLine(state.course.itemById(state.prompt.items[0]));
   }
-  if (state.flow === 'quick' && state.revealed && state.settings.timed && !isFirstTest(state.prompt.items[0])) {
+  if (state.flow === 'quick' && state.revealed && timedPractice() && !isFirstTest(state.prompt.items[0])) {
     later(GIVE_UP_MS, () => { if (!state.answered) finish(score(state.prompt, ''), '', { timedOut: true }); });
   }
   const played = isListenMode() ? replay() : Promise.resolve();
@@ -1081,7 +1248,12 @@ function newPrompt() {
   state.revealed = false;
   state.introDone = false;
   const last = state.prompt && state.prompt.items.length === 1 ? state.prompt.items[0] : null;
-  state.prompt = nextPrompt(state.course, state.cards, { levelId: state.settings.level, rng, last });
+  if (state.review) {
+    const rp = reviewPrompt();
+    if (!rp) { showRoundCard('review-done'); return; }
+    state.prompt = rp;
+    updateReviewBadge();
+  } else state.prompt = nextPrompt(state.course, state.cards, { levelId: state.settings.level, rng, last });
   state.answered = false;
   state.heardAt = 0;
   state.shownAt = performance.now();
@@ -1359,6 +1531,14 @@ function finish(result, given, { timedOut = false } = {}) {
   state.streak = result.correct && !learning ? state.streak + 1 : learning ? state.streak : 0;
   if (state.streak > (state.settings.best || 0)) state.settings.best = state.streak;
   state.round = noteAnswer(state.round, { items: p.items, correct: result.correct, learning, before: boxesBefore });
+  if (state.review) {
+    const r = state.review;
+    for (const id of p.items) { const k = `${state.course.id}:${id}`; if (!(k in r.start)) r.start[k] = boxesBefore[id]; }
+    r.courses.add(state.course.id);
+    r.answered += 1;
+    if (result.correct && !learning) r.firstTry += 1;
+    r.index += 1;
+  }
   const after = snapshot();
   if (after.stage === 'mastered' && !state.settings.completed[state.course.id]) state.settings.completed[state.course.id] = now;
   const notes = milestones(before, after);
@@ -1626,7 +1806,7 @@ function armVisualTimers() {
   const t = VISUAL_TIMES[state.flow];
   if (!t) return;
   const typing = () => state.flow === 'typed' && $('answer').value.trim() !== '';
-  if (!state.settings.timed) {
+  if (!timedPractice()) {
     // Untimed: one nudge, never a score.
     later(NUDGE_HINT_MS, () => {
       if (state.answered || state.revealed || typing()) return;

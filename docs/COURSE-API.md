@@ -294,6 +294,10 @@ Every item has an intro card: `intro(itemId)` returns `{ title, text, scene, ans
 
 The course does not score or schedule. The page does it:
 
+- **Review** (`src/review.js`, `promptFor` in `src/drill.js`) asks one chosen item: it runs a level whose `pool` holds the
+  item and makes that level's first `ctx.pick()` return it (later picks get met items only). A level that never calls
+  `ctx.pick` is still tried; any prompt is used only if it contains the item and nothing unmet. `test/review.test.mjs`
+  checks that every registered course can ask each met item this way.
 - Each item has a card (Leitner boxes 0–7: 0–5 learning, 5 = mastered, 6–7 = 2-week and 6-week refreshes; `src/scheduler.js` `INTERVALS`). A brand-new item gets its intro card first.
 - A right answer moves the card up one box; a miss sends it to box 1; a "?" reveal followed by the right answer is a **learning** result (box 1, not a miss).
 - Slow right answers count less than quick ones.

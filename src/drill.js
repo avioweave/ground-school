@@ -192,6 +192,10 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
       prompt = { kind: item.kind, label: item.kind === 'digit' ? 'Number' : 'Letter', display: id, tokens: [item.token], items: [id] };
     }
   }
+  return finishPrompt(course, cards, prompt, level, difficulty);
+}
+
+function finishPrompt(course, cards, prompt, level, difficulty) {
   prompt.intro = prompt.items.length === 1 && needsIntro(cards[prompt.items[0]]);
   prompt.level = level.id;
   // The heading shown BEFORE the answer: never the item's name (prompt.label),
@@ -200,4 +204,50 @@ export function nextPrompt(course, cards, { levelId = 'auto', rng = Math.random,
   prompt.difficulty = difficulty;
   if (prompt.text === undefined) prompt.text = tokensToText(prompt.tokens, course);
   return prompt;
+}
+
+/**
+ * promptFor(course, cards, itemId, {rng, now}) -> a question that asks this
+ * item, or null. For review and tests: only items already met appear (the
+ * asked item must be met too), never an intro. Tries the levels whose pool
+ * holds the item (unlocked ones first), steering the level's first pick() to
+ * the item and later picks to met items only.
+ */
+export function promptFor(course, cards, itemId, { rng = Math.random, now = Date.now(), tries = 40 } = {}) {
+  if (needsIntro(cards[itemId]) || !course.itemById(itemId)) return null;
+  const difficulty = difficultyFrom(courseMastery(course, cards));
+  const holds = (lv) => poolIds(course, lv.pool || 'any').includes(itemId);
+  const open = new Set(unlockedLevels(course, cards));
+  let levels = course.levels.filter((lv) => holds(lv) && open.has(lv));
+  const rest = course.levels.filter((lv) => !levels.includes(lv));
+  const met = (pr) => pr && Array.isArray(pr.items) && pr.items.includes(itemId) && pr.items.every((id) => !needsIntro(cards[id]));
+  for (let t = 0; t < tries; t++) {
+    // Mostly levels that hold the item; now and then any level (some make their own items).
+    const pool = levels.length && t < tries * 0.75 ? levels : rest.length ? rest : levels;
+    const level = pool[Math.floor(rng() * pool.length)];
+    let used = false;
+    let lastPick = itemId;
+    const ctx = {
+      rng,
+      difficulty,
+      pick(p = 'any') {
+        const ids = poolIds(course, p);
+        if (!used && ids.includes(itemId)) { used = true; return course.itemById(itemId); }
+        const id = schedPick(cards, ids.filter((x) => !needsIntro(cards[x])).length ? ids.filter((x) => !needsIntro(cards[x])) : ids, rng, now, lastPick, { maxNew: 0 });
+        lastPick = id;
+        return course.itemById(id);
+      }
+    };
+    let prompt;
+    try { prompt = level.make(ctx); } catch { continue; }
+    if (met(prompt)) return finishPrompt(course, cards, prompt, level, difficulty);
+  }
+  // Audio courses: a single letter or digit always works.
+  const item = course.itemById(itemId);
+  const single = course.levels.find((l) => l.id === (item.kind === 'digit' ? 'digits' : 'letters'));
+  if (single && item.token) {
+    const prompt = { kind: item.kind, label: item.kind === 'digit' ? 'Number' : 'Letter', display: itemId, tokens: [item.token], items: [itemId] };
+    return finishPrompt(course, cards, prompt, single, difficulty);
+  }
+  return null;
 }
