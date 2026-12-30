@@ -2,6 +2,9 @@
 
 # AvioWeave Ground School
 
+<img src="icon.svg" width="72" height="72" alt="icon" align="right">
+
+
 ![AvioWeave Ground School, from browser to cockpit: six flight instruments, a headset, a trainer airplane on a chart with a pencil, and Alfa and Niner cards](docs/social-preview-640.jpg)
 
 A free study site that runs in the browser, and the open-source drill engine behind it. Each course teaches one topic. Every new item is taught on an intro card before it is tested, questions wait as long as you need, spaced repetition brings back what you miss, and progress stays in your browser. The engine doesn't know what it is teaching: the aviation school (25 released courses for student pilots, from the radio alphabet by ear to night flying) is one **pack**, and you can build your own school on any topic with the same code. It's plain files with no build step.
