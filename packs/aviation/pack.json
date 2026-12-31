@@ -102,12 +102,9 @@
         "maintenance": 1,
         "notams": 2,
         "atc": 2,
-        "chart-supplement": 2
-      },
-      "gaps": [
-        "gps"
-      ],
-      "gapsNote": "Until they are, a pass here overstates how ready you are."
+        "chart-supplement": 2,
+        "gps": 2
+      }
     }
   ],
   "examReport": "Like the subject list on the FAA's Airman Knowledge Test Report, with this site's groups and courses in place of its codes."
