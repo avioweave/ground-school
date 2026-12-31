@@ -4,6 +4,7 @@ Every release, newest first. Tags are `vX.Y.Z`; tags never move, so a release is
 
 ## Changes
 
+- ATC services (v0.60.0): VFR flight following, transponder squawk codes (1200/7500/7600/7700), ADS-B Out requirements, and clearance/instruction readback.
 - Add the notams course: NOTAM classes (D/FDC/Military/Pointer/International), reading a NOTAM's coded format, TFR basics and categories (disaster/hazard, VIP/Presidential, aerial demonstration/major sporting event), the 14 CFR 91.103 required preflight-action list, and Flight Service weather briefing types (Standard/Abbreviated/Outlook/Inflight). v0.59.0.
 - v0.58.0: Preventive maintenance: what an owner-pilot may legally do under 14 CFR Part 43 Appendix A (tires, shock struts, safety wire, lubrication, hydraulic fluid, seats, cowling, spark plugs, filters, batteries, and the "no complex assembly" limit), the required logbook entry (43.9), 100-hour vs. annual inspections and who may sign each off, and airworthiness directive (AD) compliance basics.
 - **v0.57.0** - Weather charts & advisories course: PIREPs, AIRMET Sierra/Tango/Zulu vs SIGMET vs Convective SIGMET, winds aloft (FB) coding, surface analysis chart symbols, prog chart basics, and the Graphical Forecast Aid (GFA).

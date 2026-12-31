@@ -100,11 +100,11 @@
         "airportops": 2,
         "wxcharts": 3,
         "maintenance": 1,
-        "notams": 2
+        "notams": 2,
+        "atc": 2
       },
       "gaps": [
         "chart-supplement",
-        "atc",
         "gps"
       ],
       "gapsNote": "Until they are, a pass here overstates how ready you are."
