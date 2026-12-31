@@ -96,12 +96,12 @@
         "charts": 2,
         "maneuvers": 2,
         "accidents": 1,
-        "weatherhazards": 3
+        "weatherhazards": 3,
+        "airportops": 2
       },
       "gaps": [
         "wxcharts",
         "chart-supplement",
-        "airportops",
         "notams",
         "atc",
         "gps",
