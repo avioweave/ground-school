@@ -28,7 +28,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | open | |
 | 19 | Emergencies | `emergencies` | done | released v0.26.0 |
 | 20 | Practice knowledge test across everything | `practice` | open | |
-| 21 | Engine & aircraft systems | `systems` | open | planned |
+| 21 | Engine & aircraft systems | `systems` | done | released v0.50.0 |
 | 22 | Aeromedical factors | `aeromed` | done | released v0.22.0 |
 | 23 | Decision making & risk | `adm` | done | released v0.16.0 |
 | 24 | Night flying | `night` | done | released v0.24.0 |

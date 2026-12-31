@@ -34,8 +34,9 @@ import pitotstatic from './pitotstatic/index.js';
 import certificates from './certificates/index.js';
 import airworthy from './airworthy/index.js';
 import saucer from './saucer/index.js';
+import systems from './systems/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, saucer];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, saucer, systems];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
@@ -43,7 +44,6 @@ export const DEV_COURSES = [example];
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
 export const FUTURE_COURSES = [
   'Flight maneuvers visualized',
-  'Engine and aircraft systems',
   'Practice knowledge test'
 ];
 
