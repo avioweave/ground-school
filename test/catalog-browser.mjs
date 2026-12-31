@@ -221,9 +221,11 @@ try {
   await go(page, '#/catalog/no-such-idea');
   check('an unknown id says so and links back', /no such course idea/i.test(await page.textContent('#notes-title')) && await page.isVisible('#notes-back'));
 
-  // ---- released cards open their course (and the course view still fits)
+  // ---- released cards open their course (and the course view still fits). A course that wraps a
+  // pack exam (course.exam, e.g. "practice") redirects into src/exam.js instead of a drill: its own
+  // course.browser.mjs suite proves that; skip it here so the strict course-id/hash match doesn't fail.
   const openBad = [];
-  for (const c of CARDS.filter((x) => x.status === 'released')) {
+  for (const c of CARDS.filter((x) => x.status === 'released' && !COURSES.find((k) => k.id === x.id)?.exam)) {
     await go(page, '#/catalog/group/' + c.group);
     await page.click(`#catalog-view .cat-card[data-course="${c.id}"] .cat-link`);
     await page.waitForFunction(() => window.groundSchool.state.view === 'drill');

@@ -138,9 +138,12 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
   const after = await view(page);
   check('clicking planned cards keeps the landing page', after.view === 'landing' && after.hash === '', JSON.stringify(after));
 
-  // ---- every released card opens its course
+  // ---- every released card opens its course. A course that wraps a pack exam (course.exam, e.g.
+  // "practice") redirects into src/exam.js instead of a drill: its own course.browser.mjs suite
+  // proves that redirect; it is skipped here so the strict course-id match doesn't fail.
   const opened = [];
-  for (const c of released) {
+  const drillable = released.filter((c) => !COURSES.find((k) => k.id === c.id)?.exam);
+  for (const c of drillable) {
     await page.click(`.course-card[data-course="${c.id}"]`);
     await page.waitForFunction((id) => window.groundSchool.state.view === 'drill' && window.groundSchool.state.course.id === id, c.id, { timeout: 4000 }).catch(() => {});
     const v = await view(page);
@@ -161,8 +164,8 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     await page.click('#courses-link');
     await page.waitForFunction(() => window.groundSchool.state.view === 'landing', null, { timeout: 3000 }).catch(() => {});
   }
-  check(`each released card opens its course (${opened.length}/${released.length})`, opened.length === released.length,
-    released.map((c) => c.id).filter((id) => !opened.includes(id)).join());
+  check(`each released card opens its course (${opened.length}/${drillable.length})`, opened.length === drillable.length,
+    drillable.map((c) => c.id).filter((id) => !opened.includes(id)).join());
   check('"← Courses" returns to the landing page', (await view(page)).view === 'landing');
 
   // ---- selectCourse switches courses, the logo goes home, Back works

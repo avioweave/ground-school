@@ -132,5 +132,6 @@ test('course framework: registry and future course list', () => {
   assert.equal(FUTURE_COURSES.length + COURSES.filter((c) => !c.fiction).length, 31);
   // No released course is still listed as planned (the first planned one changes as courses land).
   for (const c of COURSES) assert.ok(!FUTURE_COURSES.some((f) => f.toLowerCase() === c.title.toLowerCase()), c.title);
-  assert.equal(FUTURE_COURSES.at(-1), 'Practice knowledge test');
+  // All 29 original CURRICULUM rows are released now (row 20, "practice", was the last): nothing left here.
+  assert.deepEqual(FUTURE_COURSES, []);
 });

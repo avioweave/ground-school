@@ -194,6 +194,11 @@ async function jobFor(file, name) {
 }
 
 async function genericJobs(id, course) {
+  // A course that wraps a pack exam (course.exam, e.g. "practice") has no drill screens of its
+  // own: selectCourse() never lands on it (it redirects into src/exam.js instead), so the generic
+  // fit/leak/phone checks (which open the course as a drill) don't apply. Its own course.browser.mjs
+  // suite below covers the redirect; the exam UI itself is covered by test/learning-browser.mjs.
+  if (course.exam) return [];
   const { fitCourse } = await import('../test/fit-browser.mjs');
   const { leakCourse } = await import('../test/leak-browser.mjs');
   const { phoneCourse } = await import('../test/phone-browser.mjs');

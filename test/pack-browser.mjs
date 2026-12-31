@@ -193,7 +193,7 @@ try {
     rows: document.querySelectorAll('.prog-row').length, released: window.groundSchool.state.course && window.groundSchool.courseIds.length,
     phon: document.querySelector('.prog-row[data-course="phonetic"] .pbar-stage')?.textContent, title: document.title }));
   check('aviation #/progress: Next up is the first course not mastered', ap.next === 'instruments', JSON.stringify(ap));
-  check('aviation #/progress: both seeded paths, "X of Y released courses mastered"', ap.paths.length === 2 && ap.paths[0][0] === 'student-pilot' && /^1 of \d+ released courses mastered · \d+ coming soon$/.test(ap.paths[0][1]) && ap.paths[1][0] === 'radio-signals', JSON.stringify(ap.paths));
+  check('aviation #/progress: both seeded paths, "X of Y released courses mastered"', ap.paths.length === 2 && ap.paths[0][0] === 'student-pilot' && /^1 of \d+ released courses mastered(?: · \d+ coming soon)?$/.test(ap.paths[0][1]) && ap.paths[1][0] === 'radio-signals', JSON.stringify(ap.paths));
   check('aviation #/progress: one row per released course, mastered shows a checkmark', ap.rows === ap.released && ap.phon === '✓ Mastered' && ap.title === 'Your progress · AvioWeave Ground School', JSON.stringify(ap));
   for (const size of [...SIZES, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);

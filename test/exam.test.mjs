@@ -51,12 +51,20 @@ test('group quiz: 20 mixed questions over the group\'s released courses (or all 
   assert.ok(['c-cirrus', 'c-stratus'].every((id) => plan.some((e) => e.id === id)), JSON.stringify(plan));
 });
 
-test('practice written: 60 questions from the real courses, weighted, never the made-up ones', () => {
+test('practice written: 60 questions from the real courses, weighted, never the made-up ones or the practice test itself', () => {
   assert.equal(written.length, 60);
   assert.equal(written.pass, 70);
-  const real = COURSES.filter((c) => !c.fiction);
+  // "real" content courses: not the made-up bonus course, and not a course that wraps the exam
+  // engine itself (practice: src/courses/practice/index.js, { exam: 'written' }) — it has no
+  // items of its own and must never draw from itself.
+  const real = COURSES.filter((c) => !c.fiction && !c.exam);
   for (const c of COURSES.filter((x) => x.fiction)) assert.ok(!(written.weights[c.id] > 0), `${c.id} is made up: no weight`);
+  for (const c of COURSES.filter((x) => x.exam)) assert.ok(!(written.weights?.[c.id] > 0), `${c.id} wraps the exam engine: it must not sample itself`);
   for (const c of real) assert.ok(c.id in written.weights, `${c.id} has a weight (0 to leave it out)`);
+  // Every weight key names a real, currently registered course: no stray/renamed id sits unused,
+  // and nothing is silently double-counted by appearing twice (object keys are unique by construction).
+  for (const id of Object.keys(written.weights)) assert.ok(real.some((c) => c.id === id), `written.weights has a stray id: ${id}`);
+  assert.equal(Object.keys(written.weights).length, real.length, 'every real course has exactly one weight entry');
   for (const seed of [1, 2, 3]) {
     const plan = examPlan(real, {}, { length: written.length, weights: written.weights, rng: makeRng(seed) });
     assert.equal(plan.length, 60);
