@@ -44,7 +44,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | open | planned |
 | 35 | ATC services: flight following, clearances, transponder and ADS-B Out | `atc` | open | planned |
 | 36 | GPS navigation | `gps` | open | planned |
-| 37 | Accidents & incidents: NTSB Part 830 | `accidents` | open | planned |
+| 37 | Accidents & incidents: NTSB Part 830 | `accidents` | done | released vX.Y.0 |
 | 38 | Preventive maintenance: what an owner-pilot may do, logbook entries | `maintenance` | open | planned |
 
 The `id` column is a suggestion; the builder may change it before the course is released, never after.
