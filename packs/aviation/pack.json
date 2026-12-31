@@ -98,14 +98,14 @@
         "accidents": 1,
         "weatherhazards": 3,
         "airportops": 2,
-        "wxcharts": 3
+        "wxcharts": 3,
+        "maintenance": 1
       },
       "gaps": [
         "chart-supplement",
         "notams",
         "atc",
-        "gps",
-        "maintenance"
+        "gps"
       ],
       "gapsNote": "Until they are, a pass here overstates how ready you are."
     }
