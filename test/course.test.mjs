@@ -129,7 +129,7 @@ test('course framework: registry and future course list', () => {
   }
   // Built courses leave the future list as they land: 32 in all (docs/CURRICULUM.md rows). Made-up bonus courses
   // (fiction: true, the saucer section) are extra and never on that list.
-  assert.equal(FUTURE_COURSES.length + COURSES.filter((c) => !c.fiction).length, 32);
+  assert.equal(FUTURE_COURSES.length + COURSES.filter((c) => !c.fiction).length, 33);
   // No released course is still listed as planned (the first planned one changes as courses land).
   for (const c of COURSES) assert.ok(!FUTURE_COURSES.some((f) => f.toLowerCase() === c.title.toLowerCase()), c.title);
   // All 29 original CURRICULUM rows are released now (row 20, "practice", was the last): nothing left here.

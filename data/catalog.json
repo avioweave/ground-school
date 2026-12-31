@@ -1066,7 +1066,7 @@
    "id": "wxcharts",
    "title": "Weather charts & advisories",
    "section": "curriculum",
-   "status": "planned",
+   "status": "building",
    "summary": "PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, and the GFA.",
    "notes": "PIREPs, AIRMETs/G-AIRMETs, SIGMETs/convective SIGMETs, winds and temperatures aloft, surface analysis, prog charts, convective outlook, GFA",
    "cover": [
