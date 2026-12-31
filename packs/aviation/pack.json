@@ -101,10 +101,10 @@
         "wxcharts": 3,
         "maintenance": 1,
         "notams": 2,
-        "atc": 2
+        "atc": 2,
+        "chart-supplement": 2
       },
       "gaps": [
-        "chart-supplement",
         "gps"
       ],
       "gapsNote": "Until they are, a pass here overstates how ready you are."
