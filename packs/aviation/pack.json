@@ -95,11 +95,11 @@
         "systems": 2,
         "charts": 2,
         "maneuvers": 2,
-        "accidents": 1
+        "accidents": 1,
+        "weatherhazards": 3
       },
       "gaps": [
         "wxcharts",
-        "weatherhazards",
         "chart-supplement",
         "airportops",
         "notams",

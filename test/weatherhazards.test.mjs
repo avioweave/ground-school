@@ -1,0 +1,71 @@
+// Unit tests for the weatherhazards course: facts match the sourced text,
+// wrong answers are rejected, and prompts stay within their groups.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { course, ITEMS, makePrompt } from '../src/courses/weatherhazards/index.js';
+
+const rng = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+
+test('weatherhazards: registered course has the required contract fields', () => {
+  assert.equal(course.id, 'weatherhazards');
+  assert.ok(course.items.length >= 20 && course.items.length <= 40);
+  assert.ok(course.sources.length >= 1);
+  for (const it of ITEMS) {
+    assert.ok(course.itemById(it.id), `itemById missing ${it.id}`);
+    const intro = course.intro(it.id);
+    assert.ok(intro.title && intro.text, `intro missing for ${it.id}`);
+    assert.ok(course.gridLabel(it).big, `gridLabel missing for ${it.id}`);
+  }
+});
+
+test('weatherhazards: no duplicate item ids, and every item has a why line <= 120 chars', () => {
+  const ids = ITEMS.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const it of ITEMS) {
+    assert.ok(it.why, `missing why for ${it.id}`);
+    assert.ok(it.why.length <= 120, `why too long for ${it.id}: ${it.why.length}`);
+  }
+});
+
+test('weatherhazards: every prompt solution checks right, and a different option checks wrong', () => {
+  const r = rng(42);
+  for (let round = 0; round < 10; round++) {
+    for (const it of ITEMS) {
+      const p = makePrompt(it.id, r);
+      assert.ok(p, `no prompt for ${it.id}`);
+      const right = p.check(p.solution);
+      assert.equal(right.correct, true, `${it.id}: solution did not check correct`);
+      const nOpt = p.answer.options.length;
+      assert.ok(nOpt >= 2 && nOpt <= 4, `${it.id}: bad option count ${nOpt}`);
+      const wrongIdx = (Number(p.solution) + 1) % nOpt;
+      const wrong = p.check(wrongIdx);
+      assert.equal(wrong.correct, false, `${it.id}: a different option also checked correct`);
+    }
+  }
+});
+
+test('weatherhazards: carburetor icing is not taught here (covered by the systems course)', () => {
+  const text = ITEMS.map((i) => i.text.toLowerCase()).join(' ');
+  assert.ok(!text.includes('carburetor'), 'carburetor icing text leaked into weatherhazards');
+});
+
+test('weatherhazards: facts check against the sourced handbooks', () => {
+  const byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  assert.match(byId['stab-lapse'].text, /3\xb0C per 1,000 ft/); // dry adiabatic lapse rate, PHAK ch.12
+  assert.match(byId['front-cold'].text, /25-30 mph/);
+  assert.match(byId['front-warm'].text, /10-25 mph/);
+  assert.match(byId['ts-hazards'].text, /20 nautical miles/);
+  assert.match(byId['icing-rime'].text, /rough, milky, opaque/);
+  assert.match(byId['icing-clear'].text, /glossy/);
+  assert.match(byId['icing-effect'].text, /30 percent/);
+  assert.match(byId['fog-radiation'].text, /clear nights with little or no wind/);
+  assert.match(byId['fog-advection'].text, /needs wind/);
+  assert.match(byId['mtn-rotor'].text, /lee \(downwind\) side|near or below ridge level/);
+});
+
+test('weatherhazards: pools only contain items from their own group', () => {
+  for (const level of course.levels) {
+    const ids = course.pools[level.pool];
+    for (const id of ids) assert.equal(course.itemById(id).group, level.id, `${id} is not in group ${level.id}`);
+  }
+});

@@ -1036,22 +1036,16 @@
    "id": "weatherhazards",
    "title": "Weather hazards",
    "section": "curriculum",
-   "status": "planned",
+   "status": "building",
    "summary": "Stability, fronts, thunderstorms, icing, fog, wind shear and mountain wave.",
    "notes": "stability, fronts, thunderstorm stages, icing, fog types, wind shear, mountain wave, snow/whiteout",
    "cover": [
     "Stable and unstable air, and the clouds and visibility each brings",
     "Fronts: cold, warm, stationary and occluded, and the weather along each",
-    {
-     "text": "Thunderstorm stages: cumulus, mature and dissipating",
-     "verify": true
-    },
+    "Thunderstorm stages: cumulus, mature and dissipating",
     "Thunderstorm hazards and how far to stay away",
     "Structural icing and carburetor icing",
-    {
-     "text": "Fog types: radiation, advection, upslope, steam and precipitation-induced",
-     "verify": true
-    },
+    "Fog types: radiation, advection, upslope, steam and precipitation-induced",
     "Wind shear and microbursts",
     "Mountain wave, rotor and lenticular clouds; snow, whiteout and flat light"
    ],
