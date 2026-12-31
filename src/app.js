@@ -20,6 +20,7 @@ import { reviewRoute, reviewHash, reviewPool, planReview, dueCount, scopeLabel, 
 import { examRoute, examHash, historyKey, examPlan, scoreExam, areaReport, addHistory, lastResult, QUIZ_LENGTH, PASS_PERCENT } from './exam.js';
 import { workedHtml } from './lib/worked.js';
 import { open as openAnywhere } from '../vendor/anywhere-store/anywhere-store.js';
+import { recordCompletion } from './credit-bridge.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -1973,7 +1974,13 @@ function finish(result, given, { timedOut = false } = {}) {
     r.index += 1;
   }
   const after = snapshot();
-  if (after.stage === 'mastered' && !state.settings.completed[state.course.id]) state.settings.completed[state.course.id] = now;
+  if (after.stage === 'mastered' && !state.settings.completed[state.course.id]) {
+    state.settings.completed[state.course.id] = now;
+    // Cross-school credit: record this course's completion under the shared-origin storage
+    // namespace so another school's page on the same published origin can recognize it via
+    // the credit bridge's getCompletion()/isCompletedAnywhere(), with no coordination code here.
+    try { recordCompletion('ground-school', state.course.id, { score: 1, completedAt: now }); } catch (err) { console.error(err); }
+  }
   const notes = milestones(before, after);
   state.round = noteMilestones(state.round, notes);
   renderStats();

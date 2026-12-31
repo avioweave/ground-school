@@ -1,6 +1,6 @@
 {
   "name": "@avioweave/ground-school",
-  "version": "0.62.0",
+  "version": "0.62.1",
   "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
@@ -30,7 +30,8 @@
     "listen-check": "python3 scripts/listen_check.py",
     "sync-cockpit": "node scripts/sync-cockpit.mjs",
     "sync-hangar": "node scripts/sync-hangar.mjs",
-    "sync-people": "node scripts/sync-people.mjs"
+    "sync-people": "node scripts/sync-people.mjs",
+    "sync-credentials": "node scripts/sync-credentials.mjs"
   },
   "keywords": [
     "avioweave",
@@ -52,6 +53,7 @@
     "url": "https://github.com/avioweave/ground-school/issues"
   },
   "devDependencies": {
+    "@avioweave/credentials": "github:avioweave/credentials#v0.1.0",
     "@avioweave/hangar": "github:avioweave/hangar#v0.10.0",
     "@avioweave/people": "github:avioweave/people#v0.1.1",
     "three": "0.170.0"

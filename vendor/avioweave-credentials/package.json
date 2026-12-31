@@ -1,0 +1,39 @@
+{
+  "name": "@avioweave/credentials",
+  "version": "0.1.0",
+  "description": "AvioWeave cross-school course-credit protocol: a frozen shared-origin storage namespace + tiny helper so one AvioWeave school can recognize a course a learner already completed via a different school. Not a backend. Part of the AvioWeave family.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "avioweave",
+    "localStorage",
+    "cross-app",
+    "progress-tracking",
+    "credentials"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avioweave/credentials.git"
+  },
+  "homepage": "https://github.com/avioweave/credentials#readme",
+  "bugs": {
+    "url": "https://github.com/avioweave/credentials/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
