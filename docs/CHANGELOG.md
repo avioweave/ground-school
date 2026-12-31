@@ -4,6 +4,7 @@ Every release, newest first. Tags are `vX.Y.Z`; tags never move, so a release is
 
 ## Changes
 
+- **Row 20: Practice knowledge test** (`practice`, 0.55.0) across every released course. It is a course wrapper around the existing practice-written exam engine (`src/exam.js` + `packs/aviation/pack.json` `exams`), not new content: selecting it (landing card, Course catalog card, or its `#practice` route) opens the 60-question practice written test directly, the same one already reachable from the home page. It never samples itself, and no released real-aviation course is missing or double-weighted in the pool (checked in `test/exam.test.mjs`). This completes the 29-row original curriculum.
 - Weather hazards (v0.54.0): atmospheric stability, front hazards, thunderstorm life cycle and hazards (microbursts, hail, lightning, gust fronts), structural icing (rime/clear/mixed), fog formation (radiation/advection/upslope/steam), low-level wind shear, and mountain wave/rotor/lenticular clouds.
 - Added the accidents course: NTSB 49 CFR Part 830 (accident/incident definitions, immediate notification triggers, the 10-day/7-day written report, and wreckage preservation) (0.53.0).
 - 0.52.0: New course: Flight maneuvers visualized (traffic pattern, steep turns, slow flight, stalls, ground reference maneuvers, landings), fact-checked against the Airplane Flying Handbook FAA-H-8083-3C. Airplane pictures use the real 3D trainer (plane3d), never a drawn airplane.

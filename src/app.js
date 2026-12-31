@@ -327,7 +327,14 @@ function showProgress() {
 function courseFromHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return null;
-  return COURSES.find((c) => c.id === id) || (params.has('dev') ? DEV_COURSES.find((c) => c.id === id) : null) || null;
+  const course = COURSES.find((c) => c.id === id) || (params.has('dev') ? DEV_COURSES.find((c) => c.id === id) : null) || null;
+  // A course that wraps a pack exam (e.g. "practice") has no drill of its own:
+  // send it straight into src/exam.js instead of trying to load it as a course.
+  if (course && course.exam) {
+    location.replace(examHash({ kind: 'exam', id: course.exam }));
+    return null;
+  }
+  return course;
 }
 
 // One card per curriculum row (the pack's catalog), by group: released courses
@@ -376,7 +383,7 @@ function renderLanding() {
       rv.setAttribute('aria-label', `Review ${g.title}` + (gc.due ? `, ${gc.due} due` : ''));
       h.append(rv);
     }
-    if (g.cards.some((c) => c.released)) {   // a mixed group quiz over the group's released courses
+    if (g.cards.some((c) => c.released && !c.course?.exam)) {   // a mixed group quiz over the group's released courses
       const qz = document.createElement('a');
       qz.className = 'group-test';
       qz.href = examHash({ kind: 'quiz', id: g.slug });
@@ -580,6 +587,15 @@ function showCourseHeader() {
 
 // Open a course by id, as a #<id> link does (tests and the console use it).
 function openCourse(id) {
+  const course = courseById(id);
+  // A course that wraps a pack exam (course.exam, e.g. "practice") has no drill of its own:
+  // open the exam instead, the same redirect a real #<id> hash link takes (courseFromHash).
+  if (course?.exam) {
+    const hash = examHash({ kind: 'exam', id: course.exam });
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+    openExam({ kind: 'exam', id: course.exam });
+    return;
+  }
   selectCourse(id);
   saveSettings();
   newPrompt();
@@ -725,7 +741,10 @@ function reviewPrompt() {
 // ---------------------------------------------------------------- group quizzes and the practice written test
 
 const realCourses = () => COURSES.filter((c) => !c.fiction);
-const groupsWithCourses = () => landingSections(COURSES).groups.filter((g) => g.cards.some((c) => c.released));
+// Groups with at least one normal (non-exam-wrapper) released course: group quizzes draw real
+// course content, so a group holding only a course like "practice" (course.exam set, no items
+// of its own) gets no Group quiz link.
+const groupsWithCourses = () => landingSections(COURSES).groups.filter((g) => g.cards.some((c) => c.released && !c.course?.exam));
 const packExams = () => (Array.isArray(pack.exams) ? pack.exams : []);
 
 /** What a test covers: {title, short, courses, length, pass, line, info, note, fiction, weights}. null if unknown. */

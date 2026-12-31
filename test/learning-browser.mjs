@@ -6,6 +6,7 @@
 //   node test/learning-browser.mjs [base-url|local] [shots]
 import { suite, standalone, appReady, selectCourse, meetAll } from './lib/harness.mjs';
 import { hasAnswer } from './leak-rule.mjs';
+import { COURSES } from '../src/courses/index.js';
 
 const DAY = 864e5;
 
@@ -50,8 +51,10 @@ const run = suite('learning', async (t) => {
   check('grid draws boxes 6 and 7', grid.b6 > 0 && grid.b7 > 0, JSON.stringify(grid));
   check('grid label says kept fresh', /box 7 of 7 \(mastered, kept fresh\)/.test(grid.label), grid.label);
 
-  // ---- the grid never answers the open question (every course)
-  const ids = await page.evaluate(() => window.groundSchool.courseIds);
+  // ---- the grid never answers the open question (every course). A course that wraps a pack exam
+  // (course.exam, e.g. "practice") has no drill of its own: it redirects into src/exam.js instead,
+  // so it is skipped here (its own course.browser.mjs suite proves the redirect).
+  const ids = (await page.evaluate(() => window.groundSchool.courseIds)).filter((id) => !COURSES.find((c) => c.id === id)?.exam);
   const leaks = [];
   let asked = 0;
   for (const id of ids) {
@@ -383,7 +386,7 @@ async function examChecks(t) {
   await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'written');
   check('exam: the side panel on a new start card counts that test, not the last one', (await page.textContent('#exam-progress')) === '60 questions', await page.textContent('#exam-progress'));
   const w = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, info: document.getElementById('exam-start-info')?.textContent || '', plan: window.groundSchool.state.exam.plan.map((e) => e.course), fiction: window.groundSchool.courseIds }));
-  check('exam: Practice written has 60 questions, none from the made-up course', w.plan.length === 60 && !w.plan.includes('saucer'), `${w.plan.length} ${w.plan.includes('saucer')}`);
+  check('exam: Practice written has 60 questions, none from the made-up course or the practice course itself', w.plan.length === 60 && !w.plan.includes('saucer') && !w.plan.includes('practice'), `${w.plan.length} ${w.plan.includes('saucer')} ${w.plan.includes('practice')}`);
   check('exam: shows the real test\'s format as information (60 questions, 2 hours, 70%), no clock', /60 questions/.test(w.info) && /2 hours/.test(w.info) && /no clock/i.test(w.info), w.info);
   const cov = await page.textContent('#exam-start-coverage').catch(() => '');
   check('exam: the written start card says which test subjects are not on it yet', /^Not on it yet \(coming soon\): .+overstates/.test(cov), cov);

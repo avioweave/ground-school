@@ -27,7 +27,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 17 | VFR rules: documents, right-of-way, minimum altitudes, fuel reserves (weather minimums are in `weather`) | `vfr` | done | released v0.9.0 |
 | 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | done | released v0.52.0 |
 | 19 | Emergencies | `emergencies` | done | released v0.26.0 |
-| 20 | Practice knowledge test across everything | `practice` | open | |
+| 20 | Practice knowledge test across everything | `practice` | done | released v0.55.0 |
 | 21 | Engine & aircraft systems | `systems` | done | released v0.50.0 |
 | 22 | Aeromedical factors | `aeromed` | done | released v0.22.0 |
 | 23 | Decision making & risk | `adm` | done | released v0.16.0 |

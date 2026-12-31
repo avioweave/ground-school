@@ -39,16 +39,15 @@ import maneuvers from './maneuvers/index.js';
 import systems from './systems/index.js';
 import accidents from './accidents/index.js';
 import weatherhazards from './weatherhazards/index.js';
+import practice from './practice/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, accidents, saucer, weatherhazards];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, practice, accidents, weatherhazards, saucer];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
 
 // Planned courses, in order (docs/CURRICULUM.md has owners and status).
-export const FUTURE_COURSES = [
-  'Practice knowledge test'
-];
+export const FUTURE_COURSES = [];
 
 export function courseById(id) {
   return COURSES.find((c) => c.id === id) || DEV_COURSES.find((c) => c.id === id) || COURSES[0];
