@@ -25,7 +25,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 15 | Radio calls & the airport weather recording | `radio` | done | released v0.7.0 |
 | 16 | Light-gun signals | `lightgun` | done | released v0.13.0 |
 | 17 | VFR rules: documents, right-of-way, minimum altitudes, fuel reserves (weather minimums are in `weather`) | `vfr` | done | released v0.9.0 |
-| 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | open | |
+| 18 | Flight maneuvers visualized: traffic pattern, steep turns, slow flight, stalls, ground reference, landings | `maneuvers` | done | released v0.52.0 |
 | 19 | Emergencies | `emergencies` | done | released v0.26.0 |
 | 20 | Practice knowledge test across everything | `practice` | open | |
 | 21 | Engine & aircraft systems | `systems` | done | released v0.50.0 |
