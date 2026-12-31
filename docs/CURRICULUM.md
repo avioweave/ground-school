@@ -40,7 +40,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 30 | Weather charts & advisories: PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, GFA | `wxcharts` | open | planned |
 | 31 | Chart symbols: sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies | `charts` | done | released v0.51.0 |
 | 32 | Chart Supplement: reading an airport entry | `chart-supplement` | open | planned |
-| 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | open | planned |
+| 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | done | released v0.56.0 |
 | 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | open | planned |
 | 35 | ATC services: flight following, clearances, transponder and ADS-B Out | `atc` | open | planned |
 | 36 | GPS navigation | `gps` | open | planned |

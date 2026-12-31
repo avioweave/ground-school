@@ -40,8 +40,9 @@ import systems from './systems/index.js';
 import accidents from './accidents/index.js';
 import weatherhazards from './weatherhazards/index.js';
 import practice from './practice/index.js';
+import airportops from './airportops/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, practice, accidents, weatherhazards, saucer];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, practice, accidents, weatherhazards, airportops, saucer];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];
