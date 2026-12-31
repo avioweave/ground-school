@@ -4,6 +4,7 @@ Every release, newest first. Tags are `vX.Y.Z`; tags never move, so a release is
 
 ## Changes
 
+- Weather hazards (v0.54.0): atmospheric stability, front hazards, thunderstorm life cycle and hazards (microbursts, hail, lightning, gust fronts), structural icing (rime/clear/mixed), fog formation (radiation/advection/upslope/steam), low-level wind shear, and mountain wave/rotor/lenticular clouds.
 - Added the accidents course: NTSB 49 CFR Part 830 (accident/incident definitions, immediate notification triggers, the 10-day/7-day written report, and wreckage preservation) (0.53.0).
 - 0.52.0: New course: Flight maneuvers visualized (traffic pattern, steep turns, slow flight, stalls, ground reference maneuvers, landings), fact-checked against the Airplane Flying Handbook FAA-H-8083-3C. Airplane pictures use the real 3D trainer (plane3d), never a drawn airplane.
 - Chart symbols (`charts`, 0.51.0): sectional symbol reading beyond the plotter course's chart-symbol drill — airport data blocks (control tower/CTAF/ATIS/UNICOM frequencies, field elevation, runway lighting codes, runway length), obstruction MSL/AGL numbers, lighted and UC obstruction marks, and maximum elevation figures (MEF), including the FAA's source-error-margin rounding method. Reuses the plotter course's fictional 1:500,000 chart and drawing helpers; no new fictional chart. Source: the FAA Aeronautical Chart Users' Guide.
