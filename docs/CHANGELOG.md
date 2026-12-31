@@ -4,6 +4,7 @@ Every release, newest first. Tags are `vX.Y.Z`; tags never move, so a release is
 
 ## Changes
 
+- GPS navigation (v0.62.0): GPS fundamentals, RAIM, WAAS, direct-to navigation, nearest-airport function, GPS outages/NOTAMs, and TSO-certified panel-mount vs. handheld/portable use.
 - v0.61.0: Chart Supplement course — reading a printed airport entry: location identifier, elevation, traffic pattern altitude, the runway data block (dimensions, surface, weight bearing capacity, lighting, slope), the Communications section order, weather data source codes, remarks abbreviations, and NOTAM FICON/Runway Condition Code reporting.
 - ATC services (v0.60.0): VFR flight following, transponder squawk codes (1200/7500/7600/7700), ADS-B Out requirements, and clearance/instruction readback.
 - Add the notams course: NOTAM classes (D/FDC/Military/Pointer/International), reading a NOTAM's coded format, TFR basics and categories (disaster/hazard, VIP/Presidential, aerial demonstration/major sporting event), the 14 CFR 91.103 required preflight-action list, and Flight Service weather briefing types (Standard/Abbreviated/Outlook/Inflight). v0.59.0.

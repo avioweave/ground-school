@@ -43,7 +43,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | done | released v0.56.0 |
 | 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | done | released v0.59.0 |
 | 35 | ATC services: flight following, clearances, transponder and ADS-B Out | `atc` | done | released v0.60.0 |
-| 36 | GPS navigation | `gps` | open | planned |
+| 36 | GPS navigation | `gps` | done | released v0.62.0 |
 | 37 | Accidents & incidents: NTSB Part 830 | `accidents` | done | released v0.53.0 |
 | 38 | Preventive maintenance: what an owner-pilot may do, logbook entries | `maintenance` | done | released v0.58.0 |
 

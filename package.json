@@ -1,6 +1,6 @@
 {
   "name": "@avioweave/ground-school",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "description": "AvioWeave Ground School. A browser flight-school trainer: learn the radio spelling alphabet and aviation numbers by ear. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
