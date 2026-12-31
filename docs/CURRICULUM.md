@@ -38,7 +38,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 28 | Airworthiness & documents: ARROW, required equipment, inspections, inoperative equipment | `airworthy` | done | released v0.32.0 |
 | 29 | Weather hazards: stability, fronts, thunderstorms, icing, fog, wind shear, mountain wave | `weatherhazards` | open | planned |
 | 30 | Weather charts & advisories: PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, GFA | `wxcharts` | open | planned |
-| 31 | Chart symbols: sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies | `charts` | done | released v0.50.0 |
+| 31 | Chart symbols: sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies | `charts` | done | released v0.51.0 |
 | 32 | Chart Supplement: reading an airport entry | `chart-supplement` | open | planned |
 | 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | open | planned |
 | 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | open | planned |

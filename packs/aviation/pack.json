@@ -92,13 +92,13 @@
         "night": 1,
         "emergencies": 1,
         "phonetic": 0.5,
-        "systems": 2
+        "systems": 2,
+        "charts": 2
       },
       "gaps": [
         "wxcharts",
         "weatherhazards",
         "chart-supplement",
-        "charts",
         "airportops",
         "notams",
         "atc",
