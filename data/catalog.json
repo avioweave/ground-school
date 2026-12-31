@@ -731,7 +731,7 @@
    "id": "maneuvers",
    "title": "Flight maneuvers visualized",
    "section": "curriculum",
-   "status": "planned",
+   "status": "building",
    "summary": "Traffic pattern, steep turns, slow flight, stalls and landings.",
    "notes": "pattern, steep turns, slow flight, stalls, ground reference, landings",
    "cover": [

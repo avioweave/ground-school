@@ -93,7 +93,8 @@
         "emergencies": 1,
         "phonetic": 0.5,
         "systems": 2,
-        "charts": 2
+        "charts": 2,
+        "maneuvers": 2
       },
       "gaps": [
         "wxcharts",
@@ -103,7 +104,6 @@
         "notams",
         "atc",
         "gps",
-        "maneuvers",
         "accidents",
         "maintenance"
       ],
