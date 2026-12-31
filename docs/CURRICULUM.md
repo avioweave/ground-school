@@ -39,7 +39,7 @@ Whoever frees up takes the next `open` row: put your name in the Owner column on
 | 29 | Weather hazards: stability, fronts, thunderstorms, icing, fog, wind shear, mountain wave | `weatherhazards` | done | released v0.54.0 |
 | 30 | Weather charts & advisories: PIREPs, AIRMETs, SIGMETs, winds aloft, surface and prog charts, GFA | `wxcharts` | done | released v0.57.0 |
 | 31 | Chart symbols: sectional symbols, airport data blocks, obstacles, maximum elevation figures, frequencies | `charts` | done | released v0.51.0 |
-| 32 | Chart Supplement: reading an airport entry | `chart-supplement` | done | released vX.Y.0 |
+| 32 | Chart Supplement: reading an airport entry | `chart-supplement` | done | released v0.61.0 |
 | 33 | Airport operations: pattern entry, segmented circle, wake turbulence, taxiing in wind, runway incursions | `airportops` | done | released v0.56.0 |
 | 34 | Preflight info: NOTAMs, TFRs, required preflight information, weather briefings | `notams` | done | released v0.59.0 |
 | 35 | ATC services: flight following, clearances, transponder and ADS-B Out | `atc` | done | released v0.60.0 |
