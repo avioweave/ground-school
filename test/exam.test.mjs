@@ -93,9 +93,12 @@ test('the practice written test states the real test format from the FAA testing
 });
 
 test('the practice written test lists the real test subjects still coming soon (honest coverage), all real catalog ids', () => {
-  assert.ok(Array.isArray(written.gaps) && written.gaps.length > 0);
+  // Once every curriculum course is released, there is nothing left to list as a gap: pack.json
+  // may omit `gaps`/`gapsNote` entirely rather than carry a stale, always-empty array.
+  if (written.gaps === undefined) { assert.equal(written.gapsNote, undefined); return; }
+  assert.ok(Array.isArray(written.gaps));
   for (const id of written.gaps) assert.ok(catalog.courses.some((c) => c.id === id), `${id} is a catalog entry`);
-  assert.match(written.gapsNote, /overstates/);
+  if (written.gaps.length) assert.match(written.gapsNote, /overstates/);
 });
 
 test('score: rounded down, 70% passes (42 of 60), 41 of 60 does not', () => {
