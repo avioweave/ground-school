@@ -99,11 +99,11 @@
         "weatherhazards": 3,
         "airportops": 2,
         "wxcharts": 3,
-        "maintenance": 1
+        "maintenance": 1,
+        "notams": 2
       },
       "gaps": [
         "chart-supplement",
-        "notams",
         "atc",
         "gps"
       ],

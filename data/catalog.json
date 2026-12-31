@@ -1231,7 +1231,7 @@
    "id": "notams",
    "title": "Preflight info",
    "section": "curriculum",
-   "status": "planned",
+   "status": "building",
    "summary": "NOTAMs, TFRs, required preflight information and weather briefings.",
    "notes": "NOTAMs, TFRs, required preflight information (14 CFR 91.103), briefings (airport directory moved to chart-supplement)",
    "cover": [
