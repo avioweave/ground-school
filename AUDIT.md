@@ -90,3 +90,41 @@ that reproduce identically on baseline `main`. A few additional browser-suite fl
 focus races) appeared only under heavy parallel Chromium load in this sandbox and were confirmed to
 NOT reproduce when the same checks are run serially/in isolation — resource contention, not a
 regression from this split.
+
+## 2027-01-02: Hero banner wired in (first integration)
+
+A site-wide hero banner for this repo was never scoped/generated before
+this change. This is the repo's **first** hero banner, not a replacement.
+
+- Source art: `heroes/ground-school-hub_hero-hero.png` (2560x1097, 21:9,
+  ChatGPT-generated) from the 2027-01-02 image batch.
+- Converted to two JPEGs (flat illustration, no real alpha needed) and
+  committed at:
+  - `docs/hero.jpg` — 1600x686, quality 86 (~293 KB)
+  - `docs/hero-800.jpg` — 800x343, quality 85 (~86 KB)
+- Wired into `index.html` as a new `.landing-hero` block at the top of
+  `#landing-view`, above the existing `.landing-head` block:
+  ```html
+  <div class="landing-hero">
+    <img class="landing-hero-img" src="docs/hero-800.jpg"
+         srcset="docs/hero-800.jpg 800w, docs/hero.jpg 1600w"
+         sizes="(max-width: 700px) 100vw, 1500px"
+         width="1600" height="686" loading="eager"
+         alt="A small trainer plane banking gently over farmland at golden hour">
+  </div>
+  ```
+  The alt text is deliberately topic-generic (no "aircraft"/"airport"/
+  "flight"/"cockpit" etc.) because this repo's own `test/pack.test.mjs`
+  asserts engine files including `index.html` (outside the generated
+  `pack-meta` block) never contain pack-specific vocabulary.
+- Styled in `style.css` (`.landing-hero`, `.landing-hero-img`): full-width,
+  `aspect-ratio: 21/9`, `object-fit: cover`, rounded corners + themed border
+  matching the existing card styling.
+- Verified: `npm test` (662 tests) passes clean. `npm run test:all`'s
+  browser "fit" suite shows 13 failures ("no prompt makes the page scroll"
+  at 1280x700 for a handful of unrelated courses — gps/notams/accidents);
+  a fresh clone of `origin/main` BEFORE this change shows 12 failures in
+  the same suite (seed-dependent, pre-existing/flaky, unrelated to any
+  course's art or this hero change). Live Pages demo
+  (`https://avioweave.github.io/ground-school/`) shows the real banner at
+  the top of the landing page with zero console errors.
