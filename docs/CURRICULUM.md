@@ -79,7 +79,6 @@ The Course catalog opens on these groups, in this order. Every idea, including t
 | Pilot Life & Money | `pilot-life` | 14 | 4 |
 | Flight Sim at Home | `home-sim` | 15 | 6 |
 | Build Your Own Sim | `build-sim` | 16 | 11 |
-| Saucer Academy (bonus) | `saucer` | 17 | 18 |
 
 ### Private pilot knowledge
 
@@ -264,31 +263,6 @@ Maps, data, code, sound and licenses for making your own flight sim.
 | Licensing for sim builders | `licensing` | Build Your Own Sim | Considering | yes |
 | Sharing flight videos & screenshots | `publish-media` | Build Your Own Sim | Considering | yes |
 | Publishing your sim | `open-source` | Build Your Own Sim | Considering | yes |
-
-### Bonus: saucer school
-
-Made-up fun. Nothing in this section is real flying.
-
-| Idea | id | Group | Status | Art |
-|---|---|---|---|---|
-| Flying a standard saucer | `saucer` | Saucer Academy (bonus) | Bonus | yes |
-| Saucer glyphs | `glyphs` | Saucer Academy (bonus) | Bonus | yes |
-| Crop circle design | `crop-circles` | Saucer Academy (bonus) | Bonus | yes |
-| Specimen selection | `specimen-selection` | Saucer Academy (bonus) | Bonus | yes |
-| Boarding & transport | `boarding` | Saucer Academy (bonus) | Bonus | yes |
-| Saucer light signals | `saucer-lights` | Saucer Academy (bonus) | Bonus | yes |
-| Atmospheric entry | `entry` | Saucer Academy (bonus) | Bonus | yes |
-| Cloaking failure protocols | `cloak-failure` | Saucer Academy (bonus) | Bonus | yes |
-| The art of the blurry photo | `blurry-photos` | Saucer Academy (bonus) | Bonus | yes |
-| “Take me to your leader” | `leader` | Saucer Academy (bonus) | Bonus | yes |
-| Guest return & ethics | `return-protocol` | Saucer Academy (bonus) | Bonus | yes |
-| Decoding human media | `human-media` | Saucer Academy (bonus) | Bonus | yes |
-| Managing conspiracy theorists | `conspiracy` | Saucer Academy (bonus) | Bonus | yes |
-| Gestures & cultural taboos | `gestures` | Saucer Academy (bonus) | Bonus | yes |
-| Weather balloon impersonation | `balloon-disguise` | Saucer Academy (bonus) | Bonus | yes |
-| Voice modulation & telepathy etiquette | `telepathy` | Saucer Academy (bonus) | Bonus | yes |
-| A history of official excuses | `swamp-gas` | Saucer Academy (bonus) | Bonus | yes |
-| Intergalactic public relations | `galactic-pr` | Saucer Academy (bonus) | Bonus | yes |
 
 ## Rules for every course
 

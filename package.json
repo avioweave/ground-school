@@ -30,7 +30,6 @@
     "listen-check": "python3 scripts/listen_check.py",
     "sync-cockpit": "node scripts/sync-cockpit.mjs",
     "sync-hangar": "node scripts/sync-hangar.mjs",
-    "sync-people": "node scripts/sync-people.mjs",
     "sync-credentials": "node scripts/sync-credentials.mjs"
   },
   "keywords": [
@@ -55,7 +54,6 @@
   "devDependencies": {
     "@avioweave/credentials": "github:avioweave/credentials#v0.1.0",
     "@avioweave/hangar": "github:avioweave/hangar#v0.10.0",
-    "@avioweave/people": "github:avioweave/people#v0.1.1",
     "three": "0.170.0"
   },
   "publishConfig": {

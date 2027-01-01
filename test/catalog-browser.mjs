@@ -101,9 +101,8 @@ try {
     const g = GROUPS[i];
     return g.art ? c.img : g.collage.length ? c.collage === g.collage.length : c.ph;
   }));
-  check('the saucer group sits apart in a bonus section with a made-up-fun banner, last', groupCards.filter((c) => c.bonus).map((c) => c.slug).join() === 'saucer' &&
-    await page.evaluate(() => { const s = [...document.querySelectorAll('#catalog-view .cat-section')].at(-1);
-      return s?.dataset.section === 'saucer' && /made-up fun/i.test(s.querySelector('.bonus-banner')?.textContent || '') && getComputedStyle(s).borderTopStyle === 'dashed'; }));
+  check('no fictional bonus section remains (moved to avioweave/alien-school)', groupCards.every((c) => !c.bonus) &&
+    await page.evaluate(() => ![...document.querySelectorAll('#catalog-view .cat-section')].some((s) => s.dataset.section === 'saucer')));
 
   // ---- each group page: its courses as cards
   const cards = [];
@@ -274,7 +273,7 @@ try {
     await go(page, '#/catalog/group/navigation');
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${shots}/catalog-group-navigation.png` });
-    for (const id of ['mic-clicks', 'saucer']) {
+    for (const id of ['mic-clicks', 'aerobatics']) {
       await go(page, '#/catalog/' + id);
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${shots}/notes-${id}.png`, fullPage: true });

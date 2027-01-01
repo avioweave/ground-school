@@ -13,6 +13,16 @@ Live: https://avioweave.github.io/ground-school/ (the example pack: [`?pack=star
 
 **See the family together:** [AvioWeave Sim](https://github.com/avioweave/sim) is a browser sim where you drive and fly a real county (Warren County, Virginia). Live demo: https://avioweave.github.io/sim/ All AvioWeave libraries: https://github.com/avioweave and https://avioweave.github.io/
 
+## Split: the fictional "Saucer Academy" content moved out
+
+Ground School is real-world, FAA-aligned flight training only. Up through v0.62.1 it also carried a
+clearly-labeled bonus section of made-up alien/flying-saucer content (the `fiction: true` bonus group,
+a `saucer` course, and 17 more saucer-universe catalog ideas — crop circles, cloaking failure, boarding,
+etc. — plus the Academy alien character). That content has been split out into its own repo,
+**[avioweave/alien-school](https://github.com/avioweave/alien-school)** (live:
+https://avioweave.github.io/alien-school/), built on the same course-engine pattern as this repo. See
+[AUDIT.md](AUDIT.md) for exactly what moved. Ground School now contains only real aviation content.
+
 ![The drill at 1440x760: a question waiting for a key, with the mastery grid](docs/screenshots/1440-question.png)
 
 ## Start your own school in 10 minutes

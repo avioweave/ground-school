@@ -34,7 +34,6 @@ import pitotstatic from './pitotstatic/index.js';
 import certificates from './certificates/index.js';
 import airworthy from './airworthy/index.js';
 import charts from './charts/index.js';
-import saucer from './saucer/index.js';
 import maneuvers from './maneuvers/index.js';
 import systems from './systems/index.js';
 import accidents from './accidents/index.js';
@@ -48,7 +47,7 @@ import atc from './atc/index.js';
 import chartSupplement from './chart-supplement/index.js';
 import gps from './gps/index.js';
 
-export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, practice, accidents, weatherhazards, wxcharts, airportops, maintenance, chartSupplement, notams, atc, gps, saucer];
+export const COURSES = [phonetic, instruments, parts, airport, plotter, e6b, flightcalc, vor, airspace, aero, performance, weight, navlog, weather, radio, lightgun, vfr, maneuvers, emergencies, aeromed, adm, night, compass, pitotstatic, certificates, airworthy, systems, charts, practice, accidents, weatherhazards, wxcharts, airportops, maintenance, chartSupplement, notams, atc, gps];
 
 // Shown only with ?dev in the address: the example from docs/COURSE-API.md.
 export const DEV_COURSES = [example];

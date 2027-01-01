@@ -77,8 +77,7 @@ const fits = (page) => page.evaluate(() => ({ h: document.documentElement.scroll
     const x = wantIdeas[i].ideas[k];
     return r.href === '#/catalog/' + r.id && r.title === x.title && r.line === x.summary && (x.art ? r.img && r.lazy === 'lazy' && r.w === '160' && r.h === '80' : r.ph);
   })));
-  check('the made-up bonus ideas come last, under "Made-up fun"', ideas.at(-1)?.slug === 'saucer' && ideas.at(-1).title === 'Made-up fun' &&
-    ideas.slice(0, -1).every((g) => g.slug !== 'saucer'));
+  check('no made-up bonus ideas remain (moved to avioweave/alien-school)', ideas.every((g) => g.slug !== 'saucer'));
   const released = cards.filter((c) => c.tag === 'a');
   const planned = cards.filter((c) => c.tag !== 'a');
   check(`released cards are the registered courses (${released.length})`,

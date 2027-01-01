@@ -72,7 +72,7 @@ const run = suite('learning', async (t) => {
   check('grid: no current-item tile contains the question\'s answer or its own label', leaks.length === 0, leaks.slice(0, 8).join(' | '));
 
   // After "?" (reveal) and after an answer the labels come back.
-  await selectCourse(page, 'saucer');
+  await selectCourse(page, 'vor');
   await meetAll(page, 2);
   const q = await openQuestion(page);
   await page.click('#play'); // Start
@@ -110,13 +110,13 @@ async function reviewChecks(t) {
   await page.goto(t.base);
   await appReady(page);
   check('review: no Daily review button before anything is met', await page.isHidden('#daily-review'));
-  // Met: phonetic A-E (box 1, due), every airport card (box 2, half due), saucer (box 3, not due).
+  // Met: phonetic A-E (box 1, due), every airport card (box 2, half due), vor (box 3, not due).
   await page.evaluate(() => {
     const gs = window.groundSchool, now = Date.now();
     const put = (cid, ids, box, due) => ids.forEach((id, i) => { gs.state.allCards[`${cid}:${id}`] = { id, box, due: due(i), seen: 3, right: 2, wrong: 1, lapses: 0, streak: 1, avgMs: 900, last: now - 864e5, introducedAt: now - 5 * 864e5 }; });
     put('phonetic', ['A', 'B', 'C', 'D', 'E'], 1, () => now - 1000);
     put('airport', gs.itemIdsOf('airport'), 2, (i) => (i % 2 ? now - 1000 : now + 864e5));
-    put('saucer', gs.itemIdsOf('saucer').slice(0, 8), 3, () => now + 864e5);
+    put('vor', gs.itemIdsOf('vor').slice(0, 8), 3, () => now + 864e5);
     location.hash = '#/catalog'; // leave and come back so the home page redraws
   });
   await page.waitForFunction(() => window.groundSchool.state.view === 'catalog');
@@ -319,7 +319,7 @@ async function examChecks(t) {
     quizzes: [...document.querySelectorAll('.group-test')].map((a) => a.dataset.group),
     written: document.querySelector('.landing-exam[data-exam="written"]')?.getAttribute('href') || ''
   }));
-  check('exam: a Quiz link on every group with a released course, saucer included', home.quizzes.length >= 8 && home.quizzes.includes('saucer'), JSON.stringify(home.quizzes));
+  check('exam: a Quiz link on every group with a released course', home.quizzes.length >= 8, JSON.stringify(home.quizzes));
   check('exam: home page links the Practice written test', home.written === '#/exam/written', home.written);
 
   await page.click('.group-test[data-group="airports"]');
@@ -386,7 +386,7 @@ async function examChecks(t) {
   await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'written');
   check('exam: the side panel on a new start card counts that test, not the last one', (await page.textContent('#exam-progress')) === '60 questions', await page.textContent('#exam-progress'));
   const w = await page.evaluate(() => ({ title: document.getElementById('round-title').textContent, info: document.getElementById('exam-start-info')?.textContent || '', plan: window.groundSchool.state.exam.plan.map((e) => e.course), fiction: window.groundSchool.courseIds }));
-  check('exam: Practice written has 60 questions, none from the made-up course or the practice course itself', w.plan.length === 60 && !w.plan.includes('saucer') && !w.plan.includes('practice'), `${w.plan.length} ${w.plan.includes('saucer')} ${w.plan.includes('practice')}`);
+  check('exam: Practice written has 60 questions, none from the practice course itself', w.plan.length === 60 && !w.plan.includes('practice'), `${w.plan.length} ${w.plan.includes('practice')}`);
   check('exam: shows the real test\'s format as information (60 questions, 2 hours, 70%), no clock', /60 questions/.test(w.info) && /2 hours/.test(w.info) && /no clock/i.test(w.info), w.info);
   const cov = await page.textContent('#exam-start-coverage').catch(() => '');
   check('exam: the written start card says which test subjects are not on it yet', /^Not on it yet \(coming soon\): .+overstates/.test(cov), cov);
@@ -397,10 +397,8 @@ async function examChecks(t) {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.groundSchool.state.exam && window.groundSchool.state.view === 'landing');
   check('exam: Esc on the start card leaves without a result', true);
-  // The bonus group's quiz says it is made up.
-  await page.click('.group-test[data-group="saucer"]');
-  await page.waitForFunction(() => window.groundSchool.state.roundCard === 'exam-start' && window.groundSchool.state.exam?.test.id === 'saucer');
-  check('exam: the saucer quiz is labeled made-up', /made-up/i.test(await page.textContent('#round-title')), await page.textContent('#round-title'));
+  // The bonus/saucer group (made-up content) has moved to avioweave/alien-school; no fiction group remains here.
+  check('exam: no fictional saucer quiz group remains', await page.$('.group-test[data-group="saucer"]') === null);
   // A group page in the catalog links its quiz.
   await page.evaluate(() => { location.hash = '#/catalog/group/weather'; });
   await page.waitForSelector('#catalog-view:not([hidden]) #group-quiz');

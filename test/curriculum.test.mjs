@@ -68,18 +68,16 @@ test('every registered course has a curriculum row (so its card sits in order)',
   for (const c of COURSES) assert.equal(!!c.fiction, IDEAS.find((i) => i.id === c.id)?.section === 'bonus', c.id);
 });
 
-test('statuses and sections: released is derived, never typed; bonus lives only in the bonus section', () => {
+test('statuses and sections: released is derived, never typed; no bonus/fiction content remains (moved to avioweave/alien-school)', () => {
   const sections = new Set(SECTIONS.map((s) => s.id));
-  assert.deepEqual(Object.keys(STATUS_LABELS), ['released', 'building', 'planned', 'considering', 'bonus']);
-  assert.deepEqual(Object.values(STATUS_LABELS), ['Released', 'Building', 'Coming soon', 'Considering', 'Bonus']);
+  assert.deepEqual(Object.keys(STATUS_LABELS), ['released', 'building', 'planned', 'considering']);
+  assert.deepEqual(Object.values(STATUS_LABELS), ['Released', 'Building', 'Coming soon', 'Considering']);
   for (const c of IDEAS) {
     assert.ok(sections.has(c.section), `${c.id}: section ${c.section}`);
-    assert.ok(['building', 'planned', 'considering', 'bonus'].includes(c.status), `${c.id}: status "${c.status}" (released comes from the registry)`);
-    assert.equal(c.status === 'bonus', c.section === 'bonus', `${c.id}: bonus status <=> bonus section`);
-    if (c.section !== 'curriculum') assert.ok(['considering', 'bonus'].includes(c.status), `${c.id}: only curriculum rows are building or coming soon`);
+    assert.ok(['building', 'planned', 'considering'].includes(c.status), `${c.id}: status "${c.status}" (released comes from the registry)`);
+    if (c.section !== 'curriculum') assert.ok(['considering'].includes(c.status), `${c.id}: only curriculum rows are building or coming soon`);
   }
-  assert.equal(SECTIONS.at(-1).id, 'bonus');
-  assert.ok(SECTIONS.at(-1).fiction);
+  assert.ok(SECTIONS.every((s) => !s.fiction), 'fictional bonus section was removed');
   for (const c of COURSES) assert.equal(statusOf(IDEAS.find((i) => i.id === c.id), COURSES), 'released');
 });
 
@@ -198,8 +196,7 @@ test('public text: no brand names or trademarks, US spelling, the bonus stays ge
   const british = /\b(colour|aeroplane|centre|metre|licence|favour|organis|realis|grey|programme|tyre|manoeuvr|travell|cancell)/i;
   assert.doesNotMatch(text, british);
   const bonus = IDEAS.filter((c) => c.section === 'bonus');
-  assert.ok(bonus.length >= 2);
-  assert.doesNotMatch(JSON.stringify(bonus), /\b(FAA|CFR|AIM|president|senator|army|navy|air force|police|government|stupid|idiot|crazy|dumb)\b/i);
+  assert.equal(bonus.length, 0, 'fictional bonus content has been split into avioweave/alien-school');
 });
 
 test('routes: #/catalog and #/catalog/<id>', () => {
@@ -212,7 +209,7 @@ test('routes: #/catalog and #/catalog/<id>', () => {
 });
 
 const GROUP_ORDER = ['start', 'cockpit', 'how-planes-fly', 'navigation', 'weather', 'radio', 'airports', 'fly-it', 'safety', 'test-prep',
-  'advanced', 'aircraft', 'jobs', 'pilot-life', 'home-sim', 'build-sim', 'saucer'];
+  'advanced', 'aircraft', 'jobs', 'pilot-life', 'home-sim', 'build-sim'];
 
 test('groups: every id is in exactly one group', () => {
   const slugs = new Set(GROUPS.map((g) => g.slug));
@@ -233,12 +230,10 @@ test('groups: every group has at least one course; counts and status mix add up'
     assert.ok(g.art || g.collage.length || g.cards.every((c) => !c.art), `${g.slug}: art, a collage, or a placeholder when no course has art`);
   }
   assert.equal(catalogGroups(COURSES).reduce((n, g) => n + g.released, 0), COURSES.length);
-  const saucer = GROUPS.find((g) => g.slug === 'saucer');
-  assert.ok(saucer.fiction);
-  for (const c of IDEAS) assert.equal(c.group === 'saucer', c.status === 'bonus', `${c.id}: bonus <=> saucer group`);
+  assert.equal(GROUPS.find((g) => g.slug === 'saucer'), undefined, 'fictional saucer group moved to avioweave/alien-school');
 });
 
-test('groups: the order is stable (17 groups, order 1..17, as Lewis listed them)', () => {
+test('groups: the order is stable (16 groups, order 1..16, as Lewis listed them)', () => {
   assert.deepEqual(GROUPS.map((g) => g.slug), GROUP_ORDER);
   assert.deepEqual(GROUPS.map((g) => g.order), GROUP_ORDER.map((_, i) => i + 1));
   assert.deepEqual(catalogGroups([]).map((g) => g.slug), GROUP_ORDER);
@@ -262,6 +257,5 @@ test('home page: big cards by category (released first), considering ideas by ca
   for (const g of home.groups) assert.ok(g.cards.every((c, i) => !i || g.cards[i - 1].released || !c.released), g.slug);
   const ideas = home.considering.flatMap((g) => g.ideas.map((i) => i.id));
   assert.deepEqual([...ideas].sort(), IDEAS.filter((i) => ['considering', 'bonus'].includes(i.status) && !COURSES.some((c) => c.id === i.id)).map((i) => i.id).sort());
-  assert.equal(home.considering.at(-1).slug, 'saucer');
-  assert.equal(home.considering.at(-1).title, 'Made-up fun');
+  assert.equal(home.considering.find((g) => g.slug === 'saucer'), undefined, 'fictional saucer group moved to avioweave/alien-school');
 });
